@@ -77,3 +77,42 @@ En ella tenemos las distintas plantillas HTML estáticas, las respuestas a los e
 ### TEST
 
 Contiene las pruebas unitarias heredadas del módulo TEST::Unit de Ruby. Contiene distintas carpetas correspondientes a las pruebas de los controladores, los modelos y la funcionalidades. Siendo estos últimos donde probamos el flujo de una acción concreta usando varios controladores y modelos.
+
+### Primera Aplicación:
+
+1.- El usuario introduce la URL http://www.miaplicacion/usuario/login
+2.- nuestro archivo config/routes.rb recibe la petición y resuelve a que controlador y método debe mandar la petición.
+3.- Una vez terminado de ejecutar el código del método, se dirige a al directorio views/nombre_del_controlador/nombre_del_metodo.html.erb. Por ejemplo si nuestro controlador se llama UsuariosController y el método ejecutado es login, la vista que mostraremos es views/usuarios/login.html.erb
+4.- Por último se muestra al usaurio.
+
+Esta consulta no tiene consulta ala base de datos. Cuando así sea, antes del tercer paso debemos realizar el proceso.
+
+El archivo routes.rb hace una descomposición de la url:
+
+www.aplicacion.com/usuario/login
+
+usuario: Controlador
+login: Método de acción
+
+Si indicamos un tercer apartado lo toma como un parámetro, el cual recibe el método login en este caso.
+
+www.aplicacion.com/usuario/login/30
+
+Podemos además realizar una petición de un archivo con diferentes formatos añadiendo al parámetro la correspondiente extensión .xml, .pdf, etc.
+
+### Generar Controlador-Vista
+
+Crearemos nuestro controlador llamado home con tres métodos (index, quienes_somos y contacto) usando el comando
+
+$rails g controller home index quienes_somos contacto                (generate se redujo a "g")
+
+Se crearán una serie de ficheros:
+
+- Controlador: llamado home_controller.rb
+- Las tres vistas: llamadas contacto.html.erb, quienes_somos.html.erb, e index.html.erb todas en la carpeta views/home
+- Helpers: llamado home_helper.rb ubicado en app/helpers/
+- Test: llamado home_controller_test.rb ubicado en test/functional
+- Hojas de estilo y Javascript
+
+El nombre del controlador es home.
+
