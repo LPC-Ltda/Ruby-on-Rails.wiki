@@ -58,3 +58,13 @@ El comando protect_from_forgery es un tipo de seguridad contra el cross-site (ha
 
 ### Config
 
+Contiene los archivos relacionados con la configuración de nuestra aplicación. Los cambios realizados requieren reiniciar el servidor para cargar.
+
+- Routers.rb: Es el medio se le indica a nuestra aplicación a que controlador y método en concreto debe acudir cuando tenga una petición. Es un archivo muy usado.
+
+- config/environment/: contiene tres archivos y de acuerdo con el modo en que realizamos nuestra aplicación, test, desarrollo o producción, cargará las variables con sus respectivos valores. En el directorio /config/ disponemos del archivo application.rb, en el cual se pueden incluir variables del entorno que se cargaran independiente del mismo. En el caso que una variable este repetida prevalecerán las variables de entorno.
+
+- Database.yml: archivo tipo YAML, contiene la configuración de la base de datos para cada entorno de ejecución existente, test, desarrollo y producción.
+
+### DB
+
