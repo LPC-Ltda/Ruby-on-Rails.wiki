@@ -68,3 +68,12 @@ Contiene los archivos relacionados con la configuración de nuestra aplicación.
 
 ### DB
 
+En este directorio se encuentra nuestra base de datos Sqlite3. Aquí es donde podemos llevar a cabo los procesos de migración que Rails utiliza como paso previo antes de hacer efectivas las tablas reales. Aquí controlamos las distintas versiones de la base de datos; como es normal en un proceso de creación vamos modificándola a medida que añadimos funcionalidades, por lo que podemos regresar o avanzar, hacer y deshacer cambios si lo estimamos necesario.
+
+### PUBLIC
+
+En ella tenemos las distintas plantillas HTML estáticas, las respuestas a los errores 404, 422 y 500.
+
+### TEST
+
+Contiene las pruebas unitarias heredadas del módulo TEST::Unit de Ruby. Contiene distintas carpetas correspondientes a las pruebas de los controladores, los modelos y la funcionalidades. Siendo estos últimos donde probamos el flujo de una acción concreta usando varios controladores y modelos.
