@@ -128,3 +128,10 @@ por ejemplo
 
 ESTE EJEMPLO NO ME RESULTABA, BUSQUE EN GOOGLE Y ENCONTRÉ QUE HABÍA QUE INSTALAR UN SOFTWARE "NODE" LO INSTALÉ Y FUNCIONÓ!!
 
+### Plantillas Dinámicas
+
+Las variables de cada método nos permiten hacer dinámicas las plantillas.
+
+en /app/views/layout/aplicaction.html.erb
+
+Es la estructura principal de todas las vistas, en ella el método yield nos permite insertar cada método en ella.
