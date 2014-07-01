@@ -114,5 +114,17 @@ Se crearán una serie de ficheros:
 - Test: llamado home_controller_test.rb ubicado en test/functional
 - Hojas de estilo y Javascript
 
-El nombre del controlador es home.
+El nombre del controlador es home. En nuestro editor tendremos acceso a la clase home_controller junto a sus tres métodos.
+
+La página de inicio será nuestro método index, para ello modificamos el archivo routes.rb en el directorio config con la instrucción
+
+root :to => 'home#index'
+
+lo cual quiere decir que se ruteará por el index del controlador home. Esto permite que al acceder al URL localhost:3000 se llegue al index, para acceder a los otros métodos se debe agregar el controlador y método al URL
+
+localhots:3000/home/contacto
+
+por ejemplo
+
+ESTE EJEMPLO NO ME RESULTABA, BUSQUE EN GOOGLE Y ENCONTRÉ QUE HABÍA QUE INSTALAR UN SOFTWARE "NODE" LO INSTALÉ Y FUNCIONÓ!!
 
