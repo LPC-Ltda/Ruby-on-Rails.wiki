@@ -15,3 +15,46 @@ Supuestamente tenemos WEBrick como servidor local
 $rails new LPC
 Creamos una nueva aplicación LPC
 
+Al generar la aplicación muestra la creación de muchos directorios y archivos, al final corre el programa bundle, el que instala las gemas y sus dependencias.
+
+En el directorio de la aplicación se ha creado el archivo Gemfile donde se custodia la versión de las gemas utilizadas. Para cualquier inserción o modificación tendremos que correr el programa Bundler.
+
+$rails server
+Pone en marcha el servidor WEBrick
+
+El URL del servidor es localhost:3000
+
+en el directorio public estan:
+
+- los archivos que vamos a tener acceso desde cualquier parte de la aplicación y los compiladores por assets (una especie de memoria para no tener que realizar muchas peticiones al servidor).
+- también guarda las páginas web estáticas y las que muestran las respuestas 404,422 y 500.
+
+Realice prueba con archivo estatica.html desplegado en el servidor
+
+## Directorios de una aplicación
+
+### APP
+
+Es el directorio más usado:
+
+- Assets: imágenes, hojas de estilo y javascript
+- Controllers: Es donde ubicamos nuestras clases contraladores. Por defecto ya existe un archivo llamado aplication_Controller. 
+
+class ApplicationController < ActionController::Base
+  # Prevent CSRF attacks by raising an exception.
+  # For APIs, you may want to use :null_session instead.
+  protect_from_forgery with: :exception
+end
+
+El comando protect_from_forgery es un tipo de seguridad contra el cross-site (hackeo suplantando sesiones de usuarios) Al introducirla aquí será efectiva en todos los controladores generados.
+
+- Helpers: Contiene Modulos Ruby y su función es llevar la lógica compleja de nuestra aplicación. La idea es usar los módulos para simplificar la escritura del código.
+
+- Mailers: Cuando nuestras aplicaciones manejen correo electrónico aquí estarán sus archivos.
+
+- Models: Son clases Ruby que heredan de ActiveRecord. Intermediario con las bases de datos.
+
+- Views: plantillas que serán mostradas con los resultados de la aplicación. Bajo la sub-carpeta Layouts tenemos la estructura principal HTML que armará todas las páginas. Esta se llama application.html.erb y por supuesto podemos modificarla según nuestras necesidades. Se pueden crear varias vistas, las que están relacionadas cada una con un método del controlador vinculado, con el que coincidirán en nombre.
+
+### Config
+
