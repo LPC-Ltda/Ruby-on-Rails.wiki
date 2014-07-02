@@ -180,5 +180,170 @@ end
 
 root_path nos lleva a la página inicial según se definió en config/routes.rb
 
-### Parámetros
+### Parámetros para la redirección
 
+def index
+ @titulo = "Estamos en el inicio"
+ redirect_to :action => "quienes_somos", :id => "Fernando"
+end
+
+Para rescatar el valor tenemos disponible el método params del tipo hash, donde le indicaremos que obtendremos el valor de :id: 
+
+def quienes_somos
+ nombre = params[:id]
+ @titulo = "Apartado quienes_somos con #{nombre}"
+end
+
+Varios parámetros
+
+def index
+ @titulo = "Estamos en el inicio"
+ redirect_to :action => "quienes_somos", :id => "Fernando", :Apellidos => "Fons"
+end
+
+parámetro del tipo array
+
+def index
+ @titulo = "Estamos en el inicio"
+ redirect_to :action => "quienes_somos" :id => ["Feranando", "inma", "santiago", "jimmy"]
+end
+
+si queremos ver qué es lo que estamos recibiendo, podemos provocar una excepcion (raise) o mostrar la informción directamente al navegador (render :text)
+
+def quienes_somos
+ @nombres = params[:id]
+end
+
+y en la vista quienes_somos.html.erb
+
+<% @nombres.each do |nombre| %>
+<p>
+<%= nombre.capitalize %>
+</p>
+<% end %>
+
+### Variables de entorno
+
+Para cuidar las contraseñas al compartir información
+
+CÓDIGO SIN USO DE VARIABLES DE ENTORNO
+
+config.action_mailer.smtp.smtp_settings {
+ address: "smtp.gmail.com",
+ port: 587.
+ domain: "gmail.com",
+ authentication: "plain",
+ enable_starttls_auto: true,
+ user_name: "desarrollador",
+ password: "publicada_al_mundo"
+}
+
+CÓDIGO CON VARIABLES DE ENTORNO
+
+config.action_mailer.smtp.smtp_settings {
+ address: "smtp.gmail.com",
+ port: 587.
+ domain: "gmail.com",
+ authentication: "plain",
+ enable_starttls_auto: true,
+ user_name: ENV["CUENTA_CORREO"],
+ password: ENV["CUENTA_CORREO_PASSWORD"]
+}
+
+los valores están asignados en un archivo local (local_variables.rb)
+
+CUENTA_CORREO : 'Mi cuenta de correo'
+CUENTA_CORREO_PASSWORD : 'Mi contraseña'
+
+Variables de entorno predefinidas
+
+- action_name & controller_name
+
+def quienes_somos
+ @accion = action_name
+ @controlador = controller_name
+end
+
+Controlador: <%= @controlador %>
+Acción: <%= @accion %>
+
+- request
+ - request_method
+
+muestra información respecto a las solicitudes recibidas, el conocerlas nos permite realizar una serie de instrucciones. Hay cuatro solicitudes admitidas por http: GET, POST, DELETE y UPDATE.
+
+# Obtendrá el valor GET, POST, DELETE o UPDATE
+def quienes_somos
+ @solicitud = request_method
+end
+
+def quienes_somos
+ if request.get?            (post?, update?, delete?)
+  ...
+ else
+  ...
+ end
+end
+
+Por ejemplo, tratándose de un formulario de contacto, en el caso de recibir una petición GET mostraríamos el formulario, Si en cambio dicha petición fuese un POST, lo que haríamos en enviar los datos a nuestra base de datos.
+
+Desde nuestro archivo routes debemos indicarle que tipo de petición simple admite nuestro recurso. Al generar un controlador por defecto los califica como solicitudes GET.
+
+CursoRails::Application.routes.draw do
+
+ get "home/index"
+ get "home/quienes_somos"
+ get "home/contacto"
+
+debemos agregar
+
+ post "home/contacto"
+
+- request.xml_http_request?
+
+Sirve para saber si estamos recibiendo una solicitud tipo Ajax, si es así devuelve true. Se puede abreviar xhr?
+
+- URL
+
+Con el objeto de obtener el protocolo, el host con el puerto utilizado y las secciones podemos acudir a protocol, host_withport y fullpath.
+
+<%= "#{request.protocol}#{request.host_with_port}#{request.fullpath}"%>
+
+http:localhost:3000/home/quienes_somos
+
+- remote_ip : retorna la ip desde la cual se está accediendo
+- domain : dominio
+- subdomain : subdominio
+
+### Mensajes entre métodos
+
+Para intercambiar información se usa una estructura tipo hash llamada Flash
+
+Flash[:noticia] = "Todo Correcto"
+redirect_to :contacto
+
+La cadena de caracteres es almacenada por un tiempo limitada a una solicitud.
+
+NOTA: redirect_to tiene un etiqueta :notice donde también podemos indicar un mensaje
+
+redirect_to root_path, :notice => "Todo Correcto!!"
+
+Normalmente tendremos varias etiquetas configuradas en nuestra plantilla principal, en diferente etiquietas <div>, por ello para que la estructura de nuestra web no tenga que mostrar estos separadores podemos condicionarl a si tenemos mensajes que mostrar o no.
+
+<h2>Sección Contacto <h2>
+<% if flash[:noticia] %>
+ <div><%= flash[:noticia] %></div>
+<% end %>
+
+<% if flash[:error] %>
+ <div><%= flash[:error] %><div>
+<% end %>
+
+NOTA: recordar que la condición if se cumple en Ruby cuando es distinta a nil o false.
+
+Para evitar saturar todas las acciones con condicionales sobre posibles etiquetas flash, es común que en la plantilla principal se sitúen las etiquetas de información, error y advertencia.
+
+NOTA: Siempre que podamos deberemos de evitar incluir código Ruby dentro de las vistas, por ello nos podemos apoyar en los helpers para mejorar la legibilidad de estas. ???
+
+- flash.keep : persiste durante una solicitud más que por defecto
+- flash.now : se muestra en la vista de la acción en la que nos encontramos.
