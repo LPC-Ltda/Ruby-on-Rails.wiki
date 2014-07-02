@@ -11,6 +11,10 @@ Tiene el siguiente aspecto:
 <!DOCTYPE html>
 <html>
 <head>
+
+<!DOCTYPE html>
+<html>
+<head>
   <title>LPC</title>
   <%= stylesheet_link_tag    'application', media: 'all', 'data-turbolinks-track' => true %>
   <%= javascript_include_tag 'application', 'data-turbolinks-track' => true %>
