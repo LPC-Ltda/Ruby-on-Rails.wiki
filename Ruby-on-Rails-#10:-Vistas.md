@@ -29,7 +29,30 @@ layout "application", :except => :contacto
 
 ### Enlaces
 
-Rails tiene una serie de helpers que una vez ejecutados por nuestro servidor se convierten en etiquetas html, una de ellas es link_to. esta nos permite implementar enlaces <a> en nuestras vistas.
+Rails tiene una serie de helpers que una vez ejecutados por nuestro servidor se convierten en etiquetas html, una de ellas es link_to. esta nos permite implementar enlaces (a) en nuestras vistas.
 
+### Crear enlaces a secciones
 
+Vamos a crear dos métodos de forma manual dentro de nuestro controlador: localización y servicios, con la variable de instancia @titulo que localizaremos en la etiqueta title de la planilla principal.
+
+link_to "nombre", :controller => "", :action = ""
+
+Se puede insertar en una lista html para hacer un menú. Se puede eliminar la etiqueta controller si estamos dentro de un mismo controlador.
+
+### Parámetros
+
+Los enlaces por defecto utilizan peticiones del tipo GET para obtener un recurso de nuestra aplicación, por ello si queremos enviar un parámetro debemos indicarlo después de la etiqueta :action (al final).
+
+link_to "nombre", :controller =>"", :action =>"", :id=>""
+
+### Más opciones
+
+Más etiquetas para usar en los enlaces. Para utilizarlas debemos encerrar las principales en un hash para que no confunda las etiquetas adicionales con más parámetros enviados.
+
+link_to "nombre", {:controller =>"", :action =>"", :id=>""}, ...
+
+- :class : incluye las hojas de estilo
+- :name : Comparte función con l etiqueta name de los enlaces, donde se utilizan de anclaje de la página.
+- :title : indica el título del enlace.
+- :method : 
 
