@@ -6,7 +6,7 @@ Los controladores pueden hacer:
 * En forma de envíos de archivos ficheros
 
 ### Respuesta en varios formatos
-tos con
+
 para manejar distintos formatos nos debemos apoyar en el método (XML, HTML, JSON). Por defecto es HTML
 
 respond_to do |formato|
