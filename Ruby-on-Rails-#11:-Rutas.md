@@ -168,3 +168,18 @@ En esta ocasión vamos a probar las rutas expuestas y verificar que todo funcion
 
 Cargaremos en una variable llamada rutas, las rutas configuradas en nuestra aplicación con la variable Rails.application.routes y con ayuda del método recognize_path
 
+rutas = Rails.application.routes
+
+rutas.recognize_path "/sin_ruta" 
+=> {:controller => "errores", :action => "rutas", :a => "sin_ruta"}
+
+rutas.recognize_path "/" 
+=> {:controller => "home", :action => "index"}
+
+La operación inversa:
+
+rutas.generate :controller => "home", :action => "servicios"
+=> ["home/servicios", {}]
+
+rutas.generate :controller => "home", :action => "contacto", :id => "10"
+=> ["home/servicios/10", {}]
