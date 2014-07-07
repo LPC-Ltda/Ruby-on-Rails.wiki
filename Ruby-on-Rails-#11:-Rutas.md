@@ -164,5 +164,7 @@ match '*a' => 'errores#rutas'
 
 rails C
 
+En esta ocasión vamos a probar las rutas expuestas y verificar que todo funciona como esperamos.
 
+Cargaremos en una variable llamada rutas, las rutas configuradas en nuestra aplicación con la variable Rails.application.routes y con ayuda del método recognize_path
 
