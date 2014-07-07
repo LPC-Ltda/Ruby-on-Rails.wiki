@@ -86,12 +86,51 @@ match 'producto/:id/mostrar' => 'productos#mostrar'
 
 ### Redirección URL
 
+Redirección simple a otro método
 
+match '/home/localization/:id' => redirect('/home/quienes_somos/%{id}')
 
+Por último podemos pasarle un bloque y tratar la variable dentro de éste.
 
+match '/home/contacto/:nombre' => redirect { |p| "/home/quienes_somos/#{p[:nombre].capitalize}"}
 
+### Limitaciones
 
+Cuando pasamos un parámetro por URL, podemos comprobar si cumple un determinado patrón.
 
+match '/perfil/:id' => 'home#contacto', :constraints => {:id => /\d{1,3}/}
 
+verifica un número de 1 a 3 dígitos.
 
+Si no se cumple se informa un error "Routing Error"
+
+### Opciones
+
+- Constraints
+
+Hay variables globales que sirven  en las limitaciones
+
+match '/perfil/:id' => 'home#contacto', constraints => {:ip => "128.0.0.1"}
+
+Limita acceso por IP : "si no accedemos de forma locar arroja un error"
+
+con la variable user_agent restringimos los navegadores
+
+match '/perfil/:id' => 'home#contacto', :constraints => {:user_agent => /Firefox/}
+
+También podemos indicar una clase, y así ancapsulamos nuestro código y evitamos implementarlo desde nuestro archivo routes.rb. Ejemplo
+
+root :to => 'home#index', :constraints => UsuarioLogueado
+
+app/constraints/usuario_logueado.rb
+
+class UsuarioLogueado
+ def self.matches?(request)
+  !request.session[:user_id].blank?
+ end
+end
+
+Recibe como parámetro la variable global request que nos habilita para acceder a métodos globales como las sesiones de usuario y le preguntamos por la existencia de alguna sesión creada.
+
+### Globales
 
