@@ -134,3 +134,35 @@ Recibe como parámetro la variable global request que nos habilita para acceder 
 
 ### Globales
 
+En las rutas implementadas existe un orden de preferencia, la leída en último lugar es la preferente. Es posible definir una ruta global para decirle donde irse si no encuentra ninguna ruta, esto es para evitar el error de enrutamiento.
+
+match '*a' => 'home#index'
+
+con esta instrucción, si no encuentra la ruta se dirige a la página principal.
+
+### Error 404
+
+Lo habitual cuando la URL no existe es mostrar el error 404, su plantilla está ubicada en /public.
+
+1.- Crearemos un controlador para los errores, con un único método: rutas
+
+rails g controller Errores rutas
+
+2.- Implementaremos el método rutas
+
+class ErroresController < AplicationController
+ def rutas
+  render :file "#{Rails.root}/public/404.html", :layout => false
+ end
+end
+
+En el método rutas mandamos al navegador directamente al archivo 404.html usando render y evitando que use la plantilla principal. (Rails.root nos devuelve la ruta de la apicación)
+
+match '*a' => 'errores#rutas'
+
+### Consola Rails
+
+rails C
+
+
+
