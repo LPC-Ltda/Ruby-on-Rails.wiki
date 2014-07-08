@@ -290,8 +290,17 @@ def contacto
 
   nombre_imagen = imagen.original_filename
 
-  directorio = "/users/Hugo/Desktop/prueba/" + nombre
+  ver_si_es_imagen_png = /^\w+\.(\S{3})$/.match(nombre_imagen)
 
-  File.open(directorio, "wb") { |f| f.write(imagen.read)}
+  if ver_si_es_imagen_png[1] == "png"
+   directorio = "/users/Hugo/Desktop/prueba/" + nombre
 
+   File.open(directorio, "wb") { |f| f.write(imagen.read)}
+  else
+   Flash[:mensaje] = "Error al subir la imagen"
+  end
+  redirect_to root_path
+ end
+end 
 Si usamos las expresiones regulares podemos comprobar facilmente si se trata de un archivo .png
+
