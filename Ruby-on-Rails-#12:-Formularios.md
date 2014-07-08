@@ -27,7 +27,234 @@ Crearemos una clase llamda Nombres, que va a contener una colección de nombres 
 
 Existe una carpeta llamada initializers ubicada dentro de config, custodia los archivos que se ejecutan al arrancar el servidor WEBrick. Tras cargar el framework, las gemas y los plugins llega el turno de los archivos que se ubican en esta carpeta. Generalmente la usaremos para cargar nuestras variables de entorno.
 
+[NO SÉ DONDE SE DEJA EL ARCHIVO DE LA CLASE]
+
+class Nombres
+ def initialize
+  @@array ||= ["Luis", "Inma", "Boris", "Hugo"]
+ end
+
+ def self.agregar=(nombre)
+  @@array << nombre
+ end
+
+ def self.borrar(nombre)
+  @@array.delete(nombre)
+ end
+
+ def self.obtener
+  @@array
+ end
+
+end
+
+(||= : asignación condicional, se asigna siempre y cuando sea la variable sea nula)
+
+[home_controller.rb]
+
+def contacto
+ @titulo = "LPC - Contacto"
+ if request.post?
+  raise
+  Nombres.agregar=(params[:nombre])
+  redirect_to root_path
+ else
+  render :text => (Nombres.obtener.include?(params[:nombre]) ? "Si" : "No")
+ end
+end
+
+### Form_tag con GET
 
 
+AL CÓDIGO ANTERIOR TUVE QUE AGREGAR LA GENERACIÓN DE UN OBJETO Nombres PARA QUE SE INICIALIZARA @@array
+En el código anterior agregamos el "else".
 
+### CAMPOS
+
+Los siguientes helpers pertenecen a ActionView::Helpers:FormTagHelper. (ALGUNOS NO SON COMPATIBLES CON TODOS LOS NAVEGADORES, YA QUE LOS CONVIERTE EN HTML5) CONSULTAR EN: http://www.w3schools.com
+
+TEXT_FIELD_TAG(NOMBRE, VALUE=NIL, OPTIONS={})
+
+Como hemos visto este helper crea un campo de texto estándar
+
+Opciones
+
+- **nombre** : Como primer parámetro le indicamos el nombre que tendrán las etiquetas name e id pertenecientes al input de HTML.
+
+- **value** : Le incluimos un string si queremos un valor por defecto, en caso contrario recurrimos al nil.
+
+- **:disable** : Para deshabilitar el campo hay que asignarle el valor true.
+
+- **:size** : Es el número visible de caracteres dentro del campo de texto
+
+- **:maxlength** : Número máximo de caracteres que podemos ingresar
+
+- **:placeholder** : Especificamos una descripción corta (del largo del campo) propuesta. Una vez el campo tiene foco desaparece. (HTML5)
+
+- **:class** : clase dentro de la hoja de estilo
+
+
+<%= text_field_tag "nombre", nil, :size => 10, :class => "imput" %>
+#=> <input class="input" id="nombre"  name="nombre" type="text" />
+
+
+LABEL_TAG(FOR, NOMBRE=NIL, OPCIONES, &BLOCK)
+
+Crea una etiqueta label, admitiendo bloques como argumento
+
+- **for** : Valor del campo for ???
+
+- **nombre** : Si insertamos valor en el nombre, cambiará el texto introducido e indicado entre etiquetas
+
+
+<%= label_tag "apellidos" %>
+#=> <label for="apellidos">Apellidos</label>
+
+<%= label_tag "apellidos", "Indique sus apellidos" %>
+#=> <label for="apellidos">Indique sus apellidos</label>
+
+<%= label_tag :titulo do %>
+ <% text_field_tag :título %>
+<% end %>
+
+NUMBER_FIELD_TAG(NOMBRE, VALUE=NIL,OPCIONES)
+
+Crea un campo numérico con botones para incrementar y decrementar
+
+- **:min** : Mínimo valor permitido
+
+- **:max** : Máximo valor permitido
+
+- **:in** : Rango permitido desde un mínimo a un máximo
+
+- **:step** : Indicamos cuantos pasos tendrá que avanzar o retroceder
+
+<%= number_field_tag("numero", nil, :step => 10) %>
+#=> <input id="numero" name="numero" step="10" type="number" />
+
+
+RANGE_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
+
+Muestra una barra horizontal desplazable para indicarle un valor comprendido entre el rango.
+
+- **:min** : Mínimo del rango
+
+- **:max** : Máximo del rango
+
+<$= range_field_tag :rango, 5, :min => 0, :max => 10 %>
+#=> <input id="rango" name="numero" min="0" max="10", type="range" />
+
+
+SEARCH_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
+
+Destinados a búsquedas
+
+- **:disable** : Para deshabilitar se debe tener el valor true
+
+- **:size** : numero visible de caracteres en el campo
+
+- **:maxlenth** : Número máximo de caracteres
+
+- **:placeholder** : Descripción corta que desaparece con el foco del campo
+
+- **:class** : clase dentro de la hoja de estilo
+
+<%= search_field_tag :busco, nil, :placeholder = "Buscar" %>
+#=> <input id="busco" name="busco" placeholder="Buscar" type="search" />
+
+
+TELEPHONE_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES) (phone_field_tag)
+
+Recibe números telefónicos
+
+- **:disable** : Para deshabilitar tienen que tener el valor true
+
+- **:size** : numero visible de caracteres
+
+- **:maxlength** : número máximo de caracteres
+
+- **:placeholder** : Descripción corta que desaparece con el foco
+
+- **:class** : Nombre de clase dentro de la hoja de estilo
+
+<% phone_field_tag :busco, nil, :placeholder => "Teléfono" %>
+#=> <input id="busco" name="busco" placeholder="Buscar" type=tel />
+
+
+EMAIL_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
+
+Recibe campos de emails
+
+- **:disable** : = true deshabilita el campo
+
+- **:size** : Número visible de caracteres
+
+- **:maxlength** : Número máximo de caracteres
+
+- **:placeholder** : Descripción corta que desaparece con el foco
+
+- **:class** : clase dentro de la hoja de estilos
+
+<%= email_field_tag :email, nil, :placeholder =>"Email" %>
+#=> <input id="email" name="email" placeholder="Email" type="email" />
+
+
+PASSWORD_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
+
+Para ingresar contraseñas
+
+- **:disable** : = true deshabilita el campo
+
+- **:size** : Número visible de caracteres
+
+- **:maxlength** : Número máximo de caracteres
+
+- **:placeholder** : Descripción corta que desaparece con el foco
+
+- **:class** : clase dentro de la hoja de estilos
+
+<%= password_field_tag :pass, nil %>
+#=> <input id="pass" name="pass" type="password" />
+
+RADIO_BUTTON_TAG(NOMBRE, VALUE, CHECKED=FALSE, OPCIONES)
+
+Crea un grupo de radio button haciéndolo coincidir con el nombre.
+
+- **:value** : Valor enviado por parámetro si es seleccionado por el usuario
+
+- **:checked** : si tiene el valor true esta seleccionado por defecto.
+
+<%= label_tag :edad, "Mayor" %>
+<%= radio_button_tag :edad, "mayor", :checked=>true %>
+<%= label_tag :edad, "Menor" %>
+<%= radio_button_tag :edad, "menor" %>
+
+<label for="edad">Mayor</label>
+<input checked="checked" id="edad_mayor" name="edad" type="radio"value="mayor" />
+<label for="edad">Menor</label>
+<input id="edad_menor" name="edad" type="radio" value="menor"
+
+
+CHECK_BOX_TAG(NOMBRE, VALUE="1", CHECKED=FALSE, OPCIONES)
+
+Para insertar un campo de chequeo, el segundo valor será el mandado por parámetro
+
+<%= label_tag :fumador %>
+<%= check_box_tag :fumador, "si", true %>
+
+SELECT_TAG(NOMBRE, ETIQUETAS=NIL, OPCIONES)
+
+Campo de lista desplegable
+
+- **:multiple** : Si es marcada (agregada?) podemos marcar varios valores
+
+- **:disabled** : Deshabilitamos el campo si se le pasamos true
+
+- **:include_blank** : Crea una línea en blanco si le pasamos true
+
+- **:prompt** : Texto descriptivo, por ejemplo "Seleccione país"
+
+<% select_tag "Color", "<option>Rojo</option><option>Amarillo</option>.html_safe %>"   NO ESTA CERRADO!
+
+<select id="color" name="color"><option>Rojo</option><option>Amarillo</option></select>
 
