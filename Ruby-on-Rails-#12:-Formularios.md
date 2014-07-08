@@ -98,7 +98,7 @@ Opciones
 #=> <input class="input" id="nombre"  name="nombre" type="text" />
 
 
-LABEL_TAG(FOR, NOMBRE=NIL, OPCIONES, &BLOCK)
+### LABEL_TAG(FOR, NOMBRE=NIL, OPCIONES, &BLOCK)
 
 Crea una etiqueta label, admitiendo bloques como argumento
 
@@ -133,7 +133,7 @@ Crea un campo numérico con botones para incrementar y decrementar
 #=> <input id="numero" name="numero" step="10" type="number" />
 
 
-RANGE_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
+### RANGE_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
 
 Muestra una barra horizontal desplazable para indicarle un valor comprendido entre el rango.
 
@@ -145,7 +145,7 @@ Muestra una barra horizontal desplazable para indicarle un valor comprendido ent
 #=> <input id="rango" name="numero" min="0" max="10", type="range" />
 
 
-SEARCH_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
+### SEARCH_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
 
 Destinados a búsquedas
 
@@ -163,7 +163,7 @@ Destinados a búsquedas
 #=> <input id="busco" name="busco" placeholder="Buscar" type="search" />
 
 
-TELEPHONE_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES) (phone_field_tag)
+### TELEPHONE_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES) (phone_field_tag)
 
 Recibe números telefónicos
 
@@ -181,7 +181,7 @@ Recibe números telefónicos
 #=> <input id="busco" name="busco" placeholder="Buscar" type=tel />
 
 
-EMAIL_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
+### EMAIL_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
 
 Recibe campos de emails
 
@@ -199,7 +199,7 @@ Recibe campos de emails
 #=> <input id="email" name="email" placeholder="Email" type="email" />
 
 
-PASSWORD_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
+### PASSWORD_FIELD_TAG(NOMBRE, VALUE=NIL, OPCIONES)
 
 Para ingresar contraseñas
 
@@ -216,7 +216,7 @@ Para ingresar contraseñas
 <%= password_field_tag :pass, nil %>
 #=> <input id="pass" name="pass" type="password" />
 
-RADIO_BUTTON_TAG(NOMBRE, VALUE, CHECKED=FALSE, OPCIONES)
+### RADIO_BUTTON_TAG(NOMBRE, VALUE, CHECKED=FALSE, OPCIONES)
 
 Crea un grupo de radio button haciéndolo coincidir con el nombre.
 
@@ -235,7 +235,7 @@ Crea un grupo de radio button haciéndolo coincidir con el nombre.
 <input id="edad_menor" name="edad" type="radio" value="menor"
 
 
-CHECK_BOX_TAG(NOMBRE, VALUE="1", CHECKED=FALSE, OPCIONES)
+### CHECK_BOX_TAG(NOMBRE, VALUE="1", CHECKED=FALSE, OPCIONES)
 
 Para insertar un campo de chequeo, el segundo valor será el mandado por parámetro
 
@@ -254,7 +254,44 @@ Campo de lista desplegable
 
 - **:prompt** : Texto descriptivo, por ejemplo "Seleccione país"
 
-<% select_tag "Color", "<option>Rojo</option><option>Amarillo</option>.html_safe %>"   NO ESTA CERRADO!
+<% select_tag "Color", "<option>Rojo</option><option>Amarillo</option>".html_safe %>"   NO ESTA CERRADO!
 
 <select id="color" name="color"><option>Rojo</option><option>Amarillo</option></select>
 
+El método html_safe nos permite que interprete el código como html. RUBY CONSIDERA QUE TODO ES POR DEFECTO MALICIOSO, POR ELLO HAY QUE DECIRLE CUANDO NO LO ES CON ESTE METODO.
+
+### SUBMIT_TAG(VALUE, OPCIONES)
+
+- **:value** : Nombre a mostrar en el botón
+
+- **:confirm** : Muestra una ventana emergente con el mensaje introducido en la etiqueta para confirmar el envío
+
+- **:disable** : Deshabilita el campo =true
+
+### SUBIR ARCHIVOS
+
+<%= form_tag("home/contacto", :multipart=>true) do %>
+ <%= label_tag :archivo %>
+ <%= file_field_tag :archivo %>
+ <%= submit_tag "Enviar" %>
+<% end %>
+
+1.- Seleccionamos el archivo imagen de nuestro disco duro y pulsamos enviar
+2.- Obtenemos el parámetro desde la accion del controlador con params[:archivo]
+3.- Obtenemos el nombre del archivo mandado por el usuario, usaremos el mismo nombre en el disco duro, con el método original_filename obtendremos la separación entre la extensión y el nombre.
+4.- Declaramos una variable que tendrá el directorio dentro de nuestro disco duro donde guardaremos el archivo.
+5.- Con la clase File abrimos en modo binario un nuevo archivo y vamos escribiendo linea a linea, mientras vamos leyendo línea a línea.
+
+def contacto
+ @titulo = "LPC - Contacto"
+ if request-post?
+  # Recuperamos la variable pasada desde le request
+  imagen = params[:archivo]
+
+  nombre_imagen = imagen.original_filename
+
+  directorio = "/users/Hugo/Desktop/prueba/" + nombre
+
+  File.open(directorio, "wb") { |f| f.write(imagen.read)}
+
+Si usamos las expresiones regulares podemos comprobar facilmente si se trata de un archivo .png
