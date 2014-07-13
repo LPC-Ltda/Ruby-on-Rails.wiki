@@ -12,9 +12,18 @@ http://freehtml5templates.com/thinksimple-html5-and-css3-template/
 
 Para incorporar la plantilla en nuestra aplicación debemos modificar el archivo layouts/application.html.erb
 
+Una vez bajada la plantilla copiamos los archivos de estilo, javascript e imágenes en los directorios bajo app/assets.
 
+copiamos en application.html.erb los códigos html de un la imagen y del menú
+(EL MENÚ FUNCIONA SÓLO EN HOME POR AHORA)
 
+Se insertan todos los códigos propuestos, se hacen pequeñas mejorías como agregar el id="Container" para reducir el tamaño del contenido general. Todo funciona.
 
+### Firebug
+
+Herramienta de software libre para modificar e inspeccionar el DOM (Document Object Model), para modificar los CSS, HTML y ver los resultados instantáneamente. Más otras opciones como debugear javascript, monitorizar llamadas AJAX, análisis de rendimiento. Es Open Source y Libre. ES PARA MOZILLA FIREFOX!!!
+
+### Bootstrap
 
 
 
