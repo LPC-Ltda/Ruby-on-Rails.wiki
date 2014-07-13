@@ -25,7 +25,17 @@ Herramienta de software libre para modificar e inspeccionar el DOM (Document Obj
 
 ### Bootstrap
 
+Instalé Bootstrap:
 
+1.- Bajar los archivos que se dejan en los directorios de app/assets.
+2.- Agregar en el archivo Gemfile: gem 'bootstrap-sass'
+3.- Correr en el directorio de la aplicación: bundle install
+4.- Incluir en el archivo application.js la línea: //=require bootstrap , antes de la línea: //=require_tree
+5.- Renombrar application.css a application.css.scss y agregar el código
+
+@import "bootstrap";
+body { padding-top: 60px; }
+@import "bootstrap-responsive";
 
 
 
