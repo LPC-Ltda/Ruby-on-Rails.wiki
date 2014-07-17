@@ -171,10 +171,118 @@ end
 
 ### Composición de URL
 
-Hay un heper para construir URL personalizadas
+Hay un helper para construir URL personalizadas
 
+url_for(action=>'index', :controller=>'blog')
+#=> '/blog/'
 
+El resultado es la ruta relativa por defecto.
 
+Opciones:
 
+- :anchor - incluir un ancla a la url.
+url_for(action=>'comentario', :controller=>'blog', :anchor=>'articuo1')
+#=> '/blog/comentario/#articulo1'
 
+- :only_path - Si queremos que la ruta sea relativa o por defecto queremos que incluya el nombre del host, por defecto será verdadero.
+
+url_for(action=>'comentario', :controller=>'blog', :only_path=>false)
+#=> 'http://www.dominio.es/blog/comentario'
+
+- :host - Podemos sustituir el nombre del host por el que indiquemos en la etiqueta
+url_for(:action=>'comentario', :controller=>'blog', :host=>'www.modomnio.es')
+#=> 'http://www.midominio.es/blog/comentario'
+
+- :trailing_slash - añade una barra al final de la url
+url_for(:action=>'comentario', :controller=>'blog', :trailing_slash=>true )
+#=> 'http://www.dominio.es/blog/comentario/'
+
+- :protocol - Protocolo a usar por la URL
+url_for(:action=>'comentario', :controller=>'blog', :protocol=>'https')
+#=> 'https://www.dominio.es/blog/comentario/'
+
+- :user y :password - Cuando necesitamos autenticación por HTTP utilizaremos estas etiquetas
+url_for( :host=>'curso_rails.es', :protocol => 'ftp', :user => 'usuario', :password=>'pass' )
+#=> 'ftp://usuario:pass@curso-rails.es'
+
+- :port - indicaremos el puerto si fuera necesario
+- :back - si la variable de entorno request.env["HTTP_REFERER"] no es nula, mostrará la referencia almacenada.
+url_for(:back)
+- URL - Si la variable de entorno request.env["HTTP_REFERER"] no es nula mostrará la variable almacenada.
+
+Directamente podemos utilizar variables de instancias donde almacenen un objeto y en el caso del ejemplo con el identificador uno, mostrará la ruta auxiliar correspondiente
+
+url_for(@usuario)
+#Show
+#=> /usuarios/1
+
+### Formato YAML (Ain't Markup Language)
+
+Es un formato de serialización de datos con la estructura de arbol. Es más legible que JSON y XML. Se componen de una clave - valor y adquiere gran importancia la indexación para componer la jerarquía padre-hijo.
+
+Objeto1:
+ atributo1: valor1
+ atributo2: valor2
+ atributo3: valor3
+Objeto2:
+ atributo1: valor1
+ atributo2: valor2
+ atributo3: valor3
+
+Usan la extensión yml. Existe un modulo YAML con un metodo load:
+
+datos = YAML::load(File.open("config/database.yml"))
+
+no todo son ventajas, es un formato muy lento en el intercambio de datos.
+
+to_yaml : método para convertir objetos en formato YAML.
+
+### Formato JSON
+
+Formato perfecto para intercambiar datos, no tan claro como YAML pero más que XML.
+
+{"usuario"
+{"created_at":"2012-08-01T20:00:57Z",
+"edad":null,
+"email":null,
+"id":1,
+"nombre":"Juan",
+"updated_at":"2012-08-01T20:00:57Z"}}
+
+Tenemos disponible el método as_json con el que podemos convertir un objeto a JSON
+
+### Bundler
+
+Mantiene la coherencia en nuestras aplicaciones web. Hace un seguimiento de las gemas instaladas y las dependencias que tenga cada una de ellas.
+
+Se puede agregar una gema en el archivo Gemfile, escribiendo en él la gema a instalar:
+
+gem <nombre_gema>, [<version>]
+
+Si no fuera la versión indicada buscará na posterior
+
+### Novedades en Rails 4.0
+
+ActionController::Live
+
+Envía datos a intervalos
+
+[controlador]
+class Controlador < ActionController::Base
+ include ActionController::Live
+
+ def index
+  response.headers['Content-Type'] = 'text/event-stream'
+  100.times {
+   response.stream.write "Hola! en Directo"
+   sleep 1 }
+  response.stream.close
+ end
+end
+
+Iremos visualizando la escritura del string hasta completar el bucle. Hay que utilizar un servidor distinto a WEBrick, como Puma.
+
+### Turbolinks
+
+Incorporada por defecto en proyectos Rails 4.0: hace que los enlaces de nuestras aplicaciones se carguen más rápido, ya que impide que se vuelvan a cargar los javascript y CSS, además sólo sustituye el cuerpo y el título de la cabecera.
 
