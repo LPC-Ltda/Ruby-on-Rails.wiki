@@ -204,7 +204,7 @@ class AddPaisToUsuario
  end
 end
 
-Borrar Columna
+### Borrar Columna
 
 [Terminal]
 rails g migration RemovePaisFromUsuario pais:string
@@ -213,5 +213,63 @@ rails g migration RemovePaisFromUsuario pais:string
  ...
 
 Hay un cambio significativo en nuestra migración. Implementa dos métodos llamados up y down. Los primeros se ejecutan cuando ejecutamos la migración y el segundo cuando la invertimos, por ejemplo al volver a una versión anterior.
+
+[db/migrate/UTC_remove_pais_to_usuario.rb]
+class RemovePaisToUsuario < ActiveRecord::Migration
+ def up
+  remove_column :usuarios, :pais
+ end
+
+ def down
+  add_column :usuarios, :pais, :string
+ end
+end
+
+### Metodos Up y Down
+
+Cuando tenemos que realizar más operaciones más allá de las que Rails nos ayuda, crearemos migraciones personalizadas, con los métods up y down.
+
+[db/migrate/UTC_migración_personalizada.rb]
+class MigtracionPersonalizada < ActiveRecord::Migration
+ def up
+  rename_column :usuarios, :pais, :ciudad
+ end
+
+ def down
+  rename_column :usuarios, :ciudad, :pais
+ end
+end
+
+### Control de Versiones
+
+Las migraciones se almacenan en la carpeta db/migrate
+
+### Versión
+
+Podemos ir a una versión determinada de nuestra base de datos, por ejemplo si tenemos cinco actualizaciones de nuestra base de datos con cambios de nombre de columna, añadir índices, etc., y estamos en el caso de que tenemos que deshacer algunos campos agregados anteriormente, veremos el UTC de la migración válida y ejecutamos una migración.
+
+rake db:migrate VERSION = 20130525113414
+
+Los dígitos que indicamos a versión coinciden con la numeración UTC de nuestra migración.
+
+El proceso interno que realizará, no será otro que ejecutar los métodos down o change de las clases. Ahora mismo si ejecutamos las migraciones volveremos a la versión 5.0
+
+### Rollback
+
+Ejecutamos el método down de la última migración.
+
+rake db:rollback
+
+### Up
+
+Ejecutamos el método Up de una migración determinada
+
+rake db:migrate:up VERSION = UTC
+
+### Reset
+
+Resetea nuestra base de datos
+
+rake db:reset
 
 
