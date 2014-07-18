@@ -49,7 +49,7 @@ En el directorio db hay un archivo llamado schema.rb, en el que se documenta el 
 
 Clases ActiveRecord::Migration
 
-Al abrir una migración nos encontramos con:
+Al abrir la migración anterior, nos encontramos que se trata de una clase llamada CreateUsuarios que hereda de la clase ActiveRecord::Migration
 
 class CreateUsuarios < ActiveRecord::Migration
  def change
@@ -63,10 +63,155 @@ class CreateUsuarios < ActiveRecord::Migration
  end
 end
 
+Este método utiliza una de las operaciones permitidas por las migraciones que es crear tablas. Como primer parámetro se le indica el nombre que tendrá la tabla y se le acompaña de un bloque.
 
+El campo timestamp es insertado automáticamente dentro del bloque. Este es un método helpers que añade dos campos bastante comunes en las tablas, como son created_at (hora de creación del registro) y updated_at (hora de actualización del registro).
 
+Esta acción se incluye por defecto, pero se puede modificar desde la vaariable de entorno
 
+[config/application.rb]
+config.active_record.timestamped_migration = false
 
+Tipos Soportados:
 
+- :binary - Almacenamiento de datos como imágenes, audios y videos.
+- :boolean - Tipos booleanos.
+- :date - Tipo fecha
+- :datetime - Tipo fecha y hora
+- :decimal - Números reales con precisión, y con opciones permitidas como :precision y :scale.
+- :float - Números reales
+- :integer - Números enteros
+- :primary_key -Clave primaria
+- :string - Cadena de caracteres
+- :text - Textos largos
+- :time - Tipo hora
+- :timestamp - Tipo fecha y hora
+
+Modificación de ActiveRecord::Migration
+
+Se pueden agregar campos a la tabla en el archivo. Si aun no hemos realizado o confirmado la migración con el comando rake db:migrate. Por ejemplo, creamos una tabla sin especificar los campos.
+
+[Terminal]
+rails g model Producto
+
+[UTC_create_productos.rb]
+class CreateProductos < ActiveRecord::Migration
+ def change
+  create_table :productos do |t|
+   t.timestamps
+  end
+ end
+end
+
+Se agregan los campos necesarios
+
+[UTC_create_productos.rb]
+class CreateProductos < ActiveRecord::Migration
+ def change
+  create_table :productos do |t|
+   t.string :nombre
+   t.float :precio
+   t.text : descripcion
+
+   t.timestamps
+  end
+ end
+end
+
+Además podemos agregarle una serie de atributos con información extra sobre el campo
+
+- :limit - Límite del tamaño permitido para el campo
+t.string :nombre, :limit => 20
+
+- :null - Si le indicamos false (si lo permite la base de datos) el campo no podrá tener nulo como valor.
+t.string :nombre, :null => false
+
+- :default - valor por defecto del campo
+t.string :precio, :default => 0.0
+
+Además hay más métodos que podemos usar desde un método change:
+
+- create_table - Crear tablas
+
+- change_table - es similar a create_table pero con más opciones.
+
+Ejemplo:
+
+change_table :usuarios do |t|
+ t.column
+ t.index
+ t.timestamp
+ t.change
+ t.change_default
+ t.rename
+ t.references
+ t.belongs_to
+ t.string
+ t.text
+ t.integer
+ t.float
+ t.decimal
+ t.datetime
+ t.timestamp
+ t.time
+ t.date
+ t.binary
+ t.boolean
+ t.remove
+ t.remove_references
+ t.remove_belong_to
+ t.remove_index
+ t.removetimestamp
+end
+
+- add_column - agrega una columna
+add_column :usuarios, :admin, :boolean: default => 0
+
+- add_index - agrega indice
+add_index :usuarios :nombre
+
+- change_column - Cambia columna con nuevas opciones
+add_column :usuarios, :admin, :boolean, :default => 1
+
+- drop_table - Eliminar tabla
+drop_table :usuarios
+
+- remove_columns - Elimina columna. Disponible remove_column
+remove_columns :usuarios, :nombre, :apellidos
+
+- remove_index - Elimina índice
+remove_index :usuarios, :name => :id
+
+- rename_column - Renombrar columna
+rename_column (:usuarios, :nombre, :usuario)
+
+### Generar Migraciones
+
+Al generador de migraciones recurrimos para realizar las modificaciones a nuestras tablas, ya que para crear nuevas tablas nos podemos apoyar en el generador de modelos.
+
+### Agregar columna
+
+[Terminal]
+rails g migration AddPaisToUsuario pais:string
+
+ invoke active_record
+ create db/migrate/20130525193817_add_pais_to_usuario.rb
+
+[db/migrate/UTC_add_pais_to_usuario.rb]
+class AddPaisToUsuario
+ def change
+  add_column ;usuarios, :pais, :string
+ end
+end
+
+Borrar Columna
+
+[Terminal]
+rails g migration RemovePaisFromUsuario pais:string
+
+ ...
+ ...
+
+Hay un cambio significativo en nuestra migración. Implementa dos métodos llamados up y down. Los primeros se ejecutan cuando ejecutamos la migración y el segundo cuando la invertimos, por ejemplo al volver a una versión anterior.
 
 
