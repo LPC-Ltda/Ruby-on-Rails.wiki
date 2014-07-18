@@ -87,8 +87,67 @@ Con Validaciones
 
 ### Opcion de Validaciones
 
+- :presence - verifica si el campo es nulo
 
+[Modelo]
+<pre>
+class Usuario &lt; ActionRecord::Base
+ validates :nombre, :apellidos, :presence=&gt;true
+end
+</pre>
 
+- :uniqueness - Verifica la unicidad del campo ingresado
 
+[Modelo]
+<pre>
+class Usuario &lt; ActionRecord::Base
+ validates :nombre, :apellidos, :uniqueness=&gt;true
+end
+</pre>
 
+Podemos añadir la etiqueta :case_sensitive con los valores true o false para indicar si queremos diferenciar mayúsculas o minúsculas.
+
+- :length - Indicamos el tamaño que debe cumplir el campo, para lo cual tenemos diferentes opciones que se indican dentro de un hash.
+ - :minimun - mínimo de caracteres
+ - :maximun - máximo de caracteres
+ - :in - Rango a respetar
+ - :is - Número exacto de caracteres
+
+[Modelo]
+<pre>
+class Usuario &lt; ActionRecord::Base
+ validates :nombre, :length =&gt; {:minimun => 2, :too_short =&gt; "muy pocos %{count}"}
+ validates :nombre, :length =&gt; {:maximun => 500, :too_long =&gt; "%{count} Demasiados caracteres"}
+ validates :nombre, :length =&gt; {:in => 6..10, :wrong_length =&gt; "Invalido número de caracteres"}
+ validates :nombre, :length =&gt; {:is => 6}
+end
+</pre>
+
+Acompañamos en varias opciones con mensajes que se muestran si no se cumple la validación.
+
+- :numericality - verifica si es numérico
+ - :only_integer - verifica si es entero
+ - :greater_than - verifica que sea mayor que el número entregado
+ - :greater_than_or_equal_to - Mayor o igual
+ - :equal_to - igual a
+ - :less_than - menor a
+ - :less_than_or_equal_to - menor o igual
+ - :odd - número impar
+ - :even - número par
+
+[Modelo]
+<pre>
+class Usuario &lt; ActionRecord::Base
+ validate :edad, :numericality { :only_integer =&gt; true }
+end
+</pre>
+
+- :confirmation - verifica si dos campos tienen el mismo valor
+
+[Modelo]
+<pre>
+class Usuario &lt; ActionRecord::Base
+ validates :password, :confirmation=>true
+end
+</pre>
 
