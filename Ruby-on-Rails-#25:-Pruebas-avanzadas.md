@@ -105,6 +105,98 @@ Nuestra clase NoticiaTest hereda de ActiveSupport::TestCase, y esta a su vez de 
 
 ### Ejecutar Pruebas
 
+[Consola]
+<pre>
+rake db:test:load
+</pre>
+
+Con este comando logramos copiar el esquema de nuestra base de datos desarrollo en la base de datos test, y por ende subir los datos ejemplos ubicados en nuestra carpeta fixtures.
+
+[Consola]
+<pre>
+ruby -I test test/unit/noticia_test.rb
+</pre>
+
+Se ejecuta la prueba directamente
+
+[Consola]
+<pre>
+rake test:units
+</pre>
+
+### Más Opciones
+
+- Copiado
+
+rake db:test:clone - Copia la base de datos del entorno desarrollado en las pruebas. Puede compararse a la realización de dos comandos: db:schema:dump y db:test:load
+
+- Migraciones
+
+rake db:test:prepare - Comprueba si tenemos migraciones pendientes que ejecutar
+rake db:test:purge - Elimina la base de datos test
+
+### Aserciones Ruby
+
+- assert(boolean,[msj]) - Asegurarnos que el objeto o expresión sea verdadero pudiendo indicarle un mensaje que se mostrará si falla. El mensaje se muestra si falla
+
+- assert_equal(obj1, obj2, [msj]) obj1 y obj2 son iguales (obj1==obj2), mensaje se muestra si falla
+
+- assert_not_equal(obj1, obj2, [msj]) obj1 y obj2 no son iguales
+
+- assert_same(obj1, obj2, [msj]) (obj1.equal?(obj2))
+
+- assert_not_same(obj1, obj2, [msj])
+
+- assert_nil(obj, [msj]) es nulo
+
+- assert_not_nil(obj, [msj])
+
+- assert_match(expresion regular, string, [msj])
+
+- assert_no_match(expresion regular, string, [msj])
+
+- assert_in_delta(esperado, actual, delta, [msj])
+
+[Ejemplo]
+<pre>
+precio = 110
+assert_in_delta(100.0, precio, 20.0, "El precio deberá estar entre 80 y 120")
+</pre>
+
+- assert_throws(símbolo, [msj]) {bloque} - Que el bloque nos devuelva el símbolo indicado
+
+[Ejemplo]
+<pre>
+assert_throws(:simbolo, "Vacío") { throw :simbolo if [].empty? } #Afirmación correcta
+</pre>
+
+- assert_raise(excepcion, excepcion2 ...) {bloque} Que dentro del bloque se lanzan las excepciones indicadas como parámetros
+
+- assert_nothing_raised(excepcion, excepcion2 ...) {bloque}
+
+- assert_instance_of(clase, obj, [msj]) Que el objeto pertenezca a la clase
+
+- assert_kind_of(clase, obj, [msj]) - pertenece a la clase o desciende de ella
+
+- assert_respond_to(obj, metodo, [msj]) - El objeto tiene el método
+
+- assert_operator(obj1, operador, obj2, [msj]) - que los dos objetos relacionados por el operador darán como resultado verdadero.
+
+- assert_send(array, metodo, valor) - que utilizando el método sobre el array será verdadero
+
+- flunk([msj]) - que falla, lo podemos utilizar para los métodos de prueba aun sin terminar
+
+### Aserciones Rails
+
+- assert_valid(registro) - asegurarnos de la existencia de un objeto ESTA EN DESUSO ahora se usa assert(registro.valid?)
+
+- assert_difference(expresion, diferencia=1, mensaje=nil) {bloque} Que el valor devuelto por el bloque junto con la expresión indicada numérica es igual a la diferencia. ???
+
+- assert_no_difference(expresion, diferencia=1, mensaje=nil) {bloque}
+
+### Functional Testing
+
+
 
 
 
