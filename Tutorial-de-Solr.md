@@ -119,7 +119,33 @@ java -Ddata=args -Dcommit=false -jar post.jar "<delete><id>SP2514N</id></delete>
 
 Ya que especificamos "commit=false", en una búsqueda para [id:SP2514N](http://localhost:8983/solr/#/collection1/query?q=id:SP2514N) encontraremos todavía el documento que hemos borrado. Ya que la configuración de los ejemplos usa la característica de Solr "autoCommit" Solr persistirá este cambio automáticamente en el índice, pero esto no afectará los resultados de las búsqueda hasta que un commit "openSearcher" sea ejecutado explícitamente.
 
-Usando la pagina estadísticas para el updateHandler usted puede observar este borrado you can observe this delete propogate to disk by watching the deletesById value drop to 0 as the cumulative_deletesById and autocommit values increase.
+Usando la [página estadística](http://localhost:8983/solr/#/collection1/plugins/updatehandler?entry=updateHandler) para el updateHandler usted puede observar este borrado propagado al disco al mirar que el valor deletesById cayó a cero así como los valores cumulative_deletesById y autocommit crecen.
+
+Aquí hay un ejemplo del uso del delete-by-query para borrar cualquier cosa con [DDR](http://localhost:8983/solr/collection1/select?q=name:DDR&fl=name) en el nombre:
+
+<pre>
+java -Dcommit=false -Ddata=args -jar post.jar "<delete><query>name:DDR</query></delete>"
+</pre>
+
+Usted puede forzar que una nueva búsqueda sea abierta para reflejar estos cambios mediante el envío explícito de un comando commit a solr.
+
+<pre>
+java -jar post.jar -
+</pre>
+
+Ahora volvamos a ejecutar la búsqueda previa y verifique que no se encuentran documentos que coincidan. Usted puede también volver a visitar la página estadística y observar los cambios en el número de commits en el [updateHandler](http://localhost:8983/solr/#/collection1/plugins/updatehandler?entry=updateHandler) y el numDocs en el [searcher](http://localhost:8983/solr/#/collection1/plugins/core?entry=searcher).
+
+Los commits que abrean un nuevo buscador pueden ser operaciones costosas, por ello es mejor hacer muchos cambios a un índice en un batch y luego enviar el comando commit al final. También hay un comando optimizado que hace lo mismo que un commit, pero además fuerza que todos los segmentos de índices sean mezclados en un único segmento.--esto puede muy intenso a nivel de recursos, pero puede valer la pena para mejorar la velocidad de búsqueda si sus cambios de índice son muy infrecuentes.
+
+Todos los comandos de actualización pueden ser especificados usando [XML](http://wiki.apache.org/solr/UpdateXmlMessages) o JSON.
+
+COntinuando con el tutorial, volvemos a agregar algunos documentos que usted pueda haber borrado al ir al directorio exampledocs y ejecutando
+
+<pre>
+java -jar post.jar *.xml
+</pre>
+
+## Consultando Datos
 
 
 
