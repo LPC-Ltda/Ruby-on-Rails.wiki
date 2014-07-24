@@ -101,7 +101,7 @@ Hay muchas otras foras diferentes formas de importar su data a solr... uno puede
 
 Usted puede haber notado que aunque el archivo solr.xml ha sido POSTeado al servidor dos veces, usted aun obtiene 1 resultado cuando busca "solr". Esto es porque el ejemplo schema.xml especifica un campo "uniqueKey" llamado "id". Cuando su comando POST a solr agrega un documento con el mismo valor para un campo "uniqueKey" como un documento existente, éste automáticamente lo reemplaza por usted. Usted puede ver que esto ha pasado mirando los valores de numDocs y maxDoc en la sección  "CORE"/searcher de la página de estadísticas...
 
-http://localhost:8983/solr/#/collection1/plugins/core?entry=searcher
+[http://localhost:8983/solr/#/collection1/plugins/core?entry=searcher](http://localhost:8983/solr/#/collection1/plugins/core?entry=searcher)
 
 numDocs representa el número de documentos buscables en el índice (y puede ser tan largo como el número de archivos XML ya que algunos archivos pueden contener más de un &lt;doc&gt;). maxDoc puede ser más grande que el contador maxDoc que pues incluye los documentos borrados lógicamente que aún no han sido removidos del índice. Usted puede re-postear los archivos de ejemplo XML una y otra vez tanto como desee y los numDocs nuca se incrementarán, porque los nuevos documentos estarán continuamente reemplazando a los antiguos.
 
