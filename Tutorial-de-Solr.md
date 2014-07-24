@@ -43,7 +43,7 @@ INFO: [collection1] Registered new searcher Searcher@7527e2ee main{StandardDirec
 
 Esto iniciará la aplicación servidor Jetty en la puerta 8983, y usa su terminal para desplegar la información de logeo desde Solr.
 
-Usted puede ver que Solr esta corriendo al cargar http://localhost:8983/solr/ en su browser. Este es el punto de partida principal para la administración de Solr.
+Usted puede ver que Solr esta corriendo al cargar  en su browser. Este es el punto de partida principal para la administración de Solr.
 
 ## Indexando datos
 
