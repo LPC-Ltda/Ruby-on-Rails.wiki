@@ -103,7 +103,7 @@ Usted puede haber notado que aunque el archivo solr.xml ha sido POSTeado al serv
 
 [http://localhost:8983/solr/#/collection1/plugins/core?entry=searcher](http://localhost:8983/solr/#/collection1/plugins/core?entry=searcher)
 
-numDocs representa el número de documentos buscables en el índice (y puede ser tan largo como el número de archivos XML ya que algunos archivos pueden contener más de un &lt;doc&gt;). maxDoc puede ser más grande que el contador maxDoc que pues incluye los documentos borrados lógicamente que aún no han sido removidos del índice. Usted puede re-postear los archivos de ejemplo XML una y otra vez tanto como desee y los numDocs nuca se incrementarán, porque los nuevos documentos estarán continuamente reemplazando a los antiguos.
+numDocs representa el número de documentos buscables en el índice (y puede ser más grande que el número de archivos XML ya que algunos archivos pueden contener más de un &lt;doc&gt;). maxDoc puede ser más grande que el contador maxDoc que pues incluye los documentos borrados lógicamente que aún no han sido removidos del índice. Usted puede re-postear los archivos de ejemplo XML una y otra vez tanto como desee y los numDocs nuca se incrementarán, porque los nuevos documentos estarán continuamente reemplazando a los antiguos.
 
 Adelante, edite los archivos XML existentes para cambiar algún dato, y vuelva a correr el cmando <code> java -jar post.jar</code>, usted verá sus cambios reflejados en las búsquedas siguientes.
 
