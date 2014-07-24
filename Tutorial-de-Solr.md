@@ -64,7 +64,7 @@ SimplePostTool: COMMITting Solr index changes..
 
 Ahora usted ha indexado dos documentos en Solr, y ejecutado (commit) esos cambios. Usted puede ahora buscar por "solr" cargando el tab "[Query](http://localhost:8983/solr/#/collection1/query)" en la interface Admin, e ingresando "solr" en la caja de texto "q". Clickeando el botón "Execute Query" se desplegará el siguiente URL conteniendo un resultado...
 
-http://localhost:8983/solr/collection1/select?q=solr&wt=xml
+[http://localhost:8983/solr/collection1/select?q=solr&wt=xml](http://localhost:8983/solr/collection1/select?q=solr&wt=xml)
 
 Usted puede indexar todos los datos de ejemplo, usando el siguiente comando (asumimos que su línea de comando soporta la notación *.xml)
 
