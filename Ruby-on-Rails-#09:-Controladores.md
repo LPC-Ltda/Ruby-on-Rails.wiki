@@ -344,7 +344,7 @@ NOTA: _redirect_to_ tiene un etiqueta _:notice_ donde también podemos indicar u
 ```
 redirect_to root_path, :notice => "Todo Correcto!!"
 ```
-Normalmente tendremos varias etiquetas configuradas en nuestra plantilla principal, en diferente etiquietas _<div>_, por ello para que la estructura de nuestra web no tenga que mostrar estos separadores podemos condicionarl a si tenemos mensajes que mostrar o no.
+Normalmente tendremos varias etiquetas configuradas en nuestra plantilla principal, en diferente etiquietas `<div>`, por ello para que la estructura de nuestra web no tenga que mostrar estos separadores podemos condicionarl a si tenemos mensajes que mostrar o no.
 ```
 <h2>Sección Contacto <h2>
 <% if flash[:noticia] %>
