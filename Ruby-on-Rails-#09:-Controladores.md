@@ -128,11 +128,11 @@ end
 ### Redireccion
 
 Esta opción SI ejecuta el código del controlador
-
+```
 redirect_to :controller => "home", :action => "index"
-
+```
 si se omite controller se asume que se usa el mismo controlador
-
+```
 def index
  @titulo = "Estamos en el inicio"
  redirect_to :action => "quienes_somos"
@@ -141,33 +141,34 @@ end
 def quienes_somos
  @titulo = "Apartado quienes_somos"
 end
-
+```
 ### Redirección Externa
-
+```
 def index
  @titulo = "Estamos en el inicio"
  redirect_to "http://google.es"
 end
-
+```
 ### Redirección en String
+```
 def index
  redirect_to "/home/contacto"
 end
-
+```
 ### Regresar atrás
 
 envía una solicitud al navegador para volver a la página visitada anteriormente 
-
+```
 def index
  redirect_to :back: 
 end
-
+```
 si no existe generará un error.
-
+```
 ActionController::RedirectBackError in HomeController#index
-
-este error en particular se almacena en request.env["HTTP_REFERER"], que es donde se almacena el dato de la etiqueta :back. Se puede evitar implementando un rescate de excepciones:
-
+```
+este error en particular se almacena en _request.env["HTTP_REFERER"]_, que es donde se almacena el dato de la etiqueta _:back_. Se puede evitar implementando un rescate de excepciones:
+```
 class HomeController < ApplicationController
  def index
   begin
@@ -185,57 +186,57 @@ class HomeController < ApplicationController
  def contacto
  end
 end
-
-root_path nos lleva a la página inicial según se definió en config/routes.rb
+```
+_root_path_ nos lleva a la página inicial según se definió en _config/routes.rb_
 
 ### Parámetros para la redirección
-
+```
 def index
  @titulo = "Estamos en el inicio"
  redirect_to :action => "quienes_somos", :id => "Fernando"
 end
-
-Para rescatar el valor tenemos disponible el método params del tipo hash, donde le indicaremos que obtendremos el valor de :id: 
-
+```
+Para rescatar el valor tenemos disponible el método _params _del tipo hash, donde le indicaremos que obtendremos el valor de _:id_. 
+```
 def quienes_somos
  nombre = params[:id]
  @titulo = "Apartado quienes_somos con #{nombre}"
 end
-
+```
 Varios parámetros
-
+```
 def index
  @titulo = "Estamos en el inicio"
  redirect_to :action => "quienes_somos", :id => "Fernando", :Apellidos => "Fons"
 end
-
+```
 parámetro del tipo array
-
+```
 def index
  @titulo = "Estamos en el inicio"
  redirect_to :action => "quienes_somos" :id => ["Feranando", "inma", "santiago", "jimmy"]
 end
-
-si queremos ver qué es lo que estamos recibiendo, podemos provocar una excepcion (raise) o mostrar la informción directamente al navegador (render :text)
-
+```
+> si queremos ver qué es lo que estamos recibiendo, podemos provocar una excepcion (_raise_) o mostrar la informción directamente al navegador (_render :text_)
+```
 def quienes_somos
  @nombres = params[:id]
 end
-
-y en la vista quienes_somos.html.erb
-
+```
+y en la vista _quienes_somos.html.erb_
+```
 <% @nombres.each do |nombre| %>
 <p>
 <%= nombre.capitalize %>
 </p>
 <% end %>
-
+```
 ### Variables de entorno
 
 Para cuidar las contraseñas al compartir información
 
 CÓDIGO SIN USO DE VARIABLES DE ENTORNO
-
+```
 config.action_mailer.smtp.smtp_settings {
  address: "smtp.gmail.com",
  port: 587.
@@ -245,9 +246,9 @@ config.action_mailer.smtp.smtp_settings {
  user_name: "desarrollador",
  password: "publicada_al_mundo"
 }
-
+```
 CÓDIGO CON VARIABLES DE ENTORNO
-
+```
 config.action_mailer.smtp.smtp_settings {
  address: "smtp.gmail.com",
  port: 587.
@@ -257,87 +258,93 @@ config.action_mailer.smtp.smtp_settings {
  user_name: ENV["CUENTA_CORREO"],
  password: ENV["CUENTA_CORREO_PASSWORD"]
 }
+```
+los valores están asignados en un archivo local
 
-los valores están asignados en un archivo local (local_variables.rb)
-
+[local_variables.rb]
+```
 CUENTA_CORREO : 'Mi cuenta de correo'
 CUENTA_CORREO_PASSWORD : 'Mi contraseña'
-
+```
 Variables de entorno predefinidas
 
-- action_name & controller_name
-
+- **action_name **& **controller_name**
+```
 def quienes_somos
  @accion = action_name
  @controlador = controller_name
 end
-
+```
+[quienes_somos.html.erb]
+```
 Controlador: <%= @controlador %>
 Acción: <%= @accion %>
+```
+- **request**
+ - **request_method**
 
-- request
- - request_method
-
-muestra información respecto a las solicitudes recibidas, el conocerlas nos permite realizar una serie de instrucciones. Hay cuatro solicitudes admitidas por http: GET, POST, DELETE y UPDATE.
-
+muestra información respecto a las solicitudes recibidas, el conocerlas nos permite realizar una serie de instrucciones. Hay cuatro solicitudes admitidas por http: **GET**, **POST**, **DELETE **y **UPDATE**.
+```
 # Obtendrá el valor GET, POST, DELETE o UPDATE
 def quienes_somos
  @solicitud = request_method
 end
-
+```
+```
 def quienes_somos
- if request.get?            (post?, update?, delete?)
+ if request.get?            #(post?, update?, delete?)
   ...
  else
   ...
  end
 end
+```
+Por ejemplo, tratándose de un formulario de contacto, en el caso de recibir una petición _GET _mostraríamos el formulario, Si en cambio dicha petición fuese un _POST_, lo que haríamos en enviar los datos a nuestra base de datos.
 
-Por ejemplo, tratándose de un formulario de contacto, en el caso de recibir una petición GET mostraríamos el formulario, Si en cambio dicha petición fuese un POST, lo que haríamos en enviar los datos a nuestra base de datos.
-
-Desde nuestro archivo routes debemos indicarle que tipo de petición simple admite nuestro recurso. Al generar un controlador por defecto los califica como solicitudes GET.
-
+Desde nuestro archivo _routes _debemos indicarle que tipo de petición simple admite nuestro recurso. Al generar un controlador por defecto los califica como solicitudes _GET_.
+```
 CursoRails::Application.routes.draw do
 
  get "home/index"
  get "home/quienes_somos"
  get "home/contacto"
-
+```
 debemos agregar
-
+```
  post "home/contacto"
-
-- request.xml_http_request?
+```
+- **request.xml_http_request?**
 
 Sirve para saber si estamos recibiendo una solicitud tipo Ajax, si es así devuelve true. Se puede abreviar xhr?
 
-- URL
+- **URL**
 
-Con el objeto de obtener el protocolo, el host con el puerto utilizado y las secciones podemos acudir a protocol, host_withport y fullpath.
-
+Con el objeto de obtener el protocolo, el host con el puerto utilizado y las secciones podemos acudir a _protocol_, _host_withport _y _fullpath_.
+[Vista]
+```
 <%= "#{request.protocol}#{request.host_with_port}#{request.fullpath}"%>
+```
+con lo que obtenemos `http:localhost:3000/home/quienes_somos`
 
-http:localhost:3000/home/quienes_somos
-
-- remote_ip : retorna la ip desde la cual se está accediendo
-- domain : dominio
-- subdomain : subdominio
+- `request.remote_ip` : retorna la ip desde la cual se está accediendo
+- `request.domain` : dominio
+- `request.subdomain` : subdominio
 
 ### Mensajes entre métodos
 
-Para intercambiar información se usa una estructura tipo hash llamada Flash
-
+Para intercambiar información se usa una estructura tipo hash llamada **Flash**
+```
 Flash[:noticia] = "Todo Correcto"
 redirect_to :contacto
-
+```
 La cadena de caracteres es almacenada por un tiempo limitada a una solicitud.
 
-NOTA: redirect_to tiene un etiqueta :notice donde también podemos indicar un mensaje
-
+NOTA: _redirect_to_ tiene un etiqueta _:notice_ donde también podemos indicar un mensaje
+```
 redirect_to root_path, :notice => "Todo Correcto!!"
-
-Normalmente tendremos varias etiquetas configuradas en nuestra plantilla principal, en diferente etiquietas <div>, por ello para que la estructura de nuestra web no tenga que mostrar estos separadores podemos condicionarl a si tenemos mensajes que mostrar o no.
-
+```
+Normalmente tendremos varias etiquetas configuradas en nuestra plantilla principal, en diferente etiquietas _<div>_, por ello para que la estructura de nuestra web no tenga que mostrar estos separadores podemos condicionarl a si tenemos mensajes que mostrar o no.
+```
 <h2>Sección Contacto <h2>
 <% if flash[:noticia] %>
  <div><%= flash[:noticia] %></div>
@@ -346,12 +353,12 @@ Normalmente tendremos varias etiquetas configuradas en nuestra plantilla princip
 <% if flash[:error] %>
  <div><%= flash[:error] %><div>
 <% end %>
-
-NOTA: recordar que la condición if se cumple en Ruby cuando es distinta a nil o false.
+```
+NOTA: recordar que la condición `if` se cumple en Ruby cuando es distinta a `nil` o `false`.
 
 Para evitar saturar todas las acciones con condicionales sobre posibles etiquetas flash, es común que en la plantilla principal se sitúen las etiquetas de información, error y advertencia.
 
-NOTA: Siempre que podamos deberemos de evitar incluir código Ruby dentro de las vistas, por ello nos podemos apoyar en los helpers para mejorar la legibilidad de estas. ???
+NOTA: Siempre que podamos deberemos de evitar incluir código Ruby dentro de las vistas, por ello nos podemos apoyar en los helpers para mejorar la legibilidad de estas.
 
-- flash.keep : persiste durante una solicitud más que por defecto
-- flash.now : se muestra en la vista de la acción en la que nos encontramos.
+- **flash.keep** - persiste durante una solicitud más que por defecto
+- **flash.now** - se muestra en la vista de la acción en la que nos encontramos.
