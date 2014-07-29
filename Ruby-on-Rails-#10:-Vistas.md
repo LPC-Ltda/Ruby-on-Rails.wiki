@@ -20,7 +20,9 @@ Podemos tener varias plantillas principales y en función del método a ejecutar
 Rails busca por el nombre del controlador una plantilla, si no la encuentra se dirige a la application para mostrarla. Vamos a situar la nueva plantilla dentro de views/layouts/ con su nueva estructura y por supuesto, no olvidemos incluir el método yield.
 
 1.- Si la nueva plantilla en para el controlador _home_ se llamará _views/layouts/home.html.erb._
+
 2.- Introducimos la nueva estructura que será exáctamente la de la plantilla principal pero con las etiquetas  `<h1>plantilla home</h1>`.
+
 3.-En todas las vista del controlador en el navegador vamos a visualizar la nueva plantilla.
 
 Podemos especificar en el controlador que plantilla ocupar con el comando _layout_.
