@@ -9,7 +9,7 @@ A la hora de generar un nuevo proyecto se genera automáticamente una plantilla 
 lo primero que hace es llamar a las hojas de estilo y javascript que se encuentran  en el directorio _app/assets_.
 finalmente llama a la función `csrf_meta_tag`. La que ayuda a proteger nuestro sitio web contra ataques CSRF (_Cross Site Request Fogery_). requiriendo un _authenticity_token _al realizar una petición tipo post desde un formulario.
 
-el método _yield _es sustituido por la vista.
+el método _yield_ es sustituido por la vista.
 
 TODO LO QUE INGRESAMOS EN LA PLANTILLA PRINCPAL SERÁ MOSTRADO EN TODAS LAS VISTAS. ESTA ES LA RAZÓN POR LA QUE SUELE UTILIZARSE PARA INTRODUCIR LAS PARTES FIJAS DE NUESTRA WEB, COMO UN MENÚ.
 
