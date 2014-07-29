@@ -86,23 +86,26 @@ Contiene las pruebas unitarias heredadas del módulo TEST::Unit de Ruby. Contien
 
 ### Primera Aplicación:
 
-1.- El usuario introduce la URL _http://www.miaplicacion/usuario/login_
+1.- El usuario introduce la URL `http://www.miaplicacion/usuario/login`
+
 2.- nuestro archivo _config/routes.rb_ recibe la petición y resuelve a que controlador y método debe mandar la petición.
+
 3.- Una vez terminado de ejecutar el código del método, se dirige a al directorio _views/nombre_del_controlador/nombre_del_metodo.html.erb_. Por ejemplo si nuestro controlador se llama _UsuariosController _y el método ejecutado es _login_, la vista que mostraremos es _views/usuarios/login.html.erb_
+
 4.- Por último se muestra al usaurio.
 
 Esta consulta no tiene consulta a la base de datos. Cuando así sea, antes del tercer paso debemos realizar el proceso.
 
 El archivo _routes.rb_ hace una descomposición de la url:
 
-_www.aplicacion.com/usuario/login_
+`www.aplicacion.com/usuario/login`
 
 _usuario: Controlador_
 _login: Método de acción_
 
 Si indicamos un tercer apartado lo toma como un parámetro, el cual recibe el método login en este caso.
 
-_www.aplicacion.com/usuario/login/30_
+`www.aplicacion.com/usuario/login/30`
 
 Podemos además realizar una petición de un archivo con diferentes formatos añadiendo al parámetro la correspondiente extensión .xml, .pdf, etc.
 
@@ -131,7 +134,7 @@ root :to => 'home#index'
 
 lo cual quiere decir que se ruteará por el _index _del controlador _home_. Esto permite que al acceder al URL localhost:3000 se llegue al index, para acceder a los otros métodos se debe agregar el controlador y método al URL
 
-_localhots:3000/home/contacto_
+`localhots:3000/home/contacto`
 
 por ejemplo
 
