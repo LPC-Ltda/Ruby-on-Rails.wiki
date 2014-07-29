@@ -103,28 +103,28 @@ def index
  render "otro_controlador/acción"
 end
 ```
-- :inline : podemos pasar código ERB (HTML + Ruby)
-
+- **:inline** - podemos pasar código ERB (HTML + Ruby)
+```
 def
  @titulo = "Estamos en el inicio"
  render :inline => "<% 100.times do |num| %> <p><%= num %> </p> <% end %>"
 end
-
-- :json, :xml : en relación a el controlador devuelva una página en distintos formatos, se puede implementar un hash con estas etiquetas NO ENTIENDO
-
+```
+- **:json**, **:xml** - en relación a el controlador devuelva una página en distintos formatos, se puede implementar un hash con estas etiquetas NO ENTIENDO LA UTILIDAD DE LO ÚLTIMO, PUEDE SER PASAR PARÁMETROS.
+```
 @personas = ["Juan", "Ivan", "Lidia"]
 respond_to do |formato|
  formato.json { render :json => @personas}
  formato.xml { render : xml => @personas }
 end
-
-- :nothing => true : no devuelve nada al navegador
-
+```
+- **:nothing => true** - no devuelve nada al navegador
+```
 def
  @titulo = "Estamos en el inicio"
  render :nothing => true
 end
-
+```
 ### Redireccion
 
 Esta opción SI ejecuta el código del controlador
