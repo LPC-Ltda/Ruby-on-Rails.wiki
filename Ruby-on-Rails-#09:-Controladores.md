@@ -7,24 +7,32 @@ Los controladores pueden hacer:
 
 ### Respuesta en varios formatos
 
-para manejar distintos formatos nos debemos apoyar en el método (XML, HTML, JSON). Por defecto es HTML
-
+para manejar distintos formatos nos debemos apoyar en el método (XML, HTML, JSON). Por defecto es HTML. JSON = Java Script Objects Notation
+```
 respond_to do |formato|
  formato.html
  formato.xml
 end
+```
+Para que la respuesta se realice correctamente, Rails esperará encontrar dentro de las vistas el archivo correspodiente, o si no arrojará error.
 
+[app/views/home/index.xml.erb]
+```
+<xml>
+ <nombre><%= @titulo %></nombre>
+</xml>
+```
 Se puso el título entre marcadores de XML y se probó!
 
 Formatos con argumentos
+```
+ formato.html { redirect_to(@user) }
+ formato.xml { render :xml => @user, :status => :created, :location => @user }
+```
+NO SÉ LO QUE HACEN LAS INSTRUCCIONES ANTERIORES!! --> SIGO SIN SABER!
 
- format.html { redirect_to(@user) }
- format.xml { render :xml => @user, :status => :created, :location => @user }
-
-NO SÉ LO QUE HACEN LAS INSTRUCCIONES ANTERIORES!!
-
-respond_with & respond_to
-
+_respond_with _& _respond_to_
+```
 class UsuariosController < ApplicationController::Base
  respond_to :html, :xml, :json
 
@@ -37,41 +45,41 @@ class UsuariosController < ApplicationController::Base
   respond_with(@usuario, :location => usuarios_url)
  end
 end
-
+```
 Esta forma representa una economía de código, el respond_to se reduce a un única instrucción y el respond_with se usa sólo para pasar parámetros.
 
-se puede usar "only" y "except" para limitar el uso de los respond_to
-
+se puede usar `only` y `except` para limitar el uso de los respond_to
+```
 respond_to :html, :xml, :json, :only => :index, :quienes_somos
 respond_to :html, :xml, :json, :except => :contacto
-
+```
 ### Mostrar Plantillas
 
-Render es el método utilizado para indicarle a Rails que muestre la vista del método donde nos encontramos. Lo podemos acompañar con un hash con las diferentes opciones. En el mismo flujo de programa solamente podemos indicarlo una vez. ya que sino obtendremos un error.
-
+_Render_ es el método utilizado para indicarle a Rails que muestre la vista del método donde nos encontramos. Lo podemos acompañar con un hash con las diferentes opciones. En el mismo flujo de programa solamente podemos indicarlo una vez. ya que sino obtendremos un error.
+```
 def index
  render
 end
-
-Estamos haciendo la llamada a la plantilla app/views/home/index.html.erb, por defecto si no le indicamos el método, se mostrará al finalizar la ejecución del método.
-
+```
+Estamos haciendo la llamada a la plantilla _app/views/home/index.html.erb_, por defecto si no le indicamos el método, se mostrará al finalizar la ejecución del método.
+```
 def index
 
 end
-
-Opciones
+```
+**Opciones**
 
 Este método va acompañado de un hash con diferentes opciones que vemos a continuación.
 
-- :text : le indicamos como valor al símbolo una cadena de caracteres, este se comunicará directamente con nuestro  navegador para mostrar el resultado sin pasar por la plantilla.
-
+- **:text** - le indicamos como valor al símbolo una cadena de caracteres, este se comunicará directamente con nuestro navegador para mostrar el resultado sin pasar por la plantilla.
+```
 def index
  @titulo = "Estamos en el inicio"
  render :text => "Directamente al navegador! #{@titulo}"
 end
-
-- :action : como valor introducimos una vista a mostrar, pero OJO sin pasar por el método de su controlador. Posible error por manejo de variables en el método.
-
+```
+- **:action** - como valor introducimos una vista a mostrar, pero OJO sin pasar por el método de su controlador. Posible error por manejo de variables en el método.
+```
 def index
  @titulo = "Estamos en el inicio"
  render :action => :quienes_somos
@@ -80,21 +88,21 @@ end
 def quienes_somos
  @titulo = "Apartado quienes_somos"
 end
+```
+Si ejecutamos _index_, mostrará la plantilla quienes_somos, pero la variable _@titulo_ no se actualizo, aun tiene el valor definido en _index_.
 
-Si ejecutamos index, mostrará la plantilla quienes_somos, pero la variable @titulo no se actualizo, aun tiene el valor definido en index.
-
-- :template : en una cadena de caracteres introducimos la ruta del controlador y vista a mostrar.
-
-def
+- **:template** - en una cadena de caracteres introducimos la ruta del controlador y vista a mostrar.
+```
+def index
  @titulo = "Estamos en el inicio"
  render :template => "otro_controlador/acción"
 end
 
-def
+def index
  @titulo = "Estamos en el inicio"
  render "otro_controlador/acción"
 end
-
+```
 - :inline : podemos pasar código ERB (HTML + Ruby)
 
 def
