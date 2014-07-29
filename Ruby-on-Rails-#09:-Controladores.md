@@ -218,6 +218,7 @@ def index
 end
 ```
 > si queremos ver qué es lo que estamos recibiendo, podemos provocar una excepcion (_raise_) o mostrar la informción directamente al navegador (_render :text_)
+
 ```
 def quienes_somos
  @nombres = params[:id]
