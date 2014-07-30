@@ -1,8 +1,8 @@
-Gema para menejo de CSS es SASS (Syntactically Awesome Stylesheets). Es un metalenguaje de hojas de estilo CSS, donde se utilizan algunas técnicas de programación orientada al objeto para obtener un código más amplio, fácil de leer y que simplifique la gestión de las mismas. La extensión de estos archivos dentro del ambiente Rails es .scss y están ubicados en la carpeta /app/assets/stylesheets/ Por defecto en todos los proyectos viene implementado SASS, si acudimos a Gemfile o confirmaremos.
+Gema para menejo de _CSS_ es _SASS_ (_Syntactically Awesome Stylesheets_). Es un metalenguaje de hojas de estilo _CSS_, donde se utilizan algunas técnicas de programación orientada al objeto para obtener un código más amplio, fácil de leer y que simplifique la gestión de las mismas. La extensión de estos archivos dentro del ambiente Rails es _.scss_ y están ubicados en la carpeta _/app/assets/stylesheets/_ Por defecto en todos los proyectos viene implementado _SASS_, si acudimos a _Gemfile_ o confirmaremos.
 
-Cada vez que generemos un controlador con sus respectivas vistas, junto con los archivos que genera Rails, dentro de la carpeta stylesheets tendremos un archivo con el nombre del controlador y la extensión css.scss.
+Cada vez que generemos un controlador con sus respectivas vistas, junto con los archivos que genera Rails, dentro de la carpeta stylesheets tendremos un archivo con el nombre del controlador y la extensión _css.scss_.
 
-Más sobre SASS en http://www.sass-lang.com
+Más sobre _SASS_ en http://www.sass-lang.com
 
 ### Proyecto con CSS
 
@@ -10,18 +10,18 @@ bajamos una plantilla encontrada en:
 
 http://freehtml5templates.com/thinksimple-html5-and-css3-template/
 
-Para incorporar la plantilla en nuestra aplicación debemos modificar el archivo layouts/application.html.erb
+Para incorporar la plantilla en nuestra aplicación debemos modificar el archivo _layouts/application.html.erb_
 
-Una vez bajada la plantilla copiamos los archivos de estilo, javascript e imágenes en los directorios bajo app/assets.
+Una vez bajada la plantilla copiamos los archivos de estilo, javascript e imágenes en los directorios bajo _app/assets_. PROBAR COPIAR CARPETAS COMPLETAS.
 
 copiamos en application.html.erb los códigos html de un la imagen y del menú
 (EL MENÚ FUNCIONA SÓLO EN HOME POR AHORA)
 
-Se insertan todos los códigos propuestos, se hacen pequeñas mejorías como agregar el id="Container" para reducir el tamaño del contenido general. Todo funciona.
+> Se insertan todos los códigos propuestos, se hacen pequeñas mejorías como agregar el id="Container" para reducir el tamaño del contenido general. Todo funciona.
 
 ### Firebug
 
-Herramienta de software libre para modificar e inspeccionar el DOM (Document Object Model), para modificar los CSS, HTML y ver los resultados instantáneamente. Más otras opciones como debugear javascript, monitorizar llamadas AJAX, análisis de rendimiento. Es Open Source y Libre. ES PARA MOZILLA FIREFOX!!!
+Herramienta de software libre para modificar e inspeccionar el _DOM_ (_Document Object Model_), para modificar los _CSS_, _HTML_ y ver los resultados instantáneamente. Más otras opciones como debugear javascript, monitorizar llamadas AJAX, análisis de rendimiento. Es Open Source y Libre. ES PARA MOZILLA FIREFOX!!!
 
 ### Bootstrap
 
