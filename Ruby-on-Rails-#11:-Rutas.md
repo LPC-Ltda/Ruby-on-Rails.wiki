@@ -3,16 +3,22 @@ Las rutas tienen la misión de reconocer la URL y enviar la solicitud a la acci�
 El módulo que controla las rutas se llama _ActionDispatch_, hasta el momento hemos utilizado peticiones simples _HTTP_ usando los verbos _GET_, _POST_, _UPDATE_, _DELETE_
 
 Para realizar peticiones simples con más opciones de configuración usamos
+
+[routes.rb]
 ```
 match "home/index" => "home#index"
 ```
 Asigna de una vez todas las opciones request (GET, POST, UPDATE, DELETE)
 
 si queremos restringir podemos usar la etiqueta **:via**.
+
+[routes.rb]
 ```
 match "home/index" => "home#index", :via => :get
 ```
 También podemos modificar la URL a la que responde nuestra aplicación.
+
+[routes.rb]
 ```
 match "servicios" = "home#index", :via => [:get, :post]
 ```
@@ -26,6 +32,7 @@ Ponemos el método _helpers_ _button_to_ y re-direccionamos al método _servicio
 ```
 match "servicios" => "home#index", :via => [:get, :post]
 ```
+
 [index.html.erb]
 ```
 <%= button_to "Enviar", :action => "servicios" %>
@@ -35,6 +42,8 @@ Pero arroja un error! Lo que pasa es que home/servicios no esta configurada para
 _Rake_ es un programa que nos permite definir un conjunto de tareas y sus correspondientes dependencias, con ellos conseguimos automatizar una tarea con un simple comando. Es el método estándar de automatización de trabajos para Ruby.
 
 Al correr _rake_ vemos que _servicios_ está en GET|POST pero _home/servicios_ no, podemos resolver esto usando un _helper_ que reemplaza la etiqueta _:action_
+
+[index.html.erb]
 ```
 <%= button_to "Enviar", servicios_path %>
 ```
@@ -43,12 +52,14 @@ IMAGINO QUE ESTE HELPER NOS ENVÍA POR EL PATH DE servicios, ES DECIR COMO SI S�
 ### Personalización de nombres y rutas
 
 Con la etiqueta **:as** podemos personalizar los nombres de las rutas auxiliares. (_Named routes_)
+
 [routes.rb]
 ```
 match 'quienes' => 'home#quienes_somos', :as => 'quien'
 ```
 
 En las últimas líneas del archivo _routes.rb_ tenemos un patrón URL donde activamos los verbos _GET_ de todos nuestros métodos, por tanto si lo habilitamos podremos eliminar el recurso _GET_ duplicado.
+
 [routes.rb]
 ```
 match ':controller(/:action(/:id))(.:format)'
@@ -58,26 +69,30 @@ Tomará el primer parámetro como el nombre del controlador, el segundo como el 
 ### Parámetros en URL
 
 Nos brinda la posibilidad de configurar en la URL nombres de variables, indicadas como símbolos, que posteriormente podemos tratar.
+
 [routes.rb]
 ```
 match 'servicios/:id' => 'home#servicios', :via => [:post, :get], :as => "servicios"
 ```
 
 Para recuperar el valor
+
 [Controlador home#servicios]
 ```
 def servicios
  @valor_url = params[:id]
 end
 ```
-Si el usuario ingresó `servicios/10` ya sea por _GET_ o _POST_, se podra recuperar el valor usando _params_.
+Si el usuario ingresó `servicios/10` ya sea por _GET_ o _POST_, se podrá recuperar el valor usando _params_.
 
 En los link se debe pasar el valor
+
 [vista]
 ```
 <% link_to "Enlace", servicios_path(valor) %>
 ```
 EJEMPLO Despliegue de productos
+
 [vista]
 ```
 <table>
@@ -88,6 +103,7 @@ EJEMPLO Despliegue de productos
  </tr>
 </table>
 ```
+
 [routes.rb]
 ```
 match 'producto/:id/mostrar' => 'productos#mostrar'
@@ -96,8 +112,10 @@ match 'producto/:id/mostrar' => 'productos#mostrar'
 
 Redirección simple a otro método
 
+[routes.rb]
+```
 match '/home/localization/:id' => redirect('/home/quienes_somos/%{id}')
-
+```
 Por último podemos pasarle un bloque y tratar la variable dentro de éste.
 
 match '/home/contacto/:nombre' => redirect { |p| "/home/quienes_somos/#{p[:nombre].capitalize}"}
