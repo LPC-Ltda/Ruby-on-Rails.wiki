@@ -43,39 +43,43 @@ IMAGINO QUE ESTE HELPER NOS ENVÍA POR EL PATH DE servicios, ES DECIR COMO SI S�
 ### Personalización de nombres y rutas
 
 Con la etiqueta **:as** podemos personalizar los nombres de las rutas auxiliares. (_Named routes_)
+[routes.rb]
 ```
 match 'quienes' => 'home#quienes_somos', :as => 'quien'
 ```
-NO ME FUNCIONA EL :as !!
 
-En las últimas líneas del archivo routes.rb tenemos un patrón URL donde activamos los verbos GET de todos nuestros métodos, por tanto si lo habilitamos podremos eliminar el recurso GET duplicado.
-
+En las últimas líneas del archivo _routes.rb_ tenemos un patrón URL donde activamos los verbos _GET_ de todos nuestros métodos, por tanto si lo habilitamos podremos eliminar el recurso _GET_ duplicado.
+[routes.rb]
+```
 match ':controller(/:action(/:id))(.:format)'
-
-Tomará el primer parámetro como el nombre del controlador, el segundo como el nombre de la acción y el tercero como un parámetro con nombre id. Con la posibilidad de indicarle un formato (.pdf, ,.xml, etc.)
+```
+Tomará el primer parámetro como el nombre del controlador, el segundo como el nombre de la acción y el tercero como un parámetro con nombre id. Con la posibilidad de indicarle un formato (.pdf, .xml, etc.)
 
 ### Parámetros en URL
 
 Nos brinda la posibilidad de configurar en la URL nombres de variables, indicadas como símbolos, que posteriormente podemos tratar.
-
+[routes.rb]
+```
 match 'servicios/:id' => 'home#servicios', :via => [:post, :get], :as => "servicios"
-
-EN ESTA SI ME FUNCIONÓ EL :as 
+```
 
 Para recuperar el valor
-
+[Controlador home#servicios]
+```
 def servicios
  @valor_url = params[:id]
 end
+```
+Si el usuario ingresó `servicios/10` ya sea por _GET_ o _POST_, se podra recuperar el valor usando _params_.
 
-Si el usuario ingresó servicios/10 ya sea por GET o POST, se podra recuperar el valor usando params.
-
-En los link se debe psar el valor
-
+En los link se debe pasar el valor
+[vista]
+```
 <% link_to "Enlace", servicios_path(valor) %>
-
+```
 EJEMPLO Despliegue de productos
-
+[vista]
+```
 <table>
  <tr>
 <% @productos.each do |p| %>
@@ -83,9 +87,11 @@ EJEMPLO Despliegue de productos
 <% end %>
  </tr>
 </table>
-
+```
+[routes.rb]
+```
 match 'producto/:id/mostrar' => 'productos#mostrar'
-
+```
 ### Redirección URL
 
 Redirección simple a otro método
