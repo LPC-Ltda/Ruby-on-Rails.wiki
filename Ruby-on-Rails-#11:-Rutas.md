@@ -114,86 +114,112 @@ Redirección simple a otro método
 
 [routes.rb]
 ```
-match '/home/localization/:id' => redirect('/home/quienes_somos/%{id}')
+match '/home/localization/:id' => redirect('/home/quienes_somos/%{id}1010')
 ```
-Por último podemos pasarle un bloque y tratar la variable dentro de éste.
+Podemos pasarle un bloque y tratar la variable dentro de éste.
 
-match '/home/contacto/:nombre' => redirect { |p| "/home/quienes_somos/#{p[:nombre].capitalize}"}
+[routes.rb]
+```
+match '/home/contacto/:nombre' => redirect { |p| "/home/quienes_somos/#{p[:nombre].capitalize}" }
+```
+NO SÉ PARA QUÉ SIRVE LO ANTERIOR
 
 ### Limitaciones
 
 Cuando pasamos un parámetro por URL, podemos comprobar si cumple un determinado patrón.
 
+[routes.rb]
+```
 match '/perfil/:id' => 'home#contacto', :constraints => {:id => /\d{1,3}/}
-
+```
 verifica un número de 1 a 3 dígitos.
 
 Si no se cumple se informa un error "Routing Error"
 
 ### Opciones
 
-- Constraints
+- **:constraints**
 
-Hay variables globales que sirven  en las limitaciones
+Hay variables globales que sirven en las limitaciones
 
-match '/perfil/:id' => 'home#contacto', constraints => {:ip => "128.0.0.1"}
+[routes.rb]
+```
+match '/perfil/:id' => 'home#contacto', :constraints => {:ip => "128.0.0.1"}
+```
+Limita acceso por IP : "si no accedemos de forma local arroja un error"
 
-Limita acceso por IP : "si no accedemos de forma locar arroja un error"
+con la variable _user_agent_ restringimos los navegadores
 
-con la variable user_agent restringimos los navegadores
-
+[routes.rb]
+```
 match '/perfil/:id' => 'home#contacto', :constraints => {:user_agent => /Firefox/}
+```
+También podemos indicar una clase, y así encapsulamos nuestro código de validación y evitamos implementarlo desde nuestro archivo `routes.rb`. Ejemplo
 
-También podemos indicar una clase, y así ancapsulamos nuestro código y evitamos implementarlo desde nuestro archivo routes.rb. Ejemplo
-
+[routes.rb]
+```
 root :to => 'home#index', :constraints => UsuarioLogueado
+```
 
-app/constraints/usuario_logueado.rb
-
+[app/constraints/usuario_logueado.rb]
+```
 class UsuarioLogueado
  def self.matches?(request)
   !request.session[:user_id].blank?
  end
 end
-
-Recibe como parámetro la variable global request que nos habilita para acceder a métodos globales como las sesiones de usuario y le preguntamos por la existencia de alguna sesión creada.
+```
+Recibe como parámetro la variable global _request_ que nos habilita para acceder a métodos globales como las sesiones de usuario y le preguntamos por la existencia de alguna sesión creada.
 
 ### Globales
 
 En las rutas implementadas existe un orden de preferencia, la leída en último lugar es la preferente. Es posible definir una ruta global para decirle donde irse si no encuentra ninguna ruta, esto es para evitar el error de enrutamiento.
 
+[routes.rb]
+```
 match '*a' => 'home#index'
-
+```
 con esta instrucción, si no encuentra la ruta se dirige a la página principal.
 
 ### Error 404
 
-Lo habitual cuando la URL no existe es mostrar el error 404, su plantilla está ubicada en /public.
+Lo habitual cuando la URL no existe es mostrar el **error 404**, su plantilla está ubicada en _/public_.
 
 1.- Crearemos un controlador para los errores, con un único método: rutas
-
+```
 rails g controller Errores rutas
-
+```
 2.- Implementaremos el método rutas
 
+[ErroresController]
+```
 class ErroresController < AplicationController
  def rutas
   render :file "#{Rails.root}/public/404.html", :layout => false
  end
 end
+```
+En el método rutas mandamos al navegador directamente al archivo _404.html_ usando _render_ y evitando que use la plantilla principal. (_Rails.root_ nos devuelve la ruta de la apicación)
 
-En el método rutas mandamos al navegador directamente al archivo 404.html usando render y evitando que use la plantilla principal. (Rails.root nos devuelve la ruta de la apicación)
-
+[routes.rb]
+```
 match '*a' => 'errores#rutas'
+```
 
 ### Consola Rails
 
+Se usa para interactuar directamente con la aplicación.
+
+```
 rails C
+```
 
 En esta ocasión vamos a probar las rutas expuestas y verificar que todo funciona como esperamos.
 
-Cargaremos en una variable llamada rutas, las rutas configuradas en nuestra aplicación con la variable Rails.application.routes y con ayuda del método recognize_path
+Cargaremos en una variable llamada rutas, las rutas configuradas en nuestra aplicación con la variable _Rails.application.routes_ y con ayuda del método _recognize_path_
 
+[Consola Rails]
+```
 rutas = Rails.application.routes
 
 rutas.recognize_path "/sin_ruta" 
@@ -201,11 +227,15 @@ rutas.recognize_path "/sin_ruta"
 
 rutas.recognize_path "/" 
 => {:controller => "home", :action => "index"}
+```
 
 La operación inversa:
 
+[Consola Rails]
+```
 rutas.generate :controller => "home", :action => "servicios"
 => ["home/servicios", {}]
 
 rutas.generate :controller => "home", :action => "contacto", :id => "10"
 => ["home/servicios/10", {}]
+```
