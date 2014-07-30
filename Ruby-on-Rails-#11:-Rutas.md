@@ -1,49 +1,51 @@
-Las rutas tienen la misión de reconocer la URL y enviar la solicitud a la acción de un controlador determinado. Hasta ahora hemos usado la nomenclatura /:controlador/:acción/:id
+Las rutas tienen la misión de reconocer la URL y enviar la solicitud a la acción de un controlador determinado. Hasta ahora hemos usado la nomenclatura `/:controlador/:acción/:id`
 
-El módulo que controla las rutas se llama ActionDispatch, hasta el momento hemos utilizado peticiones simples HTTP usando los verbos GET,POST,UPDATE, DELETE
+El módulo que controla las rutas se llama _ActionDispatch_, hasta el momento hemos utilizado peticiones simples _HTTP_ usando los verbos _GET_, _POST_, _UPDATE_, _DELETE_
 
 Para realizar peticiones simples con más opciones de configuración usamos
-
+```
 match "home/index" => "home#index"
-
+```
 Asigna de una vez todas las opciones request (GET, POST, UPDATE, DELETE)
 
-si queremos restringir podemos usar la etiqueta :via.
-
+si queremos restringir podemos usar la etiqueta **:via**.
+```
 match "home/index" => "home#index", :via => :get
-
+```
 También podemos modificar la URL a la que responde nuestra aplicación.
-
+```
 match "servicios" = "home#index", :via => [:get, :post]
-
+```
 con ello conseguimos romper con la composición de URL por defecto y organizar nuestros apartados con rutas personalizadas.
 
 Ejemplo:
 
-Ponemos el método helpers button_to y re-direccionamos al método servicios.
+Ponemos el método _helpers_ _button_to_ y re-direccionamos al método _servicios_.
 
-routes.rb
+[routes.rb]
+```
 match "servicios" => "home#index", :via => [:get, :post]
+```
+[index.html.erb]
+```
+<%= button_to "Enviar", :action => "servicios" %>
+```
+Pero arroja un error! Lo que pasa es que home/servicios no esta configurada para requests POST. se usa `rake routes` para mirar las rutas.
 
-index.html.erb
-<%= butto_to "Enviar", :action => "servicios" %>
+_Rake_ es un programa que nos permite definir un conjunto de tareas y sus correspondientes dependencias, con ellos conseguimos automatizar una tarea con un simple comando. Es el método estándar de automatización de trabajos para Ruby.
 
-Pero arroja un error! Lo que pasa es que home/servicios no esta configurada para requests POST. se usa rake routes para mirar las rutas.
-
-Rake es un programa que nos permite definir un conjunto de tareas y sus correspondientes dependencias, con ellos conseguimos automatizar una tarea con un simple comando. Es el método estándar de automatización de trabajos para Ruby.
-
-Al correr rake vemos que servicios está en GET|POST pero home/servicios no, podemos resolver esto usando un helper que reemplaza la etiqueta :action
-
+Al correr _rake_ vemos que _servicios_ está en GET|POST pero _home/servicios_ no, podemos resolver esto usando un _helper_ que reemplaza la etiqueta _:action_
+```
 <%= button_to "Enviar", servicios_path %>
-
-IMAGINO QUE ESTE HELPER NOS ENVÍA POR EL PATH DE servicios, ES DECIR COMO SI SÓLO HUBIÉRAMOS INGESADO servicios.
+```
+IMAGINO QUE ESTE HELPER NOS ENVÍA POR EL PATH DE servicios, ES DECIR COMO SI SÓLO HUBIÉRAMOS DIGITADO _servicios_.
 
 ### Personalización de nombres y rutas
 
-Con la etiqueta :as podemos personalizar los nombres de las rutas auxiliares. (Named routes)
-
-match 'quienes' => 'home#quienes_somos'. :as => 'quien'
-
+Con la etiqueta **:as** podemos personalizar los nombres de las rutas auxiliares. (_Named routes_)
+```
+match 'quienes' => 'home#quienes_somos', :as => 'quien'
+```
 NO ME FUNCIONA EL :as !!
 
 En las últimas líneas del archivo routes.rb tenemos un patrón URL donde activamos los verbos GET de todos nuestros métodos, por tanto si lo habilitamos podremos eliminar el recurso GET duplicado.
