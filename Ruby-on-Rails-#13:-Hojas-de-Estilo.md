@@ -27,15 +27,25 @@ Herramienta de software libre para modificar e inspeccionar el _DOM_ (_Document 
 
 Instalé Bootstrap:
 
-1.- Bajar los archivos que se dejan en los directorios de app/assets.
-2.- Agregar en el archivo Gemfile: gem 'bootstrap-sass'
-3.- Correr en el directorio de la aplicación: bundle install
-4.- Incluir en el archivo application.js la línea: //=require bootstrap , antes de la línea: //=require_tree
-5.- Renombrar application.css a application.css.scss y agregar el código
+[Gemfile]
 
+Integrará la gema usando SASS (podría hacerse usando LESS, su rival)
+
+1.- Bajar los archivos que se dejan en los directorios de _app/assets_.
+
+2.- Agregar en el archivo [Gemfile]: `gem 'bootstrap-sass'`
+
+3.- Correr en el directorio de la aplicación: `bundle install`
+
+4.- Incluir en el archivo application.js la línea: `//=require bootstrap` , antes de la línea: `//=require_tree`
+
+5.- Renombrar `application.css` a `application.css.scss` y agregar el código
+
+[application.css.scss]
+```
 @import "bootstrap";
 body { padding-top: 60px; }
 @import "bootstrap-responsive";
-
-
+```
+Con el cual importaremos los estilos necesarios para nuestras plantillas. La segunda instrucción reserva un espacio de 60 pixeles para poder implementar una barra fija en la parte superior.
 
