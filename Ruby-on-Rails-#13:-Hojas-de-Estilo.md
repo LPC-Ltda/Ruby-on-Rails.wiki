@@ -155,7 +155,26 @@ Clases para los estilos de un menú.
  <!-- Contenedor -->
  </div>
 ```
+Además de las clases introducidas para el color de fondo hero-unit, tenemos una clase personalizada llamada espacio, que hemos incluido en nuestra hoja de estilo y cuya finalidad es aumentar el margen superior a 20 pixeles.
 
+Observando las clases para el botón, con la primera: _btn_, le indicamos que es un botón, de entre todos ellos seleccionamos un estilo larga llamado btn-large y el color azul con btn-primary.
 
-
+[Secciones]
+```
+<div class="row">
+ <div class="span4">
+  <h2>¿Quienes Somos?</h2>
+  <p>Lorem ipsum dolor sit ame.</p>
+ </div>
+ <div class="span4">
+  <h2>Localización</h2>
+  <p>Lorem ipsum dolor sit ame.</p>
+ </div>
+ <div class="span4">
+  <h2>Servicios</h2>
+  <p>Lorem ipsum dolor sit ame.</p>
+ </div>
+</div>
+```
+No olvidemos introducir el método yield dentro de un nuevo `<div>` con su respectivo estilo
 
