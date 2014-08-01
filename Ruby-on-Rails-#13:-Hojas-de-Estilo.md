@@ -75,5 +75,32 @@ Hay dos contenedores principales para albergar nuestros elementos: un cuerpo com
 </body>
 ```
 
+Cada fila tiene una división de 12 columnas con unos márgenes por defecto entre celda y celda. Para ubicar los elementos se usan las clases _row_ y _spam_.
+
+[application.html.erb]
+```
+<body>
+ <div class="container">
+  <!-- Le indicamos que comienza una nueva línea -->
+  <div class="row">
+   <! Espacio de dos columnas para el logo -->
+   <div class="span2">
+   ...
+   </div>
+   
+   <! Espacio de seis columnas para e menú principal -->
+   <div class="span6">
+   </div>
+  </div>
+ </div>
+</body>
+
+
+
+
+
+
+
+
 
 
