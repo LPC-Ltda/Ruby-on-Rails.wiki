@@ -49,3 +49,6 @@ body { padding-top: 60px; }
 ```
 Con el cual importaremos los estilos necesarios para nuestras plantillas. La segunda instrucción reserva un espacio de 60 pixeles para poder implementar una barra fija en la parte superior.
 
+## Crear Plantilla
+
+
