@@ -1,6 +1,55 @@
-Los helpers son módulos ruby ubicados en app/helpers dotados de un archivo principal llamado application_helper.rb. Los generadores de Rails crean automáticamente un nuevo archivo ayudante por cada controlador. La idea es establecer un orden porque todos los métodos están disponibles para todas las vistas.
+Los helpers son módulos ruby ubicados en _app/helpers_ dotados de un archivo principal llamado _application_helper.rb_. Los generadores de Rails crean automáticamente un nuevo archivo ayudante por cada controlador. La idea es establecer un orden porque todos los métodos están disponibles para todas las vistas.
 
-En el libro hay ejemplo de creación de helpers, simplificando el link_to del menú y el menú mismo.
+## Implementar ejemplo
+
+[application.html.erb]
+```
+<!-- Menú de navegación -->
+ <ul class="nav nav-pills">
+  <li class="active"><%= link_to "Inicio", {:action=>"index"} %></li>
+  ...
+ </ul>
+<!-- Fin de Menú de Navegación -->
+```
+
+Sustituiremos el enlace _link_to_ por _enlace_, el que será un método ubicado en su auxiliar _home_helper.rb_ donde pasaremos dos parámetros, que son el nombre de la acción junto con la acción.
+
+[application.html.erb]
+```
+<%= enlace "Inicio", "index" %>
+```
+
+[home_helper.rb]
+```
+module HomeHelper
+ def enlace(nombre, accion)
+  link_to nombre, :action=>accion
+ end
+end
+```
+
+Es llamado como cualquier función. Evidentemente no debemos usar `<% %>` para indicar que es código ruby. (está en un archivo que sólo usa ese lenguaje).
+
+Podemos codificar todo el código del menú principal incluso con el código html.
+
+[application.html.erb]
+```
+<%= menu_navegación ({"Inicio"=>"index", "Quiénes somos"=>"quienes_somos", "Servicios"=>"servicios", ...}
+```
+El número de líneas de nuestro menú principal se reducirá a tres líneas. Veamos que debemos resolver para ejecutar lo anterior.
+
+[home_helper.rb]
+```
+def menu_navegación(opciones)
+ html = '<ul class="nav nav-pills">'
+ opciones.each do |nombre, accion|
+  html += '<li>' + enlace(nombre, accion) + '</li>'
+ end
+ html += '</ul>'
+
+ return html.html_safe
+end
+```
 
 ### Plantillas Parciales
 
