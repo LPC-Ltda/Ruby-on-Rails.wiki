@@ -89,17 +89,55 @@ Cada fila tiene una división de 12 columnas con unos márgenes por defecto entr
    </div>
    
    <! Espacio de seis columnas para e menú principal -->
-   <div class="span6">
+   <div class="span6 offset3">
    </div>
   </div>
  </div>
 </body>
 
+* Dos primeras columnas para el logo, _span2_.
+* Tres columnas en blanco, _offset3_.
+* Seis columnas para el menú, _span6_.
 
+La suma son once, nos queda espacio para dejar a la derecha.
 
+## Menú
 
+Clases para los estilos de un menú.
 
+[Cabecera]
+```
+<html lang="es"
+<head>
+ <meta charset="UTF-8">
+ <title><%= @titulo ||= "Curso Rails" %><title>
+ <%= stylesheet_link_tag "application", :media => "all" %>
+ <%= javascript_include_tag "application" %>
+</head>
+<body>
+ <!-- Contenedor -->
+ <div class="container">
+ 
+ <!-- Cabecera -->
+ <div class="row"
 
+  <!-- Logotipo -->
+  <div class="span2">
+  <%= link_to image_tag("logo.gif", :size=>"200x200"), {:action=>"index"} %>
+  </div>
+  <!-- Fin Logo -->
+
+  <div class="span6 offset2">
+   <!-- Menú Navegación -->
+   <ul class"nav nav-pills">
+    <li class="active"><%= link_to "inicio", {:action=>"index"} %></li>
+    <li><%= link_to "Quienes Somos?", {:action=>"quienes_somos"} %></li>
+    <li><%= link_to "Servicios", {:action=>"servicios"} %></li>
+    <li><%= link_to "Contacto", {:action=>"contacto"} %></li>
+    <li><%= link_to "Localización", {:action=>"localizacion"} %></li>
+   </ul>
+  </div>
+```
 
 
 
