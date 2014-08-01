@@ -68,35 +68,46 @@ SE PUEDE ELIMINAR LA ETIQUETA :partial Y OBTENDREMOS EL MISMO RESULTADO.
 
 las opciones son:
 
-- :locals
+- **:locals**
 
 [application.html.erb]
+```
 <%= render :partial => "layouts/prueba", :locals => {:edad => 34, :nombre=>"Bego"} %>
+```
 
 [_prueba.html.erb]
+```
 <%= edad %>
 <%= nombre %>
+```
 
-- :object 
+- **:object** 
 
 [application.html.erb]
+```
 <%= render :partial => "layouts/prueba", :object => {:edad => 34, :nombre=>"Bego"} %>
-
+```
 [_prueba.html.erb]
+```
 <%= prueba[:edad] %>
 <%= prueba[:nombre] %>
+```
 
-- :collect
+- **:collect**
 Se usa para pasar registros tomados de una base de datos en forma de array
 
 [application.html.erb]
+```
 @array = ["uno", "dos", "tres"]
 <%= render :partial => "layouts/prueba", :collect => @array %>
-
+```
 [_prueba.html.erb]
+```
 <%= prueba %>
+```
+Veremos al visualizar por la pantalla nos mostrará una lista de los campos, como si usara el método _each_.
 
-- :spacer_template
+- **:spacer_template**
 
 [application.html.erb]
 @array = ["uno", "dos", "tres"]
