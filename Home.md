@@ -8,3 +8,4 @@
 
 [Capítulo #12: Formularios](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ruby-on-Rails-%2312:-Formularios)
 
+[Capítulo #13: Hojas de Estilo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ruby-on-Rails-%2313:-Hojas-de-Estilo)
