@@ -55,10 +55,12 @@ end
 
 Las plantillas parciales son llamadas a un trozo de código incluido en un archivo diferente. Con esto conseguimos tener mejor estructurado y dividido nuestro código, además de asegurarnos de cumplir el DRY.
 
-El nombre del archivo parcial comienza siempre con un undercore, ejemplo: _parcial.html.erb Una vez llenos los códigos los llamamos usando el método render. Por ejemplo:
+El nombre del archivo parcial comienza siempre con un undercore, ejemplo: _parcial.html.erb. Una vez llenos los códigos los llamamos usando el método render. Por ejemplo:
 
+```
 <%= render :partial => "layouts/contenedor" %>
 <%= render :partial => "layouts/intro" %>
+```
 
 SE PUEDE ELIMINAR LA ETIQUETA :partial Y OBTENDREMOS EL MISMO RESULTADO.
 
