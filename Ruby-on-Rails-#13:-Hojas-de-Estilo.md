@@ -51,4 +51,29 @@ Con el cual importaremos los estilos necesarios para nuestras plantillas. La seg
 
 ## Crear Plantilla
 
+Bootstrap utiliza htlm5 por lo cual nuestros documentos deben tener la siguiente apariencia general:
+
+[application.html.erb]
+```
+<!DOCTYPE html>
+<html lang="es">
+...
+...
+</html>
+```
+
+Por defecto, Bootstrap utiliza un sistema de cuadrículas de 12 columnas por fila con un ancho fijo adaptativo que dependerá del dispositivo en el cual estamos visualizando, con medidas fijas que van desde 724px, 940, y 1170px. También se puede usar un ancho fluido donde se adapta por el porcentaje disponible. Para su visualización le suele acompañar a la clase la palabra _fluid_.
+
+Hay dos contenedores principales para albergar nuestros elementos: un cuerpo completo y dos cuerpos donde el de la izquierda esta pensado para un menú o para información de links. El primero se denomina _container_ y el segundo _container-fluid_.
+
+[application.html.erb]
+```
+<body>
+ <div class="container">
+ ...
+ </div>
+</body>
+```
+
+
 
