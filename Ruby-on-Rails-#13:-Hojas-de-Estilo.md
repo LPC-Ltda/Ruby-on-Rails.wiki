@@ -94,7 +94,7 @@ Cada fila tiene una división de 12 columnas con unos márgenes por defecto entr
   </div>
  </div>
 </body>
-
+```
 * Dos primeras columnas para el logo, _span2_.
 * Tres columnas en blanco, _offset3_.
 * Seis columnas para el menú, _span6_.
@@ -118,25 +118,42 @@ Clases para los estilos de un menú.
  <!-- Contenedor -->
  <div class="container">
  
- <!-- Cabecera -->
- <div class="row"
+  <!-- Cabecera -->
+  <div class="row"
 
-  <!-- Logotipo -->
-  <div class="span2">
-  <%= link_to image_tag("logo.gif", :size=>"200x200"), {:action=>"index"} %>
-  </div>
-  <!-- Fin Logo -->
+   <!-- Logotipo -->
+   <div class="span2">
+   <%= link_to image_tag("logo.gif", :size=>"200x200"), {:action=>"index"} %>
+   </div>
+   <!-- Fin Logo -->
 
-  <div class="span6 offset2">
-   <!-- Menú Navegación -->
-   <ul class"nav nav-pills">
-    <li class="active"><%= link_to "inicio", {:action=>"index"} %></li>
-    <li><%= link_to "Quienes Somos?", {:action=>"quienes_somos"} %></li>
-    <li><%= link_to "Servicios", {:action=>"servicios"} %></li>
-    <li><%= link_to "Contacto", {:action=>"contacto"} %></li>
-    <li><%= link_to "Localización", {:action=>"localizacion"} %></li>
-   </ul>
+   <div class="span6 offset2">
+    <!-- Menú Navegación -->
+    <ul class"nav nav-pills">
+     <li class="active"><%= link_to "inicio", {:action=>"index"} %></li>
+     <li><%= link_to "Quienes Somos?", {:action=>"quienes_somos"} %></li>
+     <li><%= link_to "Servicios", {:action=>"servicios"} %></li>
+     <li><%= link_to "Contacto", {:action=>"contacto"} %></li>
+     <li><%= link_to "Localización", {:action=>"localizacion"} %></li>
+    </ul>
+   </div>
+  <!--  Row Cabecera -->
   </div>
+  
+  <!-- Intro -->
+  <div class="row hero-unit espacio">
+   <div class="span4">
+    <h3>Curso Ruby on Rails</h3>
+    <p>Hugo Chinga</p>
+    <p></p>
+    <%= button_to "Entrar", {:action=>"index"}, :class=>"btn btn-large btn-primary" %>
+   </div>
+   <div>
+    <%= image_tag "picture.png", :size=>"500x500" %>
+   </div>
+  </div>
+ <!-- Contenedor -->
+ </div>
 ```
 
 
