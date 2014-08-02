@@ -1,25 +1,29 @@
 Los correos están controlados por ActionMailer.
 
+```
 rails generate mailer [Nombre clase] [Vista_1] [Vista_2]
+```
 
 ### Estructura y Funcionamiento
 
 ### Configuración
 
-El primer paso consiste en  modificar las variables de entorno situadas en el archivo config/environment.rb, estas definen el comportamiento de la aplicación.
+El primer paso consiste en  modificar las variables de entorno situadas en el archivo `config/environment.rb`, estas definen el comportamiento de la aplicación.
 
-NOTA: para diferenciar las configuraciones dependiendo del entorno (test | producción | desarrollo) en el que ejecutamos el servidor, usamos los archivos ubicados en la carpeta environment/.$RAILS_ENV.rb
+> NOTA: para diferenciar las configuraciones dependiendo del entorno (test | producción | desarrollo) en el que ejecutamos el servidor, usamos los archivos ubicados en la carpeta _environment/.$RAILS_ENV.rb_
 
 [config/environment.rb]
-Config.action_mailer.delivery_method = :test | :smtp | :sendmail | :file_folder: 
+```
+Config.action_mailer.delivery_method = :test | :smtp | :sendmail | :file 
+```
 
-TEST
+**TEST**
 
-El modo :test no envía correos electrónicos, sólo crea una matriz con todos los enviados a través de la variable ActionMailer::Base.deliveries. Es utilizada para realizar las pruebas de nuestra aplicación.
+El modo **:test** no envía correos electrónicos, sólo crea una matriz con todos los enviados a través de la variable _ActionMailer::Base.deliveries_. Es utilizada para realizar las pruebas de nuestra aplicación.
 
-SMTP
+**SMTP**
 
-Se envían correos con el protocolo SMTP, hay que indicar algunos parámetros adicionales(hash) y realizar la asignación a la variable de entorno config.action_mailer.smtp_settings
+Se envían correos con el protocolo _SMTP_, hay que indicar algunos parámetros adicionales(_hash_) y realizar la asignación a la variable de entorno _config.action_mailer.smtp_settings_
 
 - **:address** - Dirección del servidor de correo, normalmente tendremos que instalar localhost.
 - **:port** - Por defecto estará en el puerto 25, tendremos que cambiarla si el servidor ocupa otra.
@@ -30,7 +34,7 @@ Se envían correos con el protocolo SMTP, hay que indicar algunos parámetros ad
 - **:openssl_verify_mode** - Cuando se utiliza TLS, algunos servidores de correo proporcionan certificados propios que OpenSSL rechaza por defecto, para ello esta etiqueta indique un nombre válido para que OpenSSL pueda verificar.
 
 Ejemplo configuración correo con SMTP por Gmail
-
+```
 config.action_mailer.delivery_method = :smtp
  config.action_mailer.smtp_settings = {
   :address => "smtp.gmail.com",
@@ -41,31 +45,35 @@ config.action_mailer.delivery_method = :smtp
   :authentication => "plain",
   :enable_starttls_auto => true
 }
+```
+_FILE_
 
-FILE
+Es un método de prueba para añadir archivos adjuntos en los correos electrónicos, estos se almacenarán en forma local en la carpeta _tmp/mail_.
 
-Es un método de prueba para añadir archivos adjuntos en los correos electrónicos, estos se almacenarán en forma local en la carpeta tmp/mail.
+Podemos modificar el lugar donde se graba el archivo utilizando la variable _ActionMailer::Base.file_settings_
 
-Podemos modificar el lugar donde se graba el archivo utilizando la variable ActionMailer::Base.file_settings
-
+```
 ActionMailer::Base.file_settings = { :location => Rails.root.join('tmp/mail') }
+```
+_SENDMAIL_
 
-SENDMAIL
+Con esta opción asignamos el envío de correos al programa _sendmail_ del sistema local, por defecto el ejecutable lo busca en la ubicación _/usr/sbin/sendmail_. Se utiliza sobre todo en UNIX.
 
-Con esta opción asignamos el envío de correos al programa sendmail del sistema local, por defecto el ejecutable lo busca en la ubicación /usr/sbin/sendmail. Se utiliza sobre todo en UNIX.
-
+```
 ActionMailer::Base.sendmail_settings = { :location => 'usr/sbin/sendmail' }
-
+```
 La siguiente variable permite, si el valor asignado es falso, ignorar los mensajes de error correspondientes al anvío.
 
 [environment.rb]
+```
 config.action_mailer.raise_delivery_errors = true
-
+```
 Le podemos indicar si queremos que nuestra aplicación realmente envíe correos una vez que iniciamos el proceso, asignando el valor false al método perform_deliveries
 
 [environment.rb]
+```
 config.action_mailer.perfom_deliveries = true
-
+```
 NO ME QUEDA CLARO SI LOS EJEMPLOS COINCIDEN CON EL TEXTO
 
 ### Nuestro primer correo
@@ -77,6 +85,7 @@ Configuración de correo electrónico
 Como estamos operando en modo desarrollo, desde el archivo config/development.rb indicaremos la configuración correspondiente a nuestro servidor de correo.
 
 [config/develepment.rb]
+```
 #Configuración de correo electrónico
  config.action_mailer.delivery_method = :smtp
  config.action_mailer.smtp_settings = {
@@ -88,7 +97,7 @@ Como estamos operando en modo desarrollo, desde el archivo config/development.rb
   :authentication => "plain",
   :enable_starttls_auto => true
 }
-
+```
 config.action_mailer.raise_delivery_errors = true
 
 ### Generar estructura
