@@ -1,19 +1,86 @@
 ## Tipografía
 
-Bootstrap usa Helvetica Neue, Helvetica, Arial y sans-serif en su stack de fonts por defecto.
+Bootstrap usa _Helvetica Neue_, _Helvetica_, _Arial_ y _sans-serif_ en su stack de fonts por defecto. Si por algún motivo esos fonts no están disponibles cae inmediatamente en _sans-serif_. Todas las copias de body tienen el _font-size_ seteado en _14px_, el _line-height_ seteado en _20px_. El tag `<p>` tiene un margen inferior de _10px_, o la mitad del _line-height_.
 
+## Encabezados
 
+Bootstrap tiene los seis encabezados estándar, desde `<h1>` con 36px de alto, hasta el `<h6>` con 12px d alto, (el alto por defecto es 14px). Adicionalmente agrega para cada tipo de encabezado un sub-encabezado directo, simplemente rodee un elemento con `<small>` y obtendrá un texto más pequeño en un color resaltado. En el caso de `<h1>`, el texto small tiene 24px de alto, el texto en normal.
 
+```
+h1 small {
+ font-size:24px;
+  font-weight:normal;
+  line-height:1;
+  color:#999;
+}
+```
+## Cuerpo de texto principal (Lead Body Copy)
 
+Para agregar algo de énfasis a un párrafo, agregue `class="lead". Esto le dará un font grande, con peso iluminado, y un alto de linea grande.
 
+## Énfasis
 
+El tag `<small>`puede ser usado también en el párrafo, lo cual reduce el tamaño del font a un 85%.
 
+## negritas
 
+Usando el tag `<strong>`, le agregaremos font-weight:bold al texto seleccionado.
 
+## Itálicas
 
+Para lograr itálicas ponga su contenido entre tags `<em>`, lo que deriva de la palabra "_emphasis_"
 
+> No se usan los tradicionales `<b>` y `<i>` porque se uso se ha ido limitando a situaciones puntuales.
 
+## Clases de énfasis
 
+Entre el `<strong>` y el `<em>`, Bootstrap ofrece otras clases que pueden ser usadas para enfatizar, pueden ser aplicadas a párrafos o spans.
+
+```
+<p class="muted">This content is muted</p>
+<p class="text-warning">This content carries a warning class</p>
+<p class="text-error">This content carries an error class</p>
+<p class="text-info">_This content carries an info class</p>
+<p class="text-success">This content carries a success class</p>
+<p> This content has <em>emphasis</em>, and can be <strong>bold</strong></p>
+```
+
+## Abreviaciones
+
+Se despliega el texto como un tooltip.
+
+```
+<abbr title="Real Simple Syndication">RSS</abbr>
+```
+
+## Direcciones
+
+Un elemento `<address>` en su página puede ayudar al lector o al motor de búsqueda a localizar una dirección o número telefónico en el texto. Ya que `<address>` despliega el block necesitamos agregar un `<br>` al final de cada línea.
+
+```
+<address>
+ <strong>O´reilly Media, Inc,</strong><br>
+ 1005 Gravenstein HWY North<br>
+ Sebastopol, CA 95472<br>
+ <abbr title="Phone">P:</abbr> <a href="tel:+17078277000">(707) 827-7000</a>
+</address>
+
+<address>
+ <strong>Jake Spurlock</strong><br>
+ <a href="mailto:#">flast@oreily.com</a>
+</address>
+```
+
+## Bloque de Citas
+
+Rodee el texto entre tags `<blockquote>`, para un mejor resultado encierre cada sub-sección entre `<p>`. Bootstrap pone un borde gris que rodea la cita. Agregue el detalle de la cita entre tags `<small>` y el nombre del detalle entre tags `<cite>`.
+
+```
+<blockquote>
+ <p> lskdfjñslkfj asdñfksadj fñsldklf sñdlkfj sdñlfjsañdlfksaj dñflkj </p>
+ <small> Developer of RSS, <cite title="Source title">Dave Winer</cite> </small>
+</blockquote>
+```
 
 
 
