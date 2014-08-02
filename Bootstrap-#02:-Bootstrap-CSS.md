@@ -144,8 +144,67 @@ Hay dos formas de desplegar  código con Bootstrap, la primera es el tag `<code>
  &lt;/article&gt;
 </pre>
 ```
+> Cuando use `<pre>` o `<code>` asegúrese de utilizar `&lt;` y `&gt;`.
 
+## Tablas
 
+Elementos de tablas soportados por Bootstrap
 
+`<table>` - Elemento envase para desplegar información en forma de tabla en su interior.
 
+`<thead>` - Elemento contenedor del encabezado de una tabla
+
+`<tbody>` - Elemento contenedor para filas de tablas (`<tr>`) en el cuerpo de la tabla.
+
+`<tr>` - Elemento contenedor para un conjunto de celdas de un atabla (`<td>` o `<th>`) que aparecen en una única línea.
+
+`<td>` - Celda de una tabla.
+
+`<th>` - etiqueta para filas o columnas, debe ser usada dentro de un `<thead>`.
+
+`<caption>` - Descripción del contenido de la tabla.
+
+Un ejemplo de tabla sencilla con divisores entre filas:
+
+```
+<table class="table">
+ <caption>...</caption>
+ <thead>
+  <tr>
+   <th>...</th>
+   <th>...</th>
+  </tr>
+ </thead>
+ <tbody>
+  <tr>
+   <td>...</td>
+   <td>...</td>
+  </tr>
+ </tbody>
+</table>
+```
+## Clases de tablas opcionales
+
+- .table-striped
+- .table-bordered
+- .table-hover
+- .table-condensed
+
+**table-striped** (a rayas)
+
+Esta clase llena línea por medio generando una tabla rayada.
+
+**table-bordered**
+
+Pone una línea de borde en cada elemento y en la tabla completa.
+
+**table-hover**
+
+Este tipo de tabla señala la fila que está actualmente seleccionada.
+
+**table-condensed**
+
+Es una tabla que utiliza menos espacio para desplegarse, una tabla condensada.
+
+## Clases de filas de tablas
 
