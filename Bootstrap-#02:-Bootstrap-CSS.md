@@ -85,6 +85,58 @@ Rodee el texto entre tags `<blockquote>`, para un mejor resultado encierre cada 
 
 ## Listas
 
+**Lista sin orden**
+
+> Si se quiere remover los bullets de la lista poner `class="unstyled"` en el tag `<ul>` de apertura.
+
+```
+<h3>Favorite Outdoor Activities</h3>
+<ul>
+ <li>Backpacking in Yosemite</li>
+ <li>Hiking in Arches
+  <ul>
+   <li>Delicate Arch</li>
+   <li>Park Avenue</li>
+  </ul>
+ </li>
+</ul>
+```
+> Para quienes tienen aversión a usar el `<br>` se puede implementar usando listas.
+
+**Lista ordenada**
+
+```
+<h3>Self-referential Task List</h3>
+<ol>
+ <li>Turn off the internet</li>
+ <li>Write the book.</li>
+ <li>... Profit?</li>
+</ol>
+```
+
+**Lista de Definiciones**
+
+En esta lista un item no sólo tiene un valor: `<li>`, sino que puede contar con dos: `<dt>` y `<dd>`. 'dt' viene de "Término de Definición" y 'dd' es la definición.
+
+```
+<h3>Common Electronics Parts</h3>
+<dl>
+ <dt>LED</dt>
+ <dd>A light-emitting diode (LED) is a semiconductor light source.</dd>
+ <dt>Servo</dt>
+ <dd>Servos are small, cheap, mass-produced actuators used for radio control and small robotics.</dd>
+</dl>
+```
+Para cambiar el `<dl>`a una posición horizontal, con el `<dt>` a la izquierda del `<dd>`, simplemente agregue `class="dl-horizontal" al tag de apertura.
+
+> Las listas de descripción horizontal pueden truncar términos que son muy largos para la columna de la izquierda. En ocasiones esto significa que automáticamente cambia al modo normal.
+
+## Código
+
+
+
+
+
 
 
 
