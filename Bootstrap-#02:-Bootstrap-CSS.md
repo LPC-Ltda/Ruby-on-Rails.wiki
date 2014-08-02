@@ -81,7 +81,9 @@ Rodee el texto entre tags `<blockquote>`, para un mejor resultado encierre cada 
  <small> Developer of RSS, <cite title="Source title">Dave Winer</cite> </small>
 </blockquote>
 ```
+> Si usted necesita que la cita esté alineada a la derecha agregue pull-right al tag. Adicionalmente a la alineación a la derecha, toda la cita está flotando a la derecha lo cual permite distribuir texto por su lado izquierdo.
 
+## Listas
 
 
 
