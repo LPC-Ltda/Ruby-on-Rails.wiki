@@ -16,7 +16,7 @@ h1 small {
 ```
 ## Cuerpo de texto principal (Lead Body Copy)
 
-Para agregar algo de énfasis a un párrafo, agregue `class="lead". Esto le dará un font grande, con peso iluminado, y un alto de linea grande.
+Para agregar algo de énfasis a un párrafo, agregue `class="lead"`. Esto le dará un font grande, con peso iluminado, y un alto de linea grande.
 
 ## Énfasis
 
