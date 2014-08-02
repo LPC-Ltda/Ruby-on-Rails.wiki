@@ -110,59 +110,85 @@ Veremos al visualizar por la pantalla nos mostrará una lista de los campos, com
 - **:spacer_template**
 
 [application.html.erb]
+```
 @array = ["uno", "dos", "tres"]
 <%= render :partial => "layouts/prueba", :collect => @array, :spacer_template => "layouts/espacio" %>
-
+```
 [_prueba.html.erb]
+```
 <%= prueba %>
-
+```
 [_espacio.html.erb]
+```
 <p> Estoy en la plantilla Espacio</p>
-
+```
 Salida por pantalla
-
+```
 uno 
 dos
 Estoy en la plantilla espacio
 tres
+```
 
-- :layouts
-Sólo se puede aplicar junto a las etiquetas :object o :locals
+- **:layouts**
+Sirve para indicar que vamos a visualizar con una plantilla diferente. Sólo se puede aplicar junto a las etiquetas _:object_ o _:locals_
 
 [application.html.erb]
+```
 <%= render :partial => "layouts/prueba", :object => @array, :layout => "layouts/espacio" %>
-
+```
 [_prueba.html.erb]
+```
 <%= prueba %>
-
+```
 [_espacio.html.erb]
+```
 <div class="hero-unit">
  <h1><%= yield %>
  <p> Estoy en la plantilla Espacio</p>
 </div>
-
+```
 Llamará a la plantilla parcial _prueba.html.erb, y además con el diseño de la parcial _espacio.html.erb. la primera se inserta en el yield de la segunda.
 
 ### Bloques dinámicos
 
-Para hacer un bloque dinámico el bloque <div> que se desea dinamizar se pone dentro del siguiente bloque:
+Para hacer un bloque dinámico el bloque `<div>` que se desea dinamizar se pone dentro del siguiente bloque:
 
 [application.html.erb]
+```
 <%= yield :imagen %>
 
-<% end %>
+<% end %>                  # ES POSIBLE QUE NO SEA NECESARIO EL END
+```
 
 [servicios.html.erb]
-<% content_for :image do %>
+```
+<% content_for :imagen do %>
  <div class="row">
   <div class="span10 offset2"> <%= mostrar_imagen "qs.png" "800x100" %></div>
  </div>
 <% end %>
+```
+Este ejemplo mostrará dos imágenes, la solución es preguntar:
 
-Este ejemplo mostrará dos imágenes, en el ejemplo está la solucion.
+[application.html.erb]
+```
+<% if hay_banner? %>
+ <%= yield :imagen %>
+<% else %>
+ <div class="row hero-unit espacio">
+  <div class="span4">
+   <h3>Curso ruby...
+   ...
+```
 
+[home_helper.rb]
+```
+def hay_banner?
+ if content_for?(:imagen)
+  return true
+ end
+end
+```
 
-
-
-
-
+NO CACHO QUE PASA CON ESTA SOLUCIÓN!!
