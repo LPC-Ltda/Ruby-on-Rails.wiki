@@ -133,8 +133,17 @@ Para cambiar el `<dl>`a una posición horizontal, con el `<dt>` a la izquierda d
 
 ## Código
 
+Hay dos formas de desplegar  código con Bootstrap, la primera es el tag `<code>` y la segunta es el tag `<pre>`. Si es un código inline usaremos la primera y si tiene varias líneas, la segunda.
 
-
+```
+<p>Instead of always using divs, in html5, you can use new elements like <code>&lt;section&gt;</code>,
+<code>&lt;header&gt;</code>, and <code>&lt;footer&gt;</code>. The html look something like this:</p>
+<pre>
+ &lt;article&gt;
+  &lt;h1&gt;ArticleHeading&lt;/h1&gt;
+ &lt;/article&gt;
+</pre>
+```
 
 
 
