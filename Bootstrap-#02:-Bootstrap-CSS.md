@@ -208,3 +208,9 @@ Es una tabla que utiliza menos espacio para desplegarse, una tabla condensada.
 
 ## Clases de filas de tablas
 
+- .success - Indica una acción positiva o exitosa - Fondo verde
+- .error - Indica una acción peligrosa o negativa - Fondo rojo
+- .warning - Indica una advertencia que puede necesitar atención - Fondo Amarillo
+- .info - Usada como una alternativa de los estilos por defecto - Fondo Azul
+
+## Formularios 
