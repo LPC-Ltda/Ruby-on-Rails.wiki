@@ -19,3 +19,5 @@
 ## Bootstrap
 
 [Cap #1: Bootstrap Scaffolding](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-%2301:-Bootstrap-Scaffolding)
+
+[Cap #2: Bootstrap CSS](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-%2302:-Bootstrap-CSS)
