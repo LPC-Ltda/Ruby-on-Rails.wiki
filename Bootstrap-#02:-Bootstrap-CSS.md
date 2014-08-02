@@ -214,3 +214,58 @@ Es una tabla que utiliza menos espacio para desplegarse, una tabla condensada.
 - .info - Usada como una alternativa de los estilos por defecto - Fondo Azul
 
 ## Formularios 
+
+```
+<form>
+ <fieldset>
+  <legend>Legend</legend>
+   <label for="name">Label name</label>
+   <input type="text" id="name" placeholder="Type something..."
+   <span class="help-block">Example block-level help text here.</span>
+   <label class="checkbox" for="checkbox">
+    <input type="checkbox" id="checkbox">
+   </label>
+ </fieldset>
+</form>
+```
+## Layouts opcionales para Formularios
+
+**Formulario de búsqueda**
+
+Define una caja de _input_ con puntas redondeadas y un botón _submit_ en la misma línea.
+```
+<form class="form-search"
+ <input type="text" class="input-medium search-query">
+ <button type="submit" class="btn">Search</button>
+</form>
+```
+**Formulario en linea**
+
+Campos hacia el lado
+
+```
+<form class="form-inline">
+ <input type="text" class="input-small" placeholder="Email">
+ <input type="password" class="input-small" placeholder="Password">
+ <label class="checkbox">
+  <input type="checkbox"> Remember me
+ </label>
+ <button type="submit" class="btn">Search</button>
+</form>
+```
+
+**Formulario horizontal**
+
+
+
+
+
+
+
+
+
+
+
+
+
+
