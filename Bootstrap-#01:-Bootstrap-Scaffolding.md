@@ -140,10 +140,51 @@ Para habilitar las características sensibles de Bootstrap, usted necesita agreg
 
 ## Que es diseño sensible?
 
+El diseño sensible es un método que toma todo el contenido existente en una página y lo optimiza para el dispositivo en el que será visto. Bootstrap puede optimizar el contenido usando una combinación de proporciones y anchos, pero la mayoría depende de las propiedades _min-width_ y _max-width_.
 
+En el núcleo, Bootstrap soporta cinco diferentes layouts, cada uno confiando en las consultas de medios de CSS. El layout más ancho tiene 70px, contrastado con los 60px del normal. El layout tablet tiene columnas de 42px de ancho, cuando es menor que eso se activa el comportamiento fluido poniendo cada columna en el ancho del dispositivo, apilándolas verticalmente.
 
+TABLA EN EL LIBRO
 
+Para agregar una CSS optimizada basada en la consulta de medios, usted puede incluir todas las reglas en un archivo CSS usando las consultas de medio que mostramos abajo, o usar un archivo CSS completamente diferente:
 
+```
+/* Large desktop */
+@media (min-width: 1200px) {...}
+
+/* Portrait tablet to ladscape and desktop */
+@media (min-width: 768px) and (max-width: 979px) {...}
+
+/* Landscape phone to portrait tablet */
+@media (max-width: 767px) {...}
+
+/* Landscape phones and down */
+@media (max-width: 480px) {...}
+```
+
+Para sitios grandes, usted puede desear dividir cada consulta de medio en un archivo CSS separado. En el archivo HTML usted puede llamarlo usando el tag `<link>` en el _head_ de su documento. Esto es útil para mantener el tamaño de los archivos pequeño, pero los request HTTP crecen potencialmente si el sitio es sensible. Si usted esta usando LESS para compilar los CSS, usted puede tenerlos todos procesados en un sólo archivo.
+
+```
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" media="(min-width: 1200px)" href="large.css" />
+<link rel="stylesheet" media="(min-width: 768px) and (max-width: 979px)" href="tablet.css" />
+<link rel="stylesheet" media="(max-width: 767px)" href="tablet.css" />
+<link rel="stylesheet" media="(max-width: 480px)" href="phone.css" />
+```
+## Clases Helpers
+
+Bootstrap tiene helpers para para hacer diseño sensible. Quizá usted tiene un encabezado maravilloso en el layout principal pero no quiere mostrarlo en un teléfono, para eso debe usar la clase .hidden-phone para ocultar el elemento para el encabezado.
+
+```
+.visible-phone
+.visible-tablet
+.visible-desktop
+.hidden-phone
+.hidden-tablet
+.hidden-desktop
+```
+
+Hay dos caminos, muchos promueven partir con el teléfono y desde ahí avanzar hacia el desktop. Bootstrap promueve lo opuesto. Si usted busca un framework exclusivo para móviles Bootstrap es aún un buen recurso.
 
 
 
