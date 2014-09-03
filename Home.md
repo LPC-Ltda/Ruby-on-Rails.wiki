@@ -14,6 +14,7 @@
 
 [Capítulo #14: Helpers, plantillas parciales y bloques dinámicos](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ruby-on-Rails-%2314:-Helpers,-plantillas-parciales-y-bloques-din%C3%A1micos)
 
+[Capítulo #16: Programar en la Nube](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ruby-on-Rails-%2316-Programar-en-la-nube)
 
 
 ## Bootstrap
