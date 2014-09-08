@@ -15,11 +15,13 @@ ESTRATEGIA MOBILE FIRST
 * Contenido
 
 > Determine que es más importante
+
 * Layout
 
 > Diseñe para anchos pequeños primero.
 
 > La base CSS se dirige a dispositivos móviles primero; consultas de media se dirigen a tablets, desktops.
+
 * Ampliación progresiva
 
 > Agregue elementos en la medida que la pantalla crezca.
