@@ -94,3 +94,33 @@ ESTRUCTURA BÁSICA DE LA GRILLA
 **Ejemplo: Stacked-to-horizontal**
 
 Dos columnas, dos parrafos por columna.
+
+```
+<div class="container">
+  <h1>Hello World!</h1>
+
+  <div class="row">
+    <div class="col-md-6" style="background-color: #dedef8; box-shadow: inset 1px -1px 1px #444, inset -1px 1px 1px #444;">
+      <p> ................
+      </p>
+      <p>.................
+      </p>
+    </div>
+    <div class="col-md-6" style="background-color: #dedef8; box-shadow: inset 1px -1px 1px #444, inset -1px 1px 1px #444;">
+      <p> ................
+      </p>
+      <p>.................
+      </p>
+    </div>
+  </div>
+</div>
+```
+
+Detalles
+
+* El elemento `<div class="container">... </div>` es agregado para garantizar un centrado apropiado y el ancho máximo para el layout.
+* Una vez que el contenedor es agregado, tenemos que pensar en términos de filas. Agregue `<div class="row">...</div>`, y columnas `<div class="col-md-6"></div>` dentro de las filas.
+* Cada fila en la grilla contiene 12 unidades y usted puede definir el tamaño deseado de sus columnas usando estas unidades.
+
+**Ejemplo: Dispositivos medianos y grandes**
+
