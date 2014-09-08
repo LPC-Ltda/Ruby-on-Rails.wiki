@@ -124,3 +124,91 @@ Detalles
 
 **Ejemplo: Dispositivos medianos y grandes**
 
+```
+<div class="col-md-6">....</div>
+<div class="col-md-6">....</div>
+```
+
+Pero en un diseño más largo puede ser mejor una proporción 33%/66%.
+```
+<div class="col-md-6 col-lg-4">....</div>
+<div class="col-md-6 col-lg-8">....</div>
+```
+
+**Ejemplo: Móviles, Tablets, Desktops**
+```
+<div class="col-sm-3 col-md-6 col-lg-4">....</div>
+<div class="col-sm-9 col-md-6 col-lg-8">....</div>
+```
+
+## Reseteo de comlumnas sensible
+
+Con los cuatro niveles de grilla disponible usted tendrá que lidear con temas donde, en ciertos puntos de quiebre, no quedará del todo claro si una de sus columnas es más alta que otra. Para reparar esto, use una combinación de la clase .clearfix y las clases sensibles somo se muestra en el siguiente ejemplo:
+
+```
+<div class="container">
+  <h1>Hello World!</h1>
+
+  <div class="row">
+    <div class="col-xs-6 col-sm-3">
+      <p> ................
+      </p>
+      <p>.................
+      </p>
+    </div>
+    <div class="col-xs-6 col-sm-3">
+      <p> ................
+      </p>
+      <p>.................
+      </p>
+    </div>
+
+    <div class="clearfix visible-xs"></div>
+
+    <div class="col-xs-6 col-sm-3">
+      <p> ................
+      </p>
+      <p>.................
+      </p>
+    </div>
+    <div class="col-xs-6 col-sm-3">
+      <p> ................
+      </p>
+      <p>.................
+      </p>
+    </div>
+  </div>
+</div>
+```
+
+## Desplazamiento de columnas
+
+El desplazamiento es una característica útil para layout más especializado. Ellos pueden ser usados para poner columnas más espaciadamente. Las clases .col-xs=* no soportan desplazamientos, pero es fácil replicarlos usando celdas vacías.
+
+Para usar desplazamientos en los despliegues grandes, use las clases .col-md-offset. Estas clases incrementan el margen izquierdo de una columna.
+
+En el siguiente ejemplo se centra una columna usando un desplazamiento:
+```
+<div class="container">
+  <h1>Hello, World!</h1>
+
+  <div class="row">
+    <div class="col-xs-6 col-md-offset-3" style="background-color: #dedef8; box-shadow: inset .....>
+    <p>.............
+    </p>
+  </div>
+</div>
+```
+
+## Columnas anidadas
+
+Para anidar su contenido con la grilla por defecto, agregue una .row nueva y defina columnas .col-md-* dentro de una columna .col-md-* existente. Las filas anidadas pueden incluir un conjunto de columnas que sumen 12.
+
+## Ordenamiento de columnas
+
+Otra característica simpática del sistema de grilla de Bootstrap es que usted puede fácilmente escribir las columnas en un orden y mostrarlas en otro. Usted puede cambiar facilmente el orden con las clases modificadoras .col-md-push-* y .col-md-pull-*.
+
+```
+<div class="col-md-4 col-md-push-8">...</div>
+<div class="col-md-8 col-md-pull-4">...</div>
+``` 
