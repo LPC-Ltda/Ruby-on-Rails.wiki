@@ -12,17 +12,12 @@ Según la documentación oficial de Bootstrap:
 Bootstrap es mobile-first en el sentido que el código de Bootstrap ahora se enfoca inicialmente en pantallas pequeñas como moviles, tablets, y entonces se expande a pantallas grandes como laptopt y descktops.
 
 ESTRATEGIA MOBILE FIRST
-* Contenido
+CONTENIDO
+* Determine que es más importante
+LAYOUT
+* Diseñe para anchos pequeños primero.
+* La base CSS se dirige a dispositivos móviles primero; consultas de media se dirigen a tablets, desktops.
+AMPLIACIÓN PROGRESIVA
+* Agregue elementos en la medida que la pantalla crezca.
 
-> Determine que es más importante
-
-* Layout
-
-> Diseñe para anchos pequeños primero.
-
-> La base CSS se dirige a dispositivos móviles primero; consultas de media se dirigen a tablets, desktops.
-
-* Ampliación progresiva
-
-> Agregue elementos en la medida que la pantalla crezca.
-
+## Trabajando con el sistema de grilla de Bootstrap
