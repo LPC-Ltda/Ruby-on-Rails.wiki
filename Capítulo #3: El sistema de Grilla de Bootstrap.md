@@ -78,3 +78,19 @@ La siguiente tabla resume los aspectos de cómo el sistema de grilla de Bootstra
 
 TABLA
 
+ESTRUCTURA BÁSICA DE LA GRILLA
+
+```
+<div class="container">
+  <div clas="row">
+    <div class="col-*-*"></div>
+    <div class="col-*-*"></div>
+  </div>
+  <div class="row">... </div>
+</div>
+<div class="container">...
+```
+
+**Ejemplo: Stacked-to-horizontal**
+
+Dos columnas, dos parrafos por columna.
