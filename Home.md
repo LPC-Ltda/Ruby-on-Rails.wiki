@@ -21,4 +21,4 @@
 
 [Cap #1: Bootstrap Overview](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-%2301:-Bootstrap-Scaffolding)
 
-[Cap #2: Bootstrap CSS](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-%2302:-Bootstrap-CSS)
+[Cap #2: Seteo de ambiente de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-%2302:-Bootstrap-CSS)
