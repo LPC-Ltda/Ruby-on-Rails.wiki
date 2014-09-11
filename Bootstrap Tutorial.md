@@ -4,4 +4,4 @@
 
 [Cap #3: El sistema de grilla de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap%C3%ADtulo-%233:-El-sistema-de-Grilla-de-Bootstrap)
 
-[Vision general de Bootstrap CSS](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-4:-Visi%C3%B3n-general-de-Bootstrap-CSS)
+[Cap #4: Vision general de Bootstrap CSS](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-4:-Visi%C3%B3n-general-de-Bootstrap-CSS)
