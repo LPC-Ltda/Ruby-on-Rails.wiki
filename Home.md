@@ -17,10 +17,5 @@
 [Capítulo #16: Programar en la Nube](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ruby-on-Rails-%2316-Programar-en-la-nube)
 
 
-## Bootstrap Tutorial
+## [Tutorial Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-Tutorial)
 
-[Cap #1: Bootstrap Overview](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-%2301:-Bootstrap-Scaffolding)
-
-[Cap #2: Seteo de ambiente de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-%2302:-Bootstrap-CSS)
-
-[CAp #3: El sistema de grilla de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap%C3%ADtulo-%233:-El-sistema-de-Grilla-de-Bootstrap)
