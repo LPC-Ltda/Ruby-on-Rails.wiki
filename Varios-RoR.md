@@ -1,4 +1,5 @@
 ## Ventanas Modales en Ruby on Rails
 
 [JQuery modal windows and edit objects](http://stackoverflow.com/questions/5766055/jquery-modal-windows-and-edit-object)
+
 [Ventanas modales Jquery y edición de objetos](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ventanas-modales-Jquery-y-edici%C3%B3n-de-objetos)
