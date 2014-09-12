@@ -110,8 +110,8 @@ $(function(){
 });
 ```
 
-I've got some logic in there to position the modal window 40px from the current scroll position of the browser.
+Tiene algo de lógica posicionar la ventana modal 40px desde la posición actual del scroll del broeser.
 
-With all of these pieces in place, when you click on a link/form with a remote attribute set, Rails.js will handle submitting the request, your application will know to return just the template for the action without the layout, perfect for displaying it in a modal window, and then our javascript above will hook into the ajax:success callback from Rails.js and display the modal with the template HTML returned from our application.
+Con todas las piezas en su lugar, cuando clickea sobre un link/form con un conjunto de atributos remoto, Rails.js se encargará de la presentación de la solicitud, su aplicación sabrá retornar sólo el template para la acción sin el layout, perfecto para mostrar una ventana modal, y luego nuestro javascript arriba se enganchará en la devolución ajax:success desde Rails.js y mostrar el modal con la plantilla HTML desde nuestra aplicación.
 
-There's more than one way to skin a cat, and more than a dozen ways of building this functionality. This is definitely an area that stronger conventions have yet to be set by the Rails team. This is merely my way of handling this that I feel is fairly DRY, requires minimal effort, and is fairly flexible and future-proof. Perhaps one of the areas that someone could probably build on this is to use a modal/lightbox framework that covers more bases and is more feature-rich. And if someone does that, I'd love to see a write up!
+Hay más de una manera de pelar un gato, y más de una docena de maneras de construir esta funcionalidad. Esto es definitivamente un área que las convenciones más fuertes aún no se han establecido por el equipo de Rails. Esto es simplemente mi forma de manejar esto que yo siento es bastante DRY, requiere un mínimo esfuerzo, y es bastante flexible y actualizable. Quizás una de las áreas que alguien probablemente podría construir sobre esto es utilizar un framework modal/lightbox que cubra más bases y sea más rico en funciones. Y si alguien hace eso, me encantaría verlo como lo escribe!
