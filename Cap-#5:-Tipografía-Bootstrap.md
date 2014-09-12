@@ -54,3 +54,83 @@ Bootstrap ofrece algunas clases para enfatizar textos:
 
 ## Abreviaciones
 
+Los elementos HTML proveen un tratamiento para abreviaciones y acronimos, como WWW o HTTP. Bootstrap maneja los elementos <abbr> con un borde punteado suave abajo y revela el texto completo en over (tan extenso como usted lo ha agregado en el atributo title de <abbr>. Para obtener un tamaño de font livianamente más pequeño agregue .initialism al <abbr>.
+```
+<abbr title="World Wide Web">WWW</abr><br>
+<abbr title="Real Simple Syndication" class="initialism">RSS</abbr>
+```
+
+## Direcciones
+
+Usando el tag <address> usted puede desplegar la información de contacto. Ya que <address> usa el por defecto display:block usted necesita usar tags para agregar nuevas líneas.
+```
+<address>
+  <strong>Some Company, Inc.</strong><br>
+  007 street<br>
+  Some City, State XXXXX<br>
+  <abbr title="Phone">P:</abbr> (123) 456-7890
+</address>
+
+<address>
+  <strong>Full Name</strong><br>
+  <a href="mailto:#">mailto@somedomain.com</a>
+</address>
+```
+
+## Citas
+
+Usted puede usar el tag <blockquote> alrededor de cualquier texto HTML. Otras opciones incluyen, agregar un tag <small> para identificar la fuente de la cita y alineamiento a la derecha para la cita usando la clase .pull-right.
+```
+<blockquote><p>
+Esta es una cita de ejemplo.</p></blockquote>
+<blockquote>
+Esta es una cita de ejemplo con título de la fuente.<small>Alguien famoso en<cite title="Source Title">Título de la fuente</cite></small></blockquote>
+<blockquote class="pull-right">
+Esta es una cita alineada a la derecha.<small>Alguien famoso en<cite title="Source Title">Título de la fuente</cite></small></blockquote>
+```
+
+## Listas
+
+Bootstrap soporta listas ordenadas, sin orden y listas de definición.
+* **Listas ordenadas**: Es una lista ordenada por números consecutivos.
+* **Lista sin orden**: Es una lista que no tiene un orden particular y que es tradicionalmente señalada con bullets. Si usted no desea bullets los puede remover usando la clase .list-unstyled. También se puede poner todos los ítems en na sólo línea usando la clase .list-inline.
+* **Lista de definición**: En ella cada ítem de la lista contienen dos elementos, <dt> y <dd>, <dt> es el término a definir (definition term), y <dd> es la definición de <dt>.
+```
+<ol>
+  <li>Item 1</li>
+  <li>Item 2</li>
+  <li>Item 3</li>
+</ol>
+
+<ul>
+  <li>Item 1</li>
+  <li>Item 2</li>
+  <li>Item 3</li>
+</ul>
+
+<ul class="list-unstyled">
+  <li>Item 1</li>
+  <li>Item 2</li>
+  <li>Item 3</li>
+</ul>
+
+<ul class="list-inline">
+  <li>Item 1</li>
+  <li>Item 2</li>
+  <li>Item 3</li>
+</ul>
+
+<dl>
+  <dt>Concepto 1</dt>
+  <dd>Definición 1</dd>
+  <dt>Concepto 2</dt>
+  <dd>Definición 2</dd>
+</dl>
+
+<dl clas="dl-horizontal">
+  <dt>Concepto 1</dt>
+  <dd>Definición 1</dd>
+  <dt>Concepto 2</dt>
+  <dd>Definición 2</dd>
+</dl>
+```
