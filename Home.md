@@ -19,5 +19,5 @@
 
 ## [Tutorial Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Bootstrap-Tutorial)
 
-## Varios RoR
+## [Varios RoR](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Varios-RoR)
 
