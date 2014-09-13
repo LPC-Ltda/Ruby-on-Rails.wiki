@@ -9,3 +9,5 @@
 [Cap #5: Tipografía Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%235:-Tipograf%C3%ADa-Bootstrap)
 
 [Cap #6: Código en Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%236:-Codigo-en-Bootstrap)
+
+[Cap #7: Tablas Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%237:-Tablas-Bootstrap)
