@@ -11,3 +11,5 @@
 [Cap #6: Código en Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%236:-Codigo-en-Bootstrap)
 
 [Cap #7: Tablas Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%237:-Tablas-Bootstrap)
+
+[Cap #8: Formularios Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%238:-Formularios-Bootstrap)
