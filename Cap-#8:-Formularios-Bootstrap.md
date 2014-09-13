@@ -302,3 +302,60 @@ Bootstrap incluye estilos de validación para mensajes de error, warning y succe
 ```
 
 ## Dimensionando controles del formulario
+
+Usted puede setear el peso y el ancho de los formularios usando clases como .input-lg y -col-lg-* respectivamente:
+```
+<form role=form">
+  <div class="form-group">
+    <input class="form-control input-lg" type="text" placeholder=".input-lg">
+  </div>
+
+  <div class="form-group">
+    <input class="form-control" type="text" placeholder="Default input">
+  </div>
+
+  <div class="form-group">
+    <input class="form-control input-sm" type="text" placeholder=".input-sm">
+  </div>
+
+  <div class="form-group">
+  </div>
+
+  <div class="form-group">
+    <select class="form-control input-lg"><option value="">.input-lg</option></select>
+  </div>
+
+  <div class="form-group">
+    <select class="form-control"><option value="">Default select</option></select>
+  </div>
+
+  <div class="form-group">
+    <select class="form-control input-sm"><option value="">.input-sm</option></select>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-2">
+      <input type="text" class="form-control" placeholder=".col-lg-2">
+    </div>
+
+    <div class="col-lg-3">
+      <input type="text" class="form-control" placeholder=".col-lg-3">
+    </div>
+
+    <div class="col-lg-4">
+      <input type="text" class="form-control" placeholder=".col-lg-4">
+    </div>
+  </div>
+</form>
+```
+
+## Texto ayuda
+
+Los controles del formulario de Bootstrap pueden tener ayuda a nivel de block que fluye con el input. Para agregar agregar un bloque de contenido a todo el ancho use .help-block después del <input>.
+```
+<form role="form">
+  <span>Example of Help text</span>
+  <input class="form-control" type="text" placeholder="">
+  <span class="help-block">A longer block of help text that breaks onto a new line and may extend beyond one line.</span>
+</form>
+```
