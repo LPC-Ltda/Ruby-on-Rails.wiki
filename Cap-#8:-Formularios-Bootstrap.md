@@ -129,3 +129,130 @@ El campo de formulario de texto más común es input, éste es donde los usuario
 
 ## CHECKBOXES Y RADIOS
 
+Checkboxes y radio buttons son ideales cuando usted necesita que los usuarios elijan desde una lista de opciones presentes.
+
+* Use checkboxes si el usuario puede elegir más de una opción.
+* Use radio buttons si el usuario puede elegir sólo una opción.
+* Use .checkbox-inline o .radio-inline para que los controles aparezcan en una sólo línea.
+
+```
+<label for="name">Example of Default Checkbox and radio buttons</label>
+<div class="checkbox">
+  <label><input type="checkbox" value="">Option 1</label>
+</div>
+<div class="checkbox">
+  <label><input type="checkbox" value="">Option 2</label>
+</div>
+
+<div class="radio">
+  <label>
+    <input type="radio" name="optionsRadios" id="optionsRadios1", value="Option1" checked> Option 1
+  </label>
+</div>
+<div class="radio">
+  <label>
+    <input type="radio" name="optionsRadios" id="optionsRadios2", value="Option2"> Option 2 - selecting it will deselect option 1
+  </label>
+</div>
+
+<label for="name">Example of Inline Checkbox and radio buttons </label>
+<div>
+  <label class="checkbox-inline">
+    <input type="checkbox" id="inlineCheckbox1" value="option1" >Option 1
+  </label>
+  <label class="checkbox-inline">
+    <input type="checkbox" id="inlineCheckbox2" value="option2" >Option 2
+  </label>
+  <label class="checkbox-inline">
+    <input type="checkbox" id="inlineCheckbox3" value="option3" >Option 3
+  </label>
+  <label class="checkbox-inline">
+    <input type="radio" name="optionsRadiosinline" id="optionsRadios3" value="option1" checked>Option 1
+  </label>
+  <label class="checkbox-inline">
+    <input type="radio" name="optionsRadiosinline" id="optionsRadios4" value="option2" checked>Option 2
+  </label>
+</div>
+
+```
+
+## SELECTS
+
+Un select es usado cuando usted desea entregarle al usuario multiples opciones, pero por defecto sólo una.
+
+* Use <select> para listas las opciones con las cuales el usuario es familiar.
+* Use multiple="multiple" para permitirle al usuario seleccionar más de una opción.
+
+```
+<form role="form">
+  <div class="form-group">
+    <label for="name">Select list</label>
+    <select class="form-control">
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+      <option>5</option>
+    </select>
+
+    <label for="name">Mltiple Select list</label>
+    <select multiple class="form-control">
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+      <option>5</option>
+    </select>
+  </div>
+</form>
+```
+
+## Control Static
+
+Use la clase .form-control-static en un <p>, cuando usted necesite poner texto plano a continuación de una etiqueta dentro de un form horizontal.
+```
+<form class="form-horizontal" role="form">
+  <div class="form-group">
+    <label class="col-sm-2 control-label">Email</label>
+    <div class="col-sm-10">
+      <p class="form-control-static">email@example.com</p>
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="inputPassword" class="col-sm-2 control-label">Password</label>
+    <div class="col-sm-10">
+      <input type="password" class="form-control" id="inputPassword" placeholder="Password">
+    </div>
+  </div>
+</form>
+```
+
+## Estados de control de formulario
+
+Adicionalmente al estado :focus (un usuario hace click en el input o llega a él a traves del tab), Bootstrap ofrece estilos para inputs deshabilitados y clases para la validación del formulario.
+
+**INPUT FOCUS**
+
+Cuando un input recibe :focus se remueve el outline y se aplica el box-shadow.
+
+**DISABLED INPUT**
+
+Si usted necesita deshabilitar un input, simplemente agregue el atributo disabled el cual no sólo lo deshabilitará sino que cambiará su estilo y el cursor cuando esté sobre el elemento.
+
+**DISABLED FIELDSET**
+
+Agregue el atributo disabled al elemento <fieldset> para deshabilitar todos los controles dentro de él.
+
+**ESTADOS DE VALIDACIÓN**
+
+Bootstrap incluye estilos de validación para mensajes de error, warning y success. Para usarlos sólo aplique la clase apropiada (.has-warning, .has-error o .has-success) en el elemento padre.
+```
+<form class="form-horizontal" role="form">
+  <div class="form-group">
+    <label class="col-sm-2 control-label">Focused</label>
+    <div class="col-sm-10">
+      <input class="form-control" id="foxusedInput" type="text" value="This is focused...">
+    </div>
+  </div>
+</form>
+```
