@@ -100,3 +100,11 @@ Para crear un formulario horizontal haga lo siguiente:
   </div>
 </form>
 ```
+
+## Controles de formulario soportados
+
+Bootstrap soporta los controles de formularios nativos comunes: input, textarea, checkbox, radio y select.
+
+## INPUTS
+
+El campo de formulario de texto más común es input, éste es donde los usuarios ingresarán la mayoría de los datos del formulario. Bootstrap ofrece soporte para todos los tipos nativos HTML de ingreso: text, password, datetime, datetime-local, date, month, time, week, number, email, url,search, tel y color. Una adecuada declaración de tipo es necesaria para aplicar adecuadamente el estilo.
