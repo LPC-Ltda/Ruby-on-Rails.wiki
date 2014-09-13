@@ -108,3 +108,24 @@ Bootstrap soporta los controles de formularios nativos comunes: input, textarea,
 ## INPUTS
 
 El campo de formulario de texto más común es input, éste es donde los usuarios ingresarán la mayoría de los datos del formulario. Bootstrap ofrece soporte para todos los tipos nativos HTML de ingreso: text, password, datetime, datetime-local, date, month, time, week, number, email, url,search, tel y color. Una adecuada declaración de tipo es necesaria para aplicar adecuadamente el estilo.
+```
+<form role="form">
+  <div class="form-group">
+    <label for="name">Label</label>
+    <input type="text" class="form-control" placeholder="Text input">
+  </div>
+</form>
+```
+
+## TEXTAREA
+```
+<form role="form">
+  <div class="form-group">
+    <label for="name">Text Area</label>
+    <textarea class="form-control" rows="3"></textarea>
+  </div>
+</form>
+```
+
+## CHECKBOXES Y RADIOS
+
