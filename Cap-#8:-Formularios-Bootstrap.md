@@ -254,5 +254,51 @@ Bootstrap incluye estilos de validación para mensajes de error, warning y succe
       <input class="form-control" id="foxusedInput" type="text" value="This is focused...">
     </div>
   </div>
+
+  <div class="form-group">
+    <label for="inputPassword" class="col-sm-2 control-label">Disabled</label>
+    <div class="col-sm-10">
+      <input class="form-control" id="disabledInput" type="text" placeholder="Disabled input here..." disabled>
+    </div>
+  </div>
+
+  <fieldset disabled>
+    <div class="form-group">
+      <label for="disabledTextInput" class="col-sm-2 control-label">Disabled input (Fieldset disabled)</label>
+      <div class="col-sm-10">
+        <input type="text" id="disabledTextInput" class="form-control" placeholder="Disabled input">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="disabledSelect" class="col-sm-2 control-label">Disabled select menu (fieldset disabled)</label>
+      <div class="col-sm-10">
+        <select id="disabledSelect" class="form-control"><option>Disabled select</option></select>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-group has-success">
+    <label class="col-sm-2 control-label" for="inputSuccess">Input with success</label>
+    <div class="col-sm-10">
+      <input type="text" class="form-control" id="inputSuccess">
+    </div>
+  </div>
+
+  <div class="form-group has-warning">
+    <label class="col-sm-2 control-label" for="inputWarning">Input with warning</label>
+    <div class="col-sm-10">
+      <input type="text" class="form-control" id="inputWarning">
+    </div>
+  </div>
+
+  <div class="form-group has-error">
+    <label class="col-sm-2 control-label" for="inputError">Input with error</label>
+    <div class="col-sm-10">
+      <input type="text" class="form-control" id="inputError">
+    </div>
+  </div>
+
 </form>
 ```
+
+## Dimensionando controles del formulario
