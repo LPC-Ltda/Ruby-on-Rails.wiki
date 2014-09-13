@@ -7,5 +7,10 @@ Asegúrese de usar las variantes unicode de apertura y cierre (secuencias de esc
 
 ```
 <p><code>&lt;header&gt;<code> es desplegado como un elemento inline.</p>
-
+<pre>
+  &lt;article&gt;
+    &lt;h1&gt;Article Heading&lt;/h1&gt;
+  &lt;/article&gt;
 ```
+
+`<header>` es desplegado como un elemento inline.
