@@ -15,3 +15,5 @@
 [Cap #08: Formularios Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%238:-Formularios-Bootstrap)
 
 [Cap #09: Botones Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%239:-Botones-Bootstrap)
+
+[Cap #10: Imágenes Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2310:-Im%C3%A1genes-Bootstrap)
