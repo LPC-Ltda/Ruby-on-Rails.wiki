@@ -29,3 +29,5 @@
 [Cap #15: Grupos de botones en Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2315:-Grupos-de-bot%C3%B3nes-en-Bootstrap)
 
 [Cap #33: Resumen de plugins de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2333:-Resumen-de-Plugins-de-Bootstrap)
+
+[Cap #34: Plugins de Transiciones de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2334:-Plugins-de-Transiciones-de-Bootstrap)
