@@ -21,3 +21,5 @@
 [Cap #11: Calses helper de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2310:-Clases-Helper-de-Bootstrap)
 
 [Cap #12; Utilidades sensibles de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2312:-Utilidades-Sensibles-de-Bootstrap)
+
+[Cap #13: Glyphicons de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2313:-Glyphicons-de-Bootstrap)
