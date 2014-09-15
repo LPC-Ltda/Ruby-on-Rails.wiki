@@ -23,3 +23,5 @@
 [Cap #12; Utilidades sensibles de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2312:-Utilidades-Sensibles-de-Bootstrap)
 
 [Cap #13: Glyphicons de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2313:-Glyphicons-de-Bootstrap)
+
+[Cap #14: Dropdowns de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2314:-Dropdowns-de-Bootstrap)
