@@ -19,3 +19,5 @@
 [Cap #10: Imágenes Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2310:-Im%C3%A1genes-Bootstrap)
 
 [Cap #11: Calses helper de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2310:-Clases-Helper-de-Bootstrap)
+
+[Cap #12; Utilidades sensibles de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2312:-Utilidades-Sensibles-de-Bootstrap)
