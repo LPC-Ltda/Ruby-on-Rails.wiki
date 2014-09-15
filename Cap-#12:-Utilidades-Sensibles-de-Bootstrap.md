@@ -65,7 +65,7 @@ Se usan para marcar contenido para impresión.
 </table>
 
 ## Ejemplo
-
+```
 <div class="container" style="padding: 40px;">
   <div class="row visible-on">
     <div class="col-xs-6 col-sm-3" style="background-color: #dedef8; box-shadow: inset 1px -1px 1px $444, inset -1px 1px 1px #444;">
@@ -86,4 +86,4 @@ Se usan para marcar contenido para impresión.
       <span class="visible-lg"Visible on Larger</span>
     </div>
 </div>
-
+```
