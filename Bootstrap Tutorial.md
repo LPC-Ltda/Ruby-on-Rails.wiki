@@ -25,3 +25,5 @@
 [Cap #13: Glyphicons de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2313:-Glyphicons-de-Bootstrap)
 
 [Cap #14: Dropdowns de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2314:-Dropdowns-de-Bootstrap)
+
+[Cap #15: Grupos de botones en Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2315:-Grupos-de-bot%C3%B3nes-en-Bootstrap)
