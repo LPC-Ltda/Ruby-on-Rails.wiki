@@ -38,3 +38,24 @@ $('#identifier').modal(options)
   </div>
 </div>
 ``` 
+
+Detalles del código precedente:
+
+* Para invocar la ventana modal, usted necesita tener un gatillo. Usted puede usar un botón o un link. Aquí usamos un botón.
+* Si usted mira en el código de arriba, verá que el en tag <button>, el **data-target="#myModal"** es el modal que usted quiere desplegar en la página. Este código lo habilita para crear múltiples modales en la página y entonces tener diferentes gatillos para cada uno de ellos. Ahora, para ser claros, usted no carga múltiples modales al mismo tiempo, sino que se crean en diferentes momentos.
+
+Hay dos clases en el primer <div>
+* La primera en .modal, la cual simplemente identifica el contenido del <div> como un modal.
+* La segunda es la clase .fade. Cuando el modal es desplegado esta clase le da el efecto fade.
+
+* El atributo **aria-labelledby="myModalLabel"** referencia el título del modal.
+* El atributo **aria-hidden="true" es usado para poner la ventana modal invisible hasta que se gatilla.
+
+* <div class="modal-header">, .modal-header es la clase que define el estilo para el encabezado de la ventana modal.
+
+* **class="close"**, es la clase CSS close que setea el estilo del botón Close de la ventana modal.
+* **data-dismiss="modal"**, es un atributa HTML5 optimizado para setear el estilo del body de la ventana modal.
+* **class="modal-body"**, es la clase CSS de Bootstrap CSS que define el estilo del body de la ventana modal.
+* **class="modal-footer"**, es la clase CSS de Bootstrap CSS que define el estilo del footer de la ventana modal.
+* **data-toggle="modal"**, atributa de data HTML5 optimizado para abrir la ventana modal.
+
