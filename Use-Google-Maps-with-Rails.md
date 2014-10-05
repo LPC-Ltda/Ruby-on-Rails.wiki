@@ -1,3 +1,5 @@
+[link](http://www.sitepoint.com/use-google-maps-rails/)
+
 Los mapas son la forma de navegar el mundo. Ellos nos dan la habilidad de inspeccionar cada ubicación única en la tierra, abriendo el camino a servicios como el ruteo y la composición del suelo. En este artículo, iré a través del API de Goolgle Maps (y algunos alternativos) y los integraré con Rails.
 
 ## Repositorio con la fuente del tutorial
@@ -28,46 +30,28 @@ En el pasado, Google Maps requería una llave API, **sin embargo esta llave API 
 ![Consola API Google](https://dl.dropboxusercontent.com/u/33588915/SP_OnlineStore/Google%20Developers%20Console.png)
 
 
-Create a browser key and configure allowed referers
+> NOTA:
+Not todos los aspectos del mapa están cubiertos en el material que sigue. Para una información más detallada, usted puede visitar la documenttación [Google Maps JavaScript](https://developers.google.com/maps/documentation/javascript/tutorial).
 
-NOTE:
-Not every aspect of the map is covered in the material below. For more detailed information, you can visit the Google Maps JavaScript documentation.
+Cargando el Mapa
 
-Loading the Map
+Primero, crear el proyecto con RailsBrick (Usted es libre de usar cualquier herramienta para crear aplicaciones rails). Este es un creador de aplicaciones rails con funcionalidad básica. Usted puede ver como utilizarlo en un vídeo introductorio que se obtiene [aquí](http://www.railsbricks.net/).
 
-At first, create the project with RailsBrick (You’re free to use any tool for building rails apps). It’s a rails app creator with basic functionality out of the box. You can get how to use it from the introductionary video here.
+Para inicializar el mapa en su home page, cree un div con un id `map-canvas` en el view del home (**/app/views/home.erb**). Envuelva esta div en otro con el id `map-container`, el cual será usado para darle algo de estilo al mapa. 
 
-To initialize the map in our home page, create a div with an id of map-canvas in the home view (/app/views/home.erb). Wrap this div in another with an id of map-container, which will be used to add some styling to the map.
-
-First: Here is the code of the home view:
-
-1
-2
-3
-4
-5
+**Primero**: Aquí está el código para al view del home
+```
 <% title("Home Page") %>
 <h1>Google Maps Tut</h1>
 <div id="map-container">
   <div id="map-canvas"></div>
 </div>
-Add some CSS. Open up the file named frameworkandoverrides.css.scss, which is a part of the RailsBricks boilerplate and is used to override Bootstrap styles.
+```
 
-Second: Add the following styles:
+Agregar algo de CSS. Abrir el archivo llamado **frameworkandoverrides.css.scss**, el cual es parte de RailsBrick y es usado para sobre-escribir los estilos Bootstrap. 
 
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
+Segundo: Agregue los siguientes estilos:
+```
 #map-container {
    height: 400px;
    border-radius: 16px 16px;
@@ -81,21 +65,14 @@ Second: Add the following styles:
    height: 384px;
    width: 100%;
  }
-As you can see in the above CSS, we set the map-container to a fixed height of 400 pixels and added some border styling. The last step to get an initial working map is to create a folder named “map” in app/assets/javascript/map and add a file named gmap.js. Now the map should look like this:
+```
 
-Initializing the map
+Como usted puede ver en el CSS arriba, seteamos el `map-container` con un alto fijo de **400 pixeles** y agregamos algún estilado del borde. El paso final para tener un mapa que trabaja inicial es crear una carpeta llamada **"map"** en **app/assets/javascript/map** y agregar un archivo llamado **gmap.js**. Ahora el mapa debe lucir como esto:
+![Mapa inicial](https://dl.dropboxusercontent.com/u/71605080/map%20initializtion.png)
 
-NOTE:
-If the map zoom controller doesn’t show properly, it’s a conflict with Bootstrap styling for images and labels. Just add the following overrides to your CSS (frameworkandoverrides.css.scss) file:
-
-1
-2
-3
-4
-5
-6
-7
-8
+>NOTE:
+Si el controlador del zoom del mapa no se muestra apropiadamente, es un conflicto con los estilos de Bootstrap para imágenes y etiquetas. Sólo agregue esta re-escritura un su archivo CSS (frameworkandoverrides.css.scss):
+```
 /* Bootstrap Css Map Fix*/
 #map-container #map-canvas img {
   max-width: none;
@@ -104,22 +81,17 @@ If the map zoom controller doesn’t show properly, it’s a conflict with Boots
 #map-container #map-canvas label {
   width: auto; display:inline;
 }
-Drawing on the Map
+```
+
+## Dibujando en el Mapa
+
 
 Basic markers
 
-The Google Maps API contains a marker object allowing you to easily create simple markers. The Marker object contains attributes like marker position, marker title, and the map where the marker is located.
+El API Google Maps contiene un objeto marcador (marker) que le permite crear fácilmente marcadores. El objeto marcador contiene atributos como marker position, market title, y el mapa donde el marcador es ubicado.
 
-To avoid repeating the code, create a function called createMarker with the parameters coords, map, and title:
-
-1
-2
-3
-4
-5
-6
-7
-8
+Para eliminar la repetición de código, cree una función llamada createMarker con los parámetros cords, map, y título:
+```
 var marker;
 function createMarker(coords, map, title){
   marker = new google.maps.Marker({
@@ -128,9 +100,11 @@ function createMarker(coords, map, title){
     title: title
   });
 }
-Custom Markers
+```
 
-The Marker object has an “icon” attribute which can take a path or image object. We will create two functions: one for creating an image and the one for creating a custom marker. To make the marker draggable, simply add the attribute draggable with the value true. Also, the Google Maps API supports two types of animation for the marker: DROP and BOUNCE.
+Marcadores personalizados
+
+El objeto marcador es un atributo "icon" el cual puede tomar un path o objeto imágen. Crearemos dos funciones: una para crear una imagen y otra para crear un marcador personalizado. Para hacer el marcador arrastrable, simplemente agregue el atributo `draggable` con el valor `true`. También, el API Google Maps soporta dos tipos de animación para el marcador: `DROP` y `BOUNCE`.
 
 Create a function named createImage which will return the image object used by our custom marker. Its size is 32×32 pixels and its origin is (0, 0).
 
