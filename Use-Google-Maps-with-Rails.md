@@ -25,7 +25,7 @@ En el pasado, Google Maps requería una llave API, **sin embargo esta llave API 
 1. Activar Google Maps JavaScript v3 al clickear el botón status para que esté en On.
 1. Clickear en credentials -> Create key -> browser key
 1. Asegúrese que ACCEPT REQUESTS FROM THESE HTTP REFERERS (WEB SITES) esté vacío o contenga su dominio, como en la imágen a continuación.
-[.](https://dl.dropboxusercontent.com/u/33588915/SP_OnlineStore/Google%20Developers%20Console.png)
+![Consola API Google](https://dl.dropboxusercontent.com/u/33588915/SP_OnlineStore/Google%20Developers%20Console.png)
 
 
 Create a browser key and configure allowed referers
