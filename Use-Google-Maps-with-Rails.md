@@ -7,8 +7,11 @@ El código fuente está disponible en un [repositorio Github](https://github.com
 Pre-requisitos
 
 Conocimiento básico de Ruby usando [RailsBrick](http://www.railsbricks.net/).
+
 Conocimiento intermedio de JavaScript
+
 Cómo funcionan los mapas en la web. [Este artículo](https://www.mapbox.com/foundations/how-web-maps-work/) es una buena lectura si usted es nuevo en el juego.
+
 Nuestro objetivo es hacer simple la integración de mapas con Rails. Este tutorial va a través de los pasos exactos para integrar Google Maps, cubriendo algunas gemas de Rails útiles. Finalmente, alternativas a Google Maps, como el popular librería de código abierto Leaflet.js y MapBox, a las que daremos una breve mirada.
 
 ## Inicializando el Mapa
@@ -19,9 +22,9 @@ En el pasado, Google Maps requería una llave API, **sin embargo esta llave API 
 
 1. Vaya a la [consola API de Google](https://console.developers.google.com/project/48179675199?authuser=0&redirected=true)
 
-Go to the Google API console
+1. Clickee en APIs & auth -> APIs.
 
-Click the APIs & auth -> APIs.
+
 
 Activate Google Maps JavaScript API v3 by clicking the Status button to be On.
 
