@@ -2,7 +2,7 @@ Algunas veces requerimos abrir un formulario o desplegar información en una ven
 
 Primero asegúrese de haber agregado la gema bootstrap-sass a su archivo gemfile y también de haber usado bundle para instalar la gema.
 
-También es su archvi application.js incluya la llamada al archivo javascript bootstrap-modal en la siguiente forma.
+También es su archvo application.js incluya la llamada al archivo javascript bootstrap-modal en la siguiente forma.
 ```
 //= require bootstrap-modal
 ```
