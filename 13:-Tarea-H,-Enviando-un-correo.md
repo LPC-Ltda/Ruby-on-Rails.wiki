@@ -45,3 +45,52 @@ Depot::Application.configure do
 end
 ```
 
+Como con todos los cambios de configuración, usted necesita reiniciar su aplicación si usted hace cambios en cualquier archivo de ambiente.
+
+**Enviando un Email**
+
+Ahora que está todo configurado, escribiremos alg de código para enviar emails.
+
+Usted no se sorprenderá de saber que Rails tiene un script generador para crear mailers. En Rails, un mailer es una clase que está almacenada en el directorio _app/mailer_. Este contiene uno o más métodos, cada método corresponde a un template de email. Para crear el cuerpo de un email, estos métodos en uso usan vistas (en la misma forma en que las acciones del controlador usan vistas para crear HTML y XML). Así que, creemos un email para nuestra aplicación de venta. Las usaremos para enviar dos tipos diferentes de email: uno cuando una orden es puesta y segundo cuando una orden se envía. El comando `rails generate mailer` toma el nombre de la clase de mailer y los nombres de los métodos de acción.
+```
+depot> rails generate mailer OrderNotifier received shipped
+  create app/mailers/order_notifier.rb
+  invoke erb
+  create app/views/order_notifier
+  create app/views/order_notifier/received.text.erb
+  create app/views/order_notifier/shipped.text.erb
+  invoke test_unit
+  create test/mailers/order_notifier_test.rb
+```
+
+Note que usted ha creado una clase OrderNotifier en _app/mailers_ y dos archivos templates, uno para cada tipo de email, en _app/views/order_notifier_. (tambien creamos un archivo de prueba).
+
+Cada método en la clase mailer es responsable de setear el ambiente para enviar un mail particular. Veamos un ejemplo antes de ir a los detalles. Aquí está el código generado para nuestra clase OrderNotifier, con un default cambiado:
+> [rails40/depot_q/app/mailers/order_notifier.rb]
+
+```
+class OrderNotifier < ActionMailer::Base
+* default from: 'Sam Ruby <depot@sample.com>'
+  # El subject puede ser seteado en su archivo I18n en config/locales/en.yml
+  # de la siguiente forma:
+  #
+  #  en.order_notifier.received.subject
+  #
+  def received
+    @greeting = "Hi"
+
+    mail to: "to@example.org"
+  end
+
+  # El subject puede ser seteado en su archivo I18n en config/locales/en.yml
+  # de la siguiente forma:
+  #
+  #  en.order_notifier.shipped.subject
+  #
+  def shipped
+    @greeting = "Hi"
+
+    mail to: "to@example.org"
+  end
+end
+```
