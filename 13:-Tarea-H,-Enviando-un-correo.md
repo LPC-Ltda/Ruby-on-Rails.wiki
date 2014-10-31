@@ -70,7 +70,7 @@ Cada método en la clase mailer es responsable de setear el ambiente para enviar
 
 ```
 class OrderNotifier < ActionMailer::Base
-* default from: 'Sam Ruby <depot@sample.com>'
+> default from: 'Sam Ruby <depot@sample.com>'
   # El subject puede ser seteado en su archivo I18n en config/locales/en.yml
   # de la siguiente forma:
   #
@@ -94,3 +94,125 @@ class OrderNotifier < ActionMailer::Base
   end
 end
 ```
+
+Si usted está pensando que esto se parece a un controlador está en lo correcto. Hay un método por acción. En lugar de un llamado a _render()_, hay un llamado a _mail()_. Mail acepta un número de parámetros incluyendo _:to_ (como se ve en el ejemplo), _:cc_, _:from_, y _:subject_, cada uno de los cuales hace lo que parecen hacer. Los valores que son comúnes a todos las llamadas de mail en el mailer pueden ser seteados simplemente llamando a _default_, como fue hecho en _:from_ en la cima de esta clase.
+
+Los comentarios en esta clase indican que las líneas del subject están ya habilitadas para traducción, un subject será cubierto en el capítulo 15, Tarea J: Internacionalización. Por ahora, usaremos el parámetro _:subject_ solamente.
+
+Como con los controladores, los templates contienen el texto que se enviará, y los controladores y meilers pueden proveer valores para ser insertados en estos templates vía instancias de variables.
+
+**Templates de email**
+
+El script generate creo dos templates de email en _app/views/order_notifier_, uno para cada acción en la clase _OrderNotifier_. Estos son archivos .erb regulares. Los usaremos para crear emails de texto plano (veremos luego como crear emails HTML). Como con los templates para crear páginas, los archivos contienen una combinación de texto estático y contenido dinámico. Usted puede personalizar el template en _received.text.erb_; este es el email que será enviado para confirmar una orden:
+> [rails40/depot_q/app/views/order_notifier/received.text.erb]
+
+```
+Querido <%= @order.name %>
+
+Gracias por su orden reciente a Pragmatic Store
+
+Usted ordenó los siguientes ítems:
+
+<%= render @order.line_items -%>
+
+Le enviaremos otro envío cuando su orden sea enviado.
+```
+
+El template partial que renderea una línea de ítem formatea una única línea con la cantidad y el título. Ya que estamos dentro de un template, todo los métodos helpers regulares, como _truncate()_, están disponibles.
+> [rails40/depot_q/app/views/line_items/_line_item.text.erb]
+
+```
+<%= sprintf("%2d x %s", line_item.quantity, truncate(line_item.product.title, lenght: 50)) %>
+```
+
+Ahora volveremos atrás y llenaremos el método _received()_ en la clase _OrdenNotifier_.
+> [rails40/depot_r/app/mailers/order_notifier.rb]
+
+```
+def received(order)
+  @order = order
+
+  mail to: order.email, subject: 'Pragmatic Store Order Confirmation'
+end
+```
+
+Lo que hicimos aqui es agregar _order_ como un argumento a la llamada del método _received_, agregar código para copiar la variable pasada en una variable de instancia, y actualizar la llamada a _mail()_ especificando donde enviar el email y la línea de subject que se utilizará.
+
+**Generando emails**
+
+Ahora que tenemos nuestro template seteado y nuestro método definido, podemos usarlos en nuestro controlador regular para crear y/o enviar emails.
+> [rails40/depot_r/app/controllers/order_controller.rb]
+
+```
+def create
+  @order = Order.new(order_params)
+  @order.add_line_items_from_cart(@cart)
+
+  respond_to do |format|
+    if @order.save
+      Cart.destroy(session[:cart_id])
+      session[:cart_id] = nil
+>     OrderNotifier.received(@order).deliver
+      format.html { redirect_to store_url, notice: 'Gracias por su orden.' }
+      format.json { render action: 'show', status: :created, location: @order }
+    else
+      format.html { render action: 'new' }
+      format.json { render json: @order.errors, status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+Y necesitamos actualizar _shipped()_ justo como lo hicimos con _received()_.
+> [rails40/depot_r/app/mailers/order_notifier.rb]
+```
+def shipped(order)
+  @order = order
+
+  mail to: order.email, subject: 'Pragmatic Store Order Shipped'
+end
+```
+
+En este punto, tenemos suficiente para que usted ponga una orden y se envíe un correo a si mismo, presumiendo que usted no ha deshabilitado el envío de emails en modo development. Ahora agreguemos un poco de formateo al email.
+
+**Enviando tipos de múltiples contenidos**
+
+Alguna gente prefiere recibir email en formato de texto plano, mientras otros prefieren emails en HTML. Rails hace fácil enviar emails que contienen formatos de contenido alternativos, permitiendo al usuario (o a sus clientes de email) decidir que prefieren ver.
+
+En la sección anterior creamos un email de texto plano. La vista para nuestra acción _recived_ fue llamada _received.text.erb_. Esta es la convención de nombres estándar de Rails. También podemos crear emails formateados en HTML.
+
+Probemos con la notificación de orden enviada. No necesitamos modificar el código; simplemente necesitamos crear un nuevo template.
+> [rails40/depot_r/app/views/order_notifier/shipped.html.erb]
+
+```
+<h3>Pragmatic Order Shipped</h3>
+<p>
+  Este correo es sólo para avisarle que su orden ha sido enviada
+</p>
+
+<table>
+  <tr><th colspan="2">Qty</th><th>Description</th></tr>
+  <%= render @order.line_items -%>
+</table>
+```
+
+No necesitamos modificar el partial porque ya tenemos uno que lo hace bien.
+> [rails40/depot_r/app/views/line_items/_line_item.html.erb]
+
+```
+<% if line_item == @current_item &>
+<tr id="current_item">
+<% else %>
+<tr>
+<% end %>
+  <td><%= line_item.quantity %>&times;</td>
+  <td><%= line_items.product.title %></td>
+  <td class="intem_price"><%= number_to_currency(line_item.total_price) %></td>
+</tr>
+```
+
+Pero, para tenplates de email hay un poco de magia en los nombres. Si usted crea multiples templates con el mismo nombre pero con diferentes tipos de contenidos enbuidos en sus nombres, Rails los enviará todos en un mail arregándoselas el contenido para que el cliente de email está habilitado para distinguir cual.
+
+Esto siginifica que usted tendrá que actualizar o borrar el template de texto plano que Rails provee para el notificador _shipped_.
+
+**Probando emails**
