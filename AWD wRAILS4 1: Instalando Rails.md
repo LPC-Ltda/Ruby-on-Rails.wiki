@@ -93,3 +93,40 @@ $ rails -v
 ```
 
 Si usted tiene problemas, mire las sugerencias listadas en "Troubleshooting Your Install" en el sitio de RVM (https://rvm.io/rvm/install).
+
+## 1.4 Elija una versión de Rails
+
+Usted puede querer usar una nueva versión con algunas reparaciones o nuevas características. O quizá usted está desarrollando sobre una máquina pero intentando desplegar sobre otra máquina que usa otras versión de Ruby sobre la cual usted no tiene control.
+
+Si alguna de estas situaciones aplica a su caso, usted necesita cuidar algunas pocas cosas. Para novatos, usted puede encontrar todas las versiones de Rails que usted tiene usando el comando `gem`.
+```
+$ gem list --local rails
+```
+
+Usted también puede verificar que versión de Rails está corriendo por defecto usando el comando `rails --version`. Este debe retornar 4.0.0.
+
+Si no lo hace, inserte la versión de Rails rodeada de underscores antes del primer parámetro de cualquier comando _rails_. Aqui va un ejemplo.
+```
+$ rails _4.0.0_ --version
+```
+
+Esto es particularmente útil cuando usted crea una nueva aplicación, porque cuando usted crea una aplicación con una versión específica de Rails, esta continuará usando esa versión de Rails -incluso si una nueva versión es instalada en el sistema- hasta que usted decida que es tiempo de hacer un upgrade. Para hacer un upgrade, simplemente actualice actualice la versión en el _Gemfile_ que está en el directorio raíz de su aplicación y ejecute `bundle install`. Cubriremos este comando en profundidad en la sección 24.3. _Manejando dependencias con Bundler_.
+
+## Seteando su ambiente de desarrollo
+
+El día a día del negocio de escribir programas Rails, es muy sencillo. Todo el mundo trabaja diferentemente; esta es la forma en que nosotros trabajamos.
+
+*La línea de comandos*
+
+Hacemos mucho trabajo en la línea de comandos. Aunque hay un creciente número de herramientas GUI que ayudan a generar y administrar aplicaciones Rails, encontramos que la línea de comandos es aún el lugar más poderoso para hacerlo. Es bueno invertir un momento para familiarizarse con la línea de comandos de su sistema operativo.  Saber como encontrar los comando que usted ya ha tipeado, como buscar y editar los comandos previos, y como completar los nombres de archivos y comandos que usted está tipeando.
+
+El llamado completamiento por tab es un estándar en los shell Unix como Bash y zsh. Este permite que usted tipee los primeros caracteres de un archivo, luego presione _TAB_, y el shell intentará completar el nombre basado en los archivos que coincidan.
+
+*Control de versiones*
+
+Ponemos todo nuestro trabajo en un sistema de control de versiones (actualmente Git). Hacemos un punto de chequeo de un nuevo proyecto Rails cuando lo creamos y hacemos un commit de sus cambio cada vez que pasa los test. Normalmente hacemos commit al repositorio varias veces por hora.
+
+Si usted está trabajando sobre un proyecto Rails con otras personas, considere setear un sistema de integración continua (CI). Cuando alguien registra cambios, el sistema CI libera una copia fresca de la aplicación ye ejecuta todos los test. Esta es una forma simple de asegurarse que roturas accidentales obtengan atención de inmediato. Usted puede también setear su sistema CI para que su cliente use la versión más actualizada de su aplicación. Este tipo de transparencia es una gran forma de asegurarnos que su proyecto no se salga del camino.
+
+*Editores*
+
