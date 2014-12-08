@@ -22,4 +22,44 @@ La instalación base es un chasquido. Después de descargar, click Run y luego c
 
 Esto abre una ventana que le pedirá su nombre y email. Esto es para setear el sistema de control de versiones _git_. Para el propósito de este libro, usted no necesita preocuparse de la clave _ssh_ generada.
 
-Cierre esta ventana y abra un nuevo command prompt. En Windows 8, tipee _cmd_ sobre la pantalla 
+Cierre esta ventana y abra un nuevo command prompt. En Windows 8, tipee _cmd_ sobre la pantalla menu Start y presione Enter. Sobre otras versiones de Window anteriores a 8, selecciones Windows Start, seleccione Run ..., ingrese _cmd_, y clickee OK.
+
+Los usuarios de Window 8 necesitan realizar un paso adicional: instalar _node.js_. (http://nodejs.org/download/) Una vez esto esté completo, cierre la ventana de comandos y abra una nueva para que los cambios a %PATH% surtan efecto. Verifique que la instalación es correcta ingresando el comando `node -v`.
+
+SI usted tiene problemas, trate mirando las sugerencias en la página de solución de problemas en al sitio RubyInstaller (http://github.com/oneclick/rubyinstaller/wiki/Troubleshooting).
+
+Si la versión que usted instaló de RubyInstaller usa una versión de Ruby 1.9.3 o superior, no es necesario hacer upgrade a otra versión superior. 
+
+## 1.2 Instalando en Mac OS X
+
+...
+
+## 1.3 Instalando en Linux
+
+Comience con el sistema administrador de paquetes nativo de su plataforma, puede ser _apt-get_, _dpkg_, _portage_, _rpm_, _rug_, _synaptic_, _up2date_, o _yum_.
+
+El primer paso es instalar las dependencias necesarias. Las siguientes instrucciones son para Ubuntu 13.04 (Raring Ringtail): si usted tiene un sistema operativo diferente, puede necesitar ajustar los comados y los nombres de los paquetes.
+```
+$ sudo apt-get install apache2 curl git libmysqlclient-dev mysql-server nodejs
+```
+
+Se le solicitará su password root para su mysql server. Si la deja en blanco se insitirá muchas veces. Si usted especifica una password, la necesitará para cuando cree una base de datos en la iteración K1.
+
+Mientras el equipo de Rails recomienda Ruby 2.0 para usar con Rails 4.0, si usted desea usar una versión de Ruby instalada por el sistema, usted puede usar Ruby 1.9.3. Esta se instalará y correrá rápidamente.
+
+Al comenzar con Ubuntu 12.04, usted puede instalar Ruby 1.9.3 y Rails 4.0 con los siguientes comandos:
+```
+$ sudo apt-get install ruby1.9.3
+$ sudo gem install rails --version 4.0.0 --no-ri --no-rdoc
+```
+
+Si esto funciona para usted, está listo con los pasos de instalación necesarios y puede proceder con la sección 1.4 _Eligiendo una versión de Rails_.
+
+Muchas personas prefieren en cambio hacer una instalación de Ruby separada sobre su máquina dedicada a soportar su aplicación, y entonces ellos eligen bajar y construir Ruby. La forma más simple de hacer esto es usando RVM. La instalación de RVM es descrita en su sitio (http://rvm.io/rvm/install). Un resumen de los pasos es incluido aquí.
+
+Primero instale RVM.
+```
+$ curl -L https://get.rvm.io | bash -s stable
+```
+
+A continuación
