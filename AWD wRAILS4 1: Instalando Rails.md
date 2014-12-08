@@ -146,3 +146,63 @@ Evitaremos recomendar un editor, algunas sugerencias:
 **El escritorio**
 
 Usualmente tendremos un editor, un browser para hurgar la aplicación, usaremos `tail -f` para ver el log que genera la aplicación (en letra pequeña). También necesitamos acceso a la documentación API, recomendamos _http://api.rubyonrails.org/_ para tener una vista consolidada de la documentación Rails en un sólo lugar.
+
+> Crear su propia Documentación API de Rails
+```
+rails_app> rails new dummy_app
+rails_app> cd dummy_app
+dummy_app> rake doc:rails
+```
+
+## Rails a las bases de datos
+
+Los ejemplos en este libro están escritos usando SQLite 3 (versión 3.7.4 o por ahí). Si usted quiere seguir nuestro código es mejor usar SQLite 3 también. Si usted decide usar otra cosa tendrá que hacer ajustes menores a cualquier SQL explícito en su código. Rails elimina SQL específicos desde sus aplicaciones.
+
+Si usted desea conectar a una base de datos diferente, Rails también trabaja con DB2, MySQL, Oracle, Postgres, Firebird y SQL Server, para todos ellos (salvo para SQLite) usted deberá isntalar un driver, una librería que Rails puede usar para conectar y usar su motor de base de datos. Esta sección contiene links a instrucciones para hacer esto.
+
+Los drivers de bases de datos están todos escritos en C y son primariamente distribuidos en forma de fuente. Si usted no desea molestarse construyendo un driver desde la fuente, mire cuidadosamente el website de drivers. Muchas veces usted encontrará que el autor destribuye también versiones binarias.
+
+Si no puede encontrar versiones binarias o si usted prefiere construirlas desde el código fuente, necesita un ambiente de desarrollo en su máquina para construir la librería. Bajo Windows, esto significa tener una copia de Visual C++. Bajo Linux, usted necesita _gcc_ y sus amigos (los que ya pueden estar instalados)
+
+Las siguientes son los adaptadores de bases de datos disponibles y sus links a sus páginas web respectivas:
+
+<table>
+<thead>
+  <tr>
+    <th>Base de Datos</th>
+    <th>Link</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>DB2</td>
+    <td>http://raa.ruby-lang.org/project/ruby-db2<br>http://rubyforge.org/projects/rubyibm</td>
+  </tr>
+  <tr>
+    <td>Firebird</td>
+    <td>http://rubyforge.org/projects/fireruby/</td>
+  </tr>
+  <tr>
+    <td>MySQL</td>
+    <td>http://www.tmtm.org/en/mysql/ruby/</td>
+  </tr>
+  <tr>
+    <td>Oracle</td>
+    <td>http://rubyforge.org/projects/ruby-oci8</td>
+  </tr>
+  <tr>
+    <td>Postgres</td>
+    <td>http://bitbucket.org/ged/ruby-pg/wiki/Home</td>
+  </tr>
+  <tr>
+    <td>SQL Server</td>
+    <td>http://github.com/rails-sqlserver</td>
+  </tr>
+  <tr>
+    <td>SQLite</td>
+    <td>http://github.com/luislavena/sqlite3-ruby</td>
+  </tr>
+</tbody>
+</table>
+
+Los adaptadores para MySQL y SQLite están también disponibles para descarga como RubyGems (_mysql2_ y _sqlite3_ respectivamente).
