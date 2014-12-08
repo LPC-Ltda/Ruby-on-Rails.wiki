@@ -138,3 +138,11 @@ Escribimos nuestros programas Rails usando un editor de programadores. A través
 * Buena navegación de archivos. Como usted verá, las aplicaciones Rails se distribuyen en muchos archivos; por ejemplo, una aplicación recién creada de Rails llega al mundo conteniendo cuarenta y seis archivos distribuidos en treinta y cuatro directorios. Esto es antes de que usted haya escrito nada.
 Usted necesita un ambiente que le ayuda a navegar rápidamente entre estos archivos. Usted agrega una línea a un controlador para cargar un valor, cambia a la vista para agregar una línea a desplegar, y luego cambia al test para verificar que ha hecho todo bien. Nosotros preferimos una combinación de una vista de árbol a un lado, unos pocos comandos para ayudar a encontrar los archivos en el árbol, y algunos comando inteligentes que nos ayudan a navegar entre controladores y vistas por ejemplo.
 * Completamiento de nombre. Los nombres en Rails tienden a ser largos. Un buen editor le dejará tipeas las primeras letras y entonces le sugerirá posibles completamientos seleccionables.
+
+Evitaremos recomendar un editor, algunas sugerencias:
+
+...
+
+**El escritorio**
+
+Usualmente tendremos un editor, un browser para hurgar la aplicación, usaremos `tail -f` para ver el log que genera la aplicación (en letra pequeña). También necesitamos acceso a la documentación API, recomendamos _http://api.rubyonrails.org/_ para tener una vista consolidada de la documentación Rails en un sólo lugar.
