@@ -116,17 +116,25 @@ Esto es particularmente útil cuando usted crea una nueva aplicación, porque cu
 
 El día a día del negocio de escribir programas Rails, es muy sencillo. Todo el mundo trabaja diferentemente; esta es la forma en que nosotros trabajamos.
 
-*La línea de comandos*
+**La línea de comandos**
 
 Hacemos mucho trabajo en la línea de comandos. Aunque hay un creciente número de herramientas GUI que ayudan a generar y administrar aplicaciones Rails, encontramos que la línea de comandos es aún el lugar más poderoso para hacerlo. Es bueno invertir un momento para familiarizarse con la línea de comandos de su sistema operativo.  Saber como encontrar los comando que usted ya ha tipeado, como buscar y editar los comandos previos, y como completar los nombres de archivos y comandos que usted está tipeando.
 
 El llamado completamiento por tab es un estándar en los shell Unix como Bash y zsh. Este permite que usted tipee los primeros caracteres de un archivo, luego presione _TAB_, y el shell intentará completar el nombre basado en los archivos que coincidan.
 
-*Control de versiones*
+**Control de versiones**
 
 Ponemos todo nuestro trabajo en un sistema de control de versiones (actualmente Git). Hacemos un punto de chequeo de un nuevo proyecto Rails cuando lo creamos y hacemos un commit de sus cambio cada vez que pasa los test. Normalmente hacemos commit al repositorio varias veces por hora.
 
 Si usted está trabajando sobre un proyecto Rails con otras personas, considere setear un sistema de integración continua (CI). Cuando alguien registra cambios, el sistema CI libera una copia fresca de la aplicación ye ejecuta todos los test. Esta es una forma simple de asegurarse que roturas accidentales obtengan atención de inmediato. Usted puede también setear su sistema CI para que su cliente use la versión más actualizada de su aplicación. Este tipo de transparencia es una gran forma de asegurarnos que su proyecto no se salga del camino.
 
-*Editores*
+**Editores**
 
+Escribimos nuestros programas Rails usando un editor de programadores. A través de los años nos hemos dado cuenta que diferentes editores trabajan bien con distintos programas y ambientes. Por ejemplo, Dave escribió originalmente este capitulo usando Emacs porque pensó que su modo Filladapt no ha sido superado cuando viene pulcramente formateado como XML como su tipo. Sam actualizó el capítulo usando Vim. Pero muchos piensan que ninguno de estos es ideal para el desarrollo en Rails. Aunque la elección de un editor es personal le sugerimos algunas características para cuando busque un editor para Rails:
+
+* Soporte para _detacar_ sintaxis de Ruby y HTML. Idealmente soporte para archivos _.erb_ (un formato de archivo Ruby que mezcla Ruby con HTML).
+* Soporte de indentación automática y re-indentación de código Ruby. Esta es más que una característica estética: al tener una indentación de editor que funciona en la medida que usted tipea, es la mejor forma de eliminar los errores de alineamiento en su código. Tener la capacidad de re-indentar es útil cuando usted refactoriza su código o mueve cosas. (La habilidad de TextMate es muy conveniente cuando recibe código desde al clipboard).
+* Soporte de inserción de constructos Ruby y Rails comunes. Usted escribirá muchos métodos cortos, y si la IDE crea el esqueleto del método al presionar una tecla o dos, usted puede concentrarse en lo importante.
+* Buena navegación de archivos. Como usted verá, las aplicaciones Rails se distribuyen en muchos archivos; por ejemplo, una aplicación recién creada de Rails llega al mundo conteniendo cuarenta y seis archivos distribuidos en treinta y cuatro directorios. Esto es antes de que usted haya escrito nada.
+Usted necesita un ambiente que le ayuda a navegar rápidamente entre estos archivos. Usted agrega una línea a un controlador para cargar un valor, cambia a la vista para agregar una línea a desplegar, y luego cambia al test para verificar que ha hecho todo bien. Nosotros preferimos una combinación de una vista de árbol a un lado, unos pocos comandos para ayudar a encontrar los archivos en el árbol, y algunos comando inteligentes que nos ayudan a navegar entre controladores y vistas por ejemplo.
+* Completamiento de nombre. Los nombres en Rails tienden a ser largos. Un buen editor le dejará tipeas las primeras letras y entonces le sugerirá posibles completamientos seleccionables.
