@@ -62,4 +62,34 @@ Primero instale RVM.
 $ curl -L https://get.rvm.io | bash -s stable
 ```
 
-A continuación
+A continuación, seleccionamos el checkbox "Run command as login shell" en las preferencias del perfil del Terminal Gnome. Refiérase a la página Integrando RVM con el teminal gnome para más instrucciones (https://rvm.io/integration/gnome-terminal/).
+
+Salga de su ventana de comandos o aplicación Terminal y abra una nueva. Esto causa que su _.bash_login_ sea recargado.
+
+Ejecute el siguiente comando, el cuál instala los pre-requisitos necesarios para su sistema operativo específico:
+```
+$ rvm requirements --autolibs=enable
+```
+
+Una vez esté completo, usted puede proceder a instalar el intérprete Ruby.
+```
+$ rvm install 2.0.0
+```
+
+Este paso puede tomar un rato para descargar, configurar y compilar los ejecutables necesarios. Una vez esté completo, use este ambiente e instale Rails.
+```
+$ rvm use 2.0.0
+$ gem install rails --version 4.0.0 --no-ri --no-rdoc
+```
+
+Con excepción de la instrucción `rvm use`, cada una de las instrucciones previas necesita ser ejecutada sólo una vez. La instrucción `rvm use` necesita ser repetida cada vez que usted abra una ventana shell. La palabra clave `use` es opcional, así usted puede abreviarlo a `rvm 2.0.0`. Usted puede también elegir hacerlo el interprete de Ruby por defecto usando el siguiente comando:
+```
+$ rvm --dafault 2.0.0
+```
+
+Usted puede verificar la instalación exitosa usando el siguiente comando:
+```
+$ rails -v
+```
+
+Si usted tiene problemas, mire las sugerencias listadas en "Troubleshooting Your Install" en el sitio de RVM (https://rvm.io/rvm/install).
