@@ -54,3 +54,38 @@ Como la última línea del reporte de inicio del servidor dice, sólo pusimos en
 Si usted mira a la ventana donde pusimos en marcha el servidor, usted vera el rastreo de la puesta en marcha del su aplicación. Dejaremos correr el servidor en esta ventana de consola. Después, en la medida que vayamos escribiendo el código de la aplicación y corriéndolo vía nuestro browser, tendremos disponible esta ventana para rastrear las solicitudes entrantes. Cuando llegue el momento de apagar su aplicación, presione Ctrl-C en esta ventana para detener WEBrick.
 
 ## 2.2 Hello Rails!
+
+De la misma forma que usamos el comando _rails_ para generar la aplicación utilizaremos el comando `rails generate` para generar un controlador llamdao _say_. Usaremos el comando pasando el nombre del controlador y de las acciones que queremos maneje el controlador.
+```
+demo> rails generate controller Say hello goodbye
+create app/controllers/say_controller.rb
+  route get "say/goodbye"
+  route get "say/hello"
+invoke erb
+create    app/views/say
+create    app/views/say/hello.html.erb
+create    app/views/say/goodbye.html.erb
+invoke test_unit
+create    test/controllers/say_controller_test.rb
+invoke helper
+create    app/helpers/say_helper.rb
+invoke    test_unit
+create        test/helpers/say_helper_test.rb
+invoke assets
+invoke    coffee
+create        app/assets/javascripts/say.js.coffee
+invoke    scss
+create        app/assets/stylesheets/say.css.scss
+```
+
+> [rails40/demo1/app/controllers/say_controller.rb]
+
+```ruby
+class SayController < ApplicationController
+  def hello
+  end
+ 
+  def goodbye
+  end
+end
+```
