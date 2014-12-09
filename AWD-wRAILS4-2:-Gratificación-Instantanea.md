@@ -44,3 +44,13 @@ demo> rails server
 [2013-04-18 20:22:16] INFO WEBrick::HTTPServer#start: pid=25170 port=3000
 ```
 
+Si hay otro servidor disponible `rails server` lo encontrará. Si se desea forzar el uso de WEBrick:
+```
+demo> rails server webrick
+```
+
+Como la última línea del reporte de inicio del servidor dice, sólo pusimos en marcha un servidor web sobre el puerto 3000, La parte 0.0.0.0 de la dirección significa que WEBrick acepta conecciones sobre todas las interfaces. Podemos acceder a la aplicación apuntando nuestro browser a la URL _http://localhost:3000_. El resultado es mostrado en la figura 1.
+
+Si usted mira a la ventana donde pusimos en marcha el servidor, usted vera el rastreo de la puesta en marcha del su aplicación. Dejaremos correr el servidor en esta ventana de consola. Después, en la medida que vayamos escribiendo el código de la aplicación y corriéndolo vía nuestro browser, tendremos disponible esta ventana para rastrear las solicitudes entrantes. Cuando llegue el momento de apagar su aplicación, presione Ctrl-C en esta ventana para detener WEBrick.
+
+## 2.2 Hello Rails!
