@@ -28,3 +28,19 @@ Examine su instalación usando el comando:
 demo> rake about
 ```
 
+Este comando detecta errores comunes de instalación. Por ejemplo, si no puede encontrar un JavaScript runtime, le proveerá links a runtimes disponibles.
+
+Si usted ve un puñado de mensajes acerca de constantes ya inicializadas o a un posible conflicto con una extensión, considere borrar el directorio _demo_, crear un _gemset RVM_ (https://rvm.io/gemsets/basics/) separado, y partir de nuevo. Si esto no funciona, use `bundle exec` (http://gembundler.com/v1.3/bundle_exec.html) para correr comandos _rake_.
+
+Ejecutar un servidor web stand-alone.
+```
+demo> rails server
+=> Booting WEBrick
+=> Rails 4.0.0 application starting in development on http://0.0.0.0:3000
+=> Run `rails server -h` for more startup options
+=> Ctrl-C to shutdown server
+[2013-04-18 20:22:16] INFO WEBrick 1.3.1
+[2013-04-18 20:22:16] INFO ruby 2.0.0 (2013-02-24) [x86_64-linux]
+[2013-04-18 20:22:16] INFO WEBrick::HTTPServer#start: pid=25170 port=3000
+```
+
