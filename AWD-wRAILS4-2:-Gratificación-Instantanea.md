@@ -89,3 +89,48 @@ class SayController < ApplicationController
   end
 end
 ```
+
+_SayController_ es una clase que hereda de _ApplicationController_, por ahora tenemos dos métodos de acción vacíos _hello()_ y _goodbye()_.
+
+**Rails y las URLs solicitadas**
+
+Si direccionamos nuestro browser a _http://localhost:3000/say/hello_ veremos nuestra primera vista.
+
+**Nuestra primera acción**
+
+Nosotros creamos un controlador llamado _say_ así que sus vistas deben estar en _app/views/say_.
+
+Por defecto _Rails_ busca los templates en un archivo con el mismo nombre que la acción. En nuestro caso necesitamos reemplazar el archivo llamado _hello.html.erb_ en el directorio _app/views/say_.
+
+> [rails40/demo1/app/views/say/hello.html.erb]
+
+```html
+<h1>Hello from Rails</h1>
+```
+
+Guardemos el archivo y refresquemos el browser.
+
+Figura 2 - Ubicaciones estándar para controladores y vistas
+
+**Haciéndolo dinámico**
+
+Incluiremos la hora como un string. Para esto debemos resolver dos cosas: como agregamos contenido dinámico al template? y segundo; de donde obtenemos la hora?
+
+**Contenido dinámico**
+La forma más común es embuir código ruby en el template. Esta es la razón por la cual llamamos a nuestro archivo template _hello.html.erb_; el sufijo _html.erb_ le cuenta a Rails que expanda el contenido en el archivo usando el sistema llamado _ERB_.
+
+ERB es un filtro que es instalado como parte de _Rails_ que toma un archivo _.erb_ y devuelve una versión transformada. El archivo de salida es frecuentemente HTML, pero puede ser cualquiera. El contenido normal es pasado sin hacer modificaciones pero el contenido entre `<%=` y `%>` es interpretado como código ruby y ejecutado. El resultado de esta ejecución es convertido a string y el valor es subtituido en lugar de la secuencia `<%=...%>.  El siguiente código despliega la hora:
+
+> [rails40/demo2/app/views/say/hello.html.erb]
+
+```
+<h1>Hello from Rails!</h1>
+> <p>
+>  It is now <%= Time.now %>
+> </p>
+```
+
+Ahora a refrescar el browser.
+
+**Agregando la hora**
+
