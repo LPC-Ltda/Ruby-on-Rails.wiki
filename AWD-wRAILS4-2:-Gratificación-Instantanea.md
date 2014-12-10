@@ -155,3 +155,12 @@ end
 >  It is now <%= @time %>
   </p>
 ```
+
+**Haciendo el desarrollo más fácil**
+
+Habrá notado que al agregar código a nuestra aplicación no necesitamos re-iniciar la aplicación.
+
+En el modo _development_ a diferencia del los modos _testing_ o _production_, automáticamente vuelve a cargar los fuentes.
+
+Esta flexibilidad tiene un costo, pues causa una pequeña demora después de ingresar un URL antes de que la aplicación responda.
+
