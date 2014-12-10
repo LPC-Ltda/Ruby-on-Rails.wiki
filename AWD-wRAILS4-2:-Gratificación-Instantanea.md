@@ -134,3 +134,24 @@ Ahora a refrescar el browser.
 
 **Agregando la hora**
 
+> [rails40/demo1/app/controllers/say_controller.rb]
+
+```ruby
+class SayController < ApplicationController
+  def hello
+>  @time = Time.now
+  end
+ 
+  def goodbye
+  end
+end
+```
+
+> [rails40/demo2/app/views/say/hello.html.erb]
+
+```
+<h1>Hello from Rails!</h1>
+  <p>
+>  It is now <%= @time %>
+  </p>
+```
