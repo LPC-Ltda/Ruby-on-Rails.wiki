@@ -391,4 +391,78 @@ Rails soporte un conjunto estándar de tipos MIME (*/*, text/html, text/plain, t
 > Tipos MIME personalizados
 
 <table>
+<thead>
+  <tr>
+  <th>Nombre corto</th>
+  <th>Símbolo respond_to</th>
+  <th>Alias y explicaciones</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+  <td>text/html</td>
+  <td>:html, :xhtml</td>
+  <td>application/xhtml+xml</td>
+  </tr>
+  <tr>
+  <td>text/plain</td>
+  <td>:text, :txt</td>
+  <td></td>
+  </tr>
+  <tr>
+  <td>text/javascript</td>
+  <td>:js</td>
+  <td>application/javascript, application/x-javascript</td>
+  </tr>
+  <tr>
+  <td>text/css</td>
+  <td>:css</td>
+  <td>Cascading style sheets</td>
+  </tr>
+  <tr>
+  <td>text/ics</td>
+  <td>:ics</td>
+  <td>formato iCalendar para compartir pedido de reuniones y tareas</td>
+  </tr>
+  <tr>
+  <td>text/csv</td>
+  <td>:csv</td>
+  <td>Valores separados por coma</td>
+  </tr>
+  <tr>
+  <td>application/xml</td>
+  <td>:xml</td>
+  <td>text/xml, application/x-xml</td>
+  </tr>
+  <tr>
+  <td>application/rss+xml</td>
+  <td>:rss</td>
+  <td>Really Simple Syndication para feeds de la web</td>
+  </tr>
+  <tr>
+  <td>application/atom+xml</td>
+  <td>:atom</td>
+  <td>Formato Atom Syndication para feeds de la web</td>
+  </tr>
+  <tr>
+  <td>application/x-yaml</td>
+  <td>:yaml</td>
+  <td>text/yaml -legible para el humano</td>
+  </tr>
+  <tr>
+  <td>application/x-www-form-urlencoded</td>
+  <td>:url_encoded_form</td>
+  <td>Contenido por defecto para HTML</td>
+  </tr>
+  <tr>
+  <td>multipart/form-data</td>
+  <td>:multipart_form</td>
+  <td>Usado para formas HTML que contiene archivos con datos binarios o No-Data</td>
+  </tr>
+  <tr>
+  <td>application/json</td>
+  <td>:json</td>
+  <td>text/x-json, application/jsonrequest -notación de objetos JavaScript</td>
+  </tr>
+</tbody>
 </table>
