@@ -23,4 +23,4 @@
 
 ## [Desarrollo web agil con Rails 4](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Desarrollo-web-agil-con-Rails-4)
 
-[La vía de Rails 4](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/La-v%C3%ADa-de-Rails-4)
+## [La vía de Rails 4](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/La-v%C3%ADa-de-Rails-4)
