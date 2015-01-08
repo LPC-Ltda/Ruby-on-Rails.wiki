@@ -237,3 +237,45 @@ Los tres se ejecutan cuando usted necesita el ambiente Rails completo cargado. E
 
 ### _config/application.rb_
 
+El archivo _config/application.rb_ es el hogar de la configuración de su aplicación Rails, y es el único archivo requerido en la cima de _config/environment.rb_.
+
+Vamos paso a paso a través de la configuración provista por defecto en el archivo _config/application.rb_ que usted encontrará en una aplicación Rails recién creada. A propósito, mientras lea las siguientes secciones, tome nota mental de que cambios a estos archivos requieren un reinicio de servidor para surtir efecto
+
+La siguiente línea del archivo _config/application.rb_ es donde las ruedas comienzan a rodar, una vez que _config/boot.rb_ es cargado:
+```
+require File.expand_path('../boot', __FILE__)
+```
+
+Note que el script boot es generado como parte de su aplicación Rails, pero usted no necesitará generalmente editarlo.
+
+Volviendo a _config/application.rb_, encontramos la siguiente línea:
+```
+require 'rails/all'
+```
+
+Usted también tiene la habilidad de fácilmente elegir sólo las componentes necesarias para su aplicación.
+```
+# To pick the frameworks you want, remove 'require "rails/all"'.
+# and list the framework railties that you want:
+#
+# require "active_model/railtie"
+# require "active_record/railtie"
+# require "action_controller/railtie"
+# require "action_view/railtie"
+# require "sprockets/railtie"
+# require "rails/test_unit/railtie"
+```
+
+Sigue la configuración principal de nuestra aplicación, la cual en Rails 4 tiene su propio módulo y clase:
+```
+module TimeAndExpenses
+  class Application < Rails::Application
+    # Setting in config/environments/* take precedence over those
+    # specified here. Application configuration should go into files
+    # in config/initializers
+    # -- all .rb files in that directory are automatically loaded.
+```
+
+La creación de un módulo específico para su aplicación es parte del piso de trabajo para soportar la ejecución de múltiples aplicaciones Rails en el mismo proceso.
+
+**1.2.1.1 Zonas horarias
