@@ -516,3 +516,7 @@ Si un cliente envía este JSON a un controlador llamado ArticlesController, Rail
 
 ###1.2.3 Configuraciones adicionales
 
+Para las opciones de configuración de los ejemplos en el archivo _config/application-rb_ que viene por defecto y para los inicializadores estándar. Hay opciones adicionales que usted puede agregar en archivos de inicialización adicionales.
+
+**1.2.3.1 Modificación de las rutas cargadas**
+
