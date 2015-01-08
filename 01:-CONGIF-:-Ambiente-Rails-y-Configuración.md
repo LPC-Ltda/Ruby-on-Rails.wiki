@@ -385,3 +385,10 @@ El archivo _activesupport/test/inflector_test_cases.rb_ tiene una larga lista de
 (https://github.com/rails/rails/blob/master/activesupport/test/inflector_test_cases.rb)
 
 **1.2.2.4 Tipos MIME personalizados**
+
+Rails soporte un conjunto estándar de tipos MIME (*/*, text/html, text/plain, text/javascript, text/css, text/calendar, text/csv, application/xml, application/rss+xml, application/atom+xml, application/x-yaml, multipar/form-data, application/x-www-form-urlencoded, application/json).
+
+> Tipos MIME personalizados
+
+<table>
+</table>
