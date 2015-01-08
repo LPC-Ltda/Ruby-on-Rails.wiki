@@ -14,3 +14,35 @@ Bundler no es una tecnología específica de Rails 4 (http://bundler.io), pero e
 
 Ya que creemos que debe usar Bundler, encontrar la manera de no usar Bundler se deja como ejercicio para los lectores aventureros y/o inconformistas.
 
+Una de las más importantes cosas que hace Bundler es la resolución de dependencias sobre la lista completa de gemas especificada en su configuración, todas de una vez. Esto difiere de la aprosimación de resolución de dependencias una a la vez empleada por RubyGem y las versiones previas de Rails, las cuales pueden (y frecuentemente lo hacen) resultar en el siguiente problema difícil de resolver:
+
+Asuma que su sistema las siguientes versiones RubyGems instaladas.
+```
+activesupport 4.0.2
+Activesupport 3.2.11
+activemerchant 1.29.3
+rails 3.2.11 
+```
+
+Y resulta que _activemerchant 1.29.3_ depende de _activesuport 3.2.14_; por lo tanto, cuando usted lo carga usando el comando `gem` (de la librería RubyGems),
+``` 
+gem 'activemerchant', '3.2.11'
+```
+
+resulta en la carga de _activemerchant_, así como las últimas versiones compatibles de sus dependencias, incluida la gema _activesupport 4.0.2_, ya que es mayor o igual a la versión 2.3.14. Subsecuentemente, al tratar de cargar Rails con 
+```
+gem 'rails', '3.2.11'
+```
+
+Resulta la siguiente excepción:
+```
+can't activate activesupport (=3.2.11, runtime)
+for ["rails-3.2.11"], already activated
+activesupport-4.0.2 for ["activemerchant-1.29.3"]
+```
+
+La excepción ocurre porque activemerchant tiene una dependencia más amplia que resulta en la activación de un Active Support que no satisface la dependencia más restringida de las versiones antiguas de Rails. Bundler resuelve este problema evaluando todas las dependencias de una vez y averiguando las versiones exactas de las gemas a cargar.
+
+Para una interesante perspectiva acerca de la forma en que Bundler fue concebido, asegúrese de leer el post el el blog de Yehuda sobre el tema (http://yehudakatz.com/2010/04/21/named-gem-environments-and-bundler).
+
+### 1.1.1 Gemfile
