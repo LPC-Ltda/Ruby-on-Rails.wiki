@@ -466,3 +466,12 @@ Rails soporte un conjunto estándar de tipos MIME (*/*, text/html, text/plain, t
   </tr>
 </tbody>
 </table>
+
+Si su aplicación necesita responder a otro tipo MIME, usted puede registrarlo en el inicializador mime_types.rb.
+```
+# Add new MIME types for use in respond_to block:
+# Mime::Type.register "text/richtext", :rtf
+# Mime::Type.register_alias "text/html", :iphone
+```
+
+**1.2.2.5  Almacenamiento de sesión**
