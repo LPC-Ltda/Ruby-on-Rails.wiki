@@ -9,3 +9,8 @@ En este capítulo comenzaremos explicando el _Bundler_, una herramienta que admi
 Note que este libro no está escrito para los recién llegados a Rails en mente. Para hacer la mayoría de lo que este libro muestra, usted tiene que tener algo de familiaridad con Bootstrap y con el significado de MVC.
 
 ## 1.1 Bundler
+
+Bundler no es una tecnología específica de Rails 4 (http://bundler.io), pero es la forma preferida para manejar las dependencias de las gemas de la aplicación. Las aplicaciones generadas con Rails 4 usan Bundler automáticamente, y usted no necesita instalar la gema _bundler_ separadamente ya que es una dependencia de Rails.
+
+Ya que creemos que debe usar Bundler, encontrar la manera de no usar Bundler se deja como ejercicio para los lectores aventureros y/o inconformistas.
+
