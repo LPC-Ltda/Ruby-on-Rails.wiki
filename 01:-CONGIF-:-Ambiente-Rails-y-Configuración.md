@@ -144,3 +144,46 @@ gem 'nokogiri', path: '~/code/nokogiri'
 ```
 
 ### Instalando Gemas
+
+El comando _install_ actualiza todas las dependencias nombradas en su _Gemfile_ a las últimas versiones que no tengan conflictos con otras dependencias.
+
+Usted puede optar por instalar dependencias, con excepción de aquellos grupos específicos que usan la opción `--without`.
+```
+$ bundle install --without development test
+$ bundle install --without test
+```
+
+###1.1.3 Cierre (Locking) de Gemas
+
+Cada vez que usted corre `bundle install` o `bundle update`. Bundle calcula el árbol de dependencias para su aplicación y almacena el resultado en un archivo llamado _Gemfile.lock_. A partir de este punto, Bundler sólo cargará versiones específicas de las gemas que usted está usando al momento en que el _Gemfile_ fue cerrado -las versiones que usted sabe trabajarán bien con su aplicación.
+
+> _Nota_: El archivo _Gemfile.lock. siempre deberá estar dentro del control de version para asegurarnos que cada máquina que corra la aplicación use siempre exactamente la misma versión de las gemas (http://yehudakatz.com/2010/12/16/clearifying-the-roles-of-the-gemspec-and-gemfile/).
+Para ilustrar la importancia de esto, imagine que el archivo _Gemfile.lock_ desapareció y la aplicción está siendo desplegada en producción. Ya que el árbol de dependencias no existe, Bundler tiene que resolver todas las gemas del _Gemfile_ desde esta máquina. Esto puede instalar versiones de las gemas más recientes que las que usted probó causando efecto indeseados.
+
+### Empacando Gemas
+
+Usted puede empacar todas sus gemas en el directorio _vendor/cache_ dentro de su aplicación Rails.
+```
+$ bundle package
+```
+
+Al correr _bundle install --local_ en una aplicación con gemas empaquetadas usará las gemas empaquetadas y evitará conectar a rubygem.org o cualquiera otra fuente de gemas. Usted puede usar esto para eliminar dependencias externas en tiempo de despliegue o si usted depende de gemas privadas que no están disponible en repositorios públicos.
+
+**1.1.4.1 Haciendo disponibles las dependencias de gemas para scripts no-Rails**
+
+Los scripts No-Rails deben ser ejecutados con `bundle exec` con el propósito de obtener un ambiente RubyGem apropiadamente inicializado.
+```
+$ bundle exec guard
+```
+
+A partir de Rails 4, la generación de una nueva aplicación resultará en la creación de _binstubs_ para los ejecutables de Rails, ubicados en el directorio _bin_. Un _binstub_ es un script que contiene un ejecutable que corre en el contexto del bundle. Esto significa que uno no tiene que prefijar `bundle exec` cada vez que un ejecutable específico de Rails es invocado. Los binstubs son también ciudadanos de primera clase en Rails 4 y debe ser agregado dentro de su sistema de control de versiones como cualquier otro archivo de código fuente.
+
+Por defecto, los siguientes stubs están disponibles en todo nuevo proyecto Rails 4.
+
+* _bin/bundle_
+* _bin/rails_
+* _bin/rake_
+* _bin/spring_
+
+**1.1.4.2 Haciendo upgrade a Rails 3**
+
