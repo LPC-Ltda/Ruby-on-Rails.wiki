@@ -137,3 +137,10 @@ gem 'nokogiri', git: 'git://github.com/tenderlove/nokogiri.git', ref: '0eec4'
 ```
 
 **1.1.1.2 Cargando Gemas desde el sistema de archivos**
+
+Usted puede usar una gema que está desarrollando en su estación de trabajo local usando la opción _:path_.
+```
+gem 'nokogiri', path: '~/code/nokogiri'
+```
+
+### Instalando Gemas
