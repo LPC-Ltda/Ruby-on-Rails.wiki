@@ -475,3 +475,44 @@ Si su aplicación necesita responder a otro tipo MIME, usted puede registrarlo e
 ```
 
 **1.2.2.5  Almacenamiento de sesión**
+
+Como en Rails 4, las cookies de la sesión son encriptadas por defecto usando el nuevo almacén de cookies encriptado. El inicializador session_store.rb configura el almacenamiento de cookies de la aplicación setando su almacenamiento de sesiones tipo y llave.
+```
+Rails.application.config.session_store :cookie_store, key: '_example_session'
+```
+
+La sesión es firmada usando el conjunto secret_key_base en el archivo de configuración _config/secrets.yml_. Si usted es realmente paranoico, puede cambiar la llave secreta en _config/secrets.yml_ o ejecutar `rake secret` para generar una nueva automáticamente.
+
+**1.2.2.6 Parámetros de envoltura**
+
+Introducido en Rails 3.1, el inicializador wrap_parameters.rb configura su aplicación para trabajar con frameworks JavaScript MVC como Backbone.js en alto nivel.
+```
+# Be sure to restart your server when you modify this file
+
+# This file contains settings for ActionController::ParamsWrapper,
+# which is enabled by default.
+
+# Enable parameter wrapping for JSON. You can disable this by setting
+# :format to an empty array.
+ActiveSupport.on_load(:active_record) do
+  wrap_parameters format: [:json] if respond_to?(:wrap_parameters)
+end
+
+# To enable root element in JSON for ActiveRecord objects.
+# ActiveSupport.on_load(:active_record) do
+#   self.include_root_in_json = true
+# end
+```
+
+Cuando se envía parámetros en la notación de objetos JavaScript (JSON) a un controlador, Rails _envolverá_ los parámetros dentro de un hash anidado, con el nombre del controlador seteado como llave del hash. Para ilustrar considere el siguiente JSON:
+```
+{"title": "The Rails 4 Way"}
+```
+
+Si un cliente envía este JSON a un controlador llamado ArticlesController, Rails anidará el hash _params_ bajo la llave "article". Esto asegura que el seteo de los atributos del modelo desde los parámetros del requerimiento es consistente con la convención usada cuando se envía desde los helpers de formulario de Rails.
+```
+{"title": "The Rails 4 Way", "article" => {"title": "The Rails 4 Way"}}
+```
+
+###1.2.3 Configuraciones adicionales
+
