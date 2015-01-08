@@ -518,5 +518,39 @@ Si un cliente envía este JSON a un controlador llamado ArticlesController, Rail
 
 Para las opciones de configuración de los ejemplos en el archivo _config/application-rb_ que viene por defecto y para los inicializadores estándar. Hay opciones adicionales que usted puede agregar en archivos de inicialización adicionales.
 
-**1.2.3.1 Modificación de las rutas cargadas**
+**1.2.3.1 Modificación de las rutas de carga**
 
+Por defecto, Rails busca código en una cantidad de directorios estándar, incluidos todos los directorios anidados bajo _app_, tales como _app/models_. Esto es conocido colectivamente como ruta de carga. Usted puede agregar otros directorios a la ruta de carga usando el siguiente código.
+```
+# Custom directories with classes and modules you want to be autoloadable
+# config.autoload_path += %W(#{config.root}/extras)
+```
+
+En caso que usted no lo sepa,  %W funciona como un arreglo delimitado por espacios y se usa muy seguido en el código Rails.
+
+**1.2.3.2 Anulación a nivel de Log**
+
+El nivel log por defecto es _:debug_, y usted puede anularlo si es necesario.
+```
+# Force all environments to use the same logger level
+# (by default production uses :info, the others :debug).
+config-log_level = :debug
+```
+ El uso de los loggers de Rails es discutido en profundidad después en este capitulo.
+
+**1.2.3.3 Vuelco del schema**
+
+Cada vez que usted corre un test, Rails vuelca el schema de su base de datos de desarrollo y copia la base de datos de prueba usando un script _schema.rb_ autogenerado. Esto se ve muy similar a un script de migración de Active Record; de hecho, usa la misma API.
+
+Usted puede encontrar necesario volver al estilo antiguo de vuelco de schema usando SQL si usted está haciendo cosas incompatibles con el código de vuelco de schema (ver el comentario).
+```
+# Use SQL instead of Active Record's schema dumper when creating the
+# test database. This is necessary if your schema can't be completely
+# dumped by the schema dumper-for example, if you have constraints
+# or db-specific column types.
+config.active_record.schema_format = :sql
+```
+
+Recuerde como dijimos que el valor de la variable de ambiente RAILS_ENV dictaba que seteo de ambiente adicional era cargado a continuación? Revisaremos el seteo por defecto para cada modo estándar de Rails.
+
+**1.2.3.4 Consola**
