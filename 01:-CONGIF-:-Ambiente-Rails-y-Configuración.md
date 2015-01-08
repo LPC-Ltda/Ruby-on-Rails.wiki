@@ -278,4 +278,110 @@ module TimeAndExpenses
 
 La creación de un módulo específico para su aplicación es parte del piso de trabajo para soportar la ejecución de múltiples aplicaciones Rails en el mismo proceso.
 
-**1.2.1.1 Zonas horarias
+**1.2.1.1 Zonas horarias**
+
+La zona horaria por defecto para las aplicaciones Rails 4 es UTC (Coordinated Universal Time). Si el dominio de negocios de su aplicación es sensible a saber exactamente en que zona horaria está el servidor, entonces usted puede usar el siguiente seteo para sobre-escribir el que ofrece por defecto.
+```
+# Set Time.zone default to the specified zone and make Active Record
+# autoconvert to this zone.
+# Run "rake -D time" for a list of tasks for finding time zone names.
+config.time_zone = 'Central Time (US & Canada)'
+
+```
+
+> `rake time:zones:all` listará todas las zonas horarias que Rails reconoce
+
+**1.2.1.2 Localización (personalización de idiomas)**
+
+Rails soporta la característica de personalización de idiomas vía archivos locales y es cubierta en detalle en el Capítulo 11, "Todo acerca de los Helpers", en el TranslationHelper y en la sección API I18n.
+
+El locale por defecto es _:en_ y puede ser sobre-escrito en su configuración.
+
+```
+# The default locale is :en and all translations from
+# config/locales/*.rb, yml are autoloaded.
+# config.i18n.load_path += Dir[Rails.root.join('my', 'locales', 
+#   '*.{rb,yml}')]
+# config.i18n.default_locale = :de
+```
+
+**1.2.1.3 Seteo por defecto del generador**
+
+Los scripts del generador de Rails hace ciertos supuestos acerca de la cadena de herramientas. Setear los valores correctos aquí sigifica tener que tipear menos parámetros en la línea de comandos. Por ejemplo, usar RSpec sin accesorios (fixtures) y Haml como el motor de templates, nuestro seteo debiera lucir como el siguiente:
+```
+# Configure generator's values. Many other options are available.
+# Be sure to check the documentation
+config.generators do |g|
+  g.template_engine :haml
+  g.test_framework :rspec, fixture: false
+end
+```
+
+Note que RubyGems como _rspec-rails_ y factory_girl_rails manejan esto por usted automáticamente.
+
+### Inicializadores
+
+Rails 2 introdujo el concepto de romper el seteo de la configuración dentro de sus propios archivos Ruby bajo el directorio _config/initializers_, desde donde son automáticamente cargados al iniciar. Usted puede agregar seteos de configuración para sus aplicaciones agregando archivos Ruby en el directorio initializers. Los siguientes siete initializers son incluidos por defecto en todos las aplicaciones Rails.
+
+**1.2.2.1 Silenciadores de traza (Backtrace silencers)**
+
+A nadie le gustan las trazas extensas de excepciones, excepto quizá a los programadores de Java. Rails tiene un mecanismo para eliminar trazas eliminando líneas que no aportan para su revisión (debugging).
+
+El inicializador backtrace_silencers.rb le permite modificar la forma en que las trazas son acortadas. He encontrado útil remover las trazasde librería ruidosas, pero remover todo los silenciadores no es necesario generalmente durante el desarrollo normal de una aplicación.
+```
+# You can add backtrace silencers for libraries that you're using but
+# don't wish to see in your backtraces.
+Rail.backtrace_cleaner.remove_silencers!
+```
+
+**1.2.2.2 Filtro de parametros para el log**
+
+Cuando un requerimiento es hecho para su aplicación, por defecto Rails hace un log de algunos detalles como la ruta del requerimiento, método HTTP, dirección IP, y parámetros. Si un ataque tiene acceso a sus logs puede ver información sensible, como passwords o números de tarjetas de crédito.
+
+El inicializador filter_parameter_logging.rb le permite especificar qué parámetros del requerimiento deben ser filtrados para sus archivos logs. Si Rails recibe un parámetro de requerimiento incluido en la colección filter_parameters, será marcado como [FILTERED] en su logs.
+```
+# Configure sensitive parameters which will be filtered from the log file.
+Rails.application.config.filter_parameters += [:password]
+```
+
+**1.2.2.3 Inflecciones**
+
+Rails tiene una clase llamada _Inflector_ cuya responsabilidad es transformar string (palabras) desde el singular al plural, nombres de clases a nombres de tablas, nombres de clases modularizadas a unas sin ellos, nombres de clases a llaves foráneas, y así. (algunas de sus operaciones tienen nombres divertidos como _dasherize_).
+
+Las inflecciones por defecto para la pluralización y singularización de incontables palabras son puestas en un archivo interesante dentro de la gema Active Support, llamado _inflections.rb_.
+
+La mayor parte del tiempo la clase _Inflector_ hace un trabajo decente al construir el nombre de la tabla para una determinada clase, pero ocasionalmente no. Esta es una de los primeros bloques de tropiezo para muchos usuarios Rails nuevos, pero no es necesario entrar en pánico. Con un poco de pruebas previas es fácil saber como _Inflector_ reaccionará a ciertas palabras. Sólo necesitamos usar la consola de Rails, la cual es una de las mejores cosas de trabajar con Rails.
+
+Usted inicia la consola desde su terminal con el comando `rails console`.
+```
+$ rails console
+>> ActiveSupport::Inflector.pluralize "project"
+=> "projects"
+>> ActiveSupport::Inflector.pluralize "virus"
+=> "viri"
+>> "pensum".pluralize     # Inflector features are mixed into String by default
+=> "pensums"
+```
+
+Como usted puede apreciar en este ejemplo, El _Inflector_ trata de ser inteligente, al pluralizar _virus_ como _viri_; pero si usted sabe Latin, habrá notado que el plural de _pensum_ es _pensa_. El inflector no sabe Latin. La inflección de Rails de _virus_ tampoco es correcta. (http://en:wikipedia.org/wiki/Plural_from_of_words_ending_in_-us#Virus)
+
+Sin embargo usted le puede enseñar al inflector nuevos trucos para agregar nuevas reglas de patrones, apuntando una excepción, o declarando cierta palabra no pluralizable. El lugar preferido para hacer esto es dentro del archivo _config/initializers/inflections.rb_, donde se provee un ejemplo comentado:
+```
+ActiveSupport::Inflector.inflections(:en) do |inflect|
+  inflect.plural /^(ox)$/i, '\1en'
+  inflect.singular /^(ox)en/i, '\1'
+  inflect.irregular 'person', 'people'
+  inflect.uncountable %w( fish sheep )
+end
+```
+
+El archivo _activesupport/test/inflector_test_cases.rb_ tiene una larga lista de pluralizaciones correctamente manejadas por _Inflector_. Yo encuentro algunas de ellas muy interesantes, como las siguientes:
+```
+"datum"    => "data"
+"medium" => "media"
+"analysis" => "analyses"
+```
+
+(https://github.com/rails/rails/blob/master/activesupport/test/inflector_test_cases.rb)
+
+**1.2.2.4 Tipos MIME personalizados**
