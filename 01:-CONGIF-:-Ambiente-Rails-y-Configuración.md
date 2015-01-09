@@ -554,3 +554,36 @@ config.active_record.schema_format = :sql
 Recuerde como dijimos que el valor de la variable de ambiente RAILS_ENV dictaba que seteo de ambiente adicional era cargado a continuación? Revisaremos el seteo por defecto para cada modo estándar de Rails.
 
 **1.2.3.4 Consola**
+
+Nueva en Rails 4 es la habilidad de entregar un block a _console_, un método que es sólo evaluado cuando el ambiente Rails es cargado a través de la consola. Esto le permite setear configuraciones específicas de la consola, tales como usar Pry sobre IRB. Ponga esto en su archivo _config/application.rb_:
+```
+console do
+  # This block is called only when running console.
+  # so we can safely require pry here
+  require "pry"
+  config.console = Pry
+end
+```
+
+Note que la gema Pry debe ser incluida en su _Gemfile_
+
+###Precargador de aplicaciones Spring
+
+A partir de la versión 4.1 Rails viene con un precargador de aplicaciones llamado Spring (https://github.com/rails/spring). Al hacerlo, durante el desarrollo, su aplicación permanecerá corriendo en el background. Esto acelera el desarrollo eliminando la necesidad de reiniciar Rails cada vez que usted ejecuta una prueba o corre una tarea `rake`.
+
+Mientras corre, Spring monitorea las carpetas _config_ e _initializers_ por posibles cambios. Si un archivo dentro de esas carpetas es cambiado, Spring automáticamente reinicia su aplicación. Spring también reiniciará si alguna dependencia de gema es cambiada durante el desarrollo.
+
+Para demostrar el incremente de velocidad que Spring provee, corramos la misma tarea `rake` en una aplicación Rails 4.0 y en una 4.1:
+```
+# Rails 4.0
+$ time bin/rake about
+  ...
+  bin/rake about   1.20s user 0.36s system 22% cpu 6.845 total
+
+# Rails 4.1
+$ time bin/rake about
+  ...
+  bin/rake about     0.08s user 0.04 system 32% cpu 0.370 total
+```
+
+El ambiente precargado Rails usando Spring provee un ahorro de más de seis segundos.
