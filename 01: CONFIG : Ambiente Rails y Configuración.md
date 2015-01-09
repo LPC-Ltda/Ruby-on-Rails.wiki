@@ -587,3 +587,29 @@ $ time bin/rake about
 ```
 
 El ambiente precargado Rails usando Spring provee un ahorro de más de seis segundos.
+
+##1.3 Modo Desarrollo
+
+Desarrollo es el modo por defecto y en el que invertiremos más tiempo como desarrolladores. Esta sección contiene una explicación profunda de cada seteo.
+```
+# File: config/environments/development.rb
+# Rails.application.configure do
+  # Settings specified here will take precedence over those in
+  # config/application.rb
+```
+
+###1.3.1 Recarga de clases automática
+
+Una de los beneficios reconocidos de usar Rails es el rápido ciclo de feedback cuando usted está trabajando en el modo desarrollo. Hacer cambios en su código, hacer un Reload en el browser, y Shazam! Mágicamente, los cambios son reflejados en su aplicación. Este comportamiento es gobernado por el seteo de config.cache_classes:
+
+```
+# In the development environment, your application's code is reloaded on
+# every request. This slows down response time but is perfect for
+# development since you don't have to restart the web server when you
+# make code changes.
+config.cache_classes = false
+```
+
+Sin entrar en demasiados detalles, cuando el seteo de config.cache_classes es _true_, Rails usará su instrucción _require_ para hacer su carga de classes, y cuando sea _false_ usará _load_.
+
+Cuando usted _require_ una archivo Ruby, el intérprete lo ejecuta y lo pone en el cache. Si el archvo es _require_ nuevamente (en un requerimiento subsecuente), el intérprete ignora la instrucción _require_ y avanza. Cuando usted _load_
