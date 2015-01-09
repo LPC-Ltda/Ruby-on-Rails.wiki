@@ -669,3 +669,42 @@ config.consider_all_request_local = true
 
 ###1.3.4 Caching (poner en cache)
 
+Usted normalmente no deseará poner en cache el comportamiento cuando está en modo desarrollo. La única vez que usted deseará hacerlo es cuando esté probando el uso del cache.
+```
+config.action_controller.perform_caching = true
+#  for testing in development mode
+```
+
+Recuerde volverlo a _false_ una vez haya realizado la prueba. El comportamiento inesperado del cache puede ser muy complejo de imaginar.
+
+###1.3.5 Envío de errores de Raise
+
+Rails asume que usted no desea que Action Mailer levante excepciones de entrega en modo desarrollo, así, basado en el seteo config.action_mailer.raise_delivery_errors, se las traga. Las capacidades de envío de correo no necesariamente trabajan en una estación de desarrollo promedio, particularmente en Windows y otras plataformas que les falta _sendmail_.
+```
+# Don't care if the mailer can't send.
+config.action_mailer.raise_delivery_errors = false
+```
+
+Si usted realmente desea enviar un mail mientras está en modo desarrollo como parte del debuggin o de una prueba ad hoc, entonces probablemente desee activar este seteo.
+
+> Me resulta útil setear config.action_mailer.perform_deliveries = false en modo desarrollo. Ningún intento de envío es realizado, pero usted aún ver el mail en el archivo log para verificar que se ve bien, copiar URL de activación de cuentas, etc.
+
+###1.3.6 Avisos de obsolecencia (Deprecation Notices)
+
+Los avisos de obsolescencia son muy útiles para hacerle saber cuando ustede debe dejar de usar una pieza particular de funcionalidad. El seteo de la configuración config.active_support.deprecation le permite setear el c´´omo recibirá sus avisos de obsolescencia. En el modo desarrollo, por defecto todos los avisos de obsolescencia aparecerán en el log de desarrollo.
+```
+# Print deprecation notices to the Rails logger.
+config.active_support.deprecation = :log
+```
+
+###1.3.7 Página de error de Migraciones Pendientes
+
+En las versiones previas de Rails, si se necesitaba correr migraciones pendientes, el servidor web podía fallar al partir. A partir de Rails 4, una nueva página de error es desplegada a cambio, indicando al desarrollador que deben correr `rake db:migrate RAILS_ENV=development` para resolver el tema.
+```
+# Raise an error on page load if there are pending migrations
+config.active_record.migration_error = :page_load
+```
+
+###1.3.8 Modo de Debug de Activos (assets)
+
+Rails 3.1 nos presentó el Asset Pipeline, un framework para concatenar y minimizar los activos JavaScript y CSS.
