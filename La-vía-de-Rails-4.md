@@ -1,1 +1,1 @@
-[01: CONFIG : Ambiente Rails y Configuración](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/01:-CONGIF-:-Ambiente-Rails-y-Configuraci%C3%B3n)
+[01: CONFIG : Ambiente Rails y Configuración](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/01:-CONFIG-:-Ambiente-Rails-y-Configuraci%C3%B3n)
