@@ -612,4 +612,12 @@ config.cache_classes = false
 
 Sin entrar en demasiados detalles, cuando el seteo de config.cache_classes es _true_, Rails usará su instrucción _require_ para hacer su carga de classes, y cuando sea _false_ usará _load_.
 
-Cuando usted _require_ una archivo Ruby, el intérprete lo ejecuta y lo pone en el cache. Si el archvo es _require_ nuevamente (en un requerimiento subsecuente), el intérprete ignora la instrucción _require_ y avanza. Cuando usted _load_
+Cuando usted _require_ una archivo Ruby, el intérprete lo ejecuta y lo pone en el cache. Si el archvo es _require_ nuevamente (en un requerimiento subsecuente), el intérprete ignora la instrucción _require_ y avanza. Cuando usted _load_ un archivo Ruby, el intérprete ejecuta el archivo nuevamente, sin importar cuantas veces ha sido cargado antes.
+
+Ahora es tiempo de examinar el comportamiento de la carga de clases de Rails un poco más profundamente, porque a veces usted no será capaz de obtener cierta cosa para recargar automáticamente y se te volverá loco si no se entiende cómo funciona la carga de clases!
+
+**1.3.1.1 El cargador de clases de Rails
+
+En el viejo y simple Ruby, un archivo script no necesita ser nombrado en una forma particular que coincida con su contenido. En Rails, sin embargo, usted notará que casi siempre hay una correlación directa entre el nombre de un archivo Ruby y la clase o módulo contenido dentro. Rails toma ventaja del hecho de que Ruby provee de un mecanismo de llamada de vuelta para constantes desaparecidas. Cuando Rails encuentra una constante indefinida en el código, usa una rutina cargadora de clases basado en una convención de nombramiento de archivos para encontrar y requerir el script Ruby requerido.
+
+Cómo sabe el cargador de clases donde buscar?
