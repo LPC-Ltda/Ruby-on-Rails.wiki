@@ -707,4 +707,60 @@ config.active_record.migration_error = :page_load
 
 ###1.3.8 Modo de Debug de Activos (assets)
 
-Rails 3.1 nos presentó el Asset Pipeline, un framework para concatenar y minimizar los activos JavaScript y CSS.
+Rails 3.1 nos presentó el Asset Pipeline, un framework para concatenar y minimizar los activos JavaScript y CSS. Por defecto en el modo desarrollo, los archivos JavaScript y CSS son servidos separadamente en el orden en que son declarados en sus respectivos archivos de declaración. Al setear config.assets.debug a _falso_ resultaría en la concatenación Sprockets y la ejecución de preprocesadores sobre todos los activos.
+```
+# Debug mode disables concatenation and preprocessing of assets.
+config.assets.debug = true
+```
+
+El Asset Pipeline es cubierto en detalle en el capítulo 20 "Asset Pipeline"
+
+## Modo Prueba (Test)
+
+Donde quiera que usted ejecute Rails en modo prueba -esto es, el valor del valor de ambiente RAILS_ENV es _test_- entonces la siguiente configuración esta en efecto (reproducido sólo para referencia):
+```
+# File: config/environment/test.rb
+Rails.application.configure do
+  # Settings specified here will take precedence over those in
+  # config/application.rb.
+
+  # The test environment is used exclusively to run your application's
+  # test suite. You never need to work with it otherwise. Remember that
+  # your test database is "scratch space" for the test suite and is wiped
+  # and recreated between test runs. Don't rely on the data there!
+  config.cache_classes = true
+
+  # Do not eager load code on boot. This avoids loading your whole
+  # application just for the purpose of running a single test. If you are
+  # using a tool that preload Rails for running tests, you may have to set
+  # it to true
+config.eager_load = false
+
+  # Configure static asset server for tests with Cache-Control for
+  # performance.
+  config.serve_static_assets = true
+  config.static_cache_control = "public, max-age=3600"
+
+  # Show full error reports and disable caching.
+  config.consider_all_request_local = true
+  config.action_controller.perform_caching = false
+
+  # Raise exceptions instead of rendering exception templates.
+  config.action_dispatch.show_exceptions = false
+
+  # Disable request forgery protection intest environment.
+  config.action_controller.allow_forgery_protection = false
+
+  # Tell action Mailer not to deliver emails to the real world.
+  # The :test delivery method accumulates sent emails in the
+  # ActionMailer::Base.deliveries array.
+  config.action_mailer.delivery_method = :test
+
+  # Print deprecation notices to the stderr.
+  config.active_support.deprecation = :stderr
+end
+```
+
+La mayoría de las personas se las arreglan sin cambiar su configuración del ambiente de prueba.
+
+> 
