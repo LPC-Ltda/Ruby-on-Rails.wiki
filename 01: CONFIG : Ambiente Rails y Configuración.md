@@ -863,3 +863,22 @@ Rails.application.configure do
   config.log_formatter = ::Logger::Formatter.new
 end
 ```
+
+###1.5.1 Activos
+
+En el modo producción, los activos son precompilados por defecto por el Asset Pipeline. Todos los archivos incluidos en los manifiestos de activos _application.js_ y _application.css_ son comprimidos y concatenados en sus respectivos archivos con el mismo nombre, ubicados en el directorio _public/assets_.
+
+Si un activo es solicitado que no exista en el directorio _public/assets_, Rails lanzará una excepción. Para despertar la compilación de reserva en producción, setee config.assets.compile a _true_.
+
+Los archivos de declaraciones _application.js_ y _application.css_ son los único incluidos durante el paso de precompilado de Asset Pipeline. Para incluir activos adicionales, especifíquelos usando el seteo de configuración config.assets.precompile.
+```
+config.assets.precompile += %w( administration.css )
+```
+
+Como muchas características en Rails, el uso del Asset Pipeline es completamente opcional. Para incluir activos en su proyecto como lo hacía en en Rails 3.0, setee config.assets.enabled a _falso_.
+
+###1.5.2 Host de Activos
+
+Por defecto, Rails se vincula con los activos en el servidor actual en el directorio public, pero usted puede direccionar Rails para vincular activos desde un servidor de activos dedicado. El seteo config.action_controller.asset_host es cubierto en detalle en el Capitulo 11 "Todo acerca de los Helpers" en la sección "Usando un Host de Activos".
+
+##1.6 Configurando una Base de Datos
