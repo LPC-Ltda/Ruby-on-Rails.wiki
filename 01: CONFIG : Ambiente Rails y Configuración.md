@@ -931,4 +931,7 @@ production:
   database: example_production
 ```
 
-Una práctica común dentro de la comunidad Rails
+Una práctica común dentro de la comunidad Rails es NO almacenar el archivo _config/database.yml_ en el control de versiones. Primero y principalmente, si un hacker logra acceder al repositorio de su aplicación, tendrá todo el seteo de conección a su base de datos de producción. Segundo, los desarrolladores del equipo podrían tener diferentes versiones de los seteos de las bases de datos de producción y prueba. Nuevo en Rails 4.1 es la habilidad de configurar Active Record con una variable de ambiente DATABASE_URL. Esto permite que cada desarrollador trabaje sobre el proyecto que tiene su propia copia de _config/database.yml_ que no es guardada en el control de version. El ambiente de producción de una aplicación Rails sólo necesita tener DATABASE_URL seteado con un string de conección válido para configurarlo correctamente.
+
+##1.7 COnfigurando secretos de la aplicación
+
