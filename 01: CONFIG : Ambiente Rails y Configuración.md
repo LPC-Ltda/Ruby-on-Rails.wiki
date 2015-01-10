@@ -992,3 +992,50 @@ Cierto tipo de hackeo modifica el contenido de las cookies sin que el servidor s
 
 ##1.8 Logging
 
+Muchos contextos de programación en Rails (modelos, controladores, templates de vistas) tienen un atributo _logger_, el cual contiene una referencia a un logger conforme a interface de _Log4r_ o la clase por defecto para Ruby 1.8+: _Logger_.  No se puede obtener una referencia al Logger en cualquier lugar del código? El método Rails.logger referencia un logger que usted puede usar en cualquier lugar.
+
+Es muy fácil crear un nuevo Logger en Ruby, como se muestra en el siguiente ejemplo:
+```
+$ pry
+> require 'logger'
+=> true
+
+> logger = Logger.new STDOUT
+=> #<Logger:0x00000106c795f0 @progname=nil, @level=0, ...>
+
+> logger.warn "do not want!!!"
+W, [2013-11-02T18:34:30.281003 #54844]   WARN -- : do not want!!!
+=> true
+
+> logger.info "in your logger, giving info"
+I, [2013-11-02T18:34:57.186636 #54844]   INFO -- : in your logger, giving info
+=> true
+```
+
+Tipicamente, usted agrega un mensaje al log usando el logger donde la necesidad llegue, usando un método correspondiente a la severidad del mensaje log. Las severidades estandar del logger son las siguietes (en orden creciente de severidad):
+
+**Debug** Use el nivel debug para capturar data y estado de la aplicación útiles para hacer debug posterior de problemas. Este nivel no es usualmente capturado en logs de producción.
+
+**Info** Use el nivel info para capturar mensajes informativos. Me gusta usar este nivel de log para seguir en el tiempo (timestamping) eventos no ordinarios que están aún dentro del comportamiento de una buena aplicación.
+
+**Warn** Use el nivel warn para capturar cosas que están fuera de lo ordinario y que deben ser invertigadas. Algunas veces lanzaré una advertencia loggeada en el momento en que las cláusulas de guardia en mi código pesquizan clientes haciendo algo que no se supone deben hacer. Mi objetivo es alertar a quienquiera sóbre el uso malicioso de la aplicación o acerca de un error en la interface de usuario, como en el siguiente ejemplo:
+```
+def create
+  begin
+    group.add_member(current_user)
+    flash[:notice] = "Successfully joined #{scene.display_name}"
+  rescue ActiveRecord::RecordInvalid
+    flash[:error] = "You are already a member of #{group,name}"
+    logger.warn "A user tried to join a group twice. UI should not have allowed it."
+  end
+
+  redirect_to :back
+end
+```
+
+**Error** Use el nivel error de log para capturar información acerca de condiciones de error que no requieran el reinicio del servidor.
+
+**Fatal** El peor caso imaginable ha ocurrido -su aplicación esta ahora muerta y se requiere intervención manual para reiniciarla.
+
+###Archivos Log de Rails
+
