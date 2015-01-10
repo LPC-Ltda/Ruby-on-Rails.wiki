@@ -882,3 +882,53 @@ Como muchas características en Rails, el uso del Asset Pipeline es completament
 Por defecto, Rails se vincula con los activos en el servidor actual en el directorio public, pero usted puede direccionar Rails para vincular activos desde un servidor de activos dedicado. El seteo config.action_controller.asset_host es cubierto en detalle en el Capitulo 11 "Todo acerca de los Helpers" en la sección "Usando un Host de Activos".
 
 ##1.6 Configurando una Base de Datos
+
+El archivo _database.yml_ encontrado en el directorio _config_ especifica todos los seteos de configuración requeridos por Active Record parsa conectarse a una base de datos. Cuando una nueva aplicación es generada, Rails automáticamente genera secciones en el YAML para cada ambiente.
+
+El siguiente es un ejemplo de archivo _database.yml_ configurado para trabajar con PostgreSQL.
+```
+# config/database.yml
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  # For details on connection pooling, see rails configuration guide:
+  # http://guides.rubyonrails.org/configuring.html#database-pooling
+  pool: 5
+  username: example
+  password:
+
+development:
+  <<: *default
+  database: example_development
+
+  # Connect on a TCP socket. Omitted by default since the client uses a
+  # domain socket that doesn't need configuration. Windows does not have
+  # domain socket, so uncomment these lines.
+  # host: localhost
+
+  # The TCP port the server listens on. Default to 5432.
+  # If your server runs on a different port number, change accordingly.
+  # port: 5432
+
+  # Schema search path. The server defaults to $user, public
+  #schema_search_path: myapp, sharedapp, public.
+
+  # Minimun log levels, in increasig order:
+  #    debug5, debug4, debug3, debug2, debug1,
+  #    log, notice, warning, error, fatal, and panic.
+  # Defaults to warning.
+  #min_messages: notice
+
+# Warning: The database defined as "test" will be erased and
+# re-generated form your development database when you run "rake".
+# Do not set this db to the same as development or production.
+test:
+  <<: *default
+  database: example_test
+
+production:
+  <<: *dafault
+  database: example_production
+```
+
+Una práctica común dentro de la comunidad Rails
