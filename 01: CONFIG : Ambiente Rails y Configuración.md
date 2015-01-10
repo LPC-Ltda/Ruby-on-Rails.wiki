@@ -935,4 +935,60 @@ Una práctica común dentro de la comunidad Rails es NO almacenar el archivo _co
 
 ##1.7 Configurando secretos de la aplicación
 
-Se está introduciendo en Rails 4.1 el archivo _secrets.yml_ dentro del directorio _config_. Este archivo se entiende que almacena los datos sensibles de su aplicación, como llaves de acceso, passwords que se requieren para APIs externas.
+Se está introduciendo en Rails 4.1 el archivo _secrets.yml_ dentro del directorio _config_. Este archivo se entiende que almacena los datos sensibles de su aplicación, como llaves de acceso, passwords que se requieren para APIs externas. Como minimo, Rails requiere que secret_key_base sea seteado para cada ambiente de su aplicación. En Rails 4.0 secret_key_base se setea en el inicializador secret_token.rb.
+```
+# config/secrets.yml
+
+# Be sure to restart your server when you modify this file.
+
+# Your secret key is used for verifying the integrity of signed cookies.
+# If you change this key, all old signed cookies will become invalid!
+
+# Make sure the secret is at least 30 characters and all random,
+# nonregular words or you'll be exposed to dictionary attacks.
+# you can use 'rake secret' to generate a secure secret key.
+
+# Make sure the secrets in this file are kept private
+# if you're sharing your code publicity.
+
+development:
+  secret_key_base: 7aed4bcb28...
+
+test:
+  secret_key_base: a4b717a2a8...
+
+production:
+  secret_key_base: 39a63892bd...
+```
+
+_Kevin Says_
+
+Yo le recomiendo con energía que no almacene ninguna valor secreto de producción en el control de versiones. Como con _database.yml_ si un hacker logra acceder al repositorio de su aplicación, puede usar esos valores para explotar su aplicación. A cambio, setee todos los valores secretos de producción en variables de amibiente. Las variables de ambiente sólo pueden ser seteadas en su máquina de producción.
+```
+# config/secrets.yml
+...
+production:
+  secret_key_base: <% ENV['SECRET_KEY_BASE'] %>
+```
+
+Un hash de todos los secretos definidos en _config/secrets.yml_ puede ser accesado vía _Rails.application.secrets_.
+```
+>> Rails.application.secrets
+=> {:secret_key_base=>"7aed4bcb28..."}
+  To access a specific secrets, pass X to
+```
+
+Un acceso para cada llave secreta es provisto también. Por ejemplo, para accesar el secreto para secret_key_base, invoque Rails.application.secrets.secret_key_base. Esto retornará el valor de secret_ky_base para el ambiente actual.
+```
+>> Rails.env
+=> "development"
+>> Rails.application.secrets.secret_key_base
+=> "7aed4bcb28..."
+```
+
+_Secret Token_
+
+Cierto tipo de hackeo modifica el contenido de las cookies sin que el servidor se dé cuenta. A través de la firma digital de todas las cookies enviadas al browser, Rails puede detectar cuando han sido manipulados. Rails firma las cookies usando el valor de secret_key_base, encontrado en config/secrets.yml, el cual es generado al azar junto con su aplicación.
+
+##1.8 Logging
+
