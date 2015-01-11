@@ -1139,4 +1139,7 @@ Aún, acumule suficientes de esas N consultas y consumirán su desempeño. En au
 El tema select N+1 no es el fin del mundo. Muchas veces sólo se necesita un uso apropiado del método _includes_ en una consulta particular para aliviar el problema.
 
 _Separación de preocupaciones_
+> Una aplicación MVC bien diseñada sigue ciertos protocolos relacionados con el nivel lógico de las operaciones de bases de datos (esto sería el modelo) versus las tareas de rendereo (las vistas). Generalmente hablando, usted desea que su controlador cause la carga de toda la data que necesitará para renderear desde la base de datos. En Rails, esto es realizado por el código del controlador que consulta al modelo la data necesaria y hace esa data disponible para la vista.
+
+El acceso a la base de datos durante el rendereo es considerado una mala práctica. Llamar métodos de la base de datos directamente desde el código del template viola la separación apropiada de preocupaciones y es una pesadilla del mantenimiento (prácticamente todas las aplicaciones PHP tienen este problema).
 
