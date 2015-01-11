@@ -1039,3 +1039,55 @@ end
 
 ###Archivos Log de Rails
 
+El directorio _log_ de su aplicación Rails contiene tres archivos log correspondientes a cada uno de los ambientes estándar. Los archivos log pueden crecer mucho en el tiempo. Se provee una tarea rake para fácilmente limpiar los archivos log:
+```
+$ rake log:clear    # Truncates all *.log files in log/ to zero bytes
+```
+
+El contenido de _log/development.log_ es muy útil mientras usted está trabajando. Muchos codificadores de Rails mantienen una ventana terminal abierta con la punta continua del log de desarrollo mientras codifican:
+```
+$ tail -f log/development.log
+
+  Article Load (0.2ms) SELECT "articles".* FROM "articles" WHERE
+    "articles"."id" = $1 LIMIT 1 [["id", "1"]]
+```
+
+Todo tipo de información valiosa está disponible en el log de desarrollo. Por ejemplo, cada vez que usted hace un requerimiento, un pedazo de información útil acerca de él se muestra en el log. Aquí hay un ejemplo de uno de mis proyectos:
+```
+Started GET "/user_photos/1" for 127.0.0,1 at 2007-06-06 17:43:13
+  Processing by UserPhotosController#show as HTML
+  Parameters: {"/users/8-Obie-Fernandez/photos/406"=>nil,
+  "action"=>"show", "id"=>"406", "controller"=>"user_photos",
+  "user_id"=>"8-Obie-Fernandez"}
+  User Load (0.4ms) SELECT * FROM users WHERE (users.'id' = 8)
+  Photo Load (0.9ms) SELECT * FROM photos WHERE (photos.'id' = 406
+  AND (photos.resourse_id = 8 AND photos.resource_type = 'User'))
+  CACHE (0.0ms)  SELECT * FROM users WHERE (users.'id' = 8)
+Rendered adsense/_medium_rectangle (1.5ms)
+  User Load (0.5ms) SELECT * FROM users WHERE (users.'id' = 8)
+  LIMIT 1
+  SQL (0.4ms) SELECT count(*) AS count_all FROM messages WHERE
+   (messages.receiver_id = 8 AND (messages.'read' = 0))
+Rendered layouts/_header (25.3ms)
+Rendered adsense/_leaderboard (0.4ms)
+Rendered layout/_footer (0.8ms)
+Rendered photos/show.html.erb within layouts/application.html.erb (38.9ms)
+Completed in 99ms (Views: 37.4ms | ActiveRecord: 12.3ms) with 200
+```
+
+Esta es una lista de todos los ítem de datos contenidos en este pedazo de salida de log:
+
+* Controlador y acción que fue invocada
+* Dirección IP remota del computador que hizo el requerimiento
+* Timestamp indicando cuando ocurrió el requerimiento
+* ID de la sesión asociado con el requerimiento
+* Hash de parámetros asociados con el requerimiento
+* Información del requerimiento a la base de datos, incluyendo la hora y la instrucción SQL ejecutada.
+* Información de la activación del cache de consultas, incluyendo la hora y la instrucción SQL que gatilló resultados desde el cache en lugar de un viaje a la base de datos.
+* Información de rendereo para cada template usado en en render de la vista de salida y el tiempo consumido por cada uno.
+* Tiempo total usado en completar el requerimiento con el detalle adjunto.
+* Análisis del tiempo utilizado en operaciones de bases de datos versus rendereo
+* Código de estado HTTP y URL de la respuesta enviada de vuelta al cliente.
+
+###1.8.2 Logging marcado (Tagged Logging)
+
