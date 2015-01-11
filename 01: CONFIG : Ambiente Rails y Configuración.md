@@ -1091,3 +1091,52 @@ Esta es una lista de todos los ítem de datos contenidos en este pedazo de salid
 
 ###1.8.2 Logging marcado (Tagged Logging)
 
+Los archivos log pueden contener una extensa cantidad de información, haciendo difícil el seguimiento de un requerimiento particular. Para aliviar este tema, Rails 3.2 introdujo la habilidad de anteponer información a cada uno de sus mensajes de log.
+
+Para agregar información "marcada" a sus logs, pase un arreglo de uno o muchos nombres de métodos que respondan al objeto requerido (_request_) en el seteo de configuración de config.logs_tags.
+
+Para ilustrar, asumamos que deseamos dar seguimiento al subdominio desde donde cada requerimiento es hecho, podemos lograr esto al setear config.log_tags a [:subdomain]. Cuando Rails escribe el log, prefijara la salida de _request.subdomain_, resultando un mensaje log como el siguiente:
+```
+[some_subdomain] Started GET "/articles" for 127.0.0.1 at 2013-02-01 11:49:09 -0500
+```
+
+###1.8.3 Análisis de un archivo log
+
+Un número de análisis informal pueden ser realizados usando sólo la salida del log de desarrollo y algo de sentido común.
+
+**Desempeño** Uno de los análisis más obvios es el estudio del desempeño de su aplicación. Que tan rápido se ejecuta su requerimiento, la mayor cantidad de requerimiento que usted puede servir dado un proceso Rails. Esta es la razón por la cual los niveles de desempeño son frecuentemente expresados en términos de requerimientos por segundo. Encuentre las consultas y secciones de rendereo que están tomando mucho tiempo y descifre por que.
+
+Es importante darse cuenta que el tiempo registrado por el logger no es exacto. De hecho está equivocado más frecuentemente que correcto, simplemente porque es muy difícil medir la duración de algunas cosas desde dentro de ellas mismas. Sume el procentage de rendereo y tiempo de bases de datos para un requerimiento dado y no siempre estará cerca del 100%.
+
+Sin embargo, a pesar de no ser exacta en un sentido purista, el reporte de tiempo es perfecto para hacer comparaciones subjetivas dentro de una misma aplicación. Nos dan una forma de medir si una acción está tomando más tiempo del que solía tomar, o si es relativamente rápida o lenta en comparación con otra acción.
+
+**Consultas SQL** Active Record no se comporta como esperamos? El hecho que el SQL generado por Active Record sea loggeado puede frecuentemente ayudar a resolver problemas causados por consultas complicadas.
+
+**Identificación de N+1 problemas seleccionados** Cada vez que se está visualizando un registro asociado a una colección de registros, hay una posibilidad de que usted tenga un problema llamado select N+1. Usted reconocerá el problema por una serie de muchas instrucciones SELECT, con la única diferencia del valor de la llave primaria.
+
+Por ejemplo, aquí hay un francotirador de una salida de los de una aplicación Rails real mostrando un tema select N+1 en la forma en que instancias de _FlickrPhoto_ están siendo cargadas:
+```
+FlickrPhoto Load (1.3ms) SELECT * FROM flickr_photos WHERE
+(flickr_photos.resource_id = 15749 AND flickr_photos.resource_type = 
+'Place' AND (flickr_photos.'profile' = 1)) ORDER BY updated_at desc
+LIMIT 1
+FlickrPhoto Load (1.7ms) SELECT * FROM flickr_photos WHERE
+(flickr_photos.resource_id = 15785 AND flickr_photos.resource_type = 
+'Place' AND (flickr_photos.'profile' = 1)) ORDER BY updated_at desc
+LIMIT 1
+FlickrPhoto Load (1.4ms) SELECT * FROM flickr_photos WHERE
+(flickr_photos.resource_id = 15831 AND flickr_photos.resource_type = 
+'Place' AND (flickr_photos.'profile' = 1)) ORDER BY updated_at desc
+LIMIT 1
+```
+
+...y así, para páginas y páginas de salida de log. Le parece familiar?
+
+Afortunadamente, cada una de estas consultas a bases de datos es ejecutada muy rápido (cerca de 0.0015 segundos cada una). Esto es porque (1) MySQL es extraordinariamente rápido para instrucciones SELECT pequeñas, y (2) mi proceso Rails está en la misma máquina física que la base de datos.
+
+Aún, acumule suficientes de esas N consultas y consumirán su desempeño. En ausencia de los factores de mitigación que he mencionado, tendría un serio problema de desempeño que manejar. El problema puede ser especialmente severo si la base de datos está en una máquina separada, dandome una latencia de red para lidear en cada una de estas consultas.
+
+El tema select N+1 no es el fin del mundo. Muchas veces sólo se necesita un uso apropiado del método _includes_ en una consulta particular para aliviar el problema.
+
+_Separación de preocupaciones_
+
