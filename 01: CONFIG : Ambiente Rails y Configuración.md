@@ -1143,3 +1143,34 @@ _Separación de preocupaciones_
 
 El acceso a la base de datos durante el rendereo es considerado una mala práctica. Llamar métodos de la base de datos directamente desde el código del template viola la separación apropiada de preocupaciones y es una pesadilla del mantenimiento (prácticamente todas las aplicaciones PHP tienen este problema).
 
+Sin embargo, hay muchas oportunidades para acceso implícito a bases de datos durante el rendereo de una vista para arrastrarse en su código base, encapsulado por el modelo y quizá gatillado por la carga lenta de asociaciones. Podemos llamarlo de forma concluyente una mala práctica? Es difícil decirlo en forma definitiva. Hay casos (tales como el uso de un fragmento de almacenamiento en caché) donde hace sentido tener operaciones de bases de datos ocurriendo durante el rendereo de la vista.
+
+> _Usando esquemas de Loogeo alternados_. Es fácil! Basta con asignar una clase compatible con el Logger de Ruby a una de las variables de clase _logger_, tal como _ActiveRecord::Base.logger_. Un hachazo rápido basado en la habilidad de cambiar loggers fue demostrado por David en varios eventos, incluido su notas claves en Railsconf 2007. Durante una sesión de consola, asignó una nueva instancia de _Logger_ apuntando _STDOUT_ a _ActiveRecord::Base.logger_ con el fin de ver el SQL que se está generando en su consola. Jamis tiene un escrito completo de la técnica y más en _http://weblog.jamisbuck.org/2007/1/31more-on-watching-activerecord_.
+
+**1.8.3.1 `Rails::Subscriber.colorize_logging`**
+
+Este código le cuenta a Rails cuando usar los códigos ANSI para colorear las instrucciones de logging. El color hace que sea más fácil leer los logs (excepto en Windows) y puede complicar las cosas si usted usa software com syslog. Por defecto es _true_. Cámbielo a _false_ si usted ve sus logs con software que no comprende los códigos de color ANSI.
+
+Aquí hay un fragmento de salida de código con códigos ANSI visibles:
+```
+^[[4;36;1mSQL (0.0ms)^[[0;1.Mysql::Error: Unknow table
+'expense_reports': DROP TABLE expense_reports^[[0m
+  ^[[4:35:1mSQL (3.2ms)^[[0m  ^[[0mCREATE TABLE expense_reports ('id'
+int(11) DEFAULT NULL auto_increment PRIMARY KEY, 'user:id' int(11))
+```
+
+> Casi nadie parece saber cómo mostrar los registros de colorearse en un buscapersonas (pager). La opción `-R` le cuenta a _less_ que arroje caracteres de control "puros" a la pantalla.
+
+_Syslog_
+
+Los sistemas del tipo UNIX tienen un servicio de sistema llamado _syslog_. Por varias razones, este puede ser la mejor alternativa para loggear la producción de sus aplicaciones Rails.
+
+* Ofrece un control más preciso sobre los niveles de registro y el contenido.
+* Consolidación de salidas de logger para múltiples applicaciones Rails
+* Si usted está usando las capacidades remotas syslog de muchos sistemas, es posible la consolidación de las salidas de logger me múltiples servidores de aplicaciones Rails. En contraste con el tener que manejar archivos log individuales para cada caja servidor de aplicación separadamente.
+
+Usted puede usar SyslogLogger de Eric Holdel (http://docs.seattlerb.org/SyslogLogger/)
+
+## 1.9 Conclusión
+
+Hemos comensado nuestro viaje a Rails cubriendo el Bundler en detalle y luego revisando los diferentes ambientes en los cuales Rails se ejecuta y cómo carga sus dependencias, incluyendo su código de la aplicación. Una mirada profunda al archivo _config/application.rb_ y sus variantes por modo revelaron como podemos personalizar Rails a nuestro modo.
