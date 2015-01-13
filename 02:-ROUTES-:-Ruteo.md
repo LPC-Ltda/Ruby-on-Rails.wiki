@@ -309,3 +309,26 @@ end
 
 ###2.2.8 El segmento Format
 
+Revisitemos la ruta legado por defecto nuevamente:
+```
+match ':controller(/:action(/:id(.:format)))', via: :any
+```
+
+El _.:format_ al final coincide con un punto más un segmento llave de "formato" después del campo _id_. Esto quiere decir que coincidirá con una URL como la siguiente:
+```
+http://localhost:3000/products/show/3.json
+```
+
+Aquí _params[:format]_ es seteado a _json_. El campo _:format_ es especial, tiene un efecto dentro de la acción del controlador. Este efecto está relacionado con un método llamado respond_to.
+
+El método respond_to le permite escribir su acción para que retorne diferentes resultados, dependiendo del formato requerido. Aquí una acción _show_ para el controlador de productos que ofrece HTML o JSON:
+```
+def show
+  @product = Product.find(params[:id])
+  respond_to do |format|
+    format.html
+    format.json { render json: @product.to_json }
+  end
+end
+```
+
