@@ -332,3 +332,76 @@ def show
 end
 ```
 
+El block respond_to en este ejemplo tiene dos clausulas. La clausula HTML sólo consiste de _format.html_. Un requerimiento para HTML será manejado por el rendereo usual de un template de vistas. La clausula JSON incluye un block de código; si JSON es requerido, el block será ejecutado y el resultado de su ejecución será retornado al cliente.
+
+Aqui está una ilustración de una línea de comandos, usando _curl_ (con pequeñas modificaciones para reducir el ruido de línea):
+```
+$ curl http://localhost:3000/products/show/1.json -i
+HTTP/1.1 200 OK
+Content-Type: application/json; charset-utf-8
+Content-Length: 81
+Connection: Keep_alive
+
+{"created_at":"2013-02-09T18:25:03.513Z",
+"descrption":"Keyboard",
+"id":"1",
+"maker":"Apple",
+"updated_at":"2013-02-09T18:25:03.513Z"}
+```
+
+El _.json_ al final de la URL resulta en que respond_to elige la rama _json_, y el documento retornado es una representación JSON del producto.
+
+Al requerir un formato que no está incluido como una opción en el block respond_to no generará una excepción. Rails retornará un estado _406 Not Acceptable_ para indicar que no puede manejar el requerimiento.
+
+Si usted desea setear una condición _else_ para su bloque respond_to, usted puede usar el método _any_, el cual le cuenta a Rails que puede alcanzar cualquier otro formato no definido explicitamente.
+```
+def show
+  @product = Product.find(params[:id])
+  respond_to do |format|
+    format.html
+    format.json { render json: @product.to_json }
+    format.any
+  end
+end
+```
+
+Sólo asegúrese de contarle a _any_ que hacer con el requerimiento o tener templates de las vistas correspondientes al formato que usted espera. De otra forma obtendrá una excepción :MissingTemplate_.
+```
+ActionView::MissingTemplate (Missing template products/show,
+  application/show with {:locale=>[:en], :formats=>[:xml],
+  :handlers=>[:erb, :builder, :raw, :ruby, :jbuilder, :coffee]}.)
+```
+
+###Rutas como Estante de criterios de valoración (Rack endpoints)
+
+Usted verá el uso de la opción _:to_ a través de este capítulo. Lo más interesante de _:to_ es que su valor es aquello a lo que nos referimos como un _Rack endpoints_. Para ilustrar considere el siguiente ejemplo simple:
+```
+get "/hello", to: proc { |env| [200, {}, ["Hello world"]] }
+```
+
+El router está muy poco vinculado a los controladores! La sintaxis abreviada ("items#show") confía en el método _action_ de las clases del controlador para retornar un Rack endpoint que ejecuta la acción requerida.
+```
+>> ItemsController.action(:show)
+=> #<Proc:0x01e96cd0...>
+```
+
+La habilidad de despachar una aplicación basada en estantes (Rack-based), como las creadas con Sinatra (http://sinatrarb.com), pueden ser realizados usando el método _mount_. El método _mount_ acepta una opción _:at_, que especifica la ruta que a la aplicación Rack-based mapeará.
+```
+class HelloApp < Sinatra::Base
+  get "/" do
+    "Hello World!"
+  end
+end
+
+Rails.application.routes.draw do
+  mount HelloApp, at: '/hello'
+end
+```
+
+Alternativamente una forma abreviada está también disponible:
+```
+mount HelloApp => '/hello'
+```
+
+###2.2.10 Encabezado Accept
+
