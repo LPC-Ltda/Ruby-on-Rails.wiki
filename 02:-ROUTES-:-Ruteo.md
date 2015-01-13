@@ -441,3 +441,12 @@ El ejemplo de restricción que hemos estado usando,
 constraints: {:id => /\d+/}
 ```
 
+Parece que pudiera coincidir con "foo32bar". No lo hace porque Rails ancla implicitamente a ambos finales. De hecho, a partir de este escrito, agregar anclajes explicitos \A y \z causa que una excepción sea levantada.
+
+Aparentemente es muy común setear restricciones sobre el parámetro _:id_ que Rails acortó nuestros ejemplos previos para simplificar.
+```
+get ':controller/show/:id' => :show, id: /\d+/
+get ':controller/show/:id' => :show_error
+``` 
+
+Las expresiones regulares en las rutas pueden ser útiles, especialmente cuando usted tiene rutas que difieren de otras sólo con respecto a los patrones de sus componentes.
