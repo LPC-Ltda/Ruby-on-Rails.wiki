@@ -12,3 +12,6 @@ El sistema de ruteo mapea URLs en acciones. Esto se hace aplicando reglas que us
 
 ##2.1 Los dos propósitos del ruteo
 
+El sistema de ruteo hace dos cosas: mapea requerimientos a métodos de acciones del controlador, y habilita la generación dinámica de URLs para su uso como argumentos de métodos como link_to y redirec_to.
+
+Cada regla -o usando el término común, ruta- especifica un patrón, el cual puede ser usado tanto como un template que coincide con URLs y como un modelo para su creación. El patrón puede ser generado automáticamente basado en las convenciones, como en el caso de los recursos REST. Los patrones también pueden contener una mezcla de sub-strings estáticos, slashes (imitanto la sintaxis de una URL), y parámetros posicionales _segment key_ que sirven como "receptores" para los valores correspondientes en las URLs.
