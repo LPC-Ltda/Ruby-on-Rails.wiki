@@ -43,21 +43,21 @@ Rails.application.routes.draw do
   # The priority is based on order of creation
   # first created -> highest priority.
   # See how all your routes lay out with "rake routes".
-
+  #
   # You can have the root of your site routed with "root":
   # root 'welcome#index'
-
+  #
   # Example of regular route:
   #    get 'products/:id' => 'catalog#view'
-
+  #
   # Example of named route that can be invoked with
   # purchase_url(id: product.id)
   #    get 'products/:id/purchase' => 'catalog#purchase', as: :purchase
-
+  #
   # Example resource route (maps HTTP verbs to controller
   # actions automatically):
   #    resources :products
-
+  #
   # Example resource route with options:
   #    resources :products do
   #      member do
@@ -69,13 +69,13 @@ Rails.application.routes.draw do
   #        get 'sold'
   #      end
   #    end
-
+  #
   # Example resource route with subresources:
   #    resources :products do
   #      resources :comments, :sales
   #      resource :seller
   #    end
-
+  #
   # Example resource route with more complex subresources:
   #    resources :products do
   #      resources :comments
@@ -83,14 +83,14 @@ Rails.application.routes.draw do
   #        get 'recent', on: :collection
   #      end
   #    end
-
+  #
   # Example resource route with concerns:
   #    concern :toggleable do
   #      post 'toggle'
   #    end
   #    resources :posts, concerns: :toggleable
   #    resources :photos, concerns: :toggleable
-
+  #
   # Example resource route within a namespace:
   #    namespace :admin do
   #      # Directs /admin/products/* to Admin::ProductsController
@@ -147,4 +147,30 @@ match 'products' => 'products#index', via: :any
 ```
 
 ###2.2.3 Patrones de URL
+
+Tenga en mente que no hay correspondiente necesaria para entre el número de campos en un string patrón, el número de llaves de segmentos, y el hecho de que cada conexión necesita un controlador y una acción. Por ejemplo usted puede escribir una ruta como la siguiente:
+```
+get ":id" => "products#show"
+```
+ 
+Esto podría reconocer una URL como la siguiente:
+```
+http://localhost:3000/8
+```
+
+El sistema de ruteo setea _params[:id]_ a 8 (basado en la posición que indica la llave de segmento _:id_, la cual coincide con la posición 8 en la URL), y esto ejecutaría la acción _show_ del controlador _products_. Por supuesto, esta es una ruta tacaña en términos de información. Por otro lado, la siguiente ruta ejemplo contiene un string estático, _products/_, dentro del patrón URL:
+```
+match 'products/:id' => 'products#show'
+```
+
+Este string ancla el proceso de reconocimiento. Cualquier URL que no contenga el string estático _products/_ en su espacio de más a la izquierda no coincidirá con esta ruta.
+
+En cuanto a la generación de URL, los strings estáticos en la ruta simplemente son colocados dentro de la URL que el sistema de ruteo genera. El generador de URL usa el string patrón de la ruta como modelo para la URL que generó. El string patrón estipula el substring _products_.
+
+Así como vamos, usted debe tener en mente el propósito dual de reconocimiento/generación, el cual es porque lo hemos mencionado muchas veces hasta ahora. Hay dos principios útiles de recordar:
+
+* La misma regla gobierna tanto el reconocimiento como la generación. El sistema completo está hecho para que no tenga que escribir reglas dos veces. Usted escribe las reglas sólo una vez y la lógica fluye en ambas direcciones.
+* El URL que es generado por el sistema de ruteo (via link_to y sus amigos) sólo tiene sentido para el sistema de ruteo. La URL resultante (http://example.com/products/19201) no contiene ni una pizca de una pista en cuanto a lo que se supone que sucede cuando un usuario la sigue -excepto en la medida que mapea a una regla de ruteo. La regla de ruteo provee entonces la información necesaria para gatillar una acción del controlador. Alguien que mira la URL sin saber las reglas de ruteo no sabrá a que controlador y acción mapeará la URL.
+
+### Llaves de segmentos
 
