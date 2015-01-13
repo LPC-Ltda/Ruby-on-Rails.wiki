@@ -15,3 +15,22 @@ El sistema de ruteo mapea URLs en acciones. Esto se hace aplicando reglas que us
 El sistema de ruteo hace dos cosas: mapea requerimientos a métodos de acciones del controlador, y habilita la generación dinámica de URLs para su uso como argumentos de métodos como link_to y redirec_to.
 
 Cada regla -o usando el término común, ruta- especifica un patrón, el cual puede ser usado tanto como un template que coincide con URLs y como un modelo para su creación. El patrón puede ser generado automáticamente basado en las convenciones, como en el caso de los recursos REST. Los patrones también pueden contener una mezcla de sub-strings estáticos, slashes (imitanto la sintaxis de una URL), y parámetros posicionales _segment key_ que sirven como "receptores" para los valores correspondientes en las URLs.
+
+Una ruta también puede incluir uno o más llaves de segmentos modificables, en forma de par llave/valor accequibles a la acción del controlador en un hash vía el parámetro _params_. Una pareja de llaves (_:controler_ y _:action_) determinan que controlador y acción serán invocadas. Otras llaves presentes en la definición de la ruta simplemente quedan escondidas para propósitos de referencia.
+
+Poniendo algo de carne en los huesos de esta definición, aquí hay un ejemplo de ruta:
+```
+get 'recipes/:ingredient' => "recipes#index"
+```
+
+En este ejemplo, usted encuentra lo siguiente:
+
+* Verbo HTTP de método restrictivo (_get_)
+* String estático (_recipes_)
+* Slash (/)
+* Llave de segmento (_:ingredient_)
+* Mapeo a la acción del controlador
+
+Las rutas tienen una sintaxis muy rica -esta no es la más compleja (ni la más simple)- porque tienen que hacer mucho. Una ruta simple, como la del ejemplo, tiene que proveer suficiente información para hacerla coincidir con una URL existente y para construir una nueva. la sintaxis de la ruta se las ingenia para dirigir ambos procesos.
+
+##2.2 El archivo _routes.rb_
