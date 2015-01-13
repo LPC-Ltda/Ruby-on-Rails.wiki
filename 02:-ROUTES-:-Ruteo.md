@@ -205,3 +205,11 @@ Es siempre posible insertar parámetros modificables adicionales dentro de la de
 ```
 get 'products/special' => 'products#show', special: 'true'
 ```
+
+Esi sí, no estamos sugiriendo que esto es una buena práctica, Me hace más sentido (como una cuestión de estilo) apuntar a una acción distinta más que agregar una clausula.
+```
+get 'products/special' => 'products#special'
+```
+
+###2.2.5 Poniendo el foco en el campo _:id_
+
