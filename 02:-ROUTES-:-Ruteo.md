@@ -405,3 +405,24 @@ mount HelloApp => '/hello'
 
 ###2.2.10 Encabezado Accept
 
+Usted puede también gatillar una ramificación de respond_to seteando un encabezado _Accept_ en el requerimiento. Cuando usted hace esto, no hay necesidad de agregar las parte _.:format_ de la URL. (Sin embargo, note que afuera en el mundo real es difícil hacer eta técnica para trabajar confiablemente debido a las inconsistencias cliente/browser de HTTP).
+
+Aquí un ejemplo _curl_ que no especifica un formato _.json_ pero que setea un encabezado _Accept_ a _application/json_:
+```
+$ curl -i -H "Accept: application/json" http://localhost:3000/products/show/1
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 81
+Connection: Keep_alive
+
+{"created_at":"2013-02-09T18:25:03.513Z",
+"description":"Keyboard",
+"id":"1",
+"maker":"Apple",
+"updated_at":"2013-02-09T18:25:03.513Z"}
+```
+
+El resultado es exactamente el mismo que en el ejemplo previo.
+
+###2.2.11 Restricciones de segmentos llave
+
