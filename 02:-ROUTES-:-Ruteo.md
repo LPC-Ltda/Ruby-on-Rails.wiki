@@ -34,3 +34,76 @@ En este ejemplo, usted encuentra lo siguiente:
 Las rutas tienen una sintaxis muy rica -esta no es la más compleja (ni la más simple)- porque tienen que hacer mucho. Una ruta simple, como la del ejemplo, tiene que proveer suficiente información para hacerla coincidir con una URL existente y para construir una nueva. la sintaxis de la ruta se las ingenia para dirigir ambos procesos.
 
 ##2.2 El archivo _routes.rb_
+
+Las rutas están definidas en el archivos _config/routes.rb_ como se muestra  (con algunos comentarios explicativos) en en listado 2.1. Este archivo es creado cuando usted crea su aplicación Rails y contiene instrucciones acerca de cómo usarlo.
+
+> Listado 2.1 El archivo _routes.rb_ que se crea por defecto
+```
+Rails.application.routes.draw do
+  # The priority is based on order of creation
+  # first created -> highest priority.
+  # See how all your routes lay out with "rake routes".
+
+  # You can have the root of your site routed with "root":
+  # root 'welcome#index'
+
+  # Example of regular route:
+  #    get 'products/:id' => 'catalog#view'
+
+  # Example of named route that can be invoked with
+  # purchase_url(id: product.id)
+  #    get 'products/:id/purchase' => 'catalog#purchase', as: :purchase
+
+  # Example resource route (maps HTTP verbs to controller
+  # actions automatically):
+  #    resources :products
+
+  # Example resource route with options:
+  #    resources :products do
+  #      member do
+  #        get 'short'
+  #        post 'toggle'
+  #      end
+  #
+  #      collection do
+  #        get 'sold'
+  #      end
+  #    end
+
+  # Example resource route with subresources:
+  #    resources :products do
+  #      resources :comments, :sales
+  #      resource :seller
+  #    end
+
+  # Example resource route with more complex subresources:
+  #    resources :products do
+  #      resources :comments
+  #      resources :sales do
+  #        get 'recent', on: :collection
+  #      end
+  #    end
+
+  # Example resource route with concerns:
+  #    concern :toggleable do
+  #      post 'toggle'
+  #    end
+  #    resources :posts, concerns: :toggleable
+  #    resources :photos, concerns: :toggleable
+
+  # Example resource route within a namespace:
+  #    namespace :admin do
+  #      # Directs /admin/products/* to Admin::ProductsController
+  #      #   (app(controllers/admin/products_controller.rb)
+  #      resources :products
+  #    end
+end
+```
+
+El archivo completo consiste en una llamada única al método_draw_ de _Rails.application.routes_. Ese método tiene un block, y todo desde la segunda línea del archivo hasta la penúltima línea del cuerpo es ese block.
+
+En tiempo de ejecución, el block es evaluado dentro de una instancia de la clase _ActionDispatch::Routing::Mapper_. A través de ella, usted configura el sistema de ruteo de Rails.
+
+El sistema de ruteo tiene que encontrar el patrón que coincida con la URL que está tratando de reconocer o un parámetro que coincida para la URL que está tratando de generar. Realiza esto yendo a través de las rutas en el orden en el que fueron definidas -esto es en elorden en que aparecen el el archivo _routes.rb_. Si una ruta dada no coincide, la rutina cae a la proxima. Tan rápido como se encuentre una ruta que coincida la búsqueda se detiene.
+
+###2.2.1 Rutas regulares
