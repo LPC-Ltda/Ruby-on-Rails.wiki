@@ -213,3 +213,99 @@ get 'products/special' => 'products#special'
 
 ###2.2.5 Poniendo el foco en el campo _:id_
 
+Note que el tratamiento del campo _:id_ en la URL no es magia, sólo es tratado como un valor con un nombre. Si usted lo lo desea, puede cambiar la regla para que _:id_ sea _:blah_, entonces usted tendrá que hacer lo siguiente en su acción del controlador:
+```
+@product = Product.find(params[]:blah])
+```
+
+El nombre _:id_ es sólo una convención, refleja lo común del caso en que una acción dada necesita acceso a un registro particular de una base de datos. El negocio principal de el ruteador es determinar el controlador y acción que serán ejecutados.
+
+El campo _:id_ campo termina en el hash _params_ ya mencionado. En el caso común clásico usted usará provisto para llevar un registro fuera de la base de datos:
+```
+class ProductsController < ApplicationController
+  def show
+    @product = Product.find(params[:id])
+  end
+end
+```
+
+###Segmentos llave opcionales
+
+Rails 3 introdujo una sintaxis para definir partes opcionales del patrón de URL. La forma más fácil de ilustrar esta sintaxis es mirando el _legacy default controller route_, encontrada en la versión previa de Rails en la parte baja del archivo _config/routes.rb_:
+```
+match ':controller(/:action(/:id(.:format)))', via: :any
+```
+
+Note que el parentesis es usado para definir segmentos llave opcionales, del tipo que usted esperaría ver cuando define grupos opcionales para espresiones regulares.
+
+###2.2.7 Redireccionando Rutas
+
+Es posible escribir un redireccionamiento directamente dentro de la definición de ruta usando el método _redirect_:
+```
+get "/foo", to: redirect('/bar')
+```
+
+El argumento de _redirect_ puede contener una URL relativa o una URI completa.
+```
+get "/google", to: redirect('https://google.com/')
+```
+
+El método _redirect_ puede también tomar un block, el cual recibe los parámetros requeridos como sus argumentos. Esto le permite, por ejemplo, hacer un versionado rápido de sevicios web API en su punto final. (http://yehudakatz.com/2009/12/20/generic-actions-in-rails-3).
+```
+match "api/v1/:api",
+  to: redirect { |params| "/api/v2/#{params[:api].pluralize}"},
+  via: :any
+```
+
+El método _redirect_ también acepta un parámetro opcional _:status_.
+```
+match "/api/v1/:api", to:
+  redirect(status: 302) { |params| "/api/v2/#{params[:api].pluralize}" },
+  via: :any
+```
+
+El método _redirect_ retorna una instancia de _ActionDispatch::Routing::Redirect, el cual es un punto final Rack (estante) simple, como podemos ver al examinar el código fuente:
+```
+module ActionDispatch
+  module Routing
+    class Redirect  #  :nodoc:
+      ...
+      def call(env)
+        req = Request.new(env)
+
+        # If any of the path parameters has an invalid encoding then
+        # raise since it's likely to trigger errors further on.
+        req.symbolized_path_parameters.each do |key, value|
+          unless value.valid_encoding?
+            raise ActionController::BadRequest, "Invalid parameter: #{key} => #{value}"
+          end
+        end
+
+        uri = URI.parse(path(req.symbolized_path_parameters, req))
+        uri.scheme ||= req.scheme
+        uri.host       ||= req.host
+        uri.post       ||= req.port unless req.standard_port?
+
+        if relative_path?(uri.path)
+          uri.path = "#{req.script_name}/#{uri.path}"
+        end
+
+        body = %(<html><body>You are being
+          <a href="#{ERB::Util.h(uri.to_s)}">redirected</a>.</body></html>)
+
+        headers = {
+          'Location' => uri.to_s,
+          'Content-Type' => 'text/html',
+          'Content-Length' => body.length.to_s
+        }
+
+        [ status, headers, [body] ]
+      end
+      ...
+    end
+end
+end
+```
+
+###2.2.8 El segmento Format
+
