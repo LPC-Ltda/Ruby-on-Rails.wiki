@@ -449,4 +449,20 @@ get ':controller/show/:id' => :show, id: /\d+/
 get ':controller/show/:id' => :show_error
 ``` 
 
-Las expresiones regulares en las rutas pueden ser útiles, especialmente cuando usted tiene rutas que difieren de otras sólo con respecto a los patrones de sus componentes.
+Las expresiones regulares en las rutas pueden ser útiles, especialmente cuando usted tiene rutas que difieren de otras sólo con respecto a los patrones de sus componentes. Pero ellas no son un sustituto completo para el chequeo de integridad de datos, Usted probablemente aún desea estar seguro que los valores con los que está tratando son usables y apropiados para el dominio de su aplicación.
+
+De el ejemplo, usted puede concluir que el chequeo de _:constraints_ aplica a los elementos del hash _params_. Sin embargo, usted puede chequear también una caja de sorpresas de otros atributos del requerimiento que retornan un string, como _:sobdomain_ y _:referred_. Métodos de coincidencia de _requests_ que retornan valores numéricos o booleanos no estan soportados y pueden levantar excepciones cripticas durante la resolución de la ruta.
+```
+# only allow users admin subdomain to do old-school routing
+get ':controller/:action/:id' => :show, constraints: {subdomain: 'admin'}
+```
+
+Si por alguna razón usted necesita un chequeo más poderoso de restricciones, usted tiene completo acceso al objeto _:request_ pasando un bloque o cualquier otro objeto que responda a _call_ como el valor de _:constraints_ como el siguiente:
+```
+# protect records with id under 100
+get 'records/:id' => "records#protected",
+  constraints: proc { |req| req.params[:id].to_i < 100 }
+```
+
+###La ruta Root
+
