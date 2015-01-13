@@ -174,3 +174,34 @@ Así como vamos, usted debe tener en mente el propósito dual de reconocimiento/
 
 ### Llaves de segmentos
 
+El string patrón de URL puede contener parámetros (denotados con dos puntos), a los que nos referimos como llaves de segmentos (segment keys). En la siguiente declaración de ruta, _:id_ es una llave de segmento:
+```
+get 'products/:id' => 'products#show'
+```
+
+Cuando esta ruta coincide con una URL requerida, la porción _:id_ del patrón actúa como un tipo de buscador (matcher) y toma el valor del segmento. Por ejemplo, usando el mismo ejemplo, el valor de _id_ para el URL `http://example.com/products/4` es 4.
+
+Esta ruta cuando coincide, siempre llevará al visitante a la acción _show_ del controlador de productos. Usted verá técnicas para hacer coincidir controlador y acción basado en segmentos de la URL en breve. El símbolo _:id_ dentro del patrón entre comillas en la ruta es una llave de segmento (usted la puede pensar como un tipo de variable). Su tarea es ser enganchada a un valor.
+
+Esto significa en el ejemplo que el valor de _params[:id]_ será seteado al string "4". Usted puede acceder a este valor dentro dentro de su acción _products/show_.
+
+Cuando usted genera una URL, tiene que proporcionar valores que se adjuntarán a la llave de segmento dentro del string patrón de la URL. La forma simple de entender de usar esto es usando un hash como este:
+```
+link_to "products",
+  controller: "products",
+  action: "show",
+  id: 1
+```
+
+Como usted probablemente sabe, es más común en estos días generar URLs usando lo que llamamos _rutas nombradas_ (named routes) versus proporcionar los parámetros del controlador y acción explícitamente en un hash. Sin embargo, ahora estamos revisando lo básico del ruteo.
+
+En la llamada a link_to,  hemos provisto valores para los tres parámetros de la ruta. Dos de ellos coicidirán con los segmentos claves en la ruta, el tercero, _:id_ será asignado al segemento llave correspondiente en el patrón URL.
+
+Es vital comprender que la llamada a link_to no sabe si le proporcionan valores modificables o valores de segmentos. Sólo sabe (o tiene la esperanza) que esos tres valores, atados a estas tres llaves, serán suficiente para determinar con precisión una ruta, un string patrón, y de esta forma un modelo para generar una URL dinámicamente.
+
+_Parámetros hard-coded_
+
+Es siempre posible insertar parámetros modificables adicionales dentro de la definición de ruta que no tienen un efecto dentro en la coincidencia de URL sino que son pasados con los _params_ esperados normalmente.
+```
+get 'products/special' => 'products#show', special: 'true'
+```
