@@ -107,3 +107,44 @@ En tiempo de ejecución, el block es evaluado dentro de una instancia de la clas
 El sistema de ruteo tiene que encontrar el patrón que coincida con la URL que está tratando de reconocer o un parámetro que coincida para la URL que está tratando de generar. Realiza esto yendo a través de las rutas en el orden en el que fueron definidas -esto es en elorden en que aparecen el el archivo _routes.rb_. Si una ruta dada no coincide, la rutina cae a la proxima. Tan rápido como se encuentre una ruta que coincida la búsqueda se detiene.
 
 ###2.2.1 Rutas regulares
+
+La forma básica de definir una ruta es proporcionar un patrón de URL más una (clase de controlador) / (método acción) mapeados con el parámetro especial _:to_.
+```
+get 'products/:id', to 'products#show'
+```
+
+Ya que esto es tan común, se provee una versión corta:
+```
+get 'products/:id' => 'products#show'
+```
+
+David comentó públicamente sobre la decisión de diseño detrás de la forma abreviada cuando dijo que se inspiró en dos fuentes:
+
+1. el patrón que hemos usado en Rails desde que comenzamos a referenciar controladores en minúsculas sin la parte "Controller" en la declaraciones _controller: "main"_.
+1. El patrón de Rubí que señala que tu estás hablando de un método de instancia al usar #. Las influencias son compartidas. Main#index era un poco confuso para mí porque indicaría que un objeto llamado Main realmente existe, lo cual no es así. MainController#index puede ser un poco molesto de tipear cada vez.  Exáctamente la misma razón aplica con `controller: "main"` vs `controller: "MainController"`. Dadas estas restricciones, Pienso que `"main#index"` es lejos la mejor alternativa (http://yehudakatz.com/2009/12/26/the-rails-3-router-rack-it-up).
+
+###Restringiendo Métodos de requerimientos
+
+A partir de Rails 4, se recomienda limitar el método HTTP usado para acceder una ruta. Si usted está usando la instrucción _match_ para definir una ruta, usted realice esto usando la opción _:via_:
+```
+match 'products/:id' => 'products#show', via: :get
+```
+
+Rails provee una forma abreviada de expresar esta restricción particular reemplazando match con el método HTTP deseado (_get, post, patch, etc.)
+```
+get 'products/:id' => 'products#show'
+post 'products' => 'products#create"
+```
+
+Si por alguna razón usted desea restringir una ruta a más de un método HTTP, usted puede pasar a _:via_ un arreglo de nombres de verbos.
+```
+match 'products/:id' => 'products#show', via: [:get, :post]
+```
+
+Definir una ruta sin especificar un método HTTP puede resultar en que Rails levante un excepción _RuntimeError_. Aunque es fuertemente no recomendado, una ruta puede coincidir con cualquier método HTTP al pasar _:any_ a la opción _:via_.
+```
+match 'products' => 'products#index', via: :any
+```
+
+###2.2.3 Patrones de URL
+
