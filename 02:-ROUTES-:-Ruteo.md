@@ -426,3 +426,18 @@ El resultado es exactamente el mismo que en el ejemplo previo.
 
 ###2.2.11 Restricciones de segmentos llave
 
+Algunas veces usted desea no sólo reconocer una ruta sino reconocerla en un nivel más fino que simplemente saber que componentes o campos tiene. Usted puede hacer esto a través del uso de la opción _:constraint_ (y expresiones regulares posiblemente).
+
+Por ejemplo, usted puede rutear todos los requerimientos _show_ como errores de acción si su campo _id_ es no numérico. Usted hará esto creando dos rutas, una para manejar ids numéricos y una ruta para caer (fall-through) que maneje el resto:
+```
+get ':controller/show/:id' => :show, constraint: {:id => /\d+/}
+get ':controller/show/:id' => :show_error
+```
+
+_Anclaje Implicito_
+
+El ejemplo de restricción que hemos estado usando,
+```
+constraints: {:id => /\d+/}
+```
+
