@@ -744,3 +744,72 @@ El método _scope_ acepta una opción _:path_ ( o se puede interpretar un string
 scope path: '/auctions' do
 scope '/auctions' do
 ```
+
+Nuevo en Rails 4 es la habilidad de pasar la opción símbolos a la opción _:path_ en lugar de strings, la declaración de scope
+```
+scope :auctions, :arvchived do
+```
+
+alcanzará todas las rutas anidadas bajo la ruta "/auctions/archived".
+
+###2.5.3 Prefijo de nombre
+
+El método _scope_ también acepta una opción _:as_ que afecta la forma en que el método URL de la ruta nombrada es generado. La ruta
+```
+scope :auctions, as: 'admin' do
+  get 'new' => :new as: 'new_auction'
+end
+```
+
+Generará un helper URL de ruta nombrada llamado admin_new_auction_url.
+
+###Namespaces
+
+Las URLs pueden ser agrupadas usando el método _namespace_ el cual enrolla modulo, prefijo de nombre, y seteo de prefijo de ruta dentro de una declaración. La implementación del método _namespace_ convierte su primer argumento en un string, lo cual es la razón en algunos códigos de ejemplos usted verá que toma un símbolo.
+```
+namespace :auctions, :controller => :auctions do
+  get 'new' => :new
+  get 'edit/:id' => :edit
+  post 'pause/:id' => :pause
+end
+```
+
+###Agrupación de restricciones
+
+Si usted se encuentra a si mismo repitiendo restricciones de segmentos llave similares en rutas relacionadas, usted agruparlas usando la opción _:constraints_ del método _scope_:
+```
+scope controller: :auctions, constraints: {:id => /\d+/} do
+  get 'edit/;id' => :edit
+  post 'pause/:id' => :pause
+end
+```
+
+Es probable que sólo un subconjunto de reglas en un scope dado necesite restricciones aplicadas a ellos. De hecho, el ruteo se romperá si usted aplica una restricción a una regla que no toma el segmento llave especificado. Ya que usted está anidando, usted probablemente deseará usar el método _constraints_:
+```
+scope path: '/auctions', controller: :auctions do
+  get 'new' => :new
+  constraints id: /\d+/ do
+    get 'edit/:id' => :edit
+    post 'pause/:id' => :pause
+  end
+end
+```
+
+Para permitir la reutilización modular, usted puede proveer el método con un objeto que tenga el método _matches?_.
+```
+class DateFormatConstraints
+  def self.matches?(request)
+    request.params[:date] =~ /\A\d{4}-\d\d\z/   # YYYY-MM-DD
+  end
+  end
+end
+
+# in routes.rb
+constraints(DateFormatConstraints) do
+  get 'since/:date' => :since
+end
+```
+
+En este ejemplo en particular (DateFormatConstraints), si un usuario errante o malicioso ingresa un parámetro fecha maliciosamente formateado vía la URL, Rails puede responder con un 404 status en lugar de levantar una excepción.
+
+## Listando rutas
