@@ -556,3 +556,18 @@ Que es método dentro de los parentesis cuadrados en Hash? Convierte un arreglo 
 
 ##Rutas nombradas
 
+El tema de nombrar rutas casi merece un capítulo completo. De hecho, lo que usted aprenda aquí alimentará directamente la revisión del ruteo relacionado con REST en el capítulo 3, "REST, recursos, y Rails."
+
+La idea de nombrar un ruta es básicamente para hacerle la vida más fácil al programador. No hay efectos externos visibles en lo que a la aplicación se refiere. Cuando usted nombra una ruta, un nuevo método es definido para ser usado en sus controladores y vistas; este método es llamado name_url (donde name es el nombre que usted le dio a la ruta), y llamar al método, con los argumentos apropiados, resulta que la URL es generada para la ruta. Adicionalmente, un método llamado name_path también es creado; este método genera sólo la parte de la ruta del URL, sin el protocolo y componentes del host.
+
+###2.4.1 Creando una ruta nombrada
+
+La forma en que usted nombra una ruta es usando el parámetro opcional _:as_:
+```
+get 'help' => 'help#index', as: 'help'
+```
+
+En este ejemplo, Rails generará métodos llamados help_url y help_path en los contextos del controlador y vistas, los cuales usted puede usar dondequiera que Rails espere un URL o componentes de un URL.
+```
+link_to "help", help_path
+```
