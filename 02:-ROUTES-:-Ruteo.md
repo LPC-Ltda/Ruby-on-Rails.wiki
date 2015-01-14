@@ -529,3 +529,30 @@ end
 
 _Globbing pares llave-valor_
 
+El globbing de rutas puede proveer las bases para un mecanismo general para pasar campos en consutas. Digamos que usted diseña un esquema que tiene la siguiente forma:
+```
+http://localhost:3000/items/q/field1/value1/field2/value2/...
+```
+
+Al hacer requerimientos en esta forma retornará una lista de todos los productos cuyos campos coincidan con los valores, basado en un conjunto de pares ilimitado en la URL.
+
+En otras palabras, _http://localhost:3000/items/q/year/1939/material/wood_ puede generar una lista de todos los ítem de madera construidos en 1939. La ruta que puede realizar esto es la siguiente:
+```
+get 'items/q/*specs', controller: "item", action: "query"
+```
+
+Por supuesto, usted tiene que escribir una acción _query_ como esta para soportar la ruta:
+```
+def query
+  @items = Item.where(Hash[*params[:scpec].split("/")])
+  if @items.empty?
+    flash[:error] = "Can't find items with those properties"
+  end
+  render :index
+end
+```
+
+Que es método dentro de los parentesis cuadrados en Hash? Convierte un arreglo unidimensional de pares llave/valor en un hash! Prueba adicional de que un conocimiento profundo de Ruby es un prerequisito para ser un experto desarrollador Rails.
+
+##Rutas nombradas
+
