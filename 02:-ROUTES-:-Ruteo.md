@@ -813,3 +813,30 @@ end
 En este ejemplo en particular (DateFormatConstraints), si un usuario errante o malicioso ingresa un parámetro fecha maliciosamente formateado vía la URL, Rails puede responder con un 404 status en lugar de levantar una excepción.
 
 ## Listando rutas
+
+Un utilitario para listar rutas es incluido en todo proyecto Rails como una tarea rake estándar. Invoquelo tipeando `rake routes` en el directorio de su aplicación. Por ejemplo, aquí esta la salida para un archivo routes que contiene sólo una regla `resources :products` única:
+```
+$ rake routes
+       products GET        /products(.:format)             products#index
+                      POST     /products(.:format)             products#create
+new_product GET        /products/new(.:format)     products#new
+ edit_product GET        /products/:id/edit(.:format) products#edit
+         product GET        /products/:id(.:format)        products#show
+                      PATCH   /products/:id(.:format)        products#update
+                      PUT        /products/:id(.:format)        products#update
+                      DELETE /products/:id(.:format)        products#destroy
+```
+
+La salida es una tabla con cuatro columnas. Las dos primeras columnas son opcionales y contienen el nombre de la ruta y la restricción del método HTTP, si es que es provista. La tercera columna contiene el string de mapeo de URL. Finalmente, la cuarta columna indica el controlador y el método de acción que la ruta mapea más las restricciones que han sido definidas sobre esos segmentos llave de la ruta (si los hay).
+
+Note que la tarea routes chequea una variable de ambiente CONTROLLER opcional
+```
+rake routes CONTROLLER=products
+```
+
+listará sólo las rutas relacionadas a _ProductsController.
+
+> Mientras tenga un servidor arriba y corriendo sobre el ambiente desarrollo, usted puede visitar _rails/info/routes_ para obtener una completa lista de las rutas de su aplicación Rails.
+
+
+
