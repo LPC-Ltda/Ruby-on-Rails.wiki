@@ -602,3 +602,127 @@ En la medida que lea este libro o examine otros códigos ejemplos, la principal 
 
 _Usando URLs literales_
 
+Usted puede, si desea, codificar sus rutas y URLs como argumentos string para link_to, redirect_to y sus amigos. Por ejemplo, en lugar de
+```
+link_to "Help", controller: "main", action: "help"
+```
+
+Usted puede escribir
+```
+link_to "Help", "/main/help"
+```
+
+Sin embargo, usar una ruta o URL literal se salta el sistema de ruteo. Si usted escribe URLs literales, tendrá que darle mantenimiento en el tiempo. Y en ese caso, espero que sea un experto en encontrarlas y reemplazarlas! Usted puede por supuesto usar las técnicas de interpolación de strings de Ruby para insertar valores, si esto es apropiado para lo que está haciendo, pero piense si no está reinventando la funcionalidad de Rails haciendo esto.
+
+###Qué nombran sus rutas
+
+Como aprenderemos en el Capítulo 3, "REST, recursos, y Rails" la mejor forma de averiguar que nombres debemos usar para sus rutas es seguir la convención REST, la cual es puesta en Rails y simplifica mucho las cosas. De otra forma, usted necesita pensar de arriba a abajo; esto es, pensar acerca de que que desea escribir en el código de su aplicación y entonces crear las rutas que lo harán posible.
+
+Tomo por ejemplo, esta llamada a link_to:
+```
+link_to "Auction of #{item.name}",
+  controller: "items",
+  action: "show",
+  id: item_id
+```
+
+El la regla de ruteo para coincidir con esta ruta es (una ruta genérica)
+```
+get "item/:id" => "items#show"
+```
+
+Seguro sería bueno acortar este código link_to. Después de todo, la regla de ruteo ya especifica el controlador y la acción. Esta es un buen candidato de una ruta nombrada para items:
+```
+get "item/:id" => "items#show", as: "item"
+```
+
+Mejoremos la situación al introducir item_path en la llamada a link_to:
+```
+link_to "Auction of #{item.name} ", item_path(id: item.id)
+```
+
+Dada la ruta el nombre es sólo un atajo; nos lleva directamente a la ruta, sin una larga búsqueda y sin tener que proveer una larga descripción de todo los parámetros codificados en la ruta.
+
+###Azúcar de argumento
+
+De hecho, podemos hacer los argumentos de item_path aún más cortos. Si usted necesita proveer un número id como argumento de una ruta nombrada, puede proveer sóo el número, sin la llave _:id_:
+```
+link_to "Auction of #{item.name} ", item_path(item.id)
+```
+
+Y la azúcar sintáctica va mucho más allá: Usted puede entregar objetos y Rails obtendrá el id automáticamente.
+```
+link_to "Auction of #{item.name} ", item_path(item)
+```
+
+Este principio se extiende a otros segmentos llave en el string patron de una ruta nombrada. Por ejemplo, si usted tiene una ruta como la siguiente:
+```
+get "auction/:action_id/item/:item_id" => "items#show", as: "item"
+```
+
+Usted está habilitado para para llamarla:
+```
+link_to "Auction of #{item.name}", item_path(auction, item)
+```
+
+y usted obtendrá algo como esto como su ruta (dependiendo de la cantidad exacta de números id):
+```
+/auction/5/item/11
+```
+
+Aquí, dejamos que Rails infiera los ids tanto del objeto auction como del objeto item, lo cual hace al llamar to_params sobre cualquier argumento no-hash que usted pase dentro del helper de ruta nombrada. En la medida que usted provea los argumentos en el orden en el cual sus ids ocurren en el string patrón de ruta, el valor correcto caerá dentro del lugar en la ruta generada.
+
+###Un poco más de azúcar con su azúcar
+
+Además, no tiene que ser el valor de id que el generador de rutas inserta dentro de la URL. Como aludimos hace un momento, usted puede sobre-escribir ese valor al definir un método to_param en su modelo.
+
+Digamos que usted desea que la descripción de un ítem aparezca en la URL para la subasta de ese ítem. En el archivo del modelo _item.rb_, usted debe sobre-escribir to_params; aquí, lo sobre-escribiremos para proveer una versión "unitaria" (sin puntuación y unida con guiones) de la descripción, cortesía del método _parametrize_ agregado a los strings en Active Support.
+```
+def to_param
+  description.parametrize
+end
+```
+
+Subsecuentemente, la llamada al método item_path(auction, item) producirá algo como:
+```
+/auction/3/item/cello-bow
+```
+
+Por supuesto, si usted pone cosas como "cello-bow" en el campo de la ruta llamado _:id_, necesitará hacer provisiones para obtener el objeto nuevamente.  Las aplicaciones de blog usan esta técnica para crear fichas (slugs) para usar en links permanentes más que tener una columna de la base de datos separada para almacenar la versión unitaria del título que sirve como parte de la ruta. De esta forma es posible hacer algo como esto:
+```
+Item.where(munged_description: params[:id].first!
+```
+
+para desenterrar el ítem correcto. (Y sí, usted puede llamar algo diferente a _:id_ en la ruta para hacerlo más claro!)
+
+> Por qué usted no usa un id numérico en sus URLs? Primero, sus competidores pueden ver cuantas subastas ha creado. Los ids numéricos consecutivos también le permiten a las personas escribir arañas automatizadas para robar su contenido. Esta es una ventana a su base de datos. Y finalmente, las palabras en las URLs se ven mejor. (Google "German Tank problem" para aprender cómo el número serial en los tanques alemanes ayudó a los aliados a ganar la Segunda Guerra Mundial.)
+
+##El alcance de las reglas de ruteo
+
+Rails le da una variedad de formas para agrupar concísamente rutas de ruteo relacionadas. Ellas están todas basadas en el uso del método _scope_ y sus abreviaciones. Por ejemplo, digamos que usted desea definir las siguientes rutas para subastas:
+```
+get 'auctions/new' => 'auctions#new'
+get 'auctions/edit/:id' => 'auctions#edit'
+post 'auctions/pause/:id' => 'auctions#pause'
+```
+
+Usted puede aplicar DRY a su archivo _routes.rb_ usando el método _scope_:
+```
+scope controller: :auctions do
+  get 'auctions/new' => :new
+  get 'auctions/edit/:id' => :edit
+  post 'auctions/pause/:id' => :pause
+end
+```
+
+Luego usted puede aplicar DRY nuevamente agregando el argumento _:path_ a _scope_:
+```
+scope path: '/auctions', controller: :auctions do
+  get 'new' => :new
+  get 'edit/:id' => :edit
+  post 'pause/:id' => :pause
+end
+```
+
+###2.5.1 Controller
+
