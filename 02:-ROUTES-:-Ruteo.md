@@ -592,3 +592,8 @@ Las rutas nombradas le ahorran algo de esfuerzo cuando usted desea una URL gener
 
 ###`name_path` versus `name_url`
 
+Cuando usted crea una ruta nombrada, usted está creando al menos dos métodos helpers de rutas. En el ejemplo anterior estos dos métodos son help_url and help_path. La diferencia es que el método _url genera un URL completo, incluyendo el protocolo y el dominio, mientras que el método _path genera sólo la parte de la ruta (algunas veces referidos como _ruta absoluta_ y _URL relativa_).
+
+De acuerdo a las especificaciones de HTTP, los re-direccionamientos deben especificar una URI, la cual puede ser interpretada (por algunos) como una URL completamente calificada (http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html). Por lo tanto, si usted desea ser pedante al respecto, usted siempre usará la versión _url cuando use una ruta nombrada como argumento para redirect_to en el código de su controlador.
+
+El método redirect_to trabaja perfectamente con URLs relativas generadaspor el helper _path, argumentar acerca del tema es un poco inutil. De hecho
