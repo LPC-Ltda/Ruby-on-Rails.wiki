@@ -498,5 +498,34 @@ En la versión previa de Rails, esto se realizaba al incluir un archivo _index.h
 
 > _Nota acerca del orden de rutas_. Las rutas son cosultadas, para reconocer y generar, en el orden en que son definidas en _routes.rb_. La busqueda termina cuando se encuentra la primera coincidencia, lo que significa que debe preocuparse por los falsos positivos.
 
-## Route Globbing
+## Globbing rutas
+
+En algunas situaciones, usted desearía agarrar uno o más componentes de una ruta sin tener que reconocer cada uno en parámetros posicionales específicos. Por ejemplo, su URL puede reflejar una estructura de directorios. Si alguien se conecta a:
+```
+/items/list/base/books/fiction/dickens
+```
+
+entonces usted necesita que la acción _items/list_ tenga acceso a los otros cuatro términos. Pero a veces puede haber sólo tres campos:
+```
+/items/list/base/books/fiction
+```
+
+O puede haber cinco:
+```
+/items/list/base/books/fiction/dickens/little_dorrit
+```
+
+Así usted necesita una ruta que coincida (en este caso particular) con todo después de los componentes de la sección URI. Usted la define haciendo _globbing_ de la ruta con un asterisco.
+```
+get 'items/list/*specs', controller: 'items', action: 'list'
+```
+
+Ahora la acción _items/list_ tendrá acceso a un número variable de campos URL delimitados por un slash, accequibles via _params[:specs]_:
+```
+def list
+  specs = params[:specs]  # e.g.,  "base/books/fiction/dickens"
+end
+```
+
+_Globbing pares llave-valor_
 
