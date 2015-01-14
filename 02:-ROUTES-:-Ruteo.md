@@ -726,3 +726,21 @@ end
 
 ###2.5.1 Controller
 
+El método _scope_ acepta una opción _:controller_ (o puede interpretar un símbolo como su primer argumento que asume un controlador). De esta forma, las siguientes dos definiciones de scope son idénticas:
+```
+scope controller: :auctions do
+scope :actions do
+```
+
+Para hacer lo que pasa aún más obvio, usted puede usar el método _controller_ en lugar de _scope_, en lo que escencialmente azúcar sintáctica:
+```
+controller :auctions do
+```
+
+###2.5.2 Prefijo de Ruta
+
+El método _scope_ acepta una opción _:path_ ( o se puede interpretar un string como primer parámetro representando un prefijo de ruta). De esta forma, las siguientes dos definiciones scope son idénticas:
+```
+scope path: '/auctions' do
+scope '/auctions' do
+```
