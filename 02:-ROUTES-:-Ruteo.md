@@ -571,3 +571,24 @@ En este ejemplo, Rails generará métodos llamados help_url y help_path en los c
 ```
 link_to "help", help_path
 ```
+
+Y por supuesto, las reglas usuales de reconocimiento y generación harán efecto. El string patrón consiste sólo en un componente string estático "help". De esta forma la ruta que usted verá en será la siguiente:
+```
+/help
+```
+
+Cuando alguien vaya a este link, la acción _index_ del controlador _help_ será invocada.
+
+Usted puede probar las rutas nombradas directamente en la consola usando el objeto especial _app_.
+```
+>> app.clients_path
+=> "/clients"
+
+>> app.clients_url
+=> "http://www.example.com/clients"
+```
+
+Las rutas nombradas le ahorran algo de esfuerzo cuando usted desea una URL generada. Una ruta nombrada se va directamente a la ruta que usted necesita, saltándose el proceso de buscar la coincidencia que necesitaría otra. Esto significa que usted no tiene que proveer tanta información como deberia de otra forma, pero usted aún debe proveer valores para cualquier segmento llave en el string patrón de la ruta que no pueda ser inferido.
+
+###`name_path` versus `name_url`
+
