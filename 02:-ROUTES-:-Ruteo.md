@@ -596,4 +596,9 @@ Cuando usted crea una ruta nombrada, usted está creando al menos dos métodos h
 
 De acuerdo a las especificaciones de HTTP, los re-direccionamientos deben especificar una URI, la cual puede ser interpretada (por algunos) como una URL completamente calificada (http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html). Por lo tanto, si usted desea ser pedante al respecto, usted siempre usará la versión _url cuando use una ruta nombrada como argumento para redirect_to en el código de su controlador.
 
-El método redirect_to trabaja perfectamente con URLs relativas generadaspor el helper _path, argumentar acerca del tema es un poco inutil. De hecho
+El método redirect_to trabaja perfectamente con URLs relativas generadaspor el helper _path, argumentar acerca del tema es un poco inutil. De hecho, aparte de redirecciones, enlaces permanentes, y un puñado de otros casos extremos, es la forma de Rails usar _path en lugar de _url. Esto produce un string más corto y el agente del usuario (browser u otro) estará habilitado para inferir la URL completamente calificada cuando necesite hacer eso, basado en el encabezado HTTP del requerimiento, un elemento base en el documento, o la URL del requerimiento.
+
+En la medida que lea este libro o examine otros códigos ejemplos, la principal cosa a recordar es que help_url y help_path hacen básicamente lo mismo. Tendemos a usar el estilo _url en discusiones generales acerca de técnicas de rutas nombradas y el estilo _path en ejemplos que ocurren dentro de los templates de vistas (por ejemplo, con link_to y form_for). Es más un estilo de escritura, basado en la teoría que la versión URL es más general y la versión path más especializada. En cualquier caso, es bueno acostumbrarse a ver ambas y a considerarlas íntimamente conectadas.
+
+_Usando URLs literales_
+
