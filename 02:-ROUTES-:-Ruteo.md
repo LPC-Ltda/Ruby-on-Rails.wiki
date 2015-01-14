@@ -466,3 +466,37 @@ get 'records/:id' => "records#protected",
 
 ###La ruta Root
 
+Cerca de la línea 8 del archivo _config/routes.rb_ (Listado 2.1), usted verá lo siguiente:
+```
+# You can have the root of your site routed with "root":
+# root 'welcome#index'
+```
+
+Lo que estamos viendo aquí es la ruta raíz (root) -esto es, una regla que especifica que debe pasar cuando alguien se conecta.
+```
+http://example.com  # Note the lack of "/anything" at the end!
+```
+
+La ruta root dice, "no deso valores, no necesita nada, ya sé que controlador y acción voy a gatillar!"
+
+En un archivo _routes.rb_ recien generado, la ruta root está comentada, ya que no hay una valor universal o por defecto para ella. Usted debe decidir que hace esta "sin URL" para cada aplicación que escribe.
+
+Aqui hay algunos ejemplo de reglas de rutas vacías muy comúnes:
+```
+root to: "welcome#index"
+root to: "pages#home"
+
+# Shorthand syntax
+root "user_sessions#new"
+```
+
+Definir la ruta vacía le da a las persons algo que ver cuando se conectan a su sitio sólo con el nombre del dominio. Usted puede estar maravillado porque ve algo cuando una aplicación Rails recien creada tiene su ruta root comentada.
+
+La respuesta es que si la ruta root no está definida, por defecto, Rails ruteará al controlador interno Rails::WelcomeController y rendereará una página de bienvenida a cambio.
+
+En la versión previa de Rails, esto se realizaba al incluir un archivo _index.html_ en el directorio _public_ de una aplicación recién generada. Cualquier contenido estático en la jerarquía del directorio _public_ que coincida con el esquema de URL que ocurrió en la aplicación resulta en el contenido estático servido en lugar de gatillar una regla de rutas. En realidad el servidor web servira el contenido sin considerar a Rails para nada.
+
+> _Nota acerca del orden de rutas_. Las rutas son cosultadas, para reconocer y generar, en el orden en que son definidas en _routes.rb_. La busqueda termina cuando se encuentra la primera coincidencia, lo que significa que debe preocuparse por los falsos positivos.
+
+## Route Globbing
+
