@@ -215,3 +215,25 @@ El último ejemplo, el cual combinó la ruta nombrada singular con el método PA
 
 ###3.5.1 PATCH versus PUT
 
+Si usted viene de las versiones previas de Rails, usted estará maravillado de porque la acción update de una ruta REST esta mapeada al verbo HTTP PATCH en lugar de PUT. En el documento de estándar HTTP RFC 5789, se dice que un requerimiento PUT a un recurso dado se entiende como el reemplazo completo sobre el servidor de origen. Sin embargo, cuando actualizamos un recurso en Rails, rara vez, si es que alguna, usted reemplaza un recurso completo cuando realiza una update. Por ejemplo, cuando actualizamos un modelo Active Record, Rails setea el atributo updated_at de estampilla de tiempo, no el cliente que requiere.
+
+Para seguir mejor la semántica HTTP, Rails usará el verbo HTTP PATCH para actualizaciones. PATCH permite actualizciones totales y parciales de un recurso y es más apropiada a cómo Rails actualiza recursos.
+
+Si usted está actualizando una aplicación Rails existente, el verbo HTTP PUT aún mapeará a la acción update en las rutas REST, pero recomendamos cambiarla por PATCH.
+
+###3.5.2 Rutas REST singular y plural
+
+Como habrá notado, algunas rutas REST son singulares y otras plurales, la lógica es la siguiente:
+
+1. Las rutas para _show_, _new_, y _destroy_ son singulares porque ellas trabajan sóbre un recurso particular.
+1. El resto de las rutas son plural. Ellas trabajan con colecciones de recursos relacionados.
+
+Las rutas REST singulares requieren un argumento porque ellas necesitan poder descifrar el id del miembro de la colección referenciado.
+```
+item_url(item)  # show, update, or destroy, depending on HTTP verb
+```
+
+Usted no tiene que llamar el método _id_ sobre _item_. Rails lo descifrará (llamando to_param sobre el objeto que se pasó).
+
+###3.5.3 Los pares especiales: `new/create` y `edit/update`
+
