@@ -192,3 +192,26 @@ La tabla 3.1 resume lo que pasa. Es un tipo de "tabla de multiplicar" que muestr
   </tr>
 </tbody>
 </table>
+
+(Las acciones _edit_ y _new_ tienen rutas nombradas únicas, y sus URLs tienen una sintaxis especial.)
+
+Ya que que las rutas nombradas son cruzadas con los métodos de requerimientos HTTP, usted necesitará conocer cómo especificar el método de requerimiento cuando genere una URL, para que sus clients_url de GET y sus clients_url de POST no gatillen la misma acción del controlador. La mayoría de de lo que usted puede hacer en este respecto puede ser resumido en unas pocas reglas:
+
+* El método de requerimiento por defecto es GET.
+* En una llamada form_tag o form_for, el método POST será usado automáticamente.
+* Cuando lo necesite (lo cual en su mayoría será con las operaciones PATCH y DELETE), usted puede especificar un método de requerimiento junto a la URL generada por la ruta nombrada.
+
+Un ejemplo de la necesidad de especificar una operación DELETE es una situación deonde usted desea gatillar una acción _destroy_ con un link:
+```
+link_to "Delete", auction_path(auction), method: :delete
+```
+
+Dependiendo del método helper que usted este usando (como en el caso de form_for), usted tendrá que poner el método dentro de un hash anidado:
+```
+form_for "auction", url: action_path(auction), html: { method: :patch } do |f|
+```
+
+El último ejemplo, el cual combinó la ruta nombrada singular con el método PATCH, resultará en una llamada a la acción _update_  cuando se envíe el formulario (según la fila dos, columna cuatro de la tabla 3.1). Usted no tiene que programar normalmente esta funcionalidad específica, porque como veremos después en este libro, Rails automáticamente descifra si usted necesita un POST o PATCH si usted pasa un objeto al helpers del formulario.
+
+###3.5.1 PATCH versus PUT
+
