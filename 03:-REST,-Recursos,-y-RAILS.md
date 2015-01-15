@@ -79,3 +79,67 @@ La mejor forma de obtener un manejo del soporte REST de Rails es ir desde lo que
 
 ###Desde las rutas nombradas al soporte REST
 
+Cuando recién vimos las rutas nombradas, vimos ejemplos donde consolidabamos cosas dentro de un nombre de ruta. Al crear una ruta como
+```
+get 'auctions/:id' => "auctions#show", as: 'auction'
+```
+
+usted gana la habilidad de usar helpers amigables en situaciones como
+```
+link_to item.description, auction_path(item.auction)
+```
+
+El ruteo se asegura que se generará una ruta que gatillará la acción show del controlador auctions. Lo atractivo de este tipo de rutas nombradas es que es conciso y legible.
+
+Ahora piense en términos de CRUD, la ruta nombrada auction_path esta bien para una acción show (la R de CRUD). Que pasa si buscamos nombres adecuados para rutas nombradas de las acciones _create_, _update_, y _delete_?
+
+Bien, usamos la ruta nombrada auctions_path para la acción _show_. Podemos construir nombres como auction_delete_path y auction_create_path, pero estos son incómodos. Realmente deseamos hacer una llamada a auction_path y que signifique diferentes cosas, dependiendo de a cual acción queremos apunte la URL.
+
+Podemos diferenciar entre el singular (auction_path) y el plural (auctions_path). Un URL singular hace sentido, semánticamente, cuando usted está haciendo algo con un único objeto auction existente. Si usted está haciendo algo con auctions en general, el plural hace más sentido.
+
+El tipo de cosas que usted hace con auctions en general considera la creación. La acción _create_ ocurre normalmente en un formulario:
+```
+form_tag auctions_path
+```
+
+Es plural porque no estamos diciendo "realice una acción sobre un auction particular" sino más bien "respecto a la colección de auctions, realice la acción creación" Si, estamos creando un auction, no muchos. Pero en el momento en que hacemos la llamada a nuestra ruta nombrada, auctions_path, estamos direccionandonos a auctions en general.
+
+Otro caso donde usted puede desear una ruta nombrada en plural es cuando usted desea un resumen de los objetos de un determinado tipo, o a lmenos un tipo de vista general, más que desplegar un objeto particular, este tipo de acciones es manejada usualmente con una acción _index_. La acción _index_ típicamente carga un montón de data dentro de una o más variables, y la correspondiente vista la despliega como una lista o tabla (posiblemente más de una).
+
+Aquí, una ves más nos gustaría estar habilitados para decir
+```
+link_to "Click here to view all auctions", auctions_path
+```
+
+Ya, aunque la estrategia de dividir auction_path en un singular y un plural ha golpeado el muro: Tenemos dos lugares donde deseamos usar las rutas nombradas en plural. Uno es create; el otro es index, Pero ambos se verán así
+```
+/auctions
+```
+
+Como el sistema de ruteo sabrá cuando usamos auctions_path como un link y cuando como un formulario, es decir una acción _create_ y no una _index_? Necesitamos otro calificador,otra bandera, otra variable sobre la cual diferenciar.
+
+###3.4.3Reingresar el verbo HTTP
+
+El envío de formularios es POST por defecto. Las acciones index son GET. Esto significa que necesitamos que el sistema de ruteo se dé cuenta de esto.
+```
+/auctions submitted in a GET request!
+```
+
+y
+```
+/auctions submitted in a POST request!
+```
+
+Hay dos cosas diferentes. Tenemos que hacer que el sistema de ruteo genere la misma URL -/auctions- pero con diferente método de requerimiento HTTP, dependiendo de las sircunstancias.
+
+Esto es lo que las facilidades REST de Rails hacen por usted. Le permiten estipular que usted desea _/auctions_ ruteada diferentemente, dependiendo del método de requerimiento HTTP. Esto le permite definir rutas nombradas con el mismo nombre pero con inteligencia acerca de los verbos HTTP. En resumen, usa los verbos HTTP para proveer ese maenjo extra necesario para lograr todo lo que usted desea lograr en una forma consisa.
+
+La forma de hacer esto es usar el método de ruteo especial: _resources_. Así luce para auctions:
+```
+resources :auctions
+```
+
+Esto es. Haciendo esta llamada dentro del archivo _routes.rb_ es equivalente a a definir cuatro rutas nombradas. Y si usted mezcla y hace coincidir esas cuatro rutas nombradas con una variedad de métodos de requerimientos HTTP, terminará con siete útiles - muy útiles- permutaciones.
+
+##3.5 Las acciones de controlador REST estándar
+
