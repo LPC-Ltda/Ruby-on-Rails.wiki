@@ -38,3 +38,18 @@ Un recurso puede ser singular o plural, cambiable (como la hora del día) o fijo
 Lo que usted obtiene no es nunca el recurso mismo sino una representación de él. Esto es donde REST se transforma en los innumerables tipos de contenido y resultados reales que son las cosas de la web. Un recurso puede, en un punto dado, estar disponible en un número de representaciones (incluso cero). Entonces su sitio puede ofrecer una versión en texto del _El Principito_ pero también una versión en audio. Estas dos versiones pueden ser entendidas como el mismo recurso y pueden ser recuperadas vía el mismo identificador (URI). La diferencia en el tipo de contenido -una representación versus la otra- puede ser negociada separadamente en el requerimiento.
 
 ##3.3 REST en Rails
+
+El soporte de REST en Rails consiste en métodos para definir recursos en el sistema de ruteo, diseñado para imponer un estilo´, orden y lógica particular en sus controladores y, consecuentemente, en la forma en que el mundo ve su aplicación. Esto es más que una simple convención de nombres (que también la hay). En el largo esquema de cosas, los beneficios que le trae usar el soporte REST de Rails caen en dos categorías:
+
+* Conveniencia y buanas prácticas automáticas para usted
+* Una completa interface REST de los servicios de su aplicación para todos los demás
+
+Usted puede cosechar el primer beneficio incluso si usted no está preocupado por el segundo. De hecho, ese va a ser nuestro foco aquí: lo que el soporte REST en Rails puede hacer por usted en el sentido de hacer más agradable su código y su vida como desarrollador Rails más simple.
+
+Yo no pretendo minimizar la importancia de REST mismo ni la seriedad del esfuerzo de proveer servicios basados en REST. Más bien, esto es un expediente; no podemos hablar de todo, y en esta sección del libro es primariamente acerca del ruteo y cómo hacerlo, así que vamos a favorecer la visión de REST en Rails desde esta perspectiva.
+
+Volviendo a temas prácticos, el foco del resto de este capítulo será mostrar cómo REST soporta el trabajo en Rails, abriendo la puerta a un estudio futuro y práctica, incluyendo el estudio de las disertaciones de Fielding y los principios teóricos de REST. No cubriremos todo aquí, pero lo que cubriremos será compatible con un tópico más amplio.
+
+La historia de REST en Rails comienza con CRUD
+
+##3.4 Ruteo y CRUD
