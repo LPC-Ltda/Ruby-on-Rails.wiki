@@ -23,3 +23,18 @@ Idealmente al menos, cuando usted le pregunta a una máquina por una representac
 
 ##3.2 Recursos y representaciones
 
+El estilo REST caracteriza la comunicación entre componentes de sistemas (donde un componente es, un web browser o un servidor) como una serie de requerimientos para los cuales una respuesta son representaciones de recursos.
+
+Un recurso, en este contexto, es un "mapeo conceptual" (Fielding). Los recursos mismo no están atados a una base de datos, un modelo, o un controlador. Ejemplos de recursos incluyen los siguientes:
+
+* La hora del día (actual)
+* El historial de prestamos de un libro de la biblioteca
+* El texto completo de _El Principito_
+* Un mapa de la playa Jacksonville
+* El inventario de un almacen
+
+Un recurso puede ser singular o plural, cambiable (como la hora del día) o fijo (como el texto del _El Principito_). Es básicamente una descripción de alto nivel de una cosa que usted está tratando de obtener cuando envía un requerimiento.
+
+Lo que usted obtiene no es nunca el recurso mismo sino una representación de él. Esto es donde REST se transforma en los innumerables tipos de contenido y resultados reales que son las cosas de la web. Un recurso puede, en un punto dado, estar disponible en un número de representaciones (incluso cero). Entonces su sitio puede ofrecer una versión en texto del _El Principito_ pero también una versión en audio. Estas dos versiones pueden ser entendidas como el mismo recurso y pueden ser recuperadas vía el mismo identificador (URI). La diferencia en el tipo de contenido -una representación versus la otra- puede ser negociada separadamente en el requerimiento.
+
+##3.3 REST en Rails
