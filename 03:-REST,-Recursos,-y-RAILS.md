@@ -143,3 +143,52 @@ Esto es. Haciendo esta llamada dentro del archivo _routes.rb_ es equivalente a a
 
 ##3.5 Las acciones de controlador REST estándar
 
+Llamar `resources :auctions` envuelve sellar una serie de tratos con el sistema de ruteo. El sistema le entrega cuatro rutas nombradas. Entre ellas, estas cuatro rutas apuntan a siete acciones de controlador, dependiendo del método de requerimiento HTTP. a cambio, usted accede a usar nombres muy específicos para las acciones de su controlador: index, create, show, update, destroy, new y edit.
+
+Y no es un mal negocio, ya que mucho trabajo es hecho por usted y los nombres que debe usar son del tipo CRUD.
+
+La tabla 3.1 resume lo que pasa. Es un tipo de "tabla de multiplicar" que muestra lo que usted obtiene cuando cruza una ruta nombrada REST dada con un método de requerimiento HTTP. Cada caja (las no vacías) le muestran, primero, la URL que la ruta genera y, segundo, la acción que fue llamada cuando se reconoció la ruta. (La tabla lista métodos _path y no _url, pero usted obtiene ambos)
+
+> Tabla 3.1 Tabla de rutas REST que muestra Helpers, Paths y la acción del controlador resultante.
+
+<table>
+<thead>
+  <tr>
+  <th>Método Helper</th>
+  <th>GET</th>
+  <th>POST</th>
+  <th>PATCH</th>
+  <th>DELETE</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+  <td>client_path (client)</td>
+  <td>/clients/1 show</td>
+  <td></td>
+  <td>/clients/1 update</td>
+  <td>/clients/1 destroy</td>
+  </tr>
+  <tr>
+  <td>clients_path</td>
+  <td>/clients index</td>
+  <td>/clients create</td>
+  <td></td>
+  <td></td>
+  </tr>
+  <tr>
+  <td>edit_client_path (client)</td>
+  <td>/clients/1/edit edit</td>
+  <td></td>
+  <td></td>
+  <td></td>
+  </tr>
+  <tr>
+  <td>new_client_path</td>
+  <td>/clients/new new</td>
+  <td></td>
+  <td></td>
+  <td></td>
+  </tr>
+</tbody>
+</table>
