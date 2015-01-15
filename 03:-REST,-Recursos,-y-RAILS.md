@@ -274,3 +274,11 @@ Usted puede decir, entonces, que el soporte de REST en Rails está más allá de
 
 ###3.5.5 Limitando las rutas generadas
 
+Es posible agregar las opciones _:except_ y _:only_ al llamado de _resources_ con el propósito de limitar las rutas generadas.
+```
+resources :clients, except: [:index]
+resources :clients, only: [:new, :create]
+```
+
+## Rutas de recursos singulares
+
