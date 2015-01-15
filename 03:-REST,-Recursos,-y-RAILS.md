@@ -71,3 +71,6 @@ dentro de su archivo _config/routes.rb_, usted habrá creado cuatro rutas nombra
 
 ###3.4.1 Recursos REST y Rails
 
+Como la mayoría de Rails, el soporte para aplicaciones REST es "dogmático" (opinionated); esto es, ofrece una forma particular de diseñar una interface REST, y cuanto más usted juegue en ella, mayor conveniencia cosechará de ella. La mayoría de las aplicaciones Rails están paradas en una base de datos y Rails asume que REST tiende a asociar un recurso muy parecido a un modelo Active Record o un stack modelo/controlador.
+
+De hecho, usted escuchará a personas usar la terminología vagamente. Por ejemplo, ellos dirán que han creado un _book resource_. Lo que quieren decir, en la mayoría de los casos es que ellos han creado un modelo _Book_, un controlador book con un conjunto de acciones CRUD, y algunas rutas nombradas pertinentes al controlador (cortesía de `resources :books`). Usted puede tener un modelo y controlador _Book_, pero que es lo que realmente presenta al mundo como su recurso, en el sentido REST, existe un alto nivel de abstracción: _El Principito_, historia de prestamos, etc.
