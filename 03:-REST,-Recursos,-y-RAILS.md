@@ -237,3 +237,32 @@ Usted no tiene que llamar el método _id_ sobre _item_. Rails lo descifrará (ll
 
 ###3.5.3 Los pares especiales: `new/create` y `edit/update`
 
+Como muestra la tabla 3.1, _new_ y _edit_ obedecen cierto tipo especial de convención de nombres REST. La razón de esto tiene que ver con _create_ u _update_ y en cómo se relacionan con ellos.
+
+Típicamente, las operaciones _create_ y _update_ involucran en envío de un formulario. Esto significa que ellas involucran realmente dos acciones, dos requerimientos, cada una:
+
+1. La acción que resulta en el despliegue del formulario
+1. La acción que procesa el input del formulario cuando el formulario es enviado.
+
+La forma en que esto opera con el ruteo REST es que la acción _create_ esta íntimamente relacionado con la acción preliminar _new_, y _update_ relacionado con _edit_. Estas dos acciones, _new_ y _edit_, son realmente acciones asistentes: Todo lo que ellas supuestamente hacen es mostrar al usuario un formulario como parte del proceso de creación o actualización de un recurso.
+
+Calzar estos escenarios en dos partes dentro del panorama de recursos es un poco complicado. Un formulario para editar un recurso no es en si mismo, realmente un recurso. Es más como un pre-recurso. Un formulario para crear un nuevo recurso es un tipo de recurso si usted asume que siendo nuevo - es decir, inexistente- es algo que un recurso puede ser y aún ser recurso!
+
+Esta línea de razonamiento es demasiado filosófica para ser útil. La línea final, com ha sido implementada en Rails REST, es la siguiente: La acción _new_ es entendida como algo que le proporciona un nuevo, y único (no plural) recurso. Sin embargo, ya que el verbo lógico para esta transacción es GET, y hacer un GET de un único recurso es hablar también de la acción _show_, new_ necesita una ruta nombrada con su nombre.
+
+Esta es la razón por la que tenemos que usar
+```
+link_to "Create a new item", new_item_path
+```
+
+para hacer un link a la acción _items/new_.
+
+La acción _edit_ no debe entenderse como un recurso en pleno derecho, sino más bien un tipo de sabor _edición_ del recurso _show_. Así que este usa el mismo URL que _show_ pero con un tipo de modificador, en la forma de _/edit_, colgando del final, lo cual es consistente con la forma de URL para _new_:
+```
+/items/5/edit
+```
+
+La ruta nombrada correspondiente es edit_item_url(@item). Como con _new_, la ruta nombrada para _edit_ cuenta con un poco más de información para difereciarla de la ruta REST existente empleada para _show_ que hace un GET de un recurso único.
+
+###3.5.4 El engaño de PACTH y DELETE
+
