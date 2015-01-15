@@ -307,3 +307,44 @@ Esto asume que usted está en el contexto donde tiene sentido hablar de _el perf
 
 Digamos que usted desea realizar operaciones sobre las ofertas: create, edit, etc. Usted sabe que cada oferta esta asociada con una subasta particular. Esto significa que donde quiera que usted haga algo a una oferta, usted estará realmente haciendo algo un par subasta/oferta -o, visto de otra forma, un nido subasta/oferta. Las ofertas están en la base de una estructura jerárquica descendente que siempre pasa a través de una subasta.
 
+A lo usted apunta para esto es a una URL que luzca así
+```
+/auctions/3/bids/5
+```
+
+Que hace dependerá de el verbo HTTP que lo acompañe, por supuesto. Pero la semántica de la URL es el recurso que puede ser identificado como bid 5, que pertenece a la auction 3.
+
+Por que no sólo _bids/5_ y nos saltamos la auction? Por un par de razones. Primero, la URL es más informativa -más larga, es verdad, pero larga en el sentido de contarle algo acerca del recurso. Segundo, gracias a la forma en que las rutas REST fueron implementadas en Rails, este tipo de URL le da acceso inmediato al id de auction via _params[:auction_id].
+
+Para crear rutas de recursos anidadas, ponga esto en su _routes.rb_:
+```
+resources :auctions do
+  resources :bids
+end
+```
+
+Lo que esto le cuenta al mapeador de rutas es que usted desea rutas REST para los recursos auction -esto es, usted desea auctions_url, edit_auction_url, y todo el resto de ellas. Usted también necesita rutas REST para bids: auction_bids_url, new_auction_bid_url, etc.
+
+Sin embargo, el comando de recurso anidado lo lleva a hacer una promesa. Usted está prometiendo que donde quiera que use una ruta nombrada de una oferta, usted proveerá un recurso auction en el cual pueda ser anidada. En el código de su aplicación, esto se traduce en un argumento en el método de ruta nombrado:
+```
+link_to "See all bids", auction_bids_path(auction)
+```
+
+Cuando usted hace esta llamada, usted habilita al sistema de ruteo a agregar la parte _/auctions/3_ antes de la parte _/birds_. Y en el extremo receptor -en este caso, en la acción _bids/index_, la cual es donde la URL apunta -usted encontrará el _id_ de _auction_ en _params[:auction_id]_. (Esta es una ruta REST plural, usando GET. Ver tabla 3.1)
+
+Usted puede anidar con cualquier profundidad. Cada nivel de anidado agrega uno al número de argumentos que debe entregar a las rutas anidadas. Esto significa que para una ruta singular (show, edit, destroy), usted necesita al menos dos argumentos:
+```
+link_to "Delete this bid", auction_bid_path(auction, bid), method: :delete
+```
+
+Esto habilitará al sistema de ruteo para obtener la información que necesita (escencialmente _auction.id_ y _bid.id_) con el fin de generar la ruta.
+
+Alternativamente, en lugar de especificar la ruta a ser usada en un helper de vista, como link_to, usted puede simplemente pasar el objeto.
+```
+link_to "Delete this bid", [auction, bid], method: :delete
+```
+
+Debido a que el objeto en este ejemplo es un _Array_. Rails infierre que la ruta está anidada. Y basado en el orden y nombres de las clases de los objetos en el _Array_. Rails usara el path auction_bid_path detrás de la escena.
+
+###3.7.1 Mapeo de controladores REST
+
