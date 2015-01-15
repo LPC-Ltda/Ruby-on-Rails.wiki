@@ -53,3 +53,21 @@ Volviendo a temas prácticos, el foco del resto de este capítulo será mostrar 
 La historia de REST en Rails comienza con CRUD
 
 ##3.4 Ruteo y CRUD
+
+El acrónimo CRUD (create, read, update y delete) es el resumen clásico del espectro de operaciones en una base de datos. Es también una especia de grito de guerra para los practicantes de Rails. Porque nosotros nos dirigimos a nuestras bases de datos a través de abstracciones, estamos propensos a olvidar lo fácil que es. Esto se manifiesta principalmente en nombres excesivamente creativos para las acciones del controlador. Hay una tentación de llamar sus acciones add_item y replace_email_address y cosas como esa. Pero no las necesitamos y usualmente no debieramos hacerlo. Cierto, el controlador no mapea a la base de datos en la forma en que el modelo lo hace. Pero las cosa se simplifican cuando usted nombra sus acciones después de las operaciones CRUD o como cierre a los nombres que esas operaciones puede tener.
+
+Su sistema e ruteo no lo forzará a implementar la funcionalidad CRUD de su aplicación en una forma consistente. Usted puede crear una ruta que mapea una acción con cualquier nombre de acción. Elegir nombres CRUD es una disciplina. Excepto cuando usted usa las facilidades REST ofrecidas por Rails, esto pasa automáticamente.
+
+REST en Rails considera la estandarización de los nombres de las acciones. De hecho, el corazón del soporte REST de Rails es una técnica para crear grupos de rutas nombradas automáticamente -las rutas nombradas que son agrupadas para apuntas a un conjunto predeterminado de acciones.
+
+La lógica es:  es bueno dar nombres basados en CRUD a sus acciones. Es conveniente y elegante usar rutas nombradas. El soporte REST en Rails le da rutas nombradas que apunta a nombres de acciones basados en CRUD. Luego, usar las facilidades REST le permite acceder rápido a algunas buenas prácticas.
+
+_Atajo_ difícilmente describe como un pequeño trabajo que usted hace le produce tanta ganancia. Si usted pone
+```
+resources :auctions
+```
+
+dentro de su archivo _config/routes.rb_, usted habrá creado cuatro rutas nombradas, la cuales, en una forma que se describirá en esta capítulo, conecta con siete acciones del controlador. Y esas acciones tienen nombres tipo CRUD como usted podrá ver.
+
+###3.4.1 Recursos REST y Rails
+
