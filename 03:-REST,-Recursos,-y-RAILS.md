@@ -282,3 +282,28 @@ resources :clients, only: [:new, :create]
 
 ## Rutas de recursos singulares
 
+Adicionalmente a _resources_, hay una forma singular (o _singleton) de ruteo de recursos: _resource_. Ésta es usada para para representar un recurso que sólo existe una vez en su contexto dado.
+
+Una ruta de recursos singleton en el nivel superior de las rutas puede ser apropiado cuando sólo hay un recurso de este tipo para toda la aplicación -quizá algo como un perfil por usuario.
+```
+resource :profile
+```
+
+Usted consigue casi todo el complemento de rutas de recursos - todos excepto la ruta de colecciónes (index). Note que el nombre del método _resource_, el argumento para el método, y todas las rutas generadas están en singular.
+```
+$ rake routes
+         profile POST      /profile(.:format)         profiles#create
+new_profile GET         /profile/new(.:format) profiles#new
+ edit_profile GET         /profile/edit(.:format)  profiles#edit
+                    GET        /profile(.:format)         profiles#show
+                    PATCH   /profile(.:format)         profiles#update
+                    PUT        /profile(.:format)         profiles#update
+                    DELETE /profile(.:format)         profiles#destroy
+```
+
+Esto asume que usted está en el contexto donde tiene sentido hablar de _el perfil_ -el único- porque hay un usuario al cual el perfil pertenece. El alcance no es automático; usted tiene que autenticar el usuario y recuperar el perfil desde (y/o guardarlo) la base de datos explícitamente. No hay mágia real aquí ni lectura de mentes, sólo una técnica de ruteo adicional a su disposición si la necesita.
+
+##3.7 Recursos anidados
+
+Digamos que usted desea realizar operaciones sobre las ofertas: create, edit, etc. Usted sabe que cada oferta esta asociada con una subasta particular. Esto significa que donde quiera que usted haga algo a una oferta, usted estará realmente haciendo algo un par subasta/oferta -o, visto de otra forma, un nido subasta/oferta. Las ofertas están en la base de una estructura jerárquica descendente que siempre pasa a través de una subasta.
+
