@@ -427,3 +427,39 @@ Personalmente no sigo las indicaciones de Jamis todo el tiempo en mis proyectos.
 
 ###3.7.4 Rutas superficiales
 
+Como en Rails 2.3, las rutas de recursos aceptan una opción _:shallow_ que ayuda a acortar las URLs donde es posible. El objetivo es dejar fuera los segmentos de URL de las colecciones padres donde no se necesiten. EL resultado final es que  las únicas rutas anidadas generadas son para las acciones _:index_, _:create_ y _:new_. El resto son puestas en sus propios contextos de URL superficiales.
+
+Es más fácil ilustrar que explicar, así que definamos un conjunto anidado de recursos y setiemos _:shallow_ a _true_:
+```
+resources :auctions, shallow: true do
+  resources :bids do
+    resources :comments
+  end
+end
+```
+
+Esto es codificado alternativamente de esta forma:
+```
+resources :auctions do
+  shallow do
+    resources :bids do
+      resources :comments
+    end
+  end
+end
+```
+
+Las rutas resultantes son las siguientes:
+```
+bid_comments        GET          /bids/:bid_id/comments(.:format)
+                               POST        /bids/:bid_id/comments(.:format)
+new_bid_comment GET          /bids/:bid_id/comments/new(.:format)
+        edit_comment GET          /comments/:id/edit(.:format)
+                comment GET          /comments/:id(.:format)
+                                PATCH     /comments/:id(.:format)
+                                PUT          /comments/:id(.:format)
+                                DELETE   /comments/:id(.:format)
+           auction_bids GET         /auctions/:auction_id/bids(.:format)
+                                POST       /auctions/:auction_id/bids(.:format)
+    new_auction_bid GET          /auctions
+```
