@@ -348,3 +348,66 @@ Debido a que el objeto en este ejemplo es un _Array_. Rails infierre que la ruta
 
 ###3.7.1 Mapeo de controladores REST
 
+Algo que no hemos discutido aún es cómo las rutas REST son mapeadas a un controlador dado. Esto fue sólo presentado como algo que pasaba automáticamente, lo cual de hecho ocurre, basado en el nombre del recurso.
+
+Volviendo atrás a nuestro ejemplo, dada una ruta anidada
+```
+resources :auctions do
+  resources :bids
+end
+```
+
+Hay dos controladores que entran en juego: el _AuctionsController_ y el _BidsController_.
+
+###Consideraciones
+
+Vale la pena anidar? Para rutas únicas, una ruta anidada usualmente no le cuenta nada que usted no pudiera averiguar de otra forma. Después de todo una oferta pertenece a una subasta.
+
+Esto significa que usted puede acceder a _bid.auction_id_ tan fácil como a _params[:id]_, asumiendo que usted ya tiene un objeto bid.
+
+Además, el objeto bid no depende del anidado. Usted tendrá params[:id] seteado en 5, y usted puede extraer ese registro directamente de la base de datos. Usted no necesita saber a que subasta pertenece.
+```
+Bid.find(params[:id])
+```
+
+Una razón común para el uso juicioso de recursos anidados, y la más frecuentemente expresada por David, es la facilidad con la que usted puede hacer cumplir permisos y restricciones basadas en el contexto. Típicamente, un recurso anidado sólo puede ser accesado en el contexto de su recurso padre, y es realmente fácil hacer cumplir que en su código basado en la forma en que usted carga el recurso anidado usando la asociación Active Record del padre.
+```
+auction = Auction.find(params[:auction_id])
+bid = auction.bids.find(params[:id])    # prevents auction/bid mismatch
+```
+
+Si usted necesita agregar una oferta a una subasta, la URL de su recurso anidado sería
+```
+http://localhost:3000/auctions/5/bids/new
+```
+
+La subasta es identificada en la URL más que tener que desordenar la data de su formulario de nueva oferta con campos ocultos o reeditando prácticas no-REST.
+
+###3.7.3 Anidado profundo?
+
+Jamis Buck es una figura muy influyente en la comunidad Rails, casi tanto como el mismo David. En febrero del 2007, a través de su blog (http://weblog.jamisbuck.org/2007/2/5/nesting-resources), básicamente nos contó que el anidado profundo era una mala cosa y propuso la siguiente regla de oro: Los recursos nunca deben ser anidados a más de un nivel de profundidad.
+
+Este consejo esta basado en la experiencia y preocupaciones acerca de la practicidad. Los métodos helpers de rutas anidadas a más de dos niveles de profundidad se hacen largos y pesados. Es fácil cometer errores con ellos y es difícil averiguar que está mal cuando no trabajan como esperábamos.
+
+Asumamos que en nuestra aplicación, las ofertas tienen múltiples comentarios. Podríamos anidar comentarios bajo las ofertas en un ruteo como este:
+```
+resources :auctions do
+  resources :bids do
+    recources :comments
+  end
+end
+```
+
+A cambio, Jamis quiere que hagamos lo siguiente:
+```
+resources :auctions do
+  resources :bids
+end
+
+resources :bids do
+  recources :comments
+end
+
+resources :comments
+```
+
