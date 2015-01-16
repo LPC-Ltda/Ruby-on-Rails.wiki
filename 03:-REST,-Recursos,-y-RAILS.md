@@ -461,5 +461,13 @@ new_bid_comment GET          /bids/:bid_id/comments/new(.:format)
                                 DELETE   /comments/:id(.:format)
            auction_bids GET         /auctions/:auction_id/bids(.:format)
                                 POST       /auctions/:auction_id/bids(.:format)
-    new_auction_bid GET          /auctions
+    new_auction_bid GET          /auctions/:auction_id/bids/new(.:format)
+                  edit_bid GET          /bids/:id/edit(.:format)
+                          bid GET          /bids/:id(.:format)
+                                PATCH     /bids/:id(.:format)
+                                PUT          /bids/:id(.:format)
+                                DELETE   /bids/:id(.:format)
+                 auctions GET          /auctions(.:format)
+                               POST        /auctions(.:format)
+new_auction GET
 ```
