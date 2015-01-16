@@ -411,3 +411,19 @@ end
 resources :comments
 ```
 
+Note que cada recurso (excepto auctions) es definido dos veces: una en la cima y otra en su contexto. La razón? Cuando se trata del alcance padre-hijo, usted necesito sólo dos niveles para trabajar con él. Las URLs resultantes son más cortas y es más fácil trabajar con los métodos helpers.
+```
+auctions_path                # /auctions
+auctions_path(1)            # /auctions/1
+auction_bids_path(1)     # /auctions/1/bids
+bid_path(2)                    # /bids/2
+bid_comments_path(3)  # /bids/3/comments
+comment_path(4)          # /comments/4
+```
+
+Personalmente no sigo las indicaciones de Jamis todo el tiempo en mis proyectos. Pero he notado algo acerca de limitar la profundidad de sus recursos anidados: ayudan a la mantención en el largo plazo.
+
+> Muchos de nosotros no estamos de acuerdo con el venerable Jamis. Quieres entrar a puñetazos a una conferencia Rails? Pregunta a la gente si creen que los recursos deben estar anidados a más de un nivel de profundidad.
+
+###3.7.4 Rutas superficiales
+
