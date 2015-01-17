@@ -469,5 +469,52 @@ new_bid_comment GET          /bids/:bid_id/comments/new(.:format)
                                 DELETE   /bids/:id(.:format)
                  auctions GET          /auctions(.:format)
                                POST        /auctions(.:format)
-new_auction GET
+          new_auction GET          /auctions/new(.:format)
+           edit_auction GET          /auctions/:id/edit(.:format)
+                   auction GET          /auctions/:id(.:format)
+                                PATCH     /auctions/:id(.:format)
+                                PUT          /auctions/:id(.:format)
+                                DELETE   /auctions/:id(.:format)
 ```
+
+Si usted analiza las rutas generadas cuidadosamente, notará que las partes anidadas de la URL son incluidas sólo cuando son necesarias para determinar que data desplegar.
+
+##3.8 Asuntos (concern) del enrutamiento
+
+Uno de los principios fundamentales que los desarrolladores de Rails siguen es "no se repita a si mismo" (DRY). A pesar de que este es el caso, el archivo _config/routes.rb_ puede ser propenso a tener repeticiones en la forma de rutas anidadas que son compartidas a través de múltiples recursos. Por ejemplo, asuma que en nuestro ejemplo recurrente que tanto las subastas como las ofertas pueden tener comentarios asociados.
+```
+resources :auctions do
+  resources :bids
+  resources :comments
+  resources _image_attachments, only: :index
+end
+
+resources :bids do
+  resources :comments
+end
+```
+
+Para eliminar alguna duplicación de código y para ancapsular comportamientos compartidos a través de las rutas, Rails introduce el método de ruteo _concern_.
+```
+concern :commentable do
+  resources :comments
+end
+
+concern :image_attachable do
+  resources :image_attachments, only: :index
+end
+```
+
+Para agregar un asunto de enrutamiento a una ruta REST, hay que pasar el asunto a la opción _:concerns_.
+```
+resources :auctions, concerns: [:commentable, :image] do
+  resources :bids
+end
+
+resources :bids, concerns: :commentable
+```
+
+La opcion _:concerns_ puede aceptar uno o más asuntos de ruteo.
+
+##3.9 Personalización de rutas REST
+
