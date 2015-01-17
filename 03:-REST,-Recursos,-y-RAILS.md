@@ -524,3 +524,33 @@ Las técnicas para hacer esto son útiles cuando, por ejemplo, usted tiene más 
 
 ###3.9.1 Rutas miembros adicionales
 
+Por ejemplo, digamos que deseamos hacer posible retractarse de una oferta. La ruta anidada básica para las ofertas lucirá así.
+```
+resources :auctions do
+  resources :bids
+end
+```
+
+Nos gustaría tener una acción _retract_ que muestre un formulario (y tal vez hacer algo de screening para la retractabilidad). Hacer un _retract_ no es lo mismo que un _destroy_; es más como un portal a _destroy_. Es similar a _edit_, el cual sirve como portal para _update_. Siguiendo el paralelo con _edit/update_, deseamos una URL que luzca así
+```
+/auctions/3/bids/5/retract
+```
+
+Y un método helper llamado retract_auction_bid_url. La forma en que usted logra esto es especificando una ruta de _member_ extra para _bids_, como en el listado 3.1.
+
+> Listado 3.1 Agregando la ruta de un miembro extra
+
+```
+resources :auctions do
+  resources :bids do
+    member do
+      get :retract
+    end
+  end
+end
+```
+
+Entonces usted puede agregar un link de retractación en su vista usando
+```
+link_to "Retract", retract_bid_path(auction, bid)
+```
