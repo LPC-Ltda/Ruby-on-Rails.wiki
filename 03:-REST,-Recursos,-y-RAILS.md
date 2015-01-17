@@ -522,7 +522,7 @@ Las rutas REST de Rails le dan un buen paquete de rutas nombradas, mapeado a las
 
 Las técnicas para hacer esto son útiles cuando, por ejemplo, usted tiene más de una forma de ver un recurso que puede ser descrita como _showing_. Usted no puede (o no debiera poder) usar la acción _show_ misma para más de una de tales vistas. A cambio, usted necesita pensar en términos de diferentes perspectivas sobre un recurso y crear URLs para cada una.
 
-###3.9.1 Rutas miembros adicionales
+###3.9.1 Rutas de Miembros adicionales
 
 Por ejemplo, digamos que deseamos hacer posible retractarse de una oferta. La ruta anidada básica para las ofertas lucirá así.
 ```
@@ -554,3 +554,50 @@ Entonces usted puede agregar un link de retractación en su vista usando
 ```
 link_to "Retract", retract_bid_path(auction, bid)
 ```
+
+y la URL generada incluirá el modifcador _/retract_. Dicho esto, usted probablemente hará que este link traiga un formulario de retractación (y no gatillar el proceso de retractación mismo), La razón por la que digo esto es porque, de acuerdo a los principios de HTTP, el requerimiento GET no debería modificar el estado del servidor; para eso está el requerimiento POST.
+
+Así que cómo gatillará usted una retractacion actual? Basta con agregar una opción _:method_ a l link_to?
+```
+link_to "Retract", retract_bid_path(auction, bid), method: :post
+```
+
+No exactamente. Recuerde que en el listado 3.1 definimos la ruta retract como una _get_, así que POST no será reconocido por el sistema de ruteo. La solución es definir un miembro extra con _post_, como este:
+```
+resources :auctions do
+  resources :bids do
+    member do
+      get :retract
+      post :retract
+    end
+  end
+end
+```
+
+Si usted está manejando más de un verbo HTTP con una única acción, usted cambiar usando una declaración _match_ única y una opción _:via_, como esta:
+```
+resources :auctions do
+  resources :bids do
+    member do
+      match :retract, via [:get, :post]
+    end
+  end
+end
+```
+
+Gracias a la flexibilidad del sistema de ruteo, podemos apretar incluso más usando _match_ con una opción _:on_ como
+```
+resources :auctions do
+  resources :bids do
+    match :retract, via [:get, :post], on: :member
+  end
+end
+```
+
+lo cual resultará en una ruta como esta (salida de `rake routes`):
+```
+retract_auction_bid GET|POST  /auctions/:auction_id/bids/:id/retract(.:format)  bids#retract
+```
+
+###3.9.2 Rutas de Colecciones adicionales
+
