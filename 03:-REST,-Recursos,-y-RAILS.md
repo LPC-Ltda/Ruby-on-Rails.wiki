@@ -643,3 +643,17 @@ resources :photos, controller: "images"
 
 ###3.9.5 Rutas para nuevos recursos
 
+El sistema de ruteo tiene una sintaxis ordenada para especificar rutas que sólo aplican a recursos nuevos -los que todavía no han sido guardados-. Usted declara rutas extras dentro de un block anidado _new_ como este:
+```
+resources :reports do
+  new do
+    post :preview
+  end
+end
+```
+
+Esta declaración resultará en la definición de la siguiente ruta:
+```
+preview_new_report POST /reports/new/preview(.:format)  reports#preview
+```
+
