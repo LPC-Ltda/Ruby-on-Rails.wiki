@@ -518,3 +518,9 @@ La opcion _:concerns_ puede aceptar uno o más asuntos de ruteo.
 
 ##3.9 Personalización de rutas REST
 
+Las rutas REST de Rails le dan un buen paquete de rutas nombradas, mapeado a las útiles acciones comunes del controlador -el superconjunto CRUD que usted ya conoce- Algunas veces, sin embargo, usted desea personalizar cosas un poco más mientras aún toma ventaja de la convención de nombres de rutas REST y la aproximación tipo _tabla de multiplicar_ para mezclar rutas nombradas y métodos HTTP de requerimientos.
+
+Las técnicas para hacer esto son útiles cuando, por ejemplo, usted tiene más de una forma de ver un recurso que puede ser descrita como _showing_. Usted no puede (o no debiera poder) usar la acción _show_ misma para más de una de tales vistas. A cambio, usted necesita pensar en términos de diferentes perspectivas sobre un recurso y crear URLs para cada una.
+
+###3.9.1 Rutas miembros adicionales
+
