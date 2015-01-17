@@ -636,3 +636,10 @@ GET    /projects/:id/cambiar(.:format) projects#edit
 
 ###3.9.4 Mapeando a un controlador diferente
 
+Usted puede usar la opción _:controller_ para mapear un recurso a un controlador diferente del que se usaría por defecto. Esta característica es ocasionalmente útil para hacer un alias a un nombre más natural.
+```
+resources :photos, controller: "images"
+```
+
+###3.9.5 Rutas para nuevos recursos
+
