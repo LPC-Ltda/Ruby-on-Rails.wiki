@@ -657,3 +657,83 @@ Esta declaración resultará en la definición de la siguiente ruta:
 preview_new_report POST /reports/new/preview(.:format)  reports#preview
 ```
 
+Refierase a su nueva ruta dentro de una vista formulario alterando el -:url_ por defecto.
+```
+form_for(report, url: preview_new_report_path) do |f|
+...
+= f.submit "Preview"
+```
+
+###3.9.6 Consideraciones para rutas adicionales
+
+Refiriendose a miembros adicionales y acciones sobre la colección, David ha sido citado diciendo, "Si usted está escribiendo demasiados métodos adicionales que la repetición está empezando a aproblemarlo, usted debe revisar sus intenciones. Usted no está siendo tan REST como podría ser".
+
+La última frase es clave. Agregar acciones extra corrompe la elegancia de su diseño de aplicaciones REST completamente, porque esto lo aleja de encontrar todos los recursos al asecho en su dominio.
+
+Tenga en mente que las aplicaciones reales son más complicadas que os códigos ejemplo en un libro de referencia, veamos que podría pasar si tenemos que modelos retractaciones usando recursos estrictamente. Más que dar seguimiento a la acción _retract_ sobre el _BidsController_, estariamos obligados a introducir un recurso retractación, asociado con bids, y escribir un RetractionController para manejarlo.
+```
+resources :bids do
+  resources :retraction
+end
+```
+
+El _RetractionController_ puede ahora estar a cargo de todo lo que hay que hacer con las actividad de retractación en lugar de tener esta funcionalidad mezclada dentro del _BidsController_. Y si usted lo piensa, algo tan pesado como la retractación de una oferta puede acumular algo de lógica. Algunos llaman a separarlos en sus propios controladores una apropiada separación de preocupaciones o incluso buena orientación al objeto.
+
+##3.10 Recursos Controller-Only
+
+La palabra _recurso_ tiene sustancia, un sabor a sustantivo que que nos trae a la mente tablas de bases de datos y registros. Si embargo, un recurso REST no tiene que mapear directamente a un modelo Active Record. Los recursos son abstracciones de alto nivel de lo que está disponible a través de su aplicación web. Las operaciones de bases de datos son sólo una de las formas en que usted almacena y recupera la data que necesita para generar representaciones de recursos.
+
+Un recurso REST no necesariamente tiene que mapear directamente a un controlador, cualquiera de las dos -al menos en teoría. Usted puede, si lo desea proveer servicios REST cuyos identificadores públicos (URIs) no coincidan con ningún nombre de controlador.
+
+Lo que todo esto se suma a es que puede ser que usted tenga ocasión de crear un conjunto de rutas de recursos -y un controlador que coincida- que no corresponda a ningún modelo en su aplicación. Na hay nada malo con el estack recurso/controller/model completo donde todo coincide por el nombre. Pero usted puede encontrar casos donde los recursos que usted está representando pueden ser encapsulados en un controlador pero no en un modelo.
+
+Un ejemplo en la aplicación de subastas es el controlador de sesiones. Asume un archivo _routes.rb_ que contiene este línea:
+```
+resource :session
+```
+
+Esta mapea el URL _/session_ al _sessionController_ como un recurso, aún no hay modelo _Session_. (está apropiadamente definido como recurso singleton porque para la perspectiva del usuario hay sólo una sesión).
+
+Porque vamos al estilo REST para la autenticación? Si usted lo piensa, las sesiones de usuarios pueden ser creadas y eliminadas. La creación de una sesión toma lugar cuando un usuario se loguea; cuando el usuario sale, la sesión es destruida. La práctica REST de Rails de emparejar una vista y acción new con una acción create puede ser seguida! El formulario de login del usuario puede ser el formulario de crear una sesión, depositado en un archivo template como _session/new.html.haml_:
+```
+%h1 Log in
+= form_for :user, url: session_path do |f|
+  %p
+    = f.label :login
+    = f.text_field :login
+  %p
+    = f.label :password
+    = f.password_field :password
+  %p
+    = f.submit "Log in"
+```
+
+Cuando el formulario es enviado, el input es manejado por el método _create_ del controlador de sesiones:
+```
+def create
+  if user.try(:authorize, params[:user][:password])
+    flash[:notice] = "Welcome, #{user.first_name}!"
+    redirect_to home_url
+  else
+    flash[:error] = "Login invalid"
+    redirect_to action: "new"
+  end
+end
+
+protected
+def user
+  @user ||= User.find_by(login: params[:user][:login])
+end
+```
+
+Nada es escrito para alguna base de datos en esta acción, pero es digno del nombre _create_ en virtud del hecho de que crea una sesión. Además, si usted ha decidido en algún punto que esta sesión quedará almacenada en una base de datos, usted ya tiene un nivel de manejo abstracto.
+
+Es rentable permanecer con la mente abierta, entonces, acerca de la posibilidad de CRUD como una filosofia de nombramiento de acciones y CRUD como la actual operaciones de bases de datos pueden ocurrir algunas veces independientemente la una de la otra y la posibilidad de que las facilidades de manejo de recursos en Rails puedan ser asociadas útilmente con un controlador que no corresponde a un modelo. Crear una sesión en el servidor o es una practica que cumple REST, ya que REST pide transferencias sin estado  (stateless) de representaciones de recursos. Pero es una buena ilustración de por qué y cómo usted puede hacer el diseño de decisiones envolviendo rutas y recursos que no implican el stack completo de la aplicación.
+
+> Si las sesiones cumplen con REST o no depende del almacenamiento de la sesión. Lo que REST desautoriza no es la idea de estado de la aplicación en general sino la idea de estado del cliente almacenada en el servidor. REST demanda que sus requerimientos estén completos. Por ejemplo, poner un auction_id en un campo oculto de un formulario o en su ruta de acción está bien. Hay un estado en ese requerimiento que la acción edit desea par pasar a la acción update, y usted lo puso en la página para que el siguiente requerimiento que actualiza una oferta contenga todo lo que necesita. Esto cumple con REST.
+Ahora usar campos ocultos no es la única forma de hacer esto. Por ejemplo, no  hay problema en usar una cookie user_id para la autenticación. Por que? Porque una cookie es parte de un requerimiento. Por lo tanto, estoy muy seguro que las sesiones basadas en cookies son consideradas REST por el mismo principio. Ese tipo de almacenamiento hace sus requerimientos autocontenidos y completos.
+
+Apegarse a los nombres de acciones tipo CRUD es, en general, una buena idea.  Así como usted va haciendo un montón de creaciones y destrucciones por todos lados, es fácil pensar en el logeo de un usuario como la creación de una sesión, que lo que se hace para llegar a una completamente nueva categoría semántica para él. Más que el nuevo concepto de _log in_ del usuario, sólo peinse en una nueva ocurrencia del viejo concepto de _la sesión fue creada_.
+
+##3.11 Diferentes representaciones de recursos
+
