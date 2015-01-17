@@ -601,3 +601,38 @@ retract_auction_bid GET|POST  /auctions/:auction_id/bids/:id/retract(.:format)  
 
 ###3.9.2 Rutas de Colecciones adicionales
 
+Usted puede usar la misma técnica de ruteo para agregar rutas que conceptualmente apliquen a una colección completa de recursos:
+```
+resources :auctions do
+  collection do
+    match :terminate, via: [:get, :post]
+  end
+end
+```
+
+Aquí en su versión reducida:
+```
+resources :auctions do
+  match :terminate, via [:get, :post], on: :colection
+end
+```
+
+Este ejemplo le dará un método terminate_auctions_path, el cual produce un mapeo de URL a la acción _terminate_ del controlador auctions. (Un ejemplo un poco bizarro, tal vez, pero la idea es que pueda habilitarlo a terminar todas las auctions de una vez).
+
+Entonces usted puede afinar el comportamiento del ruteo -incluso el comportamiento de ruteo REST- de su aplicación, así usted puede arreglar para los casos especiales y especializados mientras aún piensa en términos de recursos.
+
+###3.9.3 Nombres de acción personalizados
+
+Ocasionalmente, usted puede desear desviarse de la convención de nombrado por defecto para las rutas REST de Rails, La opción _:path_names_ le permite especificar mapeos alternativos de nombres. El código ejemplo muestra cambios de las acciones _new_ y _edit_ a sus equivalentes en español.
+```
+resources :projects, path_names: { new: 'nuevo', edit: 'cambiar' }
+```
+
+Las URLs cambian (pero los nombres de los métodos helpers generados no).
+```
+GET    /projects/nuevo(.:format)         projects#new
+GET    /projects/:id/cambiar(.:format) projects#edit
+```
+
+###3.9.4 Mapeando a un controlador diferente
+
