@@ -808,3 +808,4 @@ Veremos cada una de las siete acciones con ejemplos y comentarios. Usted las vol
 
 ### Index
 
+Típicamente, una acción _index_ provee una representación de un recurso plural (o colección). Sin embargo, para ser claros, no todas las colecciones de recursos son mapeadas a la acción _index_. Su representación _index_ por defecto será usualmente genérica, 
