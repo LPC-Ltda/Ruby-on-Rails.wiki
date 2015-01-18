@@ -913,3 +913,65 @@ El envío DELETE es peligroso. Rails necesita hacerlos de tal forma que sea dif�
 
 ### New y Create
 
+Como usted ya ha visto, las acciones _new_ y _create_ van juntas en Rails REST. Un "nuevo recurso" es sólo una entidad que espera ser creada. De acuerdo a esto, la acción _new_ presenta un formulario y _create_ crea un nuevo registro, basado en el input del form.
+
+Digamos que usted desea un usuario que esté habilitado para crear (es decir, dar inicio a) una subasta. Usted necesitará las siguientes acciones:
+
+1. Una acción _new_ la cual desplegará el formulario
+1. Una acción _create_ la cual creará un nuevo objeto _Auction_ basado en el input del formulario y procede a una vista (acción show) de la subasta.
+
+La acción _new_ no tiene que hacer mucho. De hecho, no tiene que hacer nada. Como toda acción vacía, puede incluso ser excluida. Rails averiguará cual vista renderear. Sinn embargo, su controlador necesita un método helper de auction, como el siguiente:
+```
+protected
+
+def auction
+  @auction ||= current_user.auctions.build(params[:auction])
+end
+helper_method :auction
+```
+
+Si esta técnica es marciano para usted no se preocupe, la describiremos en detalle en la sección "Exposición decente" en el Capítulo 10, "Action View"
+
+Un template _new.html.haml_ simplista puede lucir como el listado 3.2.
+
+> Listado 3.2 Un formulario de nueva subasta
+
+```
+%h1 Create a new auction
+= form_for auction do |f|
+  = f.label :subject
+  = f.text_field :subject
+  %br
+  = f.label :description
+  = f.text_field :description
+  %br
+  = f.label :reserve
+  = f.text_field :reserve
+  %br
+  = f.label :starting_bid
+  = f.text_field :starting_bid
+  %br
+  = f.label :end_time
+  = f.datetime_select :end_time
+  %br
+  = f.submit "Create"
+```
+
+Una vez que la información es llenada por un usuario, es momento para el evento principal: la acción _create_. A diferencia de _new_, esta acción tiene algo que hacer.
+```
+def create
+  if auction.save
+    redirect_to auction_url(auction), notice: "Auction created!"
+  else
+    render :new
+  end
+end
+```
+
+### Edit y Update
+
+Como _new_ y _create_, las acciones _edit_ y _update_ van juntas: _edit_ provee un formulario y _update_ procesa el input del formulario.
+
+El formulario para editar un registro aparece similar al formulario para crear uno. (De hecho, usted puede poner mucho de él en un template partial y usarlo para ambos; lo que se deja como ejercicio)
+
+El método `form_for` suficientemente inteligente para checkear si el objeto que usted le pasa ya existe o no. Si es así, entonces reconoce que usted esta editando y especifica un método PATCH sobre el formulario.
