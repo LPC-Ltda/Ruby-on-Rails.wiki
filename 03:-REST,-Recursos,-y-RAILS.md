@@ -802,3 +802,9 @@ El circuito está ahora completo: Usted puede generar URLs que apuntan a un tipo
 
 ##3.12 El conjunto de acciones Rails REST
 
+Las facilidades REST de Rails, finalmente se refieren a rutas nombradas y a las acciones de controlador a las cuales apuntan. Mientras más Rails REST, major conocerá cada una de las siete aaciones REST. Cómo ellas trabajan en diferentes controladores (y diferentes aplicaciones) es por supuesto algo diferente. Aún, tal vez porque hay un número finito de ellas y sus roles están muy bien delineados, cada una de las siete tiende a tener propiedades muy consistentes y una sensación característica para cada una.
+
+Veremos cada una de las siete acciones con ejemplos y comentarios. Usted las volverá a encontrar, particularmente en el capítulo 4, "Trabajando con controladores", par aquí usted tendrá algo de historia de fondo y comenzará a hacer un sentido del uso característico de ellas y temas y opciones asociadas con ellas.
+
+### Index
+
