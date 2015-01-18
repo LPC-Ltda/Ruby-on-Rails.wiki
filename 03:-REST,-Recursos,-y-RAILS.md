@@ -865,3 +865,19 @@ En el lado de la ruta nombrada, ahora tenemos `bids_url` y `manage_auction_bids_
 
 ###3.12.2 Show
 
+La acción REST _show_ es un sabor singular de un recurso. Generalmente se traduce como una representación de la información de un objeto o un miembro de una colección. Al igual que _index_, _show_ es gatillado por un requerimiento GET.
+
+Una acción _show_ típica -uno podria decir clásica- luce así:
+```
+class AuctionController < ApplicationController
+  def show
+    @action = Auction.find(params[:id])
+  end
+end
+```
+
+Usted podría querer diferenciar entre perfiles públicamente disponibles, quizá basado en una ruta diferente, y el perfil del usuario actual, el cual puede incluir derechos de modificación y quizá diferente información.
+
+Como con la acción _index_, es bueno hacer su acción _show_ tan pública como sea posible y descargar las vistas administrativas y privilegiadas sobre diferentes controladores o diferentes acciones.
+
+###3.12.3 Destroy
