@@ -743,3 +743,62 @@ Como cliente o consumidor de servicios REST, usted no recupera realmente un recu
 
 ###3.11.1 El método `respond_to`
 
+La habilidad de retornar diferentes representaciones en las prácticas de Rails REST esta basada en el método `respond_to` en el controlador, el cual, como usted ha visto en los capítulos anteriores, le permite retornar diferentes respuestas dependiendo de lo que el cliente desea. Por otra parte, cuando usted crea rutas de recursos, usted automáticamente obtiene reconocimiento de URLs terminados con un punto más un parámetro _:format:.
+
+Por ejemplo, asumiendo que usted tiene `resources :auctions` en su archivo de rutas y algo de lógica `respond_to` en el _ActionsController_ como lo siguiente:
+```
+def index
+  @auctions = Auction.all
+  respond_to do |format|
+    format.html
+    format.xml { render xml: @auctions }
+  end
+end
+```
+
+Esto le permite conectarse a este URL: _/auctions.xml_.
+
+El ruteo de recursos se asegurará que la acción _index_ sea ejecutada. Este también reconocerá el _.xml_ al final de la ruta e interaccionará con `respond_to` de acuerdo a esto, retornando  la representación XML.
+
+Hay también una forma más concisa de manejar esto ahora usando el método `respond_with`.
+```
+class AuctionsController < ApplicationController
+  respond_to :html, :xml, :json
+  def index
+    @auctions = Auction.all
+    respond_with (@auctions)
+  end
+end
+```
+
+Aquí le contamos a nuestro controlador que responda a HTML, XML y JSON de forma que cada acción retorne el contenido apropiado. Cuando ingresa el requerimiento, el respondedor intentará hacer lo siguiente dada una extensión _.json_ en la URL:
+
+* Intentará renderear la vista asociada con la extensión _.json_
+* Si la vista no existe, llamar a `to_json` sobre el objeto pasado a `respond_with`
+* Si el objeto no responde a `to_json`, llama a `to_format` sobre él
+
+Para recursos anidados o con namespaces, simplemente simplemente pasa todos los objetos al método `respond_to` en forma similar a como usted generariá una ruta.
+```
+respond_with(@user, :managed, @client)
+```
+
+Por supuesto, todo esto es reconocimiento de URL. Pero que pasa si usted desea generar una URL terminada en _.xml_?
+
+###3.11.2 Rutas con conmbre formateado
+
+Digamos que usted necesita un link a una representación XML de un recurso. Usted puede lograrlo pasándole un argumento extra  a la ruta nombrada REST:
+```
+link_to "XML version of this auction", auction_path(@auction, :xml)
+```
+
+Esto generará el siguiente HTML:
+```
+<a href="/auctions/1.xml">XML version of this auction</a>
+```
+
+Cuando se sigue, este link gatillará la cláusula XML del bloque `respond_to` en la acción _show_ del controlador de auctions. El XML resultante puede no parecerse mucho en el browser, pero la ruta nombrada está ahí si usted la desea.
+
+El circuito está ahora completo: Usted puede generar URLs que apuntan a un tipo específico de respuesta, y usted puede generar requerimientos para diferentes tipos usando `respond_to`. Dicho todo, el sistema de ruteo y las facilidades de ruteo de recursos construidas sobre él le dan un conjunto de herramientas poderoso y conciso para diferenciar entre requerimientos y de esta manera, ser capaz de servir diferentes representaciones.
+
+##3.12 El conjunto de acciones Rails REST
+
