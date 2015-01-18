@@ -881,3 +881,35 @@ Usted podría querer diferenciar entre perfiles públicamente disponibles, quiz�
 Como con la acción _index_, es bueno hacer su acción _show_ tan pública como sea posible y descargar las vistas administrativas y privilegiadas sobre diferentes controladores o diferentes acciones.
 
 ###3.12.3 Destroy
+
+Las acciones _destroy_ son buenas candidatas para salvaguardas administrativas, aunque por supuesto esto depende de qué esté usted destruyendo. Usted puede desear algo como esto para proteger una acción _destroy_:
+```
+class ProductsController < ApplicationController
+  before_action :admin_required, only: :destroy
+```
+
+Una acción _destroy_ típica puede lucir así:
+```
+def destroy
+  product.destroy
+  redirect_to products_url, notice: "Product deleted!"
+end
+```
+
+Esta aproximación puede ser reflejada en una interface administrativa simple como esta:
+```
+% h1 Products
+- products.each do |product|
+  %p = link_to product.name, product
+  - if current_user.admin?
+    %p= link_to "delete", product, method: :delete
+```
+
+Este link delete aparece dependiendo de si el usuario actual es un administrador.
+
+La API de Rails UJS (unobtrusive JavaScript) simplifica enormemente el HTML emitido para una acción _destroy_, usando selectore CSS y vinculando JavaScript (en este caso) al link "delete". Ver Capítulo 19, "AJAX on Rails", para más información acerca de como trabaja esto.
+
+El envío DELETE es peligroso. Rails necesita hacerlos de tal forma que sea difícil de gatillar accidentalmente -por jemplo, por un crawler o por el envío de un reuqerimiento de un _bot_ a su sitio. Así que cuando usted especifica un método DELETE, el JavaScript que envía un formulario es ligado a su link "delete" con un atributo `rel=nofollow` sobre el link. Ya que los _bots_ no envían formularios (y no deben seguir links marcados como "nofollow"), esto le da un nivel de protección a su código.
+
+### New y Create
+
