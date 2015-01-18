@@ -832,3 +832,36 @@ resources :auctions do
 end
 resources :bids
 ```
+
+Ahora podemos organizar el controlador de bids en forma tal que su acceso está organizado por niveles, usando respuestas a acciones sólo donde es necesario y eliminando la ramificación condicional  de las acciones.
+```
+class BidsController < ApplicationController
+  before_action :check_authorization, only: :manege
+  def index
+    @bids = Bid.all
+  end
+
+  def manage
+    @bids = auction.bids
+  end
+
+  protected
+
+  def auction
+    @auction ||= Auction.find(params[:auction_id])
+  end
+
+  def check_authorization
+    auction.authorized?(current_user)
+  end
+end
+```
+
+Ahora hay una clara distinción entre _/bids_ y _/auctions/1/bids/manage_ y el rol que juegan en su aplicación.
+
+En el lado de la ruta nombrada, ahora tenemos `bids_url` y `manage_auction_bids_url` Hemos preservado la cara pública sin estado del recurso _/bids_ y resguarda un comportamiento de estado tanto como se puede dentro de un recurso miembro discreto, _/auctions/1/bids/manage_. No se preocupe si esta forma de pensar no viene a usted naturalmente, es parte de la curva de aprendizaje REST.
+
+> Si son recursos verdaderamente diferentes, por que no  darles a cada uno su propio controlador? Seguramente habrá otras acciones que necesiten ser autorizadas y contextualizadas para el usuario actual.
+
+###3.12.2 Show
+
