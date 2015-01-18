@@ -808,4 +808,27 @@ Veremos cada una de las siete acciones con ejemplos y comentarios. Usted las vol
 
 ### Index
 
-Típicamente, una acción _index_ provee una representación de un recurso plural (o colección). Sin embargo, para ser claros, no todas las colecciones de recursos son mapeadas a la acción _index_. Su representación _index_ por defecto será usualmente genérica, 
+Típicamente, una acción _index_ provee una representación de un recurso plural (o colección). Sin embargo, para ser claros, no todas las colecciones de recursos son mapeadas a la acción _index_. Su representación _index_ por defecto será usualmente genérica, aunque hay mucho que hacer con las necesidades específicas de su aplicación. Pero en general, las acción _index_ muestra al mundo la representación más neutral posible. Una acción _index_ muy básica luce así:
+```
+class AuctionsController < ApplicationController
+  def index
+    @auctions = Auction.all
+  end
+end
+```
+
+El template de vista asociado desplegará información acerca de cada auction, con links a la infomación específica de cada una, y desplegará el perfil de los vendedores.
+
+Usted ciertamente encontrará situaciones donde desee desplegar una representación de una colección en una forma restringida. En nuestro ejemplo recurrente, los usuarios deben estar habilitados para ver una lista de todas sus ofertas, pero quizá usted no quiere que los usuarios vean las ofertas de otras personas.
+
+Hay un par de formas de hacer esto. Una forma es verificar la presencia de un usuario logeado y decidir que hacer basado en eso. Pero eso no va a funcionar aquí. Por una cosa, el usuario logeado desearía ver una vistas más pública. Por otra, hay que eliminar o consolidar la mayor dependencia del lado del servidor.
+
+Así que vamos a tratar de ver las dos listas de ofertas, no como versiones públicas y privadas del mismo recurso, sino como diferentes resursos index. La diferencia puede ser reflejada en un ruteo como el siguiente:
+```
+resources :auctions do
+  resources :bids do
+    get :manage, on: :collection
+  end
+end
+resources :bids
+```
