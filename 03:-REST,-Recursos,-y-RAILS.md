@@ -737,3 +737,9 @@ Apegarse a los nombres de acciones tipo CRUD es, en general, una buena idea.  As
 
 ##3.11 Diferentes representaciones de recursos
 
+Uno de los preceptos de REST es que los componentes en un sistema basado en REST intercambian representaciones de recursos. La distinción entre recursos y sus representaciones es vital.
+
+Como cliente o consumidor de servicios REST, usted no recupera realmente un recurso desde el servidor; usted recupera una representación de ese recurso. Usted también provee representaciones: el envío de un formulario, por ejemplo, envía al servidor una representación de un recurso, junto a un requerimiento -por ejemplo, PATCH- que dice que esta representación será usada como base para la actualización de un recurso. Las representaciones son la moneda de cambio de la administración de recursos.
+
+###3.11.1 El método `respond_to`
+
