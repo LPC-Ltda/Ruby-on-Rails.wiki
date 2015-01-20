@@ -229,3 +229,9 @@ Sólo piense, si usted fuera un servidor web en lugar de un humano y hubiera hec
 
 Usted puede seguir el rastro de migas de pan incluso más allá explorando el código fuente de Rails, pero para comprender la cadena de eventos en un requerimiento Rails y el rol del controlador, el vistazo bajo el capó que hemos hecho es suficiente.
 
+> Note que si usted le proporciona al Rack una ruta que resuelve a un archivo estático, este será servido directamente desde el servidor Rails sin involucrar al stack de Rails. Como resultado, el objeto retornado por el dispatcher para un archivo estático es diferente que el que usted puede esperar.
+
+##4.3 Render hacia la vista...
+
+
+
