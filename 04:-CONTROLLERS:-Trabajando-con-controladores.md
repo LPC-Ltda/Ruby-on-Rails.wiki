@@ -459,3 +459,58 @@ La teoría y técnicas involucradas en el uso apropiado del todos los códigos d
 
 > Tabla 4.1 Ejemplos de códigos de estado
 
+**200 OK**
+
+Todo está bien y aquí está su contenido.
+
+**201 Created**
+
+Un nuevo recurso ha sido creado y su ubicación puede ser encontrada en el encabezado de la repsuesta _Location HTTP_.
+
+**307 Temporary Redirect**
+
+El recurso requerido reside temporalmente bajo una URI diferente.
+Ocasionalmente, usted necesita re-direccionar temporalmente el usuario  a una acción diferente, quizá mientras algún proceso largo está ocurriendo o mientras la cuenta de un dueño de recurso particular es suspendida.
+Este código de estado particular dicta que un encabezado de respuesta HTTP llamado _Locatin_ contiene la URI del recurso al que se redirecciona el cliente. Ya que el método _render_ no toma un hash de campos de respuesta de encabezado, usted tiene que setearlos manualmente antes de invocar el _render_. Afortunadamente, el hash _response_ esta al alcance de los métodos del controlador, como en el siguiente ejemplo:
+```
+def paid_resource
+  if current_user.account_expired?
+    response.headers['Location'] = account_url(current_user)
+    render text: "Account expired"
+  end
+end
+```
+
+**401 Unanthorized**
+
+Algunas veces un usuario no provee credenciales para ver un recurso restringido o autenticación, y/o la autorización puede fallar. Asumiendo que usted puede estar usando un esquemas de autenticación básico o Digest HTTP, cuando esto sucede usted debe probablemente retornar un_401_.
+
+**403 Forbbiden** El servidor comprende el requerimiento pero esta reusando cumplirlo.
+
+A mí me gusta usar el 403 en conjunto con un mensaje corto `render :text`en situaciones donde el cliente requerido un recurso que no está normalmente disponible vía la interface de la aplicación web.
+En otras palabras, el requerimiento parece ocurrir por medios artificiales. Un humano o un robot, por razones inocentes o culpables (eso no importa), está tratando de engañar al servidor para hacer algo que se supone no debe hacer.
+Por ejemplo, mi aplicación Rails actual es pública y es visitada por el GoogleBot a diario. Probablemente debido a un bug existente en algún punto, la URL _/favorites_ es indexada. Desafortunadamente, _/favorites_ se supone que sólo debe estar disponible para usuarios logeados. Sin embargo, una vez que Google conoce una URL, volverá en el futuro. Esta es la forma en que le digo que se detenga:
+```
+def index
+  return render nothing: true
+  status: 403 unless logged_in?
+  @favorites = current_user.favorites.all
+end
+```
+
+**404 Not Found** El servidor no puede encontrar el recurso requerido
+
+Usted puede elegir usar 404 cuando un recurso de in id especifico no existe en su base de datos (Ya sea debido a que es un id inválido o debido a que el recurso fue borrado).
+Por ejemplo, GET /people/2349594934896107 no existe en su base de datos, qué desplegaremos? Renderearemos una vista show con un mensaje flash que dice que ninguna persona con ese id existe? No en nuestro mundo REST. Un 404 será mejor.
+Más aún, si estamos usando algo como _paranoia_ y sabemos que el recurso existía en el pasado,podemos responder con `410 Gone`.
+
+**500 Internal Server Error**
+
+El servidor encontró una condición inesperada que lo previene de completar el requerimiento. Usted probablemente sabe por ahora que este es el código de estado que Rails levanta cuando usted tiene un error en su código.
+
+**503 Service Unavailable** El servidor está temporalmente no disponible
+
+El código 503 ocurre cuando un sitio está abajo por mantenimiento, particularmente cuando hacemos upgrade de servicios web REST.
+
+##4.4 Opciones de layout adicionales
+
