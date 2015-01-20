@@ -420,3 +420,22 @@ render xml: @projects, include: :tasks
 
 ###4.3.9 Rendereando nothing
 
+En raras ocasiones usted no necesita renderear nada. (Para eliminar un bug en Safari, renderear nada realmente significa enviar un caracter espacio único al browser).
+```
+head :unauthorized
+```
+
+El método _head_ le permite retornar una respuesta sin contenido y un código de estado específico. Usted puede obtener el mismo resultado que el código previo  llamando a `render nothing: true` y explícitamente proveer un estado.
+```
+render nothing: true, status: 401
+```
+
+El método _head_ también acepta un hash de opciones que es interpretado como nombres del encabezado y valores que deben ser incluidos con la respuesta. Para ilustrar, considere el siguiente ejemplo que retorna una respuesta vacía con un estado de 201 y también setea el encabezado _Location_:
+```
+head :created, location: auction_path(@auction)
+```
+
+### Opciones de rendereo
+
+La mayoría de las llamadas al método _render_ aceptan opciones adicionales. Aquí están en orden alfabético.
+
