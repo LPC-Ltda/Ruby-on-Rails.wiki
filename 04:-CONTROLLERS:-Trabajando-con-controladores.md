@@ -72,5 +72,45 @@ end
 
 Ah, esto no es que las migraciones de Active Record tengan algo específico que hacer con el servicio de requerimientos, Es que Rails 4 esta diseñado en tal forma que diferentes aspectos de su comportamiento son introducidos dentro de la cadena de llamados a requerimientos como componentes individuales del Rack middleware o _filtros_.
 
-###Configurando su stack _middleware_
+###4.1.1 Configurando su stack _middleware_
+
+Su objeto aplicación le permite acceder y manipular el stack Rack middleware durante la inicialización vía _config.middleware_ como lo siguiente:
+```
+# config/application.rb
+
+module Example
+  class Application < Rails::Application
+    ...
+    # Rack::ShowStatus catches all empty responses the app it wrap and
+    # replaces them with a site explaining the error.
+    config.middleware.use Rack::ShowStatus
+  end
+end
+``` 
+
+> Como he encontrado tratando de experimentar con el nombre _Rack::Lobster_, su clase Rack middleware personalizada necesita tener un método _initializer_ explícito, incluso si no requiere argumentos runtime.
+
+Los métodos de _config.middleware_ le dan un control fino sobre el orden en el cual su stack middleware es configurado. El parámetro _args_ es un hash de atributos opcional que se pasa al método _initializer_ de su filtro Rack.
+
+**4.1.1.1 `config.middleware.insert_after(existing_middleware, new_middleware, args)`**
+
+Agrega un nuevo middleware después de un middleware específico existente en el stack de middlewares.
+
+**4.1.1.2 `config.middleware.insert_before(existing_middleware, new_middleware, args)`**
+
+Agrega un nuevo middleware antes de un middleware específico existente en el stack de middlewares.
+
+**4.1.1.3 `config.middleware.delete(middleware)`**
+
+Remueve un middleware específico del stack
+
+**4.1.1.4 `config.middleware.swap(existing_middleware, new_middleware, args)`**
+
+Intercambia un middleware específico del stack con una nueva clase.
+
+**4.1.1.5 `config.middleware.use(new_middleware, args)`**
+
+Toma la referencia a una clase como su parámetro y sólo agrega el middleware deseado al final del stack middleware.
+
+##4.2 Action Dispatch: Donde todo comienza
 
