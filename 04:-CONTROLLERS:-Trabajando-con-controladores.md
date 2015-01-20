@@ -274,3 +274,9 @@ El comando _render_, sin embargo, hace más que sólo proveer una forma de conta
 
 ###4.3.2 Rendereo explícito
 
+Renderear un template es como ponerse una camisa: Si no le gusta la primera que usted encuentra es su closet -la por defecto, digamos- usted puede alcanzar otra para ponérsela a cambio.
+
+Si una acción de controlador no desea renderear su template por defecto, puede renderear uno diferente llamando al método _render_ explícitamente. Cuaquier archivo template en el arbol de directorio _app/views_ esta disponible. (Realmente esto no es exáctamente cierto, cualquier template en el sistema completo está disponible!) Pero por qué desearía la acción de su controlador renderear un template diferente al que tiene por defecto? Hay varias razones, y viendo algunas de ellas podremos cubrir todas las características del método _render_ del controlador.
+
+###4.3.3 Rendereando otro template de la acción
+
