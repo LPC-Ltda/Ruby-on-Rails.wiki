@@ -282,4 +282,34 @@ Si una acción de controlador no desea renderear su template por defecto, puede 
 
 Una razón común para renderear un template completamente diferente es redesplegar un formulario cuando ha sido enviado con data inválida y necesita corrección. En tales circumstancias, la estrategia web usual es desplegar el formulario con la data enviada y gatillar simultáneamente el despliegue de alguna información de error para que el usuario pueda corregir el formulario y volver a enviar.
 
-La razón que este proceso involucra
+La razón que este proceso involucra el rendereo de otro template es que la acción que procesa el formulario y la acción que despliega el formulario pueden ser -y frecuentemente lo son- diferentes entre sí. Por lo tanto, la acción que procesa el formulario necesita una forma para volver a desplegar el template (del formulario) original en lugar de tratar el envío del formulario como exitoso y moverse a lo que quiera que venga.
+
+Aquí hay un ejemplo práctico:
+```
+class EventController < ActionController::Base
+  def new
+    # This (empty) action renders the new.html.haml template, which
+    # contains the form for inputting information about the new
+    # event record and is not actually needed.
+  end
+
+  def create
+    # This method processes the form input. The input is available via
+    # the params hash, in the nested hash keyed to :event.
+    @event = Event.new(params[:event])
+    if @event.save
+      # Ignore the next line for now.
+      redirect_to dashboard_path, notice: "Event created!"
+    else
+      render action: ´new'  # doesn't execute the new method!
+    end
+  end
+end
+```
+
+En una falla -esto es, si _@event.save_ no retorna _true_, rendereamos el template "new". Asumimos que _new.html.haml_ ha sido escrito correctamente, esto incluirá automáticamente el despliegue de información de error en el nuevo (pero aún no grabado) objeto _Event_.
+
+Note que el template mismo no "sabe" que ha sido rendereado por la acción _create_ en lugar de por la acción _new_. Sólo hace su trabajo: Llena y expande e interpola, basado en las instrucciones que contiene y la data (en este caso @event) que el controlador le ha pasado.
+
+###4.3.4 Rendereo de un template completamente diferente
+
