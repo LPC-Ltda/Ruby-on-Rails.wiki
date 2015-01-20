@@ -406,3 +406,17 @@ render json: @record, callback: 'updateRecordsDisplay'
 
 **4.3.8.2 `:xml`**
 
+Active Record también tiene soporte incluido para las convenciones de XML, como en el siguiente ejemplo:
+```
+render xml: @record
+```
+
+En la medida que el parámetro responda a `to_xml`, Rails lo llamará por usted, lo cual significa que no tendrá que llamarlo usted con objetos Active Record.
+
+Cualquier opción adicional pasada a `render :xml` serán también incluidas en la invocación de `to_xml`.
+```
+render xml: @projects, include: :tasks
+```
+
+###4.3.9 Rendereando nothing
+
