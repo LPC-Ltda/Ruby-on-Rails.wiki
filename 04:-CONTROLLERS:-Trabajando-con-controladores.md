@@ -644,3 +644,28 @@ Así las variables de instancia, en virtud de esto, son la peor opción  para la
 
 ##4.7 Llamadas de vuelta de acciones (Action Callbacks)
 
+Las callback de acciones permiten que el controlador ejecute código de pre y post proceso compartido para sus acciones. Estos callbacks pueden ser usados para hacer autenticación, caching, o auditar antes de que la acción destinada se realice. Las declaraciones de callbacks son métodos de clase estilo macros -esto es, ellas aparecen en la cima de su método controlador, dentro del contexto de la clase, antes de la definición de métodos. También eliminamos los paréntesis en torno a los argumentos del método, para enfatizar su naturaleza declarativa, como este:
+```
+before_action :require_authentication
+```
+
+Como con muchos métodos estilo macro en Rails, usted puede pasar tantos símbolos como desee al método callback:
+```
+before_action :security_scan, :audit, :compress
+```
+
+O puede dividirlas en líneas separadas como estas:
+```
+before_action :security_scan
+before_action :audit
+before_action :compress
+```
+
+Usted puede hacer que su método callback de acciones sea _protected_ o _private_; de otra forma, ella será llamable como acción pública en su controlador (vía la ruta por defecto).
+
+> Adicionalmente a _protected_ y _private_, uno puede declarar que un método nunca debiera ser enviado con alguna intención revelada (?) `hide_action`
+
+Importante, los callbacks de acciones tiene acceso a _request_, _response_ y todas las variables de instancia seteadas por otros callbacks en la cadena o por la acción (en el caso del callback _after_) Los callback de acciones pueden setear variables de instancias para ser usadas por la acción requerida y frecuentemente hacen eso también.
+
+###4.7.1 Herecia de los callbacks de acciones
+
