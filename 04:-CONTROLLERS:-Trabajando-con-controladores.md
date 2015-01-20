@@ -669,3 +669,39 @@ Importante, los callbacks de acciones tiene acceso a _request_, _response_ y tod
 
 ###4.7.1 Herecia de los callbacks de acciones
 
+La jerarquía de la herencia del controlador comparte los callbacks de acciones hacia abajo. Su aplicación Rails promedio tienen un _ApplicationController_ desde el cual todos los otros controladores heredan, así que si usted desea agregar callbacks de acciones que estén siempre corriendo, sin importar que, este es el lugar para hacerlo también.
+```
+class ApplicationController < ActionController::Base
+  after_action :compress
+```
+
+Las subclases pueden también agregar y/o saltar callback de acciones ya definidos sin afectar la superclase. Por ejemplo, considere las dos clases relacionadas del Listado 4.1 y cómo ellas interactúan.
+
+> Listado 4.1 Una pareja de callback before cooperantes
+
+```
+class BankController < ActionController::Base
+  before_action :audit
+
+  protected
+
+  def audit
+    # Record this controller's actions and parameters in an audit log.
+  end
+end
+
+class VaultController < BankController
+  before_action :verify_credentials
+
+  protected
+
+  def verify_credentials
+    # Make sure the user is allowed into the vault.
+  end
+end
+```
+
+Cualquier acción realizada sobre _BankController_ (o cualquiera de sus subclases) causará que el método _audit_ sea llamado antes de que la acción requerida sea ejecutada. Sobre el _VaultController_, primero es llamado el método _audit_, seguido por verify_credentials.  Porque ese es el orden en que los callbacks han sido especificados. (Los callbacks son ejecutados en el contexto de clase donde ellos son declarados, y el _BankController_ tiene que ser cargado antes que _VaultController_, ya que es su clase padre.) Si ocurre que el método _audit_ llama a _render_ o a `redirect_to` por alguna razón, `verify_credentials` y la acción requerida no serán llamadas nunca. Esto es llamado detener la cadena de callbacks de acciones.
+
+###4.7.2 Tipos de callback de acciones
+
