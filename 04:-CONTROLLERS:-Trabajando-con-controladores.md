@@ -114,3 +114,7 @@ Toma la referencia a una clase como su parámetro y sólo agrega el middleware d
 
 ##4.2 Action Dispatch: Donde todo comienza
 
+El código del controlador y vistas en Rails siempre ha sido parte de su framework "Action Pack". A partir de Rails 3, el despacho de requerimientos fue sacado de su propio componente de Action Pack llamado Action Dispatch. Este contiene clases que hacen la interface del resto del sistema del controller al Rack.
+
+###4.2.1 Manejo de requerimiento
+
