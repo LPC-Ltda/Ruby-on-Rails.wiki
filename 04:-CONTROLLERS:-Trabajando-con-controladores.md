@@ -630,3 +630,17 @@ end
 
 ##4.6 Comunicación Controller/View
 
+Cuando un template de vista es rendereado, éste generalmente hace uso de la data que el controlador a sacado desde la base de datos, En otras palabras, el controlador obtiene lo que necesita del nivel modelo y lo entrega a la vista.
+
+La forma en que Rails implementa la entrega de data desde el controlador a la vista es a través de variables de instancia. Tipicamente, una acción del controlador inicializa una o más variables de instancia. Esas variables de instancia pueden ser entonces ser usadas por la vista.
+
+Hay un poco de ironía (y posiblemente confusión para los principiantes) en la elección de variables de instancia para compartir data entre controladores y vistas. La razón principal para que las variables de instancia existen es para que objetos (como _controller_, _String_, etc) puedan aferrarse a la data que no comparten con otros objetos. Cuando la acción de su controlador es ejecutada, todo ocurre en el contexto de un objeto controlador -una instancia de digamos, _DemoController_ o _EventController. El _Contexto_ incluye el hecho que cada variable de instancia en el código pertenece a la instancia controlador.
+
+Cuando un template de vista es rendereado, el contexto es el de un objeto diferente, una instancia de _ActionView::Base_. Esta instancia tiene sus propias variables de instancia y no tiene acceso a las del objeto controlador.
+
+Así las variables de instancia, en virtud de esto, son la peor opción  para la forma en que dos objetos compartan data. Sin embargo es posible hacer que esto pase -o hacer que aparentemente pase. Lo que Rails hace es iterar a través de las variables de objeto del controlador y, para cada una, crear una variable de instancia para el objeto vista de con el mismo nombre y conteniendo la misma data. Este tipo de labor intensa para el framework: Es como copiar la lista del almacén a mano. Pero el resultado final es que las cosas son más fáciles para usted, el programador. Si usted es un purista de Ruby, puede hacer una pequeña mueca de dolor al pensar en variables de instancia sirviendo para conectar objetos más que para separarlos. Por otro lado, ser un purista de Ruby también incluye comprender el hecho que usted puede hacer muchas diferentes cosas en Ruby -tales como copiar variables de instancia en una iteración. Así no hay nada anti-Ruby en ello. Y provee una conexión sin costura, desde la perspectiva del programador, entre el controlador y el template que está rendereando.
+
+> Yo soy un viejo irritable, y molesto con, Rails está mal, mal, mal. Usar variables de instancia para compartir data con las vistas apesta. Si usted desea ver cómo mi librería "Decent Exposure" ayuda a eliminar esta horrible práctica, salte hasta la sección "Decent Exposure" en Capítulo 10, "Action View".
+
+##4.7 Llamadas de vuelta de acciones (Action Callbacks)
+
