@@ -453,3 +453,9 @@ render layout: 'login'   # a template app/views/layout es asumido
 
 **4.3.0.3 `:status`
 
+El protocolo HTTP incluye muchos códigos de estado estándar (http://www.w3.org/Protocols/rfc2616/rfc2616.sec10.html) que indican una variedad de condiciones en la respuesta a un requerimiento de cliente. Rails utilizará el estado apropiado para la mayoría de los casos comunes, como un `200 OK` para requerimientos exitosos.
+
+La teoría y técnicas involucradas en el uso apropiado del todos los códigos de estado HTTP podrían requerir un capítulo dedicado -o incluso un libro entero. Para su conveniencia, la Tabla 4.1 muestra algunos códigos que encuentro útiles en mi día a día de programador Rails.
+
+> Tabla 4.1 Ejemplos de códigos de estado
+
