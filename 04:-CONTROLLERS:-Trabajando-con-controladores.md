@@ -280,3 +280,6 @@ Si una acción de controlador no desea renderear su template por defecto, puede 
 
 ###4.3.3 Rendereando otro template de la acción
 
+Una razón común para renderear un template completamente diferente es redesplegar un formulario cuando ha sido enviado con data inválida y necesita corrección. En tales circumstancias, la estrategia web usual es desplegar el formulario con la data enviada y gatillar simultáneamente el despliegue de alguna información de error para que el usuario pueda corregir el formulario y volver a enviar.
+
+La razón que este proceso involucra
