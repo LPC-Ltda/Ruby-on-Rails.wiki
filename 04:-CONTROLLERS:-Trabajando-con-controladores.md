@@ -1,4 +1,4 @@
->Remueva toda la lógic de negocios desde su controlador y póngala en el modelo. [Mis] instrucciones son precisas, pero seguirlas requiere intuición y un razonamiento sutil. -Nick Kallen
+>Remueva toda la lógica de negocios desde su controlador y póngala en el modelo. [Mis] instrucciones son precisas, pero seguirlas requiere intuición y un razonamiento sutil. -Nick Kallen
 
 Como cualquier programa computacional, su aplicación Rails envuelve un flujo desde una parte de su código a otra. El flujo del control del programa se hace complejo en las aplicaciones Rails. Hay muchas piezas en el framework, muchas de las cuales ejecutan a otra. Y parte de la tarea del framework es averiguar, al vuelo, cual sus archivos es llamado y que hay dentro de ellos, lo cual, por supuesto, varía desde una aplicación a otra.
 
@@ -370,4 +370,39 @@ render inline: "%span.foo #{@foo.name}", type: "haml"
 > Si usted fuera uno de mis empleados, lo retaría por usar código de vistas en el controlador, incluso si fuera sólo una línea. Mantenga su código de vistas en las vistas!
 
 ### Rendereando texto
+
+Que pasa si usted sólo necesita enviar texto plano de vuelta al browser, particularmente cuando responde a Ajax y ciertos tipos de requerimientos de servicios web?
+```
+render text: 'Submission accepted'
+```
+
+Desafortunadamente, si usted no pasa una opción adicional `:content_type`, Rails tendrá el tipo MIME por defecto text/HTML en lugar de text/plain. La solución es ser explícito acerca de lo que una desea.
+```
+render text: 'Submission accepted', content_type: 'text/plain'
+```
+
+###4.3.8 Rendereando otros tipos de data estructurada
+
+El comando _render_ también acepta una serie de opciones (convenientes) para retornar data estructurada como JSON o XML. El _Content-type_ de la respuesta debe ser seteado y las opciones adicionales aplicarán. (Yehuda ha escrito una excelente descripción de cómo registrar diferentes opciones de rendereo en http://blog.engineyard.com/2010/render-options-in-rails-3)
+
+**4.3.8.1 `:json`**
+
+JSON (http://www.json.org/) es un subconjunto pequeño de JavaScript seleccionado por su utilidad como formato liviano de intercambio de datos. Es en su mayoría usado como una forma de enviar data hacia el código JavaScript que se ejecuta en una aplicación web enriquecida via llamadas Ajax. Active Record soporta la convención JSON, lo cual hace de Rails una plataforma ideal para servir data JSON, como en el siguiente ejemplo:
+```
+render json: @record
+```
+
+En la medida que el parámetro responde a to_json, Rails lo llamará por usted, lo cual significa que usted no tendrá que llamarlo en los objetos Active Record.
+
+Cualquier opción adicional pasada a `render :json` será también incluida en la invocación a `to_json`.
+```
+render json: @projects, include: :tasks
+```
+
+Adicionalmente, si usted está haciendo JSONP (JSON con padding), usted puede proporcionar el nombre de la función de respuesta a ser invocada en el browser cuando tenga su respuesta. Sólo agregue una opción _:callback_ con el nombre de una método JavaScript válido.
+```
+render json: @record, callback: 'updateRecordsDisplay'
+```
+
+**4.3.8.2 `:xml`**
 
