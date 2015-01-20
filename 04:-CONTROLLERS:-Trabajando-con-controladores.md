@@ -514,3 +514,14 @@ El código 503 ocurre cuando un sitio está abajo por mantenimiento, particularm
 
 ##4.4 Opciones de layout adicionales
 
+Usted puede especificar opciones de layout al nivel de la clase del controlador si usted desea volver a usar layout por múltiples acciones.
+```
+class EventController < ActionController::Base
+  layout "events", only: [:index, :new]
+  layout "global", except: [:index, :new]
+end
+```
+
+El método _layout_ puede aceptar Strings, Symbol o booleanos, con un hash de argumentos despues.
+
+**String** Determina el nombre de template a usar.
