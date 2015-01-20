@@ -435,7 +435,21 @@ El método _head_ también acepta un hash de opciones que es interpretado como n
 head :created, location: auction_path(@auction)
 ```
 
-### Opciones de rendereo
+###4.3.10 Opciones de rendereo
 
 La mayoría de las llamadas al método _render_ aceptan opciones adicionales. Aquí están en orden alfabético.
+
+**4.3.10.1 `:content_type`**
+
+Todo el contenido que vuela en la red esta asociado con un tipo MIME. (http://en.wikipedia.org/wiki/MIME). Por ejemplo, el contenido HTML es etiquetado con un tipo de contenido _text/html_. Sin embargo, hay ocasiones donde usted desea enviar al cliente algo diferente a HTML. Rails no valida el formato del identificador MIME que usted pasa a la opción `:content_type`, así que asegúrese de que es valida.
+
+**4.3.10.2 `:layout`**
+
+Por defecto, Rails tiene convenciones que resguardan el tamplate de apariencia que elige para envolver su respuesta, y esas convenciones son cubiertas en detalle en el capítulo 10, "Action View". La opción _:layout_ le permite especificar si usted desea que el template de layout sea rendereado al pasar un valor booleano o, el nombre de un template de layout, si usted desea desviarse del comportamiento por defecto.
+```
+render layout: false    # disable layout template
+render layout: 'login'   # a template app/views/layout es asumido
+```
+
+**4.3.0.3 `:status`
 
