@@ -118,3 +118,21 @@ El código del controlador y vistas en Rails siempre ha sido parte de su framewo
 
 ###4.2.1 Manejo de requerimiento
 
+El punto de entrada para un requerimiento es una instancia de _ActionDispatch::Routing::RouteSet_, el objeto sobre el cual usted puede llamar _draw_ en la cima del archivo _config/routes.rb_.
+
+El conjunto de rutas elige la regla que coincide y llama su _Rack endpoint_. Así una ruta como:
+```
+get 'foo', to: 'foo#index'
+```
+
+tiene una instancia de dispatcher asociada a ella, cuyo método _call_ se termina ejecutando
+```
+FooController.action(:index).call
+```
+
+Como cubrimos en la sección "Rutas como Rack endpoints" en el Capítulo 2, "Ruteo", el conjunto de rutas puede llamar cualquier tipo de Rack endpoint, como una app Sinatra, una macro de redireccionamento, o un sólo lambda. En estos casos, no se involucra el dispatcher.
+
+Todo esto acourre rápido detrás de la escena. Es poco probable que usted necesite hurgar en el código del ActionDispatch; es ese tipo de cosas que usted puede dar por garantizadas y sólo trabajar. Sin embargo para realmente comprender el estilo Rails, es importante saber que pasa con el dispatcher. En particular, es importante recordar que las distintas partes de su aplicación son sólo pedazos (a veces grandes) de código Ruby que serán cargados dentro del interprete Ruby que corre.
+
+###4.2.2 Intimemos con el Dispatcher
+
