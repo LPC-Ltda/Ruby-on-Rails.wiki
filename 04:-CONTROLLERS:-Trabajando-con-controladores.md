@@ -233,5 +233,44 @@ Usted puede seguir el rastro de migas de pan incluso más allá explorando el c�
 
 ##4.3 Render hacia la vista...
 
+El objetivo de una acción de controlador típica es renderear un template de vista -esto es, llenar el template y manejar el resultado, usualmente un documento HTML, de vuelta al servidor para ser enviado al cliente. Extrañamente -al menos puede parecerle un poco extraño, aunque no ilógico- usted no necesitará realmente definir una acción de controlador, ya que usted tiene un template que coincide con el nombre de la acción.
 
+Usted puede intentar esto en un modo "bajo el capó". Vaya a `app/controller/demo_controller.rb` y borre la acción _index_ el archivo lucirá vacío así:
+```
+class DemoController < ApplicationController
+end
+```
+
+No borre el archivo `app/views/demo/index.html.haml`, y entonces pruebe un ejercicio de consola -_DispatchMe::Application.call(env)_ y todo eso- nuevamente. Usted verá el mismo resultado
+
+A propósito, asegúrese de volver a cargar la consola cuando haga cambios -no reacciona a los cambios en el código fuente automáticamente. La forma más simple de volver a cargar es simplemente tipear _reload!_. Pero tenga cuidado que alguna instancia existente de un objeto Active Record que usted tenga necesite ser vuelta a cargar (usando su método individual _reload_). Algunas veces es más simple salir de la consola y volver a levatarla nuevamente.
+
+###4.3.1 En caso de duda, render
+
+Rails sabe que cuando obtiene un requerimiento para la acción _index_ del controlador demo, lo que realmente importa es mandar algo de vuelta al servidor. Así que si no hay acción _index_ en el archivo controlador, Rails se encoje de hombros y dice, "Bien, sólo asumamos que hay una acción _index_, estaría vacía de todas formas, y sólo renderea _index.html.haml_. Así que eso es lo que yo haré.
+
+Usted puede aprender algo de una acción vacía del controlador. Así que vamos de vuelta a esta versión del controlador demo:
+```
+class DemoController < ApplicationController
+  def index
+  end
+end
+```
+
+Lo que usted aprende del mirar una acción vacía es que, al final de toda acción de controlador, si ninguna otra cosa ha sido especificada, el comportamiento por defecto es renderear el template cuyo nombre coincide con el controlador y acción, la cual en este caso es _app/views/demo/index.html.haml_.
+
+En otras palabras, cada acción de controlador tiene un comando _render_ implícito en él.
+
+Y _render_ es un método real. Usted puede escribir el ejemplo anterior de la siguiente forma:
+```
+def index
+  render "demo/index"
+end
+```
+
+Usted no tiene que hacerlo, porque esto asume que es lo que usted desea, y eso es parte de lo que la gente de Rails dicen cuando discuten las _convention over configuration_. No fuerce al desarrollador a agregar código para lograr algo que puede asumido como cierto.
+
+El comando _render_, sin embargo, hace más que sólo proveer una forma de contarle a Rails que haga algo que va a hacer de todas formas.
+
+###4.3.2 Rendereo explícito
 
