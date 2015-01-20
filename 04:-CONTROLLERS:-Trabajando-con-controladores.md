@@ -313,3 +313,50 @@ Note que el template mismo no "sabe" que ha sido rendereado por la acción _crea
 
 ###4.3.4 Rendereo de un template completamente diferente
 
+En una forma similar, si usted esta rendereando un template para un acción acción, es posible renderear cualquier template en su aplicación llamando a _render_ con un string apuntando al archivo template deseado. El método _render_  es muy robusto en su habilidad de interpretar que template está usted tratando de referenciar.
+```
+render template: '/products/index.html.haml'
+```
+
+Un par de notas: No es necesario pasar un hash con _:template_ porque es la opción por defecto. También, en nuestra prueba, todas las siguientes permutaciones trabajan igual cuando se llaman desde _ProductsController_:
+```
+render '/products/index.html.haml'
+render 'products/index.html.haml'
+render 'products/index.html'
+render 'products/index'
+render 'index'
+render :index
+```
+
+La opción _:template_ sólo trabaja con una ruta relativa a la raíz del template (_app/views_, a menos que usted lo haya cambiado, lo que es muy inusual).
+
+> Use sólo lo suficiente para eliminar la ambigüedad. Los valores por defecto de tipo de contenido a la de la solicitud y si tiene dos plantillas que se diferencian sólo por lenguaje de plantillas, _lo estás haciendo mal_.
+
+###4.3.5 Rendereando un template partial
+
+Otra opción es renderear un template partial (usualmente referenciado sólo como un _partial_). El uso de templates _partial_ le permite organizar el código de sus templates en archivos pequeños. Los _partials_ pueden también ayudarlo a eliminar el desorden y lo alientan a romper el código de su template en módulos reusables.
+
+Hay algunas formas de gatillar el rendereo de un _partial_. El primero -y más obvio- es usar la opción _:partial_ para especificar explícitamente un template _partial_. Rails tiene la convención de prefijar con un underscore los archivos de templates _partial_, pero usted nunca debe incluir el underscore cuando se refiera al _partial_.
+```
+render partial: 'product'  # renders app/views/products/_product.html.haml
+```
+
+Dejar el underscore fuera del nombre del _partial_ aplica incluso si usted se refiere a un _partial_ en un directorio diferente al del controlador donde usted está actualmente!.
+```
+render partial: 'shared/product'
+# renders app/views/shared/_product.html.haml
+```
+
+La segunda forma de gatillar un rendereo de un _partial_ depende de una convención. Si usted le pasa a `render :partial` un objeto, Rails usa el nombre de su clase para encontrar un _partial_ que renderear. Usted puede incluso omitir la opción _:partial_, como en el siguiente ejemplo.
+```
+render partial: @product
+render @product
+render 'product'
+```
+
+Estas tres líneas renderean el template app/views/products/_product.html.haml.
+
+El rendereo _partial_ desde un controlador es mayormente usado en conjunto con las llamadas AJAX que necesitan actualizar dinámicamente segmentos de una página ya desplegada. La técnica, sobre el uso genérico de _partials_ en las vistas, es cubierto en gran detalle en el Capítulo 10, "Action View".
+
+###4.3.6 Rendereando código template inline
+
