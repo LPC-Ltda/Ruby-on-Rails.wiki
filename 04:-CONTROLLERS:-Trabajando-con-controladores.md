@@ -705,3 +705,7 @@ Cualquier acción realizada sobre _BankController_ (o cualquiera de sus subclase
 
 ###4.7.2 Tipos de callback de acciones
 
+Un callback de acción puede tomar una de tres formas: referencia del método (symbol), clase externa, o block. La primera es por lejos la más común y trabaja referenciando un método protegido en alguna parte de la jerarquía de herencia del controlador. En el ejemplo del Listado 4.1, tanto _BankController_ como _VaultController_ usan esta forma.
+
+**4.7.2.1 Clase de callback de acciones**
+
