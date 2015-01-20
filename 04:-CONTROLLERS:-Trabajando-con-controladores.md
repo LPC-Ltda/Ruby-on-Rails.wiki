@@ -136,3 +136,77 @@ Todo esto acourre rápido detrás de la escena. Es poco probable que usted neces
 
 ###4.2.2 Intimemos con el Dispatcher
 
+Sólo con el propósito de aprender, gatillemos el mecanismo de despacho de Rails manualmente. Haremos este pequeño ejercicio desde el comienzo, partiendo con una nueva aplicación Rails
+```
+$ rails new dispatch_me
+```
+
+Ahora creamos un controlador único _demo_ con una acción _index_ (note que Haml es seteado como nuestro lenguaje de template):
+```
+cd dispatch_me
+rails generate controller demo index
+  create app/controllers/demo_controller.rb
+    route get "demo/index"
+  invoke haml
+  create    app/views/demo/
+  create    app/views/demo/index.html.haml
+  invoke test_unit
+  create    test/controllers/demo_controller_test.rb
+  invoke helper
+  create    app/helpers/demo_helper.rb
+  invoke    test_unit
+  create      test/helpers/demo_helper_test.rb
+  invoke assets
+  invoke    coffee
+  create        app/assets/javascripts/demo.js.coffee
+  invoke    scss
+  create        app/assets/stylesheets/demo.css.scss
+```
+
+Si usted mira el archivo `app/controllers/demo_controller.rb` verá que tiene una acción _index_.
+```
+class DemoController < ApplicationController
+  def index
+  end
+end
+```
+
+También hay un archivo template de vista, `app/views/demo/index.html.haml`, con algo de lenguaje placeholder (marcador de posición). Sólo para ver las cosas más claramente, reemplacémoslo con algo que reconozcamos definitivamente cuando lo volvamos a ver. Reemplace el contenido de _index.html.haml_ con lo siguiente:
+```
+Hello!
+```
+
+No es un gran logro del diseño, pero hará el truco.
+
+Ahora que tenemos un conjunto de dominós en fila, solo debemos empujar el primero: el dispatcher. Para hacer esto, empezaremos con ejecutar la consola Rails desde el directorio de la aplicación.
+```
+$ rails console
+Loadding development environment
+>>
+```
+
+Hay algunas variables del servidor web que Rack espera usar para el proceso de requerimientos. Ya que vamos a invocar el dispatcher manualmente, debemos setear estas variables de esta forma en la consola (sin las líneas de salida para ebreviar).
+```
+>> env = {}
+>> env['REQUEST_METHOD'] = 'GET'
+>> env['PATH_INFO'] = '/demo/index'
+>> env['rack.input'] = StringIO.new
+```
+
+Ahora que hemos replicado un ambiente HTTP, estamos listos para engañar al dispatcher y hacerlo pensar que se está enviando un requerimiento. Realmente, esto es enviar un requerimiento. Tan sólo que proviene de la consola y no de un servidor web.
+```
+>> rack_body_proxy = DispatchMe::Application.call(env).last
+>> rack_body_proxy.last
+=> "<!DOCTYPE html>\n<html>\n<head>\n  <title>DispatchMe</title>\n
+<link data-turbolinks-track=\"true\" href=\"/assets/application.css?body=1\"
+media=\"all\" rel=\"stylesheet\"  />\n<link data-turbolinks-track=\"true\"
+href=\"/assets/demo.css?body=1\" media=\"all\" rel=\"stylesheet\" />\n
+<script data-turbolink-track=\"true\"
+src=\"/assets/jquery.js?body=1\"></script>\n
+<script data-turbolink-track=\"true\"
+src=\"/assets/jquery_ujs.js?body=1\"></script>\n
+<script data-turbolink-track=\"true\"
+src=\"/assets/turbolink.js?body=1\"></script>\n
+<script data-turbolink-track=\"true\"
+src=\"/assets/demo.js?body=1\"></script>\n
+```
