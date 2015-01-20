@@ -209,4 +209,23 @@ src=\"/assets/jquery_ujs.js?body=1\"></script>\n
 src=\"/assets/turbolink.js?body=1\"></script>\n
 <script data-turbolink-track=\"true\"
 src=\"/assets/demo.js?body=1\"></script>\n
+<script data-turbolink-track=\"true\"
+src=\"/assets/application.js?body=1\"></script>\n
+<meta content=\"aythenticity_token\"  name=\"csrf-param\"  />\n
+<meta content=\"cmfwNmZzzqRv94sv750n05Mon1C0XeWzuG90PUOeqPc=\"
+name=\"csrf-token\"  />\n</head>\n<body>\n\nHello\n\n\n</body>\n</html>\n"
 ```
+
+Si usted desea ver todo lo contenido en el objeto _ActionDispatch::Response_ retornado desde _call_, trate el siguiente código:
+```
+y DispatchMe::Application.call(env)
+```
+
+El método manual _y_ formatea sus argumentos como un string YAML, haciéndolo más fácil de entender. No reproducimos aquí la salida porque es enorme.
+
+Así hemos ejecutado el método _call_ de nuestra aplicación Rails, y como resultado, la acción _index_ fue ejecutada, el template index (tal como está) fue rendereado, y el resultado del rendereo fue envuelto en algunos encabezados HTML y retornados.
+
+Sólo piense, si usted fuera un servidor web en lugar de un humano y hubiera hecho la misma cosa, usted podría ahora retornar el encabezado del documento, "Hello!", y todo al cliente.
+
+Usted puede seguir el rastro de migas de pan incluso más allá explorando el código fuente de Rails, pero para comprender la cadena de eventos en un requerimiento Rails y el rol del controlador, el vistazo bajo el capó que hemos hecho es suficiente.
+
