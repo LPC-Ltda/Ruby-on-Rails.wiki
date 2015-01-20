@@ -558,3 +558,75 @@ Si usted alguna vez necesita una redirección 307 -digamos, para seguir procesan
 
 ###4.5.1 El método `redirect_to`
 
+El método `redirect_to` tiene dos parámetros:
+```
+redirect_to(target, response_status = {})
+```
+
+El parámetro _target_ toma una de muchas formas.
+
+**Hash* La URL será generada al llamar a `url_for` con el argumento provisto.
+```
+redirect_to action: "show", id: 5
+```
+
+**Objeto Active Record** La URL será generada llamando a `url_for` con el objeto provisto, lo cual debe generar una URL nombrada para ese objeto.
+```
+redirect_to post
+```
+
+**String que comienza con un protocolo como http://** Usada directamente como una URL objetivo para el redireccionameinto.
+```
+redirect_to "http://www.rubyonrails.org"
+redirect_to articles_url
+```
+
+**String que no contiene un protocolo** El protocolo y host actual se usan como argumento para ser usados en el redireccionamiento.
+```
+redirect_to "/"
+redirect_to articles_path
+```
+
+**:back** Volver a la página que emitió el requerimiento. Útil para formularios que son emitidos desde múltiples lugares. Abreviación para `redirect_to(request.env["HTTP_REFERRER"]). Cuando usamos `redirect_to :back`, si no hay un referido seteado (referrer), un _RedirectBackError_ puede ser levantado. Usted puede especificar un comportamiento para la caída para este caso rescatando el _RedirectBackError_.
+
+La redirección pasa como un encabezado "302 Moved" a menos que otra cosa se especifique. El parámetro `response_status` toma un hash de argumentos. El código puede ser especificado por un nombre o número, como en los siguientes ejemplos:
+```
+redirect_to post_url(@post), status: :found
+redirect_to :atom, status: :moved_permanently
+redirect_to post_url(@post), status: 301
+redirect_to :atom, status: 302
+```
+
+También es posible asignarle un mensaje flash como parte de la redirección. Hay dos accesos especiales para los nombres flash comúnmente usados _alert_ y _notice_, así como un cubo _flash_ de propósito general.
+```
+redirect_to post_url(@post), alert: "Watch it, mester!"
+redirect_to post_url(@post), status: found, notice: "Pay attention to the road"
+redirect_to post_url(@post), status: 301, flash: {updated_post_id: @post.id}
+redirect_to :atom, alert: "Something serious happened."
+``` 
+
+Nuevo en Rails 4 es la habilidad de registrar sus propios tipos flash usando el nuevo _ActionController::Flash.add_flash_types_ método estilo macro.
+```
+class ApplicationController
+  ...
+  add_flash_types :error
+end
+```
+
+Cuando un tipo de flash es registrado, un acceso similar a  _alert_ y _notice_ se hace disponible para ser usado con `redirect_to`.
+```
+redirect_to post_url(@post), error: "Something went really wrong!"
+```
+
+> Recuerde que las instrucciones redirect y render no detienen máginamente la ejecución de su método de acción del controlador. Para prevenir un _DoubleRenderError_, considere llamar explícitamente _return_ después de `redirect_to` o `render` así como sigue:
+```
+def show
+  @user = User.find(params[:id])
+  if @user.activated?
+    render :activated and return
+  end
+end
+```
+
+##4.6 Comunicación Controller/View
+
