@@ -1,2 +1,13 @@
 >Remueva toda la lógic de negocios desde su controlador y póngala en el modelo. [Mis] instrucciones son precisas, pero seguirlas requiere intuición y un razonamiento sutil. -Nick Kallen
 
+Como cualquier programa computacional, su aplicación Rails envuelve un flujo desde una parte de su código a otra. El flujo del control del programa se hace complejo en las aplicaciones Rails. Hay muchas piezas en el framework, muchas de las cuales ejecutan a otra. Y parte de la tarea del framework es averiguar, al vuelo, cual sus archivos es llamado y que hay dentro de ellos, lo cual, por supuesto, varía desde una aplicación a otra.
+
+El corazón de todo esto, aunque, es muy fácil de identificar. Es el controlador. Cuando alguien se conecta a su aplicación, lo que básicamente hace es pedirle a la aplicación que ejecute una acción del controlador. Por supuesto, hay muchas formas diferentes de que esto pueda ocurrir y casos extremos donde esto no ocurre exactamente del todo. Pero si usted conoce como los controladores calzan dentro del ciclo de vida de la aplicación, usted puede sujetar todo al rededor de ese conocimiento. Esa es la razón por la cual cubrimos los controladores antes que el resto de las APIs de Rails.
+
+Los controladores son la C dentro de MVC. Ellos son el primer puerto de una llamada, después del dispatcher, para el requerimiento entrante. Ellos están a cargo del flujo del programa: Ellos se encuentran con la información y la hacen disponible para las vistas.
+
+Los controladores están también muy relacionados a las vistas, más de lo que están con los modelos. Es posible escribir el nivel completo de modelos de una aplicación antes de crear un controlador o tener diferentes personas trabajando en el controlador y el en el modelo sin haber conversado nunca entre ellos. Sin embargo, vistas y controladores están más herméticamente emparejados el uno al otro. Ellos comparten mucha información y los nombres que usted elige para sus variables en el controlador tendrán un efecto en lo que usted hace en las vistas.
+
+En este capítulo, veremos que pasa camino a que la acción de un controlador sea ejecutada y que pasa como resultado. En el medio, veremos en extenso el cómo las clases controller son seteadas, particularmente en lo que se refiere a diferentes formas en que podemos renderear vistas. Envolveremos el capítulo con un par de tópicos adicionales relacionados con controladores: callbacks de acciones y streaming.
+
+##4.1 Rack
