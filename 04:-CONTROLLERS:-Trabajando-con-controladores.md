@@ -525,3 +525,36 @@ end
 El método _layout_ puede aceptar Strings, Symbol o booleanos, con un hash de argumentos despues.
 
 **String** Determina el nombre de template a usar.
+**Symbol** Llama el método con este nombre, el cual se espera retorne un string con el nombre del template.
+**true** Levanta un error de argumento
+**false* No usa un layout
+
+Los argumentos opcionales son _:only_ o _:except_ y esperan un array de nombres de acciones a las cuales deben aplicar o no aplicar el layout que se especifica.
+
+## Redirección
+
+El ciclo de vida de una aplicación Rails esta dividida en requerimientos. Renderear un template, ya sea el por defecto o uno alternativo -o, para el caso, renderear un partial, algún texto o cualquier cosa- es el paso final en el manejo de un requerimiento. Redireccionar, sin embargo significa terminar el requerimiento actual e iniciar uno nuevo.
+
+Miremos de nuevo el ejemplo del método de manejo del formulario _create_:
+```
+def create
+  if @event.save
+    flash[:notice] = "Event created!"
+    redirect_to :index
+  else
+    render :new
+  end
+```
+
+Si la operación _save_ tiene éxito, almacenamos un mensaje en la hash _flash_ y `rediredt_to` a una acción completamente nueva. En este caso es la acción _index_. La lógica aquí es que si el nuevo registro _Event_ fue guardado, la siguiente regla de negocio es llevar al usuario al la vista del nivel superior.
+
+La razón principal para redireccionar en lugar de sólo renderear un template después de crear o editar un recurso (realmente una acción POST) tiene que ver con el comportamiento de recarga del browser. Si usted no redireccionó, se le puede pedir al usuario volver a enviar el formulario si presiona el botón back o recargar.
+
+> Por que redireccionar es la opción correcta? Cuando usa el método Rails `redirect_to`, usted le cuenta al agente del usuario (es decir, el browser) que realice un nuevo requerimiento para una URL diferente. Esa respuesta puede significar diferentes cosas, y es el porque el HTTP moderno tiene cuatro diferentes códigos de estado para la redirección. El antiguo HTTP tenía dos códigos: 301, también conocido como _Moved Permanently_, y 302 o _Moved Temporarily_.
+Un redireccionamiento permanente significa que el agente del usuario debe olvidar la antigua URL y usar la nueva de ahora en adelante, actualizando cualquier referencia que pudiera tener (por ejemplo, un bookmarko, en el caso de Google, su base de datos de búsqueda). Un redireccionamiento temporal fue un asunto de _solo una vez_. La URL original aún es válida, pero para este requerimiento particular, el agente del usuario debe obtener un nuevo recurso desde la URL de redireccionamiento.
+Pero hay un problema, si el requerimiento original ha sido un POST, que método debe ser usado para el requerimiento de redirección? Para redireccionamientos permanentes, fue seguro asumir que el requerimeinto _new_ debía ser un GET. ya que este fue el caso en todos los escenario de uso. Pero los redireccionamiento temporales son usados tanto para redireccionar a una vista de un recurso que ha sido modificada en el requerimiento POST original (el cual sucede es el más común patrón de uso) y también para redireccionar el requerimiento POST original completo a una nueva URL que se encargará de él.
+HTTP 1.1 resuelve este problema con la introducción de dos nuevos códigos de estado: 303, que significa _See Older_, y 307: que significa _Temporary Redirect_. Una redirección 303 le contaría al agente de usuario que realice un requerimiento GET, sin importar que fue el verbo original, mientras que un 307 siempre usará el mismo método usado en el requerimiento original. En estos días, muchos browsers manejan redirecciones 302 en la misma forma que las 303 -con un requerimiento GET, el cual es el argumento usado por el equipo del núcleo de Rails para usar 302 en `redirect_to`. Un estado 303 sería la mejor alternativa, porque no deja espacio para interpretaciones (o confusión), pero supongo que nadie lo ha encontrado suficientemente molesto como para un parche.
+Si usted alguna vez necesita una redirección 307 -digamos, para seguir procesando un requerimeinto POST en una acción diferente- usted puede siempre lograr su redireccionamiento personalizado asignando una ruta a _response.header["Location"] y entonces renderear con `render status: 307`.
+
+###4.5.1 El método `redirect_to`
+
