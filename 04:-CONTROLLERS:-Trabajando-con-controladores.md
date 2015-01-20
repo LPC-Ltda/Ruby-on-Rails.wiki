@@ -360,3 +360,14 @@ El rendereo _partial_ desde un controlador es mayormente usado en conjunto con l
 
 ###4.3.6 Rendereando código template inline
 
+Ocasionalmente, usted necesita enviar al browser el resultado de la traducción de un fragmento de código de plantilla demasiado pequeño como para merecer su propio _partial_. Admito que esta es una práctica contenciosa, porque es una violación fragante a la separación de preocpaciones entre los niveles MVC.
+
+Rails trata el código inline exáctamente como si fuera un template de view. El tipo por defecto para el proceso de templates de views es ERb, pero al pasarle una opción adicional _:type_ nos permite elegir Haml.
+```
+render inline: "%span.foo #{@foo.name}", type: "haml"
+```
+
+> Si usted fuera uno de mis empleados, lo retaría por usar código de vistas en el controlador, incluso si fuera sólo una línea. Mantenga su código de vistas en las vistas!
+
+### Rendereando texto
+
