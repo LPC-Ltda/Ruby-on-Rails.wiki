@@ -3,3 +3,5 @@
 [02: ROUTES: Ruteo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/02:-ROUTES-:-Ruteo)
 
 [03: REST, recursos y RAILS](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/03:-REST,-Recursos,-y-RAILS)
+
+[04: CONTROLLERS: Trabajando con controladores](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/04:-CONTROLLERS:-Trabajando-con-controladores)
