@@ -901,3 +901,16 @@ Rails también soporta el envío de buffers y archivos con dos métodos en el mo
 
 ### `send_data(data, options = {})`
 
+El método `send_data` le permite enviar data textual o binaria en un buffer al usuario como un archivo nombrado. Usted puede setear opciones que afectan el tipo de contenido y nombre aparente y alterar si un intento es hecho de desplegar la data en línea con otro contenido en el browser o el usuario es prompteado para bajarlo como un adjunto.
+
+**4.8.3.1 Opciones**
+
+El método `send_data` tiene las siguientes opciones:
+
+**:filename** Sugiere un nombre de archivo para que el browser lo use
+**:type** Especifica un tipo de contenido HTTP. El defecto es `application/octet-stream`.
+**:disposition** Especifica si el archivo puede ser mostrado en línea o bajado. Los valores válidos son _inline_ y _attachment_ (por defecto).
+**:status** Especifica el código de estado para enviar con la respuesta. Por defecto es `200 OK`.
+
+**4.8.3.2 Ejemplos de uso**
+
