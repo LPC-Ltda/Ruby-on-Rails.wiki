@@ -881,3 +881,23 @@ Para una interesante perspectiva acerca del porque live streaming fue agregado a
 
 ###4.8.2 Streaming de vistas via `render stream: true`
 
+Por defecto, cuando una vista es rendereada en Rails, primero renderea el template y luego el layout de la vista. Cuando retorna una respuesta al cliente, todas las consultas requeridas de Active Record son ejecutadas, y el template completamente rendereado es retornado.
+
+Introducido en la versión 3.1, Rails agrega soporte para entregar streams de vistas al cliente. Esto permite que las vistas sean rendereadas en la medida que sean procesadas, incluso sólo correr consultas Active Record contextualizadas cuando ellas son necesitadas. Para lograr esto, invierte el orden en que las vistas son rendereadas. El layout es rendereado primero al cliente y luego cada parte del template es procesado.
+
+Para habilitar el streaming de vistas, pase la opción _stream_ al método _render_.
+```
+class EventController < ActionController::Base
+  def index
+    @events = Event:all
+    render stream: true
+  end
+end
+```
+
+Esta aproximación puede ser sólo usada para renderear templates. Para renderear otro tipo de data, como JSON, mire la sección "ActionController::Live" en este capítulo.
+
+Rails también soporta el envío de buffers y archivos con dos métodos en el modulo _ActionController::Streaming_: `send_data` y `send_file`.
+
+### `send_data(data, options = {})`
+
