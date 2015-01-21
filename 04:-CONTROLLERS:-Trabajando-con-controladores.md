@@ -820,3 +820,29 @@ end
 
 ###4.7.6 Condiciones de los callbacks de acciones
 
+Los callbacks de acciones pueden ser limitados a acciones específicas declarando las acciones a incluir o excluir, usando las opciones _:only_ o _:except_. Ambas opciones aceptan acciones únicas (como `only: :index`) o arreglos de acciones (`except: [:foo, :bar]`).
+```
+class Journal < ActionController::Base
+  before_action :authorize, only: [:edit, :delete]
+
+  around_action except: :index do |controller, action_block|
+    results = Profiler.run(&action_block)
+    controller.response.sub! "</body>", "#{results}</body>"
+  end
+
+  private
+
+  def authorize
+    # Redirect to login unless authenticated.
+  end
+end
+```
+
+###4.7.7 Deteniendo la cadena de callbacks de acciones
+
+Los métodos `before_action` y `around_action` pueden detener el requerimiento antes que el cuerpo del método de acción del controlador sea ejecutado. Esto es útil, por ejemplo, para denegar acceso a los usuarios no autenticados. Como mencionamos antes, todo lo que usted tiene que hacer para detener la cadena de acciones before es llamar a `render` o a `redirect_to`. Los callback de accion after no serán ejecutados si la cadena de acciones before fue detenida.
+
+Los callbacks de acción around detienen el requerimiento a menos que que el block de acción sea llamado. Si un callback de acción around retorna antes del yield, está efectivamente deteniendo la cadena y cualquier callback de acción after no será ejecutado.
+
+##4.8 Streaming
+
