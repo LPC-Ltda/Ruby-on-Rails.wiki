@@ -760,3 +760,63 @@ Usted puede puede pasar múltiples argumentos de callbacks de acciones para cada
 
 ###4.7.4 Callbacks de accion Around
 
+Los callbacks de acción around envuelven una acción, ejecutando código tanto antes como después de la acción que ellos envuelven. Ellos pueden ser declarados como referencias de métodos, blocks, u objetos con un método de clase _around_.
+
+Para usar un método como un `around_action`, pase un símbolo que nombre el método Ruby. Use _yield_ dentro del método para ejecutar la acción.
+
+Por ejemplo, El Listado 4.4 tiene un callback around que hace logs de excepciones (no es que usted necesite hacer esto, es sólo un ejemplo).
+
+> Listado 4.4 Un callback around_action para hacer Log de excepciones
+
+```
+around_action :catch_exceptions
+
+private
+
+def catch_exceptions
+  yield
+rescue => exception
+  logger.debug "Caught exception! #{exception}"
+  raise
+end
+```
+
+Para usar un block como un `around_action`, pase un block tomando como _args_ tanto al controller como los parámetros de la acción. Usted no puede llamar _yield_ desde blocks en Ruby, así que invoque explicitamente _call_ en el parámetro de la acción.
+
+```
+around_action do |controller, action|
+  logger.debug "before #{controller.action_name}"
+  action.call
+  logger.debug "after #{controller.action_name}"
+end
+```
+
+Para usar un objeto callback de accion con `around_action`, pase un objeto respondiendo a _:around_. Con un método callback de acción, realice un yield del block de esta forma:
+```
+class BenchmarkingActionCallback
+  def self.around(controller)
+    Benchmarck.measure { yield }
+  end
+end
+```
+
+###4.7.5 Saltarse la cadena de callbacks de acciones
+
+Al declarar una callback de acción sobre la clase base convenientemente se aplica a sus subclases, pero algunas veces una subclase puede saltarse algunas de las callback de acción de una superclase:
+```
+class ApplicationController < ActionController::Base
+  before_action :authenticate
+  around_action :catch_exceptions
+end
+
+class SignupController < ApplicationController
+  skip_before_action :authenticate
+end
+
+class HackedTogetherController < ApplicationController
+  skip_action_callback :catch_exceptions
+end
+```
+
+###4.7.6 Condiciones de los callbacks de acciones
+
