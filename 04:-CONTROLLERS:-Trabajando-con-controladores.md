@@ -846,3 +846,38 @@ Los callbacks de acción around detienen el requerimiento a menos que que el blo
 
 ##4.8 Streaming
 
+Rails tiene soporte empaquetado para hacer streaming de contenido binario hacia el cliente que envía el requerimiento, en oposición a sus funcionamiento normal renderea templates de vistas.
+
+###4.8.1 `ActionController::Live
+
+En Rails 4 se está introduciendo el módulo _ActionController::Live_, un controlador mixin que habilita a las acciones del controlador a hacer stream al vuelo de data generada para el cliente.
+
+El mixin _ActionController::Live_ agrega un objeto interface tipo I/O llamado _stream_ al objeto _response_. Al usar _stream_, uno puede llamar _write_ para hacer inmediatamente un stream de data para el cliente y _close_ para cerrar el stream. El objeto _response_ es equivalente al que usted esperaría en el contexto de un controlador y puede ser usado para controlar varias cosas en la respuesta HTTP, tal como el encabezado _Content-Type_.
+
+El siguiente ejemplo muestra como uno puede stream una gran cantidad de data generada al vuelo hacia el browser:
+```
+class StreamingController < ApplicationController
+  include ActionController::Live
+
+  # Stream about 180 MB of generate data to the browser
+  def stream
+    10_000_000.times do |i|
+      response.stream.write "This is line #{i}\n"
+     end
+  ensure
+    response.stream.close
+  end
+end
+```
+
+Cuando use live streaming, hay un par de cosas que tomar en consideración:
+
+* Todas las acciones ejecutadas desde _ActionController::Live_ habilitan controladores y corren un thread separado. Esto significa que el código de la acción del controlador debe ser threadsafe (segura para el usa de threads).
+* Un servidor web Ruby concurrente, como _puma_ (http://puma.io/), es requerido para tomar ventaja del _live streaming_.
+* Los encabezados deben ser agregados a la respuesta antes de que cualquier cosa sea escrita al cliente.
+* Los streams deben ser cerrados una vez terminan, de otra forma un socket puede permanecer abierto de forma indefinida.
+
+Para una interesante perspectiva acerca del porque live streaming fue agregado a Rails y como utilizarlo para servir eventos enviados por el servidor, asegurese de leer el post del blog de Aaron Patterson sobre el tema (http://tenderlovemaking.com/2012/07/30/is-it-live-.html).
+
+###4.8.2 Streaming de vistas via `render stream: true`
+
