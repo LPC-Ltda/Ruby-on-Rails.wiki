@@ -742,3 +742,21 @@ El block es ejecutado en el contexto de la instancia del controlador, usando ] `
 
 ###4.7.3 Ordenamiento de la cadena de callbacks de acciones
 
+Al usar `before_action` y `after_action`  agregamos los callbacks especificados a la cadena ya existente. Esto es usualmente suficientemente bueno, pero algunas veces usted debe cuidar más el orden en que se ejecutan los callbacks. Cuando este es el caso, usted puede usar `prepend_before_action` y `prepend_after_action`. Los callbacks agregados por estos métodos serán puestos al comienzo de sus respectivas cadenas y ejecutados antes que el resto, como en el ejemplo del Listado 4.3.
+
+> Listado 4.3 Un ejemplo de anteponer (prepend) un callback action before
+
+```
+class ShoppingController < ActionController::Base
+  before_action :verify_open_shop
+
+class ChackoutController < ShoppingController
+  prepend_before_action :ensure_items_in_cart, :ensure_items_in_stock
+```
+
+La cadena de acciones callback para el _CheckoutController_ es ahora `:ensure_items_in_cart`, `:ensure_items_in_stock`, `:verify_open_shop`. Asi si alguno de los callbacks _ensure_ detiene la ejecución, nunca tendremos que asomarnos para ver si la tienda está abierta.
+
+Usted puede puede pasar múltiples argumentos de callbacks de acciones para cada tipo así como también un block. Si un block es dado, este es tratado como el último argumento.
+
+###4.7.4 Callbacks de accion Around
+
