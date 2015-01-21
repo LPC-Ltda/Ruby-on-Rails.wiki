@@ -709,3 +709,23 @@ Un callback de acción puede tomar una de tres formas: referencia del método (s
 
 **4.7.2.1 Clase de callback de acciones**
 
+Usar una clase externa hace que sea más simple la reutilización de callbacks genéricos, cómo la compresión de salida (output). Las clases de callback externas son implementadas partiendo de un metodo callback estático sobre cualquier clase y luego pasar esta clase al método callback de acción, como en el listado 4.2. El nombre del método de la clase debe coincidir con el tipo de callback deseado (por ejemplo, before, after, around).
+
+> Listado 4.2 Un callback de accion de compresión de salida (output)
+
+```
+class OutputCompressionActionCallback
+  def self.after(controller)
+    controller.response.body = compress(controller.response.body)
+  end
+end
+
+class NewspaperController < ActionController::Base
+  after_action OutputCompressionActionCallback
+end
+```
+
+El método de la clase _action callback_ es pasado a la instancia del controlador para que corra dentro. Tiene acceso completo al controlador y puede manipularlo como lo considere oportuno. El hecho de que tenga una instancia del controlador para jugar también lo hace parecer como característica envidiada, y francamente, yo no tengo mucho uso para esta técnica.
+
+**4.7.2.2 Método Inline**
+
