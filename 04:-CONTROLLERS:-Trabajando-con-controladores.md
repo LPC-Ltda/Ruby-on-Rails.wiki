@@ -729,3 +729,16 @@ El método de la clase _action callback_ es pasado a la instancia del controlado
 
 **4.7.2.2 Método Inline**
 
+El método inline (usando un parámetro block en el método de acción) puede ser usado para hacer algo pequeño rápidamente que no requiera un monton de explicación o sólo como prueba rápida.
+```
+class WeblogController < ActionController::Base
+  before_action do
+    redirect_to new_user_session_path unless authenticated?
+  end
+end
+```
+
+El block es ejecutado en el contexto de la instancia del controlador, usando ] `instance_eval`. Esto significa que el bloque tiene acceso tanto al objeto requerimeinto como al objeto response completos con los métodos convenientes para params, sessiones, template y asignaciones.
+
+###4.7.3 Ordenamiento de la cadena de callbacks de acciones
+
