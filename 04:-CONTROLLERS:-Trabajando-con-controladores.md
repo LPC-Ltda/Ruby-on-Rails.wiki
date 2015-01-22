@@ -997,3 +997,27 @@ Todas las vistas vistas de este recurso serán servidas por el servidor web.
 
 **4.8.4.3 Ejemplos de uso**
 
+Aquí hay un ejemplo simple, sólo un simple download de un archivo zip:
+```
+send_file 'path/to.zip'
+```
+
+Enviar un JPG para ser desplegado inline requiere la especificación del tipo de contenido MIME:
+```
+send_file 'path/to.jpg', type: 'image/jpg', disposition: 'inline'
+```
+
+Esto mostrará una página 404 HTML en el browser. Agregamos un _charset_ a la declaración del tipo MIME:
+```
+send_file '/path/to/404.html', type: 'text/html; charset=utf-8', status: 404
+```
+
+Y que acerca de hacer un stream de un archivo FLV a un reproductos de video Flash basado en browser?
+```
+send_file @video_file.path, filename: video_file.title + 'fvl', type: 'video/x-flv', disposition: 'inline'
+```
+
+Sin importar como usted lo haga, usted se debe preguntar porque necesitaría un mecanismo para enviar archivos al browser, ya que éste ya tiene uno que requiere archivos desde el directorio _public_. Bueno, muchas veces una aplicación web debe manejar archivos que se necesitan ser protegidos del acceso público. (Este es un requerimiento común para websites de adultos que se administran por membresía).
+
+##4.9 Variantes
+
