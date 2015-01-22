@@ -1021,3 +1021,36 @@ Sin importar como usted lo haga, usted se debe preguntar porque necesitaría un 
 
 ##4.9 Variantes
 
+Nuevo en Rails 4.1, una variante de Action PAck agrega la habilidad de renderear diferentes templates HTML, JSON, y XML basado en algún criterio. Para ilustrar, asumamos que tenemos una aplicación que requiere templates específicos para ser rendereados para dispositivos iPhone solamente, podemos setear una variante de requerimiento en un callback `before_action`.
+```
+class ApplicationController < ActionController::Base
+  before_action :set_variant
+
+  protected
+
+  def set_variant
+    request.variant = :mobile if request.user_agent =~ /iPhone/i
+  end
+end
+```
+
+>Note que_request.variant_ puede ser seteado basado en cualquier condición arbitraria, como la existencia de cierto encabezado del request, el subdominio, el usuario actual, la versión del API, etc.
+
+A continuación, en la acción del controlador, podemos explícitamente responder a variantes como cualquier otro formato. Esto incluye la habilidad de ejecutar código específico al formato entregando un block a la declaración.
+```
+class PostController < ApplicationController
+  def index
+    ...
+    respond_to do |format|
+      format.html do |html|
+        html.mobile do  # render app/views/posts/index.html+mobile.haml
+        @mobile_only_variable = true
+      end
+    end
+  end
+end
+```
+
+Por defecto, si ningún bloque `respond_to` es declarado dentro de su acción, Action Pack automáticamente rendereará el template variante correcto si existe uno en su directorio views.
+
+Las variantes son una nueva característica poderosa en Action Pack que puede ser utilizada para más que sólo renderear vistas basado en un agente de usuario. Ya que una variante puede ser seteada basada en una condición, puede ser utilizada para una variedad de casos de uso, como desplegar características a un cierto grupo de usuarios de la aplicación o inlcuso pruebas de templates A/B.
