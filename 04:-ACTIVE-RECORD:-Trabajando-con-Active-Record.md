@@ -80,3 +80,26 @@ Cuando usted usted no tiene la libertad de dictar las guías para asignar nombre
 
 ###5.2.4 Esquemas de nombres heredados
 
+Si usted está trabajando con esquemas heredados, usted estará tentado de setear automáticamente `table_name` por todos lados, lo necesite o no. Antes de acostumbrarse a hacer esto, aprenda las opciones adicionales disponibles que pueden ser mas DRY y harán su vida más fácil.
+
+Asumimos que usted necesita apagar la pluralización de todas las tablas; usted puede setear el siguiente atributo en su _config/application.rb_.
+```
+config.active_record.pluralize_table_names = false
+```
+
+hay varios otros útiles atributos de _ActiveRecord::Base_, provistos para configurar Rails para trabajar con esquemas de nombres heredados.
+
+**5.2.4.1 `primary_key_prefix_type`**
+
+Accesos para el prefijo que se antepondrá a cada nombre de columna de llave primaria. Si `:table_name` es especificado, Active Record buscará _tableid_ en lugar de _id_ como la columna primaria. Si `:table_name_with_underscore` es especificado, Active Record buscará por `table_id` en lugar de `id`.
+
+**5.2.4.2 `table_name_prefix`**
+
+Algunos departamentos prefijan los nombres de tablas con el nombre de la base de datos. Setee este atributo para eliminar la inclusión de prefijos en los nombres de sus clases modelo.
+
+**5.2.4.3 `table_name_suffix`
+
+Similar al prefijo pero agrega un final común a todas los nombres de tablas.
+
+## Definiendo atributos
+
