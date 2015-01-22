@@ -939,3 +939,19 @@ end
 
 ###4.8.4 `send_file(path, options ={})
 
+El método `send_file` envía un archivo existente hacia el cliente usando el middleware _Rack::Sendfile_, el cual intercepta la respuesta y la reemplaza con un encabezado de web server es pecífico _X-Sendfile_. El servidor web se hace responsable entonces de escribir el contenido del archivo al cliente en lugar de Rails. Esto puede reducir dramáticamente la cantidad de trabajo realizado en Ruby y toma ventaja del código optimizado de los servidores web para entregar archivos (http://rack.rubyforge.org/doc/Rack/Sendfile.html).
+
+**4.8.4.1 Opciones**
+
+Aquí están las opciones disponibles para `send_file`
+
+**:filename** Sugiere un nombre de archivo para que el browser lo use. Por defecto es _File.basename(path).
+**:type** Especifica un tipo de contenido HTTP. Por defecto es _'application/octect-stream'_.
+**:disposition** Especifica si el archivo será mostrado inline o bajado. Los valores válidos son _'inline'_ y _'attachment'_ (por defecto).
+**:status** Especifica el código de estado enviado con la respuesta. Por defecto _'200 OK'_.
+**:url_based_filename** Debe ser seteado a _true_ si usted desea que el browser adivine el nombre del archivo desde la URL, lo cual es necesario para nombres I18n sobre ciertos browsers (seteando _:filename_ se sobreescribe esta opción).
+
+Hay mucho más que leer acerca los encabezados _Content-*_ de HTTP (http://www.w3.org/Protocols/rfc2616/rfc2615-sec14.html) si usted desea entregar al usuario información adicional que Rails no soporta nativamente (como _Content-Description_).
+
+**4.8.4.2** Consideraciones de seguridad
+
