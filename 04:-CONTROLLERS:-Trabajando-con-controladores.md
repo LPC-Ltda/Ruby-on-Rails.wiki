@@ -914,3 +914,28 @@ El método `send_data` tiene las siguientes opciones:
 
 **4.8.3.2 Ejemplos de uso**
 
+En el siguiente ejemplo, creamos un download de un tarball generado dinámicamente:
+```
+send_data my_generate_tarball_method('dir'), filename: 'dir.tgz'
+```
+
+En el siguiente ejemplo, enviamos una imagen dinámica  albrowser, como una instancia de un sistema captcha:
+```
+require 'RMagick'
+
+class CaptchaController < ApplicationController
+
+  def image
+    # create an RMagick canvas and render difficult to read text on it
+    ...
+    img = canvas.flatten_images
+    img.format = 'JPG'
+
+    # send it to the browser
+    send_data img.to_blob, disposition: 'inline', type: 'image/jpg'
+  end
+end
+```
+
+###4.8.4 `send_file(path, options ={})
+
