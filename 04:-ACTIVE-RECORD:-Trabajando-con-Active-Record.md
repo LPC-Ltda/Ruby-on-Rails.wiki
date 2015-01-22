@@ -56,3 +56,13 @@ Cuando el intérprete Ruby carga _client.rb_, ejecuta estos métodos `has_many`,
 
 ###5.2.2 Convención sobre configuración
 
+Convención sobre configuración es uno de los principios guía de Ruby on Rails. Si seguimos las convenciones de Rails, muy poca configuración explícita es necesaria, lo cual contrasta con las resmas de configuración que es requerida para hacer incluso aplicaciones simples en otras tecnologías.
+
+Esto no es que una nueva aplicación bootstrapeada venga con una configuración por defecto en su lugar ya, reflejando las convenciones que serán usadas. Es que las convenciones están respaldadas en el marco, realmente codificadas dentro de su comportamiento, y usted necesita sobre escribir el comportamiento por defecto cuando aplique.
+
+Vale la pena mencionar que la mayoría de las configuraciones ocurren en cercana proximidad a lo que usted ha configurado. Usted verá las declaraciones de asociaciones, validaciones, y callbacks en la cima de la mayoria de los modelos Active Record.
+
+Sospecho que la primera configuración explícita (sobre la convención) con la que muchos de nosotros debemos lidear en Active Record es el mapeo entre el nombre de la clase y la tabla de la base de datos, ya que por defecto Rails asume que el nombre de la base de datos es simplemente la forma en plural del nombre de la clase.
+
+###5.2.3 Seteando nombres manualmente
+
