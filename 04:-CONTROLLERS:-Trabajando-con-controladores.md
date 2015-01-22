@@ -955,3 +955,45 @@ Hay mucho más que leer acerca los encabezados _Content-*_ de HTTP (http://www.w
 
 **4.8.4.2** Consideraciones de seguridad
 
+Note que el método `send_file` puede ser usado para leer cualquier archivo accequible para el usuario corriendo el proceso del servidor Rails, así que sea extremadamente cuidadoso en _sanitizar_ (http://www.rorsecurity.info/2007/03/27/working-with-files-in-rails) el parámetro _path_ si este proviene de alguna forma de un usuario no confiable.
+
+Si usted desea un ejemplo rápido, intente el siguiente código de controlador:
+```
+class FileController < ActionController::Base
+  def download
+    send_file(params[:path]
+  end
+end
+```
+
+Darle una ruta
+```
+get 'file/download' => 'file#download'
+```
+
+Entonces ponga en marcha su servidor y requiera cualquier archivo en su sistema:
+```
+$ curl http://localhost:3000/file/download?path=//etc.hosts
+##
+#
+# Host Database
+#
+# localhost is used to configure the loopback interface
+# when the system is booting. Do not change this entry.
+##
+127.0.0.1 localhost
+255.255.255.255 broadcasthost
+::1                        localhost
+fe80::1%1o0 localhost
+```
+
+> Hay pocas razones legítimas para servir archivos estáticos a través de Rails. A menos que usted esté protegiendo el contenido, recomiendo fuertemente que primero ponga el archivo en el cache y luego la envíe desde ahí. Hay pocas formas de hacer esto. Ya que un servidor web correctamente configurado servirá los archivos en _public/_ y baypaseará Rails, la más simple es copiar el archivo recientemente generado en el directorio _public_ y después enviarlo:
+```
+public_dir = File.join(Rails.root, 'public', controller_path)
+FileUtils.mkdir_p(public_dir)
+FileUtils.cp (filename, File.join(public_dir, filename))
+```
+Todas las vistas vistas de este recurso serán servidas por el servidor web.
+
+**4.8.4.3 Ejemplos de uso**
+
