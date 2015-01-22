@@ -30,3 +30,29 @@ Las invocaciones estilo macro son usualmente ubicadas en la cima del archivos, y
 
 ###5.2.1 Declaración de relaciones
 
+Por ejemplo, mire la clase _Client_ con algunas relaciones declaradas. Hablaremos de las asociaciones en extenso en el capítulo 7, "Asociaciones Active Record", pero lo único que quiero ilustrar es a que me refiero con "estilo macro".
+```
+class Client < ActiveRecord::Base
+  has_many :billing_codes
+  has_many :billable_weeks
+  has_many :timessheets, through: :billable_weeks
+end
+```
+
+Como resultado de estas tres declaraciones `has_many`, la clase _Client_ gana al menos tres nuevos atributos -objetos proxy que le permiten manipular las colecciones asociadas interactivamente.
+
+Aún recuerdo la primera vez que me senté con amigo mio experimentado programador Java para enseñarle algo de Ruby on Rails. Después de minutos de profunda confusión, una ampolleta de luz casi visible apareció sobre su cabeza proclamo, "Oh, ellos son métodos!"
+
+De hecho, son las antiguas llamadas regulares a métodos en el contexto de un objeto de clase. Dejamos los paréntesis fuera para enfatizar la intención declarativa. Es un tema de estilo, solo no me gustan con el paréntesis puesto en su lugar, como en el siguiente pedazo de código.
+```
+class Client < ActiveRecord::Base
+  has_many(:billing_codes)
+  has_many(:billable_weeks)
+  has_many(:timessheets, through: :billable_weeks)
+end
+```
+
+Cuando el intérprete Ruby carga _client.rb_, ejecuta estos métodos `has_many`, los cuales, una vez más, son definidos como métodos de la clase de Active Recors _Base_. Ellos son ejecutados en el contexto de la clase _Client_, agregando atributos que son subsecuentemente disponibles en el contexto en las instancias de _Client_. Este es un modelo de programación que es potencialmente extraño para principiantes pero rápidamente se vuelve la segunda naturaleza del programador Rails.
+
+###5.2.2 Convención sobre configuración
+
