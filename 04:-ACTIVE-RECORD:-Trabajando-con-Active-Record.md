@@ -66,3 +66,17 @@ Sospecho que la primera configuración explícita (sobre la convención) con la 
 
 ###5.2.3 Seteando nombres manualmente
 
+Los métodos de seteo `table_name` y `primary_key` le permiten usar los nombres de tabla y llave primaria que usted guste, pero usted deberá especificarlos explícitamente en su clase modelo.
+```
+class Client < ActiveRecord::Base
+  self.table_name = "CLIENT"
+  self.primary_key = "CLIENT_ID"
+end
+```
+
+Es sólo un par de líneas extras por modelo, pero en una aplicación grande esto agrega una complejidad innecesaria, así que no lo haga si realmente no tiene que.
+
+Cuando usted usted no tiene la libertad de dictar las guías para asignar nombres para el esquema de su base de datos, por ejemplo cuando un grupo de DBA separado controla todos los esquemas de bases de datos, entonces usted probablemente no tendrá opción. Pero si usted tiene flexibilidad, usted debería sólo seguir las convenciones Rails. Ellas pueden no ser lo que usted solía hacer, pero seguirlas le ahorrará tiempo y dolores de cabeza.
+
+###5.2.4 Esquemas de nombres heredados
+
