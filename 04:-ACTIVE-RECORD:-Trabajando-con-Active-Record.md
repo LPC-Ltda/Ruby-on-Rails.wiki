@@ -103,3 +103,86 @@ Similar al prefijo pero agrega un final común a todas los nombres de tablas.
 
 ## Definiendo atributos
 
+La lista de atributos asociados con una clase modelo de Active Record no está codificada explícitamente. En tiempo de ejecución, el modelo Active Record examina el esquema de la base de datos diréctamente desde el servidor. Agregar, remover y cambiar atributos y sus tipos es realizado por la manipulación de bases de datos misma vía migraciones de Active Record.
+
+La implicación práctica del patrón de Active Record es que usted tiene que definir su estrcutura de tabla de base de datos y asegurarse de existen en la base de datos antes de trabajar en la persistencia de sus modelos. Algunas personar pueden tener complicaciones con esta filosofía de diseño, especialmente si ellos vienen de una preparación de diseño top-down.
+
+El camino de Rails es indudablemente tener clases de modelos que mapean cercanamente su esquema de base de datos. Por otro lado, recuerde que usted puede tener modelos que son clases Ruby simples y no heredan de _ActiveRecord::Base_. Entre otras cosas, es común usar clases de modelos Ruby (No Active Record) para encapsular data y lógica para el nivel de vista.
+
+###5.3.1 Valores de atributos por defecto
+
+Las migraciones le permiten definir valores de atributos por defecto al pasar una opción `:default` al método `column`, pero la mayor parte del tiempo usted deseará setear los valores de los atributos por defecto en el nivel de modelo, no a nivel de la base de datos. Los valores por defecto son parte de su dominio lógico y deben ser puestos junto al resto del dominio lógico de su aplicación en el nivel del modelo.
+
+Un ejemplo común es el caso cuando su modelo debe retornar el string "n/a" en lugar de un `nil` o string vacío para un atributo que o ha sido llenado aún. Parece suficientemente simple y es una buena forma de aprender cómo los atributos existen en tiempo de ejecución.
+
+Para comenzar, vamos a preparara una spec rápido que describe el comportamiento deseado.
+```
+describe TimesheetEntry do
+  it "has a category of 'n/a' if not available" do
+    entry = TimesheetEntry.new
+    expect(entry.category).to eq('n/a')
+  end
+end
+```
+
+Corrimos este spec y falla, como esperamos. Active Record no nos provee con ningún método a nivel de clase para definir valores por defecto para modelos declarativamente. Así que parece que tendremos que crear un descriptor de acceso atributo explícito que proporciona un valor por defecto.
+
+Normalmente, los accesos a atributos son manejados mágicamente por el interior de Active Record, pero en este caso sobre escribiremos la magia  con un getter explícito. Todo lo que necesitamos hacer es definir un método con el mismo nombre que el atributo y usar el operador Ruby ||, el cual cortocircuitará si `@category` no es nil.
+```
+class TimesheetEntry < ActionRecord::Base
+  def category
+    @category || 'n/a'
+  end
+end
+```
+
+Ahora corremos el spec y pasa. Genial. Lo hicimos? No mucho, debemos probar un caso donde un valor real de categoría sea retornado. Insertaré un ejemplo con una categoría que no sea nil:
+```
+describe TimesheetEntry do
+  it "returns category when available" do
+    entry = TimesheetEntry.new(category: "TR4W")
+    expect(entry.category).to eq('TR4W')
+  end
+
+  it "has a category of 'n/a' if not available" do
+    entry = TimesheetEntry.new
+    expect(entry.category).to eq('n/a')
+  end
+end
+```
+ Uh-oh. El primer spec falla. Parece que nuestro string por defeto "n/a" esta siendo retornado sin importar que. Esto significa que `@category` no está siendo seteado. Podríamos saber siquiera si esta siendo seteado o no? Este es un detalle de implementación de Active Record o no?
+
+El hecho de que Rails no use variables de instancia como `@category` para almacenar los atributos del modelo es de hecho un detalle de implementación. Pero las instancias de modelos tienen un par de métodos -`write_attribute` y `read_attribute`- convenietemente provistos por Active Record con el propósito de sobre escribir los accesos por defecto, lo cual es exactamente lo que hemos tratado de hacer. Reparemos nuestra clase _TimesheetEntry_.
+```
+class TimesheetEntry < ActiveRecord::Base
+  def category
+    read_attribute(:category) || 'n/a'
+  end
+end
+```
+
+Ahora el epec pasa. Que tal un ejemplo de uso de `write_attribute`?
+```
+class SillyFortuneCookie < ActiveRecord::Base
+  def message=(txt)
+    write_attribute(:message, txt + ' in bed')
+  end
+end
+```
+
+Alternativamente, ambos ejemplos pueden ser escritos en las formas cortas de leer y escribir atributos, usando paréntesis cuadrados.
+```
+class Specification < ActiveRecord::Base
+  def tolerance
+    self[:toerance] || 'n/s'
+  end
+end
+
+class SillyFortuneCookie < ActiveRecord::Base
+  def message=(txt)
+    self[:message] = txt + ' in bed')
+  end
+end
+```
+
+###5.3.2 Atributos serializados
