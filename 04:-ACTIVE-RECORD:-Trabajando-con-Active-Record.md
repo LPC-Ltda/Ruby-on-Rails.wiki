@@ -186,3 +186,41 @@ end
 ```
 
 ###5.3.2 Atributos serializados
+
+Una de las características de Active Record más cool es la habilidad de marcar una columna del tipo text como serializada. Cualquier objeto (con más precisión, grafo de objetos) que se asigna a ese atributo será almacenado en la base de datos como YAML, formato de serialización nativa de Ruby
+
+> Las columnas de texto usualmente tienen un máximo de 64K, y si sus atributos serializados exceden la restricción de tamaño, usted correrá dentro de un montón de errores. Por otro lado, si sus atributos serializados son tan grandes, usted deseará repensar lo que está haciendo. Al menos moverlos a una tabla separada y utilizar un tipo de columna más grande si el servidor lo permite.
+
+Una de las primeras cosas que los nuevos desarrolladores de Rails hacen cuando descubren las declaraciones `serilaize` es usarlas para almacenar un hash de objetos arbitrarios relacionados con las preferencias del usuario. Por qué molestarse con la complejidad de una tabla de preferencias separada si usted puede denormalizar esa data dentro de la tabla de usuarios a cambio?
+```
+class User < ActiveRecord::Base
+  serialize :preferences, Hash
+end
+```
+
+El segundo parámetro opcional (usado en este ejemplo) toma una clase que limita el tipo de objeto que puede ser almacenado. El objeto serializado debe ser de esa clase al recuperarlo, o será levantada una _SerializationTypeMismatch_.
+
+La API no nos da una forma simple de setear un valor por defecto. Esto es lamentable, porque sería bueno ser capaz de asumir que nuestros atributos de prefecencias está ya inicializados cuando deseamos usarlos.
+```
+user = User.new
+# The following line will raise NoMethodError
+# unless preferences has a default
+user.preferences[:inline_help] = false
+```
+
+A menos que un valor haya ya sido seteado para el atributo, este será `nil`. Usted puede estar tentado a setear un string YAML por defecto para el atributo serializado al nivel de la base de datos para que no sea `nil`cuando usted esté usando un objeto recién creado:
+```
+add_column :users, :preferences, :text. default: "--- {}"
+```
+
+Sin embargo, esta aproximación no trabaja con MySQL 5.x, el cual ignora valores por defecto para valores de columnas de texto y binarias. Una posible solución es sobrecargar el método de lectura del atributo con lógica que seteará el valor por defecto si es `nil`
+```
+def preferences
+  read_attribute(:preferences) || write_atribute(:preferences, {})
+end
+```
+
+Yo prefiero este método sobre el otro, usando un callback `after_initialize`, porque este incurre en un pequeño golpe al desempeño cuando el atributo de preferencias es realmente usado y no al momento de hacer una cada instancia del objeto _User_ en su sistema.
+
+###5.3.3 `ActiveRecord::Store`
+
