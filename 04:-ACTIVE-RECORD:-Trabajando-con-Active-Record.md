@@ -291,3 +291,34 @@ El método `create` toma un bloque opcional igual que el método `new`.
 
 ### Leyendo objetos Active Record
 
+Encontrar un objeto existente por su llave primaria es muy simple y es probablemente una de las primeras cosas que todos aprendimos acerca de Rails cuando comenzamos con el framework. Sólo invoque `find` con la clave de la instancia específica que usted desea recuperar. Recuerde que si no se encuentra una instancia una excepción _RecordNotFound_ es leventada.
+```
+>> first_project = Project.find(1)
+=> #<Project id: 1 ...>
+>> boom_clients = Client.find(99)
+ActiveRecord::RecordNotFound: Couldn't find Client with ID-99
+>> #<ActiveRecord::Relation [#<Client id: 1, name: "Paper Jam Printers"],
+    code: "PJP" ...>, #<Client id: 2, name: "Goodness Steaks",
+    code: "GOOD_STEAKS" ...>]>
+>> first_client = Client.first
+=> #<Client id: 1, name: "Paper Jam Printers", code: "PJP", ...>
+```
+
+A propósito, es muy común para métodos en Ruby retornar diferentes tipos dependiendo de los parámetros usados, como ilustra el ejemplo. Dependiendo de cómo es invocado `find`, usted obtendrá un objeto Active Record único o un arreglo de ellos.
+
+Por conveniencia, `first`, `last` y `all` existen para aliviar el uso del método `find`.
+```
+>> Product.last
+=> #<Product id: 1, name: "leaf", sku: nil,
+    created_at: "2010-01-12 03:34:41", updated_at: "2010-01-12 03:34:41">
+```
+
+Finalmente, el método `find` tambén  comprende arreglos de ids y levanta una excepción _RecordNotFound_ si no puede encontrar todos los ids específicados:
+```
+>> Product.find([1, 2])
+ActiveRecord::RecordNotFound: Couldn't find all Products with IDs (1, 2)
+    (found 1 results, but was looking for 2)
+```
+
+###5.4.3 Atributos de lectura y escritura
+
