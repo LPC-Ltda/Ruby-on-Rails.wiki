@@ -256,3 +256,7 @@ store_accessor :inline_help
 
 ## CRUD: Create, Read, Update, y Delete
 
+Las cuatro operaciones estándar de un sistema de bases de datos que se combinan para formar el acrónimo popular CRUD. Esto suena a algo negativo, porque es un sinónimo de _basura_ o _acumulación indeseada_, la palabra _crud_ en ingles tiene una connotación negativa. Sin embargo en los círculos de Rails, el uso de la palabra CRUD es benigno. De hecho, en capítulos anteriores, diseñar su aplicación para que funcione primariamente como operaciones CRUD que cumplen REST es considerado una buena práctica!
+
+###5.4.1 Creando nuevas instancias Active Record
+
