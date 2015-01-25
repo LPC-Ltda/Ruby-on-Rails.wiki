@@ -224,3 +224,35 @@ Yo prefiero este método sobre el otro, usando un callback `after_initialize`, p
 
 ###5.3.3 `ActiveRecord::Store`
 
+Con la versión 3.2 Rails introduce la declaración `store`, la cual usa `serialize` detrás de la escena para declarar el almacenamiento llave/valor en una única columna.
+```
+class User < ActiveRecord::Base
+  store :preferences
+end
+```
+
+Un beneficio agregado de usar `store` es que su atributo serializado asignado es setado a un hash vacío por defecto, de esta forma elimina la necesidad de setear un valor por defecto sobre-escribiendo un método de lectura del atributo o setar una a nivel de base de datos, como fue hecho en la sección previa.
+
+Es posible agregar una opción `:accessors` a la declaración `store`, la cual declara accesos de lectura/escritura en su modelo Active Record.
+```
+store _preferences, accessors: [:inline_help]
+```
+
+Escribir un método accesor store creará un par llave/valor dentro del atributo hash serializado, como se muestra en el siguiente ejemplo:
+
+```
+>> user = User.new
+=> #<User id: nil, preferences: {}, ...>
+>> user.inline_help = false
+=> false
+>> user.preferences
+=> {"inline_help"=>false}
+```
+
+Alternatívamente, usted puede usar la declaración `store_accessor` para declarar accesos de lectura/escritura para atributos serializados.
+```
+store_accessor :inline_help
+```
+
+## CRUD: Create, Read, Update, y Delete
+
