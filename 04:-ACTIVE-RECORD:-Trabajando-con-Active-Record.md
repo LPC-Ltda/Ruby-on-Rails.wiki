@@ -260,3 +260,34 @@ Las cuatro operaciones estándar de un sistema de bases de datos que se combinan
 
 ###5.4.1 Creando nuevas instancias Active Record
 
+La forma más directa de crear una nueva instancia de un modelo Active Record es usando un constructor regular de Ruby: el método de clase `new`. Los nuevos objetos pueden ser instanciados ya sea vacios (al omitir parámetros) o preseteados con atributos pero no grabados aún. Sólo pase un hash cuyos campos llaves coincidan con los nombres de las columnas de la tabla. En ambas instancias, las llaves de atributos válidos están determinados por los nombres de columnas de la tabla asociada -Por lo tanto usted no puede tener atributos que no sean parte de las columnas de la tabla.
+
+Usted puede descubrir si un objeto Active Record está grabado mirando el valor de su id o, usando los métodos `new_record?` y `persisted?`:
+```
+c = Client.new
+=> #<Client id: nil, name: nil, code:nil>
+>> c.new_record?
+=> true
+>> c.persisted?
+=> false
+```
+
+Los constructores de Active Record toman un bloque opcional, el cual puede ser usado para hacer una inicialización adicional. El bloque es ejecutado después de que cualquier atributo pasado dentro sea seteado para la instancia:
+```
+>> c = Client.new do |client|
+>> client.name = "Nile River Co."
+>> client.code = "NRC"
+>> end
+=> #<Client id:1, name: "Nile River Co.", code: "NRC">
+```
+
+Active Record tiene un método de clase práctico `create` que crea una nueva instancia, la hace persistente en la base de datos, y retorna en una operación:
+```
+>> c = Client.create(name: "Nile River, Co.", code: "NRC")
+=> #<Client id: 1, name: "Nile River, Co.", code: "NRC" ...>
+```
+
+El método `create` toma un bloque opcional igual que el método `new`.
+
+### Leyendo objetos Active Record
+
