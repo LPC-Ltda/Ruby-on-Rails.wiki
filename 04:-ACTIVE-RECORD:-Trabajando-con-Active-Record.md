@@ -403,3 +403,32 @@ Para hacer cambios a los atributos de un objeto Active Record en masa, es posibl
 
 ###5.4.4 Accesando y manipulando atributos antes de sean ancasillados
 
+Los adaptadores de conección de Active Record -clases que implementan el comportamiento específico de la base de datos- obtienen sus resultados como string, y Rails se ocupa de convertirlos a otros tipos de datos si es necesario basado en el tipo de la columna de la base de datos. Por ejemplo, lo tipos enteros son casteados a instancias de la clase de Ruby _Fixnum_, y así...
+
+Incluso si usted está trabajando con una nueva instancia de un objeto Active Record y ha pasado en el constructor valores como string, ellos serán casteados a sus tipos propios cuando usted trate de acceder a estos valores como atributos.
+
+Algunas veces usted deseará leer (o manipular) el dato de atributo puro sin que el cast de tipo ocurra primero, y esto puede ser hecho usando el accesor `attribute_before_type_cast` que es automáticamente creado en su modelo.
+
+Por ejemplo, considere la necesidad de tratar con strings de tipo de cambio tipados para su usuario final. A menos que usted esté encapsulando valores de tipo de cambio en un clase tipo de cambio (muy recomendado, por lo demás), usted necesita tratar con ese maldito signo dollar y las comas.
+
+Asumiendo que nuestro modelo _Timesheet_ tiene un atributo tasa definido del tipo `:decimal`, el siguiente código le sacará los caracteres raros antes del cast de tipos para una operación segura.
+```
+class Timesheet < ActiveRecord_Base
+  before_validation :fix_rate
+
+  def fix_rate
+    self.[:rate] = rate_before_type_cast.tr('$, ','')
+  end
+end
+```
+
+###5.4.5 Volviendo a cargar (Reloading)
+
+El método `reload` hace una consulta a la base de datos y resetea los atributos de un objeto Active Record. El argumento opcional options es pasado para encontrar cuando recargar para que usted lo pueda hacer, por ejemplo, `record.reload(lock: true)` para recargar el mismo registro con un lock de fila exclusivo. (Ver la sección "Lockeo de base de datos" después en este capítulo).
+
+###5.4.6 Clonación
+
+Producir una copia de un objeto Active Record es hecho simplemente llamando a `clone`, lo cual produce una copia superficial del objeto. Es importante notar que las asociaciones no pueden ser copiadas, incluso si ellas son almacenadas internamente como variables de la instancia.
+
+###5.4.7 Consultas SQL personalizadas
+
