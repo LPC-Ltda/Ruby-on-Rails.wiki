@@ -322,3 +322,84 @@ ActiveRecord::RecordNotFound: Couldn't find all Products with IDs (1, 2)
 
 ###5.4.3 Atributos de lectura y escritura
 
+Después de que usted ha recuperado una instancia del modelo desde la base de datos, usted puede acceder a sus columnas de muchas formas. La más simple (y fácil de leer) es simplemente con la notación punto:
+```
+>> first_client.name
+=> "Paper Jam Printers"
+>> first_client.code
+=> "PJP"
+```
+
+El método privado `read_attribute` de Active Record. cubierto brevemente en una sección anterior, es útil conocerlo y viene bien cuando deseamos sobre-escribir un accesor de atributo por defecto. Para ilustrar, estando aún en la consola Rails,  sigo adelante y reabro la clase _Client_ y sobre-escribo el accesor `name` para retornar el valor desde la base de datos, sólo revertido.
+```
+>>class Client < ActiveRecord::Base
+>>  def name
+>>    read_attribute(:name).reverse
+>>  end
+>>end
+=> nil
+>> first_client.name
+=> "sretnirP maJ repaP"
+```
+
+Esperemos que no sea dolorosamente obvio mostrar por que usted necesita `read_atribute` en este escenario. La recursión es una perra si no es esperada:
+```
+>> class Client < ActiveRecord::Base
+>>   def name
+>>     self.name.reverse
+>>   end
+>> end
+=> nil
+>> first_client.name
+SystemStackError: stack level too deep
+              from (irb) :21:in 'name'
+              from (irb) :21:in 'name'
+              from (irb) :24
+```
+
+Como se puede esperar  por la existencia de un método `read_attribute` (y como cubrimos en el capítulo anterior), hay también un método `write_attribute` que le permite cambiar valores de atributos. Tal como lo hicimos con los métodos de atributos getter, usted puede sobre-escribir el método setter y proveer su propio comportamiento:
+```
+class Project < ActiveRecord::Base
+  # The description for a project cannot be changed to a blank string
+  def description=(new_value)
+    write_attribute(:description, new_value) unless new_value?
+  end
+end
+```
+
+El ejamplo precedente ilustra una forma de hacer una validación básica, ya que chequea que el valor no sea blanco antes de permitir la asignación. Sin embargo, como verá en el capítulo 8, "Validaciones", hay mejores formas de hacerlo.
+
+**5.4.3.1 Notación hash**
+
+Otra forma de acceder a los atributos es usando el operador `[attribute_name]`, el cual le da acceso al atributo como si fuera un hash regular.
+```
+>> first_client['name']
+=> "Paper Jam Printers"
+>> first_client[:name]
+=> "Paper Jam Printers"
+```
+
+>_String versus Symbol_. Muchos métodos Rails aceptan parámetros símbolos y strings indiferentemente, y esto puede ser muy confuso. Cual es más correcto? La regla general es use símbolos cuando se trata del nombre de algo y strings cuando sea un valor. Usted usará símbolos cuando se trata de llaves de opciones o hashes.
+
+**5.4.3.2 El método `attributes`**
+
+Hay también un método àttributes` que retorna un hash con cada atributo y sus valores correspondientes como el retornado por `read_attribute`. Si usted usa su propios métodos de lectura y escritura personalizados, es importante recordar que `attributes` no usa lectores de atributos personalizados cuando accesa sus valores, pero `attributes=` (lo cual le permite hacer asignaciones masivas) invoca escritores de atributos personalizados.
+```
+>> first_client.attributes
+=> {"name"=>"Paper Jam Printers", "code"=>"PJP", "id"=>1}
+```
+
+Siendo capaz de agarrar un hash de todos los atributos de una sola vez cuando usted desea iterar sobre todos ellos o pasarlos en masa a otra función. Note que el hash retornado desde `attributes` no es una referencia a una estructura interna de un objeto Active Record. Es una copia, lo cual significa que cambiar sus valores no tendrá efecto sobre el objeto desde el cual proviene.
+```
+>> atts = first_client.attributes
+=> {"name"=>"Paper Jam Printers", "code"=>"PJP", "id"=>1}
+>> atts["name"] = "Def Jam Printers"
+=> "Def Jam Printers"
+>> first_client.attributes
+=> {"name"=>"Paper Jam Printers", "code"=>"PJP", "id"=>1}
+```
+
+Para hacer cambios a los atributos de un objeto Active Record en masa, es posible pasar un hash al escritor `attributes`.
+
+###5.4.4 Accesando y manipulando atributos antes de sean ancasillados
+
