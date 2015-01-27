@@ -629,5 +629,29 @@ Introducido en Rails 4, el método `update_columns` trabaja exáctamente igual a
 
 >Si usted tiene asociaciones en el modelo, Active Record automáticamente crea los métodos convenientes para la asignación masiva. En otras palabras, un modelo _Project_ que `has_many :users` expondrá un atributo de escritura `user_ids`, el cual será usado para su método `update`. Esta es una ventaja si usted está actualizando asociaciones con cajas de chequeo, porque usted sólo nombra las cajas de chequeo `project[user_ids][]` y Rails manejará la mágia. En algunos casos, permitir al usuario setear asociaciones de esta forma puede ser un riesgo de seguridad.
 
-###5.4.13 Actualizadore de conveniencia
+###5.4.13 Actualizadores de conveniencia
+
+Rails provee un número de métodos de actualización de conveniencia en la forma de `increment`, `decrement` y `toogle`, los cuales hacen exactamente lo que sus nombres sugieren con atributos numéricos y booleanos. Cada uno tiene sus variantes bang (como `toggle!`) que adicionalmente invoca a `update_attribute` después de modificar el atributo.
+
+###5.4.14 Tocando registros
+
+Hay ciertos casos donde actualizar un campo hora para indicar que el registro se ha visto es lo único que usted requiere, y Active Record provee un método conveniente para hacerlo en la forma de `touch`. Esto es especialmente útil para la auto-expiración del cache, lo cual es cubierto en el Capitulo 17, "Cache y desempeño".
+
+Usando este método sin argumentos actualiza el campo timestamp `updated_at` a la hora actual sin gatillar ningun callback ni validación. Si un atributo timestamp es entregado, actualizará ese atributo a la hora actual junto con `updated_at`.
+```
+>> user = User.first
+>> user.touch # => sets updated_at to now.
+>> user.touch(:viewed_at) # sets viewed_at y updated_at to now
+```
+
+Si una opción `:touch` es provista a una relación `belong_to`, hara un touch al padre cuando al hijo sea tocado (touched).
+```
+class User < ActiveRecord::Base
+  belong_to :client, touch: true
+end
+
+>> user.touch # => also calls user.client.touch
+```
+
+###5.4.15 Atributos `readonly`
 
