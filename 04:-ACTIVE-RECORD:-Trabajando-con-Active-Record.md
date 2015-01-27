@@ -479,3 +479,17 @@ Una vez más, usted debe tener una razón especial para usarlo en lugar de las o
 
 ###5.4.8 El Cache de consulta
 
+Por defecto, Rails intenta optimizar el desempeño encendiendo un cache de consultas simple. Este es un hash almacenado sobre el thread actual -uno pra cada conección base de datos activa. (La mayoría de los procesos Rails tendrán sólo uno).
+
+Donde quiera que un `find` ocurre (o cualquier otro tipo de operación select) y el cache de consultas esté activo, el conjunto resultado correspondiente es almacenado en un hash con el SQL que fue usado para consultar por ellos como una llave. Si la misma instrucción SQL es usada nuevamente en otra operación, el resultado en cache es usado para generar un nuevo conjunto de objetos del modelo en lugar de volver a preguntar a la base de datos nuevamente.
+
+Usted pueda habilitar el cache de consultas manualmente para envolver operaciones en un bloque `cache`, como en el siguiente ejemplo:
+```
+User.cache do
+  puts User.first
+  puts User.first
+  puts User first
+end
+```
+
+Chequee su `development.log` y verá las siguientes entradas:
