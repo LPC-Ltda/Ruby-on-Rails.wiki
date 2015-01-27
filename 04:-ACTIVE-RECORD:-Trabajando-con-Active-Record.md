@@ -718,4 +718,17 @@ El nombrado puede parecer inconsistente, pero no lo es. El método `delete` usa 
 
 ##5.5 Lockeo de base de datos
 
-_Lockeo_ es un término para las técnicas que previenen que usuarios concurrentes de una aplicación sobre-escriban el trabajo del otro. Active Record normalmente no usa ningún tipo de lockeo de base de datos cuando carga filas de la data de un modelo desde una base de datos. Si una aplicación Rails dada debe tener sólo un usuario actualizando data al mismo tiempo
+_Lockeo_ es un término para las técnicas que previenen que usuarios concurrentes de una aplicación sobre-escriban el trabajo del otro. Active Record normalmente no usa ningún tipo de lockeo de base de datos cuando carga filas de la data de un modelo desde una base de datos. Si una aplicación Rails dada tendrá sólo un usuario actualizando data al mismo tiempo, entonces usted no debe preocuparse por esto.
+
+Sin embargo, cuando más de un usuario puede estar accesando y actualizando al mismo tiempo data simultáneamente, entonces es vitalmente importante para usted como desarrollador pensar en la concurrencia. Preguntese a si mismo que tipo de colisiones o condiciones de carrera pueden ocurrir si dos usuarios tratan de actualizar un modelo dado al mismo tiempo?
+
+Hay un número de aproximaciones para tratar la concurrencia en las aplicaciones de bases de datos, dos de las cuales están soportadas nativamente por Active Record: lockeo optimista y pesimista. Existen otras aproximaciones, como lockear las tablas de bases de datos completas. Cada aproximación tiene fortalezas y debilidades, por lo que es probable que una aplicación use una combinación de aproximaciones para máxima confiabilidad.
+
+###5.5.1 Lockeo optimista
+
+El lockeo optimista describe la estrategia de detectar y resolver colisiones si ellas ocurren y es comúnmente recomendado en situaciones multiusuarios donde las colisiones son poco frecuentes. Los registros de la base de datos no están realmente nunca lockeados en el lockeo optimista, haciendo que el nombre sea un poco inapropiado.
+
+El lockeo optimista es una estrategia bastante común debido a que muchas aplicaciones se han diseñado de tal manera que un usuario en particular en su mayoría estará actualizando los datos que conceptualmente le pertenecen a él y no a otros usuarios, haciendo que sea raro que dos usuarios puedan competir por actualizar un mismo registro. La idea detrás el lockeo optimista es que ya que las colisiones ocurrirán con poca frecuencia, trataremos con ellas sólo si ellas ocurren.
+
+**5.5.1.1 Implementación**
+
