@@ -493,3 +493,18 @@ end
 ```
 
 Chequee su `development.log` y verá las siguientes entradas:
+```
+User Load (0.1ms) SELECT "users".* FROM "users" ORDER BY "users", "id"
+ASC LIMIT 1
+CACHE (0.0ms) SELECT "users".* FROM "users" ORDER BY "users", "id"
+ASC LIMIT 1 LIMIT 1
+CACHE (0.0ms) SELECT "users".* FROM "users" ORDER BY "users", "id"
+ASC LIMIT 1
+```
+
+La base de datos fue consultada sólo una vez. Intente un experimento similar en su consola sin el block `cache` y usted verá que tres eventos `User Load` serán loggeados.
+
+Las operaciones de guardar y borrar hacen que el cache sea limpiado para prevenir la propagación de instancias con estados no válidos. Si usted encuentra necesario hacerlo por cualquier razón, llame al método de clase `clear_query_cache` para limpiar el cache de consultas manualmente.
+
+**5.4.8.1 Loggeo**
+
