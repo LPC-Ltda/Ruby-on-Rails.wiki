@@ -655,3 +655,66 @@ end
 
 ###5.4.15 Atributos `readonly`
 
+Algunas veces usted desea designar ciertos atributos como `readonly`, lo cual previene que sean actualizados después de que sus objetos padres sean creados. La característica es principalmente para ser usada en conjunto con atributos calculados. De hecho, Active Record usa internamente este atributo para atributos `counter_cache`, ya que ellos son mantenidos con sus propias instrucciones especiales SQL de actualización.
+
+El único momento cuando un atributo puede ser seteado es cuando el objeto no ha sido guardado aún. El siguiente ejemplo ilustra el uso de `attr_readonly`. Note el potencial que se obtiene cuando se trata de actualizar el atributo `readonly`.
+```
+class Customer < ActiveRecord::Base
+  attr_readonly :social_security_number
+end
+
+>> customer = Customer.new(social_security_number: "130803020")
+=> #<Customer id: 1, social_security_number: "1300803020", ...>
+>> customer.social_security_number
+=> "1300803020"
+>> customer.save
+
+>> customer.social_security_number = "0000000000" # Note, no error raised!
+>> customer.social_security_number
+=> "0000000000"
+
+>> customer.save
+>> customer.reload
+>> customer.social_security_number
+=> "1300803020" # the original readonly value is preserved
+```
+
+El hecho que tratar de setear un nuevo valor para un atributo `readonly` no levante un error molesta mi sensibilidad, pero entiendo como esto puede hacer el uso de esta característica un poco menos intensiva en código.
+
+Usted puede obtener una lista de todos los atributos `readonly` vía el método de clase `readonly_attributes`.
+```
+>> Customer.readonly_attributes
+=> #<Set: {"social_security_number"}>
+```
+
+###5.4.16 Borrando y Destruyendo
+
+Finalmente, si usted desea remover un registro desde su base de datos, usted tiene dos opciones: delete o destroy. Si usted ya tiene una instancia del modelo puede destruirla:
+```
+>> bad_timesheet = Timesheet.find(1)
+
+>> bad_timesheet.destroy
+=> #<Timesheet id: 1, user_id: "1", submitted: nil,
+      created_at: "2006-11-21 05:40:27", updated_at: "2006-11-21 05:40:27">
+```
+
+El método `delete` ejecuta una instruccion SQL para remover la data del objeto desde la base de datos. El método `destroy` removerá el objeto desde la base de datos y previene que lo vuelva a modificar:
+```
+>> bad_timesheet.user_id = 2
+RuntimeError: can't modify frozen Hash
+```
+
+Note que llamar `save` sobre un objeto destruido fallará silenciosamente. Si usted necesita chequear si un objeto ha sido destruido, usted puede usar el método `destroyed?`.
+
+El método `destroy` también tiene un método bang complementario, `destroy!`. Al llamar a `destroy!` sobre un objeto que no puede ser destruido resultará en el levantamiento de una excepción _ActiveRecord::RecordNotDestroyed_.
+
+Usted puede llamar a `destroy` y `delete` como métodos de clase, pasando el id(s) a delete. Ambas variantes aceptan tanto un parámetro único como un arreglo de ids:
+```
+Timesheet.delete(1)
+Timesheet.destroy([2, 3])
+```
+
+El nombrado puede parecer inconsistente, pero no lo es. El método `delete` usa SQL directamente y no carga ninguna instancia (así que es más rápido). El metodo `destroy` carga la instancia del objeto Active Record y entonces llama a `destroy` como un método de instancia. La diferencia semántica son sutiles pero entran en juego cuando usted ha asignado callbacks `before_destroy` o tiene asociaciones de dependencia -objetos hijos que deben ser borrados automáticamente junto a su objeto padre.
+
+##5.5 Lockeo de base de datos
+
