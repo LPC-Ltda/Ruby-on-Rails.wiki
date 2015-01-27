@@ -732,3 +732,91 @@ El lockeo optimista es una estrategia bastante común debido a que muchas aplica
 
 **5.5.1.1 Implementación**
 
+Si usted controla el schema de su base de datos, el lockeo optimista es muy simple de implementar. Sólo agregue una columna del tipo integer llamada `lock_version` a una tabla dada, con un valor por defecto de cero.
+```
+class AddLockVersionToTimesheet < ActiveRecord::Migration
+  def change
+    add_column :timesheet, :lock_version, :integer, default: 0
+  end
+end
+```
+
+Simplemente agregar esa columna `lock_version` cambia el comportamiento de Active Record. Ahora si el mismo registro es cargado como dos instancias del modelo y grabadas diferentes, la primera instancia ganará la actualización, y la segunda podría causar que se levante una excepción _ActiveRecord::StaleObjectError_.
+
+Podemos ilustrar el comportamiento del lockeo optimista con un spec simple:
+```
+describe Timesheet do
+  it "locks optimistically" do
+    t1 = Timesheet.create
+    t2 = Timesheet.find(t1.id)
+
+    t1.rate = 250
+    t1.rate = 175
+
+    expect(t1.save).to be_true
+    expect(t2.save).to raise_error(ActiveRecord::StaleObjectError)
+  end
+end
+```
+
+El spec pasa, porque al llamar `save` sobre la segunda instancia levanta la excepción _ActiveRecord::StaleObjectError_. Note que el método `save` (sin un bang) retorna false y no levanta una excepción si el save falla debido a una validación, pero otros problemas -como el lockeo en este caso- pueden en efecto causar el levantamiento de una excepción.
+
+Para usar una columna de la base de datos llamada distinto a `lock_version`, cambie el seteo usando `locking_column`. Para hacer el cambio globalmente, agregue la siguiente línea a su archivo `config/application.rb`:
+```
+config.active_record.locking_column = :alternate_lock_version
+```
+
+Como otros seteos Active Record, usted puede también cambiarlo según el modelo usado con una declaración en su clase de modelo:
+```
+class Timesheet < ActiveRecord::Base
+  self.locking_column = :alternate_lock_version
+end
+```
+
+**5.5.1.2 Manejando `StaleObjectError`**
+
+Ahora por supuesto, después de agregar el lockeo optimista, usted no deseará sólo dejarlo en eso, o que el usuario final que pierde en la colisión simplemente vea una pantalla de error. Usted debe tratar de manejar el _StaleObjectError_ con tanta gracia como le sea posible.
+
+Dependiendo de la criticidad de la data que está siendo actualizada, usted deseará invertir tiempo en diseñar una solución amigable para el usuario que de alguna forma preserve los cambios que el perdedor intentó hacer. Como mínimo, si la data para la actualización es fácil de volver a construir, hágale saber al usuario que su actualización falló con un código del controlador que luzca algo como lo siguiente:
+```
+def update
+  timesheet = Timesheet.find(params[:id])
+  timesheet.update(params[:timesheet])
+  # redirect somewhere
+rescue ActiveRecord::StaleObjectError
+  flash[:error] = "Timesheet was modified while you where aditing it."
+  redirect_to [:edit, timesheet]
+end
+```
+
+Hay ciertas ventajas del lockeo optimista. No requiere ninguna característica especial en la base de datos, y es muy fácil de implementar. Como usted vio en el ejemplo, muy poco código es necesario para manejar el _StaleObjectError_.
+
+La principal desventaja del lockeo optimista es que las operaciones update son un poco lentas porque la versión del lock debe ser chequeado y esto tiene el potencial para una mala experiencia de usuario, ya que los usuarios no saben de la falla hasta que potencialmente pierden data.
+
+###5.5.2 Lockeo pesimista
+
+El lockeo pesimista requiere un soporte especial de base de datos (construido en la principales bases de datos)  y lockean filas específicas de la base de datos durante la operación de actualización. Esto previene que otro usuario lea data que está siendo actualizada con el fin de prevenirlos de trabajar con data robada.
+
+El lockeo pesimista trabaja en conjunción con transacciones como en el siguiente ejemplo:
+```
+Timesheet.transaction do
+  t = Timesheet.lock.first
+  t.approved = true
+  t.save!
+end
+```
+
+Es también posible llamar `lock!` sobre una instancia de modelo existente, la cual simplemente llama a `reload(lock: true) bajo la cubierta. Usted no deseará hacer esto en una instancia con cambios de atributos ya que esto podría causar que se perdieran al volver a cargar. Si usted decide que no desea lockear más, puede pasar `false` al método `lock!`.
+
+El lockeo pesimista toma lugar en el nivel de la base de datos. La instrucción SELECT generada por Active Record tendrá una clausula FOR UPDATE (o similar) agregada a él, causando que todas las otras conecciones serán lockeadas de acceso a las filas retornadas por la instrucción select. El lock es liberado una vez que se hace un commit de la transacción. Teóricamente hay situaciones donde el lock no será liberado hasta que la conección sea terminada o ocurra el time out.
+
+###5.5.3 Consideraciones
+
+Las aplicaciones web escalan mejor con lockeo optimista, el cual, como hemos discutido no utiliza ningún lockeo a nivel de base de datos. Sin embargo, usted tiene que agregar lógica de aplicación para manejar los casos de falla. El lockeo pesismista es un poco más simple de implementar pero puede conducir a situaciones donde un proceso Rails este esperando que otro libere el lock de la base de datos -esto es, espeando sin serv ir ningun otro requerimiento entrante. Recuerde que los procesos Rails son típicamente de thread único.
+
+En mi opinión, el lockeo pesimista no es muy peligroso como lo es en otras plataformas, ya que en Rails no siempre hara persistente transacciones de bases de datos a través de más de un requerimiento HTTP. De hecho, es imposible hacer esto en una arquitectura que no comparte nada. (Si usted está corriendo Rails con JRuby y haciendo cosas locas como almacenar instancias de objetos Active Record en el espacio de una sesión compartida, todas las apuestas estan en contra).
+
+Una situación para ser cauteloso será una donde usted tenga muchos usuarios compitiendo para acceder a un registro particular que tomo tiempo actualizar. Para mejores resultados, haga pequeña su transacción lockeada pesimista y asegúrese que se ejecuta rápidamente.
+
+##5.6 Cláusulas where
+
