@@ -718,3 +718,4 @@ El nombrado puede parecer inconsistente, pero no lo es. El método `delete` usa 
 
 ##5.5 Lockeo de base de datos
 
+_Lockeo_ es un término para las técnicas que previenen que usuarios concurrentes de una aplicación sobre-escriban el trabajo del otro. Active Record normalmente no usa ningún tipo de lockeo de base de datos cuando carga filas de la data de un modelo desde una base de datos. Si una aplicación Rails dada debe tener sólo un usuario actualizando data al mismo tiempo
