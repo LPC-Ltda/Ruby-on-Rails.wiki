@@ -508,3 +508,126 @@ Las operaciones de guardar y borrar hacen que el cache sea limpiado para preveni
 
 **5.4.8.1 Loggeo**
 
+El archivo log muestra cuando la data está siendo leída desde el cache de consultas en lugar de la base de datos. Sólo mire las líneas que comienzan con CACHE en lugar de Modelo Load.
+```
+Place Load (0.1ms) SELECT * FROM places WHERE (places.id = 15749)
+CACHE (0.0ms) SELECT * FROM places WHERE (places.id = 15749)
+CACHE (0.1ms) SELECT * FROM places WHERE (places.id = 15749)
+```
+
+**5.4.8.2 Envió al cache de consultas en cntroladores**
+
+Por razones de desempeño, el cache de consultas de Active Record está encendido por defecto para el procesamiento de acciones del controlador.
+
+**5.4.8.3 Limitaciones**
+
+El caché de consulta Active Record se mantiene deliberadamente muy simple. Ya que relaciona instancias del modelo en el cache con el SQL usado para obtenerlas desde la base de datos, no puede conectar múltiples invocaciones a `find` que son escritas diferentemente pero que tienen el mismo significado y resultado.
+
+Por ejemplo, "select foo from bar where id=1" y "select foo from bar where id = 1 limit 1" son consideradas diferentes consultas y utilizarán diferentes entradas en el cache.
+
+### Actualizar
+
+La forma más simple de manipular valores de atributos es simplemente tratar su objeto Active Record como un viejo objeto Ruby plano, lo cual significa, vía asignación directa usando `myprop=(some_value)`.
+
+Hay un número de otras formas diferentes de actualizar un objeto Active Record, como se ilustra en esta sección. Primero, miremos como usar el método de clase `update` de _ActiveRecord::Base_:
+```
+class ProjectController < ApplicationController
+  def update
+    Project.update(params[:id], params[:project])
+    redirect_to projects_path
+  end
+
+  def mass_update
+    Project.update(params[:projects].keys, params[:projects].values])
+    redirect_to projects_path
+  end
+```
+
+La primera forma de `update` tomo un id numérico único y un hash de valores de atributos, mientras que una segunda forma toma una lista de ids y una lista de valores y es útil en escenarios donde el envío de un formulario desde una página web con múltiples filas modificables está siendo procesado.
+
+El método de clase `update` invoca la validación primero y no guarda el registro si la validación falla. Sin embargo, retorna el objeto sin importar si la validación pasa o no. Esto significa que si usted desea conocer si la validación pasó o no, necesita dar seguimiento a la llamada `update` con una llamada a `valid?`.
+```
+class ProjectController < ApplicationController}
+  def update
+    project = Project.update(params[:id], params[:project])
+    if project.valid? # Uh-oh, do we want to run validate again?
+      redirect_to project
+    else
+      render 'edit'
+    end
+  end
+end
+```
+
+Un problema es que ahora estamos llamando a `valid?` dos veces, ya que `update`también lo llamó. Quizá una mejor opción es usar un método de instancia `update` una vez como parte de una instrucción `if`:
+```
+class ProjectController < ApplicationController
+  def update
+    project = Project.find(params[:id])
+    if project.update(params[:project])
+      redirect_to project
+    else
+      render 'edit'
+    end
+  end
+end
+```
+
+Y por supuesto, si usted ha realizado algo de programación básica de Rails, reconocerá este patrón, ya que es usado en el código generado scaffolding. El método `update` toma un hash de valores de atributos y retorna verdadero o falso, dependiendo de si grabó exitosamente o no, lo cual depende de si pasó la validación o no.
+
+###5.4.10 Actualizando por condición
+
+Active Record tiene otro método de clase útil para actualizar múltiples registros de una vez: `update_all`. Este mapea muy parecido a la forma en que usted pensaría usar una instrucción `update... where` de SQL. El método `update_all` toma dos parámetros la parte set de una instrucción SQL y la condición, expresada como parte de una cláusula where.
+
+El método retorna el número de registros actualizados.
+
+Pienso que este es uno de esos métodos que es generalmente más útil en un contexto de scripting que en un método de controlador, pero usted puede sentir diferente. Aquí hay un ejemplo rápido de cómo puedo reasignar todos los proyectos en el sistema a un nuevo administrador.
+```
+Project.update_all({manager: 'Ron Campbell'}, technology: 'Rails')
+```
+
+El método `update_all` también acepta parámetros string, los cuales le permite potenciar la potencia de SQL!
+```
+Project.update_all("cost=cost*3", "lower(technology) LIKE '%microsoft%'")
+```
+
+###5.4.11 Actualizando una instancia particular
+
+La forma más básica de actualizar un objeto Active Record es manipular sus atributos directamente y luego llamar a `save`. Es bueno notar que `save` insertará un registro en la base de datos si es necesario o actualizará un registro existente con la misma llave primaria.
+```
+>> project = Project.find(1)
+>> project.manager = 'Brett M.'
+>> project.save
+=> true
+```
+
+El método `save` retornará true si fue exitoso y false si falló por alguna razón. Hay otro método -`save!`- que usará excepciones en cambio. Cual usar depende de si usted planea tratar con los errores directamente o delegar el problema a otro método adicionado a la cadena.
+
+Esto es más una preocupación de estilo, aunque el `save` no-bang y métodos `update` que retornan un valor booleano son frecuentemente usados en acciones de controlador, como cláusula para una condición:
+```
+class StoryController < ApplicationController
+  def points
+    story = Story.find(params[:id])
+    if story.update_attribute(:points, params[:value])
+      render text: "#{story.name} updated"
+    else
+      render text: "Error updating story points"
+    end
+  end
+end
+```
+
+###5.4.12 Actualizando atributos específicos
+
+Los métodos de instancia `update_attribute` y `update` toma un par llave/valor o un hash de atributos, respectivamete, para ser actualizado en su modelo y guardado en la base de datos en una operación.
+
+El método `update_attribute` actualiza un atributo único y guarda el registro, pero las actualizaciones realizadas con este método no están sujetas a chequeo de validación. En otras palabras, este método lo permite hacer persistente un modelo de Active Record en la base de datos incluso si el objeto completo es no-válido. Los callback del modelo son ejecutados pero el `updated_at` aún es golpeado.
+
+> Por otro lado. `update` es sujeto de chequeo de validación y es frecuentemente usado en acciones de actualización y pasado el hash params que contiene los valores actualizados.
+Active Record también provee un método de instancia `update_column`, el cual acepta un par llave/valor simple. Aunque similar a `update_attribute`, el método `update_column` no sólo se salta el chequeo de validaciones sino que además no corre callbacks y se salta golpear el timestamp `updated_at`.
+Introducido en Rails 4, el método `update_columns` trabaja exáctamente igual a `update_column`, pero en lugar de aceptar un par llave/valor único como un parámetro, acepta un hash de atributos.
+
+>Si usted tiene asociaciones en el modelo, Active Record automáticamente crea los métodos convenientes para la asignación masiva. En otras palabras, un modelo _Project_ que `has_many :users` expondrá un atributo de escritura `user_ids`, el cual será usado para su método `update`. Esta es una ventaja si usted está actualizando asociaciones con cajas de chequeo, porque usted sólo nombra las cajas de chequeo `project[user_ids][]` y Rails manejará la mágia. En algunos casos, permitir al usuario setear asociaciones de esta forma puede ser un riesgo de seguridad.
+
+###5.4.13 Actualizadore de conveniencia
+
