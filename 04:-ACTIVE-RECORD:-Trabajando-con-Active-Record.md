@@ -432,3 +432,50 @@ Producir una copia de un objeto Active Record es hecho simplemente llamando a `c
 
 ###5.4.7 Consultas SQL personalizadas
 
+El método de clase `find_by_sql` toma una consulta select de SQL y retorna un arreglo de objetos Active Record basado en el resultado. Aquí un ejemplo, el cual no necesitará nunca en una aplicación real:
+```
+>> Client.find_by_sql("select * from clients")
+=> [#<Client id: 1, name: "Paper Jam Printers",
+        code: "PJP" ...>, #<Client id: 2, name: "Goodness Steaks",
+        code: "GOOD_STEAKS" ...>]
+```
+
+No podemos enfatizar esto lo suficiente: Usted debe cuidar usar `find_by_sql` sólo cuando realmente lo necesite! Primero, reduce la portabilidad de bases de datos. Cuando usted usa las operaciones de búsqueda normales de Active Record, Rails toma el cuidado de manejar las diferencias entre las bases de datos subyacentes por usted.
+
+Note que Active Record ya tiene mucha funcionalidad empaquetada para abstraer las instrucciones SELECT -funcionalidad que no vale la pena volver a inventar. Hay muchos casos en los cuales pareciera que usted debe usar `find_by_sql` pero realmente no es necesario. Un caso común es cuando hacemos una consulta LIKE:
+```
+>> Client.find_by_sql("select * from clients where code like 'A%'")
+=> [#<Client id: 1, name: "Amazon, Inc" ...>]
+```
+
+Y resulta que usted puede poner fácilmente una clausula LIKE dentro de una opción de condiciones:
+```
+>> params = "A"
+>> Client.where("code like ?", "#{param}%")
+=> [#<Client id: 1, name: "Amazon, Inc" ...>]
+```
+
+> Previniendo ataques de inyección de SQL. Bajo la cubierta, Rails _sanitiza_ su código permitiendo que usted parametrice su consulta. La sanitización previene ataques de inyección de SQL (http://guides.rubyonrails.org/security.html#sql-injection). Active Record ejecuta su SQL usando el método `connection.select_all`, iterando sobre el arreglo de hashes resultante e invocando su método `initialize` de Active Record para cada _fila_ en el conjunto de resultados.
+Como se vería el ejemplo de esta sección sin parametrizar?
+```
+>> Client.where("code like '#{params[:code]}%'")
+=> [#<Client id: 1, name: "Amazon, Inc" ...>]
+```
+
+Note la ausencia del signo de interrogación como un placeholder de una variable. Siempre recuerde que interpolar valores provistos por el usuario dentro de un fragmento SQL de cualquier tipo es siempre muy inseguro! Sólo imagine que puede pasar a su proyecto si un usuario malicioso llama una búsqueda insegura con `params[:code]` seteado a lo siguiente:
+```
+"Amazon'; DELETE FROM users;'
+```
+
+Este ejemplo particular puede fallar en su propio experimento. Lo retornado es muy específico al tipo de base de datos/driver que usted está usando. Algunos drivers de bases de datos populares pueden incluso tener características para ayudarlo a prevenir inyección de SQL. Yo pienso que es mejor estar seguro a lamentar.
+
+El método `count_by_sql` funciona en una forma similar a `find_by_sql`.
+```
+>> Client.count_by_sql("select count(*) from clients")
+=> 132
+```
+
+Una vez más, usted debe tener una razón especial para usarlo en lugar de las opciones más concisas de Active Record.
+
+###5.4.8 El Cache de consulta
+
