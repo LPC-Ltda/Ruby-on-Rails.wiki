@@ -820,3 +820,65 @@ Una situación para ser cauteloso será una donde usted tenga muchos usuarios co
 
 ##5.6 Cláusulas where
 
+En la mención anterior al método `find` de Active Record en el capítulo, no vimos la riqueza de opciones disponibles adicionales de métodos para encontrar una llave primaria, el `first`, `last` y `all`. Cada método discutido aquí retorna un _ActiveRecord::Relation_ -un objeto encadenable que es perezosamente evaluado contra la base de datos sólo cuando los registros actuales lo necesitan.
+
+###5.6.1 `where(*conditions)`
+
+Es muy común necesitar filtrar un conjunto resultado de una operación find (sólo un SELECT de SQL bajo la cubierta) agregando condiciones (a la cláusula WHERE). Active Record le da un número de formas de hacer sólo eso con el método `where`.
+
+El parámetro condiciones puede ser especificado como un string o un hash. Los parámetros son inmediatamente sanitizados para evitar un ataque de inyección de SQL.
+
+Al pasar un hash de condiciones construirá una cláusula where que contiene la unión de todos los pares llave/valor. Si todo lo que usted necesita es igualdad, versus digamos, un criterio _like_, le aconsejo que use la notación hash, ya que es el más legible de los estilos.
+```
+Product.where(sku: params[:sku])
+```
+
+La notación hash es suficientemente inteligente para crear una cláusula IN si usted asocia un arreglo de valores con una llave particular.
+```
+Product.where(sku: [9400,9500,9900])
+```
+
+La forma simple string puede ser usada para instrucciones que no involucran data originada fuera de su aplicación. Es más útil para hacer comparaciónes LIKE, así como mayor que/menor que y para el uso de funciones SQL no disponibles en Active Record. Si usted elige usar el estilo string, los argumentos adicionales para el metodo `where` son tratados como variables  de la consulta para insertar dentro de la cláusula where.
+```
+Product.where('description like ? and color = ?', "%#{terms}%", color)
+Product.where('sku in (?)', selected_skus)
+```
+
+>`where.not`. La consulta de Active Record interfacea la mayoría de las partes abstractas de SQL desde el desarrollador. Sin embargo, hay una condición que siempre siempre requiere usar una condición string pura en una cláusula where, específicamente una condición NOT con <> O !=, dependiendo de la base de datos. Partiendo con Rails 4, el método de consulta `not` ha sido agregado para rectificar esto.
+Para usar el nuevo método de consulta, debe ser encadenado a la cláusula `where` sin argumentos:
+```
+Article.where.not(title: 'Rails 3')
+# >> SELECT "articles".* FROM "articles"
+        WHERE ("articles"."title" != 'Rails 3')
+```
+
+El método de consulta `not` puede también aceptar un arreglo para asegurarse que múltiples valores no estén en el campo:
+```
+Article.where.not(title: ['Rails 3', 'Rails 5'])
+# >> SELECT "articles".* FROM "articles"
+        WHERE ("articles"."title" NOT IN ('Rails 3', 'Rails 5'))
+```
+
+**5.6.1.1 Variables bind**
+
+Cuando usamos parámetros múltiples en la condición, esto puede ser difícil de leer exactamente que se supone que los cuatro a cinco signos de interrogación se supone representan. En esos casos, usted puede reordenar para variables bind nombradas a cambio. Eso se hizo al reemplazar los signos de interrogación con símbolos y proporcionando un hash con valores para los símbolos coincidentes como segundo parámetro.
+```
+Product.where("name = :name AND sku = :sku AND created_at > :date",
+                          name: "Space Toilet", sku: 80800, date: '2009-01-01')
+```
+
+Durante una rápida discusión en IRC acerca de esta forma final, Robby Russell me dio el siguiente retazo inteligente:
+```
+Message.where("subject LIKE :foo OR body LIKE :foo", foo: '%woah%')
+```
+
+En otras palabras, cuando usted está usando ´placeholders nombrados (versus caracteres de signo de interrogación), usted puede usar la misma variable bind más de una vez. Como, whoa!
+
+Condiciones hash simples como esta con muy comunes y útiles, pero ellas pueden sólo generar condiciones basadas en la igualdad con el operador SQL `AND`.
+```
+User.ehere(login: login, password: password).first
+```
+
+Si usted desea una lógica distinta a AND, usted tendrá que usar una de las otras formas disponibles.
+
+**5.6.1.2 Ccondiciones booleanas**
