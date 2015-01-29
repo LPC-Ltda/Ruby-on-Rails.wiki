@@ -946,3 +946,35 @@ Timesheet.limit(1).offset(rand(Timesheet.count)).first
 
 ###5.6.3 `limit(number)` y `offset(number)`
 
+El método `limit` toma un valor entero y lo establece como límite al número de filas a retornar desde la consulta. El método `offset`, el cual puede ser encadenado a `limit`, especifica el número de filas a saltar en el conjunto resultado y es cero-indexada. (Al menos lo es en MySQL. Otras bases de datos pueden ser uno-indexadas) Juntas estas opciones son usadas para paginar resultados.
+
+Por ejemplo, una llamada para encontrar la segunda página de 10 resultados en una lista de timesheets es la siguiente:
+```
+Timesheet.limit(10).offset(10)
+```
+
+Dependiendo de lo particular del modelo de datos de su aplicación, puede tener sentido poner un límite a la cantidad máxima de objetos Active Record alcanzados en una consulta específica. Dejar que los usuarios gatillen consultas sin límites empujando miles de objetos Active Record a Rails al mismo tiempo es una receta para el desastre.
+
+###5.6.4 `select(*clauses)`
+
+Por defecto, Active Record genera consultas SELECT * FROM, pero esto puede ser cambiado si, por ejemplo, usted desea hacer un join pero no incluir las columnas joineadas o si usted desea agregar una columna calculada a su conjunto resultado, como esto:
+```
+>> b = BillableWeek.select("mon_hrs + tues_hrs as two_day_total").first
+=> #<BillableWeek ...>
+>> b.two_day_total
+=> 16
+```
+
+Ahora si usted realmente desea usar objetos con atributos adicionales que usted ha agregado vía el método `select`, no olvide la cláusula *:
+```
+>> b = BillableWeek.select(:*, "mon_hrs + tues_hrs as two_day_total").first
+=> #<BillableWeek id: 1 ...>
+```
+
+Tenga en mente que las columnas no especificadas en la consulta, ya sea por * o explícitamente, no será poblada en los objetos resultantes! Asi, por ejemplo, continuando con el primer ejemplo, al tratar de acceder a `created_at` en `b` tiene un resultado inesperado:
+```
+ActiveModel::MissingAttributeError: missing attribute: created_at
+```
+
+###5.6.5 `from(*tables)`
+
