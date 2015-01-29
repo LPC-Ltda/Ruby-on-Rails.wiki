@@ -7,3 +7,5 @@
 [04: CONTROLLERS: Trabajando con controladores](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/04:-CONTROLLERS:-Trabajando-con-controladores)
 
 [05: ACTIVE RECORD: Trabajando con Active Record](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/05:-ACTIVE-RECORD:-Trabajando-con-Active-Record)
+
+[06: ACTIVE RECORD: Migraciones de Active Record](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/06:-ACTIVE-RECORD:-Migraciones-de-Active-Record)
