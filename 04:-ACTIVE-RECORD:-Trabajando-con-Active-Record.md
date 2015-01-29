@@ -1224,3 +1224,38 @@ Usted puede consultar la documentación de Arel directamente y cómo construir c
 
 ##5.7 Conección a múltiples bases de datos en diferentes modelos
 
+Las conecciones son creadas vía _ActiveRecord::Base.establish_connection_ y recuperadas por _ActiveRecord::Base.connection_. Todas las clases heredadas de _ActiveRecord::Base_ usarán esta conección. Que pasa si usted quiere que alguno de sus modelos use una conexión diferente? Usted puede agregar conecciónes de una clase específica.
+
+Por ejemplo, digamos que usted necesita acceder a data que reside en una base de datos legado diferente a la base de datos que usted usa para el resto de su aplicación Rails. Crearemos una nueva clase base que pueda ser usada por modelos que accesan la base de datos legada. Comenzando por agregar los detalles de la base de datos adicional bajo su propia llave en `database.yml`. Luego llamar a `establish_connection` para hacer _LegacyProjectBase_ y todas sus subclases usan la conexión alternativa a cambio.
+```
+class LegacyProjectBase < ActiveRecord::Base
+  establish_connection :legacy_database
+  self.abstract_class = true
+  ...
+end
+```
+
+Incidentalmente, para hacer que este ejemplo trabaje con subclases, usted debe especificar `self.abstract_class = true` en el contexto de la clase. De otra forma, Rails considera que las subclases de _LegacyProject_ usarán herencia de tabla única (STI), lo cual discutiremos en extenso en el Capítulo 9 "Active Record Avanzado".
+
+> Usted puede fácilemente apuntar su clase base a diferentes bases de datos dependiendo del ambiente de Rails:
+```
+class LagacyProjectBase < ActiveRecord::Base
+  establish_connection "legacy_#{Rails.env}"
+  self.abstract_class = true
+  ...
+end
+``` 
+Entonces sólo agregue múltiples entradas a `database.yml` para hacer coincidir los distintos nombres de conexión -en el caso de nuestro ejemplo, `legacy_development`, `legacy_test`, etc.
+
+El método `establish_connection` toma una llave string (o símbolo)  apuntando a la configuración ya definida en `database.yml` Alternativamente, usted puede pasarle un hash de opciones literales, aunque es desordenado poner este tipo data de configuración justo dentro de su archivo modelo en lugar de en `database.yml`.
+```
+class TempProject < ActiveRecord::Base
+  establish_connection adapter: 'sqlite3', database: ':memory:'
+  ...
+end
+```
+
+Rails pone las conexiones a las base de datos en un pool de conexiones dentro de la instancia de la clase ActiveRecord::Base. El pool de conexiones es simplemente un objeto _Hash_  indexado por la clase Active Record. Durante la ejecución, cuando se necesita una conexión, el método `retrieve_conecction` caminará hacia arriba en la jerarquia de clases hasta que una conección coincidente sea encontrada.
+
+##5.8 Usando la conección a base de datos directamente
+
