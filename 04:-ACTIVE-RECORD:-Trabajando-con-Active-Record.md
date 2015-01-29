@@ -1045,3 +1045,76 @@ Si usted necesita realizar una consulta agrupada con una cláusula SQL HAVING, u
 
 ###5.6.10 `includes(*associations)`
 
+Active Record tiene la habilidad de eliminar "N+1" consultas dejándole especificar que asociaciones cargar para comer usando el método `include` o opción en sus buscadores. Active Record cargará esta relaciones con el mínimo número de consultas posible.
+
+Para cargar-ansioso asociaciones de primer grado, entrege el `include` con un arreglo de nombres de asociaciones. Cuando las accese, no volverá a ocurrir un golpe a la base de datos para cargar cada una.
+```
+>> users = User.where(login: "mack").includes(:billable_weeks)
+=> [#<User login: "mack">]
+>> users.first.billable_week.each { |week| puts week }
+=> #<Week start_date: "2008-05-01 00:00:00">
+```
+
+Para asociaciones de segundo grado, entregue un hash con un arreglo como llave para la llave del hash.
+```
+>> clients = Client.includes(users: [:avatar])
+=> [#<Client id: 1, name: "Hashrocket">]
+```
+
+Usted puede agregar más inclusiones siguiendo el mismo patrón.
+```
+>> Client.includes(users: [:avatar, { timesheet: billeable_weeks }])
+=> [#<Client id: 1, name: "Hashrocket">]
+```
+
+Similarmente a `includes`, usted puede usar `eager_load` o `preload` con la misma sintaxis.
+```
+>> Client.eager_load(users: [:avatar, { timesheet: billeable_weeks }])
+=> [#<Client id: 1, name: "Hashrocket">]
+
+>> Client.preload(users: [:avatar, { timesheet: billeable_weeks }])
+=> [#<Client id: 1, name: "Hashrocket">]
+```
+
+###5.6.11 `joins`
+
+El método `join` puede ser útil cuando usted está agrupando y agregando data desde otras tablas pero usted no desea cargar los objetos asociados.
+```
+Buyer.select('buyers.id, count(carts.id) as cart_count').
+    joins('left join carts on carts.buyer_id = buyers.id').
+    group(´buyers.id')
+```
+
+Sin embargo, el uso más común del método `join` es permitirle obtener ansiosamente objetos en una instrucción SELECT única, una técnica que discutiremos detenidamente en el Capítulo 7 "Asociaciones de Active Record".
+
+###5.6.12 `none`
+
+Siendo introducido en Rails 4 es _ActiveRecord::QueryMethods.none_, un relación encadenable que causa que una consulta retorne cero registros. El método consulta retorna _ActiveRecord::NullRelation_, la cual es una implementación de patrón de objeto nulo. Esto es usado en instancias donde usted tiene un método que retorna una relación, pero hay una condición en la cual usted no desea que la base de datos sea consultada. Todas las subsecuentes condiciones encadenadas trabajarán sin tema, eliminando la necesidad de chequear si el objeto con el que usted está trabajando es una relación.
+```
+def visible
+  case role
+  when :reviewer
+    Post.published
+  when :bad_user
+    Post.none
+  end
+end
+
+# If chained, the following code will not break for users
+# with a :bad_user role
+posts = currents_user.visible.where(name: params[:name])
+```
+
+###5.6.13 `readonly`
+
+Encadenando el método `readonly` marca los objetos retornados como `readonly`. Usted puede cambiar sus atributos, pero no podrá guardarlos de vuelta en la base de datos.
+```
+>> c = Comment.readonly.first
+=> #<Comment id: 1, body: "Hey beeyotch!">
+>> c.body = "Keep it clean!"
+=> c.save
+ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
+```
+
+### `references`
+
