@@ -978,3 +978,49 @@ ActiveModel::MissingAttributeError: missing attribute: created_at
 
 ###5.6.5 `from(*tables)`
 
+El método `from` le permite la porción de nombre(s) de tabla de la instrucción SQL generada por Active Record. Usted puede proveer un valor personalizado si usted necesita incluir tablas extra para joins o para referenciar una vista de base de datos.
+
+Aquí un ejemplo de uso de una aplicación que hace tagging de características:
+```
+def self.find_tagged_with(list)
+  select("#{table_name}.*).
+    from("#{table_name}, tags, taggins").
+    where("#{table_name}.#{primary_key} = taggins.taggable_id) and taggins.tag.id = tags.id and tags.name IN (?)", Tag.parse(list))
+end
+```
+
+(Si usted está sorprendido porque `table_name` es usado en lugar de un valor explícito, esto es porque este código está mezclado dentro de una clase objetivo usando módulos de Ruby. Este tema es cubierto en el Capítulo 9, "Active Record avanzado")
+
+###5.6.6 `exists?`
+
+Un método conveniente para chequear la existencia de registros en la base de datos es incluida en Active Record como el método apropiadamente llamado `exists`. Esta toma argumentos similares a `find` y en lugar de retornar registros retorna un booleano por si la consulta tiene o no resultados.
+```
+>> User.create(login: "mack")
+=> #<User id: 1, login: "mack">
+>> User.exists?(1)
+=> true
+>> User.exists?(login: "mack")
+=> true
+>> User.exists?(id: [1,3,5])
+=> true
+>> User.where(login: "mack").exists?
+=> true
+```
+
+###5.6.7 `extending(*modules, &block)`
+
+Especifica uno o muchos módulos con métodos que pueden extender el alcance con métodos adicionales.
+```
+module Pagination
+  def page(number)
+    # pagination code
+  end
+end
+
+scope = Model.all.extending(Pagination)
+scope.page(params[:page]
+```
+
+### `group(*args)`
+
+Especifica una cláusula SQL GROUP BY para agregar a la consulta generada por Active Record
