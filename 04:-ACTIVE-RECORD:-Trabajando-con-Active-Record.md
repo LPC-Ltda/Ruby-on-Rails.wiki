@@ -881,4 +881,68 @@ User.ehere(login: login, password: password).first
 
 Si usted desea una lógica distinta a AND, usted tendrá que usar una de las otras formas disponibles.
 
-**5.6.1.2 Ccondiciones booleanas**
+**5.6.1.2 Condiciones booleanas**
+
+Es particularmente importante tener cuidado en la especificación de condiciones que incluyan valores booleanos. Las bases de datos tienen diferentes formas de representar valores booleanos en las columnas. Algunas tienen tipos de datos booleanos nativos, y otras usan un carácter único, frecuentemente _1_ y _0 o, _T_ y _F_ (incluso _Y_ y _N_). Rails maneja transparentemente los temas de conversión de dato si usted pasa un objeto booleano Ruby como su parámetro:
+```
+Timesheet.where('submitted = ?', true)
+```
+
+**5.6.1.3 Condiciones nil**
+
+El experto en Rails Xavier Noria nos recuerda tener cuidado con condiciones específicas que puedan ser nil. Al usar un signo de interrogación no le permitimos a Rails averiguar un `nil` proporcionado como valor de una condición será probablemente traducido a un `IS NULL` en la consulta SQL resultante.
+
+Compare los dos ejemplos siguientes de find y sus correspondientes consultas SQL para comprender este resultado común. El primer ejemplo no trabaja como pretende, pero el segundo si.
+```
+>> User.where('email = ?', nil)
+User Load (151.4ms) SELECT * FROM users WHERE (email = NULL)
+
+>>User.where(:email => nil)
+User Load (15.2ms) SELECT * FROM users WHERE (user.email IS NULL)
+```
+
+###5.6.2 `order(*clauses)
+
+El método `order` toma uno o más símbolos (que representan nombre de columnas) o un fragmento de SQL, especificando el orden deseado para el conjunto resultado:
+```
+Timesheet.order('created_at desc')
+```
+
+La especificación de SQL es que asume por defecto el orden ascendente si la opción es omitida, lo cual es exactamente lo que ocurre si usted usa símbolos.
+```
+Timesheet.order(:created_at)
+```
+
+A partir de Rails 4, `order` puede también aceptar argumentos hash, eliminando la necesidad de escribir SQL para las cláusulas descendientes.
+```
+Timesheet.order(created_at: :desc)
+```
+
+>Las especificaciones de SQL no prescriben ningún ordenamiento particular si no hay una cláusula "order by" especificada en la consulta. Esto hace tropezar a la gente, ya que existe la creencia común de que "ORDER BY id ASC" esta por defecto.
+
+**5.6.2.1 Ordenamiento aleatorio**
+
+El valor de la opción `:order` no es validado por Rails, lo cual significa que usted puede pasar cualquier código que sea entendido por la base de datos subyacente, no sólo tuplas columna/dirección. Un ejemplo de por que esto es útil es cuando se desea obtener un registro aleatorio:
+```
+# MySQL
+Timesheet.order('RAND()')
+
+# Postgres
+Timesheet.order('RANDOM()')
+
+# Microsoft SQL Server
+Timesheet.order('NEWID()')  # uses random uuids to sort
+
+# Oracle
+Timesheet.order('dbms_random.value').first
+```
+
+Recuerde que ordenar grandes bases de datos aleatoriamente es sabido que funciona terriblemente en la máyoría de las bases de datos, particularmente MySQL.
+
+> Una forma inteligente, de buen desempeño y portable de obtener un registro aleatorio es generar un desplazamiento aleatorio en Ruby.
+```
+Timesheet.limit(1).offset(rand(Timesheet.count)).first
+```
+
+###5.6.3 `limit(number)` y `offset(number)`
+
