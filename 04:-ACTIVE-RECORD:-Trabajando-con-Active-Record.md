@@ -1259,3 +1259,75 @@ Rails pone las conexiones a las base de datos en un pool de conexiones dentro de
 
 ##5.8 Usando la conección a base de datos directamente
 
+Es posible usar la conexión a la base de datos subyacente de Active Record directamente, y algunas veces es útil hacerlo desde scripts personalizados y para pruebas one-off o ad hoc. Acceder a la conexión vía el atributo `connection` de cualquier clase Active Record. Si todos sus modelos usan la misma conexión, entonces use el atributo connection de _ActiveRecord::Base_.
+```
+ActiveRecord::Base
+
+ActiveRecord::Base.connection.execute("show tables").values
+```
+
+La operación más básica que usted puede hacer con una conexión es simlemente `execute` una instrucción SQL desde el módulo _DatabaseStatements_. Por ejemplo, El Listado 5.1 muestra un método que ejecuta un archivo SQL instrucción por instrucción.
+
+>Listado 5.1 Ejecuta un archivo SQL línea a línea usando la conexión de Active Record
+
+```
+def execute_sql_file(path)
+  File.read(path).split(';').each do |sql|
+    begin
+      ActiveRecord::Base.connection.execute(#{sql}\n") unless sql.blank?
+    rescue
+      $stderr.puts "warning: #{$!}"
+    end
+  end
+end
+```
+
+###5.8.1 El módulo `DatabaseStatements`
+
+El módulo _ActiveRecord::ConnectionAdapters::DatabaseStatements_ mezcla un número de métodos útiles dentro del objeto connection que hacen posible trabajar con la base de datos directamente en lugar de usar los modelos de Active Record. Hemos obviado a propósito algunos de estos métodos porque son usados internamente por Rails para construir instrucciones SQL dinámicamente, y pienso que no tienen mucha aplicación para desarrolladores.
+
+Para facilitar la lecture en los siguientes ejemplos `select_`, asuma que el objeto connection ha sido asignado a `conn`:
+```
+conn = ActiveRecord::Base.connection
+```
+
+**5.8.1.1 `begin_db_transaction()`**
+
+Comienza una transacción de base de datos manualmente (y apaga el comportamiento autocommit de Active Record).
+
+**5.8.1.2 `commit_db_transaction()`**
+
+Hace el commit de la transacción (y enciende el comportamiento auto-commit de Active Record nuevamente).
+
+**5.8.1.3 `delete(sql_atatement)`**
+
+Ejecuta una instrucción SQL DELETE provista y retorna el número de filas afectadas.
+
+**5.8.1.4 `execute(sql_statement)`**
+
+Ejecuta una instrucción SQL provista en el contexto de esta conección. Este método es abstracto en el módulo _DatabaseStatements_ u es sobre-escrito por implementaciones de adaptadores de bases de datos específicos. De esta forma el tipo resultado es un conjunto de objetos resultado correspondiente al adaptador en uso.
+
+**5.8.1.5 `insert(sql_statement)`**
+
+Ejecuta una instrucción SQL INSERT y retorna el último id autogenerado desde la tabla afectada.
+
+**5.8.1.6 `reset_secuence!(table, column, sequence = nil)**
+
+Usado en Oracle y Postgres; actualiza la secuencia nombrada al máximo valor de la columna de la tabla especificada.
+
+**5.8.1.7 `rollback_db_transaction()`**
+
+Hace el roll back de la transacción activa actualmente (y enciende el auto-commit). Es llamada automáticamente cuando un block de transacción levanta una excepción o retorna false.
+
+**5.8.1.8 `select_all(sql_statement)`**
+
+Retorna una arreglo de hashes de registros con el nombre de columna como llave y el valor de la columna como valor.
+```
+conn.select_all("select name from businesses limit 5")
+=> [{"name"=>"Hopkins Painting"}, {"name"=> "Whelan & Scherr"},
+{"name"=>"American Top Security Svc"}, {"name"=>"Life Style Homes"},
+{"name"=>"378 Liquor Wine & Beer"}]
+```
+
+**5.8.1.9 `select_one(sql_statement)`**
+
