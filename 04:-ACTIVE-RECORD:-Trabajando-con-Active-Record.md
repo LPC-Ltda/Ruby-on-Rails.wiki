@@ -1358,5 +1358,77 @@ Mahnaz Md", "Preferred Personnel Solutions", "Throughbred Carpets"]
 
 Ejecuta la instrucción update provista y retorna el número de filas afectadas.
 
-###5.8.2 Otros métods de conexión
+###5.8.2 Otros métodos de conexión
+
+La lista completa de métodos disponibles para `connection` que retornan una instancia del adaptador de base de datos subyacente es enorme. La mayoría de las implemetaciones de adaptadores Rails definen  propias versiones personalizadas de estos métodos. Esto hace sentido, ya que todas las bases de datos tienen pequeñas variaciones en el cómo ellas manejan SQL y grandes variaciones en el cómo manejan los comandos extendidos, como por ejemplo obtener metadata.
+
+Una ojeada a `abstract_adapter.rb` nos muestra las implementaciones de métodos por defecto:
+```
+...
+
+# Returns the human-readable name of the adapter. Use mixed case - one
+# can always use downcase if needed.
+def adapter_name
+  'Abstract'
+end
+
+# Does this adapter support migrations? Backend specifics, as the
+# abstract adapter always return +false+.
+def supports_migrations?
+  false
+end
+
+# Can this adapter determine the primary key for tables not attached
+# to an Active Record class, such as join tables? Backend specific, as
+def support_primary_key?
+  false
+end
+
+...
+```
+
+En la siguiente lista de descripción de métodos y códigos ejemplo, Acceso la conexión de nuestra aplicación de muestra `time_and_expenses` en la consola Rails, y nuevamente, tengo la `connection` a la variable local llamada `conn` por conveniencia.
+
+**5.8.2.1 `active?`**
+
+Indica cuando la conexión está activa y lista para realizar consultas.
+
+**5.8.2.2 `adapter_name`**
+
+Retorna el nombre legible para humanos del adaptador:
+```
+>> conn.adapter_name
+=> "SQLite"
+```
+
+**5.8.2.3 `disconnect!`y `reconnect!`**
+
+Cierra la conexión activa o cierra y abre una nueva en su lugar, respectivamente.
+
+**5.8.2.4 `raw_connection`**
+
+Provee acceso a la conexión de base de datos subyacente. Útil para cuando usted necesita ejecutar una instrucción propietaria o usted está usando características del driver de base de datos Ruby que no están necesariamente expuestas en Active Record. (Al tratar de llegar a un ejemplo de código de este método, que era capaz de estrellar la consola de Rails con facilidad. No hay muchas formas de chequear errores por excepciones que pueda levantar mientras trabaja con `raw_connection`.)
+
+**5.8.2.5 `supports_count_distinct?`**
+
+Indica si el adaptador soporta el uso de DISTINCTcon COUNT en una instrucción SQL. Este es true para todos los adaptadores excepto SQLite, el cual requiere trabajo adicional cuando hace operaciones como cálculo.
+
+**5.8.2.6 `supports_migrations?`**
+
+Indica si el adaptador soporta migraciones.
+
+**5.8.2.7 `tables`**
+
+Produce una lista de tables en el schema de base de datos subyacente. Esta incluye tablas que no son usualmente expuestas como modelos Active Record, como `schema_info` y `sessions`.
+```
+>> conn.tables
+=> ["schema_migrations", "users", "timesheets", "expense_reports",
+"billable_weeks", "clients", "billing_codes", "sessions"]
+```
+
+**5.8.2.8 `verify!(timeout)`
+
+Perezosamente verifica esta conexión, llamando a `active?` solo si no ha sido llamado por `timeout` segundos.
+
+## Otras opciones de configuración
 
