@@ -1180,3 +1180,47 @@ User Load (0.2ms) SELECT DISTINCT login FROM "users"
 
 ###5.6.18 `unscope(*args)`
 
+El método de consulta `unscope` es útil cuando usted desea remover una relación indeseada sin reconstruir la cadena de relación entera. Por ejemplo, para remover una cláusula order de la relación, agrege `unscope(:order)':
+```
+>> Member.order('name DESC').unscope(:order)
+SELECT "members".* FROM "members"
+```
+
+Adicionalmente, uno puede pasar un hash como argumento para hacer un `unscope` de valores `:where` específicos. Esto causará que los valores especificados no sean incluidos en la cláusula where.
+```
+Member.where(name: "Tyrion", active: true).unscope(where: :name)
+```
+
+Es equivalente a
+```
+Member.where(active: true)
+```
+
+La siguiente es una lista de los métodos de consulta aceptados por `unscope`:
+
+* `:from`
+* `:group`
+* `:having`
+* `:includes`
+* `:joins`
+* `:limit`
+* `:lock`
+* `:offset`
+* `:order`
+* `:readonly`
+* `:select`
+* `:where`
+
+###5.6.19 `arel_table`
+
+Para los casos en los cuales usted desee generar SQL personalizado a través de Arel, usted puede usar el método `arel_table` para obtener acceso a la tabla para la clase.
+```
+>> users = User.arel_table
+>> users.where(users[:login].eq("mack")).to_sql
+=> "SELECT 'users'.'id', 'users'.'login' FROM 'users' WHERE 'users'.'login' = 'mack'"
+```
+
+Usted puede consultar la documentación de Arel directamente y cómo construir consultas personalizadas usando su DSL. (https://github.com/rails/arel/)
+
+##5.7 Conección a múltiples bases de datos en diferentes modelos
+
