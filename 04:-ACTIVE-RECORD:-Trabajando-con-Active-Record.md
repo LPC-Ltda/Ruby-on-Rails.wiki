@@ -1023,4 +1023,25 @@ scope.page(params[:page]
 
 ### `group(*args)`
 
-Especifica una cláusula SQL GROUP BY para agregar a la consulta generada por Active Record
+Especifica una cláusula SQL GROUP BY para agregar a la consulta generada por Active Record. Generalmente usted deseará combinar `:group` con la selección `:select`, ya que el SQL válido requiere que todas las columnas selccionadas en un SELECT agrupado sean funciones o columnas agregadas.
+```
+>> users = Account.select('name, SUM(cash) as money').group('name').to_a
+=> [#<User name: "Joe", money: "3500">, #<User name: "Jane", money: "9245">]
+```
+
+Tenga en mente que estas columnas extras que usted recupera algunas veces son strings si es que Active Record no trata de cambiarles el tipo. En estos casos, usted tendrá que usar `to_i` y `to_f` para convertir strings a tipos numéricos.
+```
+>> users.first.money > 1_000_000
+ArgumentError: comparison of string with 1000000 failed from (irb):8:in '>'
+```
+
+###5.6.9 `having(*clauses)`
+
+Si usted necesita realizar una consulta agrupada con una cláusula SQL HAVING, use el método `having`:
+```
+>> User.group("created_at").having(["created_at > ?", 2.days.ago])
+=> [#<User name: "Joe", created_at: "2013-03-05 19:30:11">]
+```
+
+###5.6.10 `includes(*associations)`
+
