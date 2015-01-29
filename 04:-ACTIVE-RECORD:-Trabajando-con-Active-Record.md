@@ -1118,3 +1118,65 @@ ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 
 ### `references`
 
+El método de consulta `references` es usado para indicar que una asociación está referenciada por un string SQL y por lo tanto debe ser joineada sobre el ser cargado separadamente. A partir de Rails 4.1 agregar una condición string de una referencia incluida resultará en que una excepción será levantada.
+
+Aquí un ejemplo que selecciona todos los Equipos que tienen un miembro llamado Tyrion:
+```
+>> Team.includes(:members).where('members.name = ?', 'Tyrion')
+    SQLite3::SQLException: no such column: members.name: SELECT "teams".*
+    FROM "teams" WHERE (members.name = 'Tyrion')
+    ActiveRecord:StatemenInvalid: SQLite3::SQLException: no such column:
+    members.name: SELECT "teams".* FROM "teams" WHERE (member.name = 'Tyrion')
+    ...
+```
+
+Para que este ejemplo trabaje en Rails 4.1, debemos incluir el método de consulta `references` con el nombre de la asociación a joinear.
+```
+Team.include(:members).where("members.name = ?", 'Tyrion').references(:members)
+```
+
+Sin embargo si usted está usando la sintaxis hash con las condiciones de asociación, esto podría aún realizar un LEFT OUTER JOIN sin que una excepción sea levantada:
+```
+Team.includes(:members).where(members: { name: 'Tyrion' })
+```
+
+Note que los fragmentos de string SQL de ordenamiento sobre las asociaciones incluidas todavía funcionarán de la misma forma sin necesidad de referencias:
+```
+Team.includes(:members).order('members.name')
+```
+
+###5.6.15 `reorder`
+
+Al usar `reorder` usted puede reemplazar cualquier orden definido existente sobre una relación dada.
+```
+>> Member.order('name DESC').reorder(:id)
+Member Load (0.6ms) SELECT "members".* FROM "members" ORDER BY
+"members","id" ASC
+```
+
+Cualquier llamado subsecuente a `order` será agregado a la consulta.
+```
+>> Member.order('name DESC').reorder(:id).order(:name)
+Member Load (0.6ms) SELECT "members".* FROM "members" ORDER BY
+"members".name ASC, "members","id" ASC
+```
+
+###5.6.16 `reverse_order`
+
+Un método conveniente para revertir una cláusula de orden existente sobre una relación.
+```
+>> Member.order(:name).reverse_order
+Member Load (0.6ms) SELECT "members".* FROM "members" ORDER BY
+"members".name DESC
+```
+
+###5.6.17 `uniq`/`distinct`
+
+Si usted necesita realizar una consulta con una cláusula SQL DISTINCT, usted puede usar el método `uniq`.
+```
+>> User.select(:login).uniq
+User Load (0.2ms) SELECT DISTINCT login FROM "users"
+```
+
+###5.6.18 `unscope(*args)`
+
