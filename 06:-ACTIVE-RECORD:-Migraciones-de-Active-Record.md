@@ -179,3 +179,66 @@ t.change_default(:authorized, 1)
 
 **6.1.8.3 `column(column_name, type, options = {})`**
 
+Agrega una uneva columna a una tabla nombrada. Usa el mismo tipo de opciones detalladas en la sección "Definiendo Columnas" en este capítulo.
+```
+t.column(:name, :string)
+```
+
+Note que usted también usar la versión abreviada al llamarlo por tipo. Esto agrega una columna (o columnas) de un tipo especificado (string, text, integer, float, decimal, datetime, time, date, binary, o booleano).
+```
+t.string(:goat)
+t.string(:goat, :sheep)
+t.string(:age, :quantity)
+```
+
+**6.1.8.4 `index(column_name, options = {})`**
+
+Agrega un nuevo índice a la tabla. El parámetro `column_name` puede ser un símbolo o un arreglo de indices que refieren las columnas que serán indexadas. El parámetro `name` le permiten sobre-escribir el nombre por defecto que puede de otra forma ser generado.
+```
+# a simple index
+t.index(:name)
+
+# a unique index
+t.index([:branch_id, :party_id], unique: true)
+
+# a named index
+t.index([:branch_id, :party_id], unique: true, name: 'by_branch_party')
+```
+
+> _Indices parciales_. A partir de Rails 4, el método `index` agrega soporte para índices parciales vía la opción `:where`. El principal beneficio de usar un índice parcial es reducir el tamaño de un índice para las consultas comunmente usadas dentro de una aplicación.
+Por ejemplo, asumamos que una aplicación Rails consulta constantemente por los clientes que tienen un estado "active" dentro del sistema. En lugar de crear un índice sobre la columna status para cada registro cliente, podemos incluir sólo estos registros que cumplen un criterio especificado.
+```
+add_index(:clients, :status, where: 'active')
+```
+Los índices parciales pueden sólo ser usados por una aplicación que usa una base de datos PostgreSQL.
+
+**6.1.8.5 `belongs_to(args)` y `references(args)`**
+
+Estos dos métodos son alias el uno del otro. Ellos agregan una columna llave externa de otro modelo, usando la convención de nombres de Active Record. Opcionalmente agrega una columna `_type` si la opción `:polymorphic` esta seteada en true.
+```
+create_table :accounts do
+  t.belongs_to(:person)
+end
+
+create_table :comments do
+  t.references(:commentable, polymorphic: true)
+end
+```
+
+Una buena práctica común es crear un índice para cada llave externa en sus tablas de bases de datos. Es tan común que Rails 4 introdujo una opción `:index` a los métodos `references` y `belongs_to` que crea un índice para las columnas inmediatamente después de la creación. La opción `index` acepta un valor booleano o el mismo hash de opciones que el método `index`, cubierto en la sección anterior.
+```
+create_table :accounts do
+  t.belong_to(:person, index: true)
+end
+```
+
+**6.1.8.6 `remove(*column_names)`**
+
+Remueve la columna(s) especificadas de la definición de tablas.
+```
+t.remove(:qualification)
+t:remove(:qualification, :experience)
+```
+
+**6.1.8.7 `remove_index(options = {})`**
+
