@@ -1430,5 +1430,18 @@ Produce una lista de tables en el schema de base de datos subyacente. Esta inclu
 
 Perezosamente verifica esta conexión, llamando a `active?` solo si no ha sido llamado por `timeout` segundos.
 
-## Otras opciones de configuración
+##5.9 Otras opciones de configuración
 
+Adicionalmente a las opciones de configuración usadas para dar instrucciones a Active Record acerca del cómo manejar el nombre de las tablas y llaves primarias, hay un número de otros seteos que gobiernan funciones miscelaneas. Seteelas en un inicializador.
+
+**5.9.0.1 `ActiveRecord::Base.default_timezone`**
+
+Le cuenta a Rails si usar `Time.local` (usando `:local`) o `Time.utc` (usando `:utc`) cuando sacan fechas y horas desde la base de datos. Por defecto es `:local.172`.
+
+**5.9.0.2 `ActiveRecord::Base.schema_format`**
+
+Especifica el formato a utilizar cuando se vacía el schema de base de datos con ciertas tareas rake por defecto. Use la opción `:sql` para tener el schema vaciado como instrucciones SQL potencialemente específicas de base de datos. Sólo tenga cuidado de las incompatibilidades si usted está tratando de usar la opción `:sql` con diferentes bases de datos paradevelopment y testing. La opción por defecto es `:Ruby`. lo cual vacía el schema como un archivo _ActiveRecord::Schema_ que puede ser cargado dentro de cualquier base de datos que soporta migraciones.
+
+**5.9.0.3 `ActiveRecord::Base.store_full_sti_class`**
+
+Especifica si Active Record almacenará lso nombres de constantes completos incluyendo namespace cuando use herencia de tabla única (STI), cubierto en el Capítulo 9, "Active Record Avanzado".
