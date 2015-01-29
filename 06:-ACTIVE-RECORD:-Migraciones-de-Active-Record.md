@@ -1,1 +1,181 @@
 >Paso de bebé a las cuatro en punto. Paso de bebé a las cuatro en punto. -Bob Wiley
+
+Es un hecho de la vida que los esquemas de las bases de datos de sus aplicaciones puede evolucionar en el curso del desarrollo. Tablas son agregadas, nombres de columnas cambiados, cosas son botadas -usted tiene la imagen.Sin estrictas convenciones y disciplina de proceso para que los desarrolladores de aplicaciones las sigan, mantener el esquema de base de datos al mismo ritmo adecuado que se codifica la aplicación es tradicionalmente un trabajo muy molesto.
+
+Las migraciones son la forma de Rails de ayudarlo a evolucionar el esquema de base de datos de su aplicación (tambien conocido como DDL) sin tener que caer en re-crear la base de datos cada vez que hace un cambio. Lo cual significa que usted no pierde su data de desarrollo. Esto puede o no ser muy importante pero es usualmente muy conveniente. Los únicos cambios hechos cuando usted ejecuta una migración son aquellos necesarios para mover el esquema desde una versión a otra, si este movimiento es hacia adelante o hacia atrás en el tiempo.
+
+Por supuesto, estar habilitado para evolucionar su esquema sin tener que re-crear su base de datos y la carga/re-carga de data es un orden de magnitud más importante una vez que usted está en producción.
+
+##6.1 Creando migraciones
+
+Rails provee un generador para crear migraciones.
+```
+$ rails generate megration
+Usage:
+rails generate migration NAME [field[:type][:index] field[:type][:index]] [options]
+```
+
+Como mínimo usted debe proporcionar un nombre descriptivo para la migración en CamelCase (o texto con undercore), y el generador hace el resto. Otros generadores, como los de modelos o scaffolding, también crean scripts de migraciones para usted, a menos que usted especifique la opción `--skip-migration`.
+
+La parte descriptiva del nombre de la migración depende de usted, pero la mayoría de los desarrolladores Rails que conozco tratan que coincida con la operación del esquema (en los casos simples) o al menos alude lo que ocurre dentro (en los casos más complejos).
+
+Note que si usted cambia el nombre de la clase de su migración a algo que no no coincida con su nombre de archivo, usted obtendrá un error `uninitialized constant` cuando la migración es ejecutada.
+
+###6.1.1 Secuenciando migraciones
+
+Con anterioridad a Rails 2.1, las migraciones eran secuenciadas vía un esquema simple numerado metido dentro del nombre del archivo migración y automáticamente manejada por el generador de migraciones. Cada migración recibió un número secuencial. Hubo muchas inconveniencias inherentes es esa aproximación, especialmente en ambientes de equipo donde dos desarrolladores pueden chuequear una migración con el mismo número de secuencia. Afortunadamente estos temas han sido eliminados por el uso de timestamps para secuenciar migraciones.
+
+Las migraciones que ya han sido corridas son listadas en una tabla de base de datos especial que Rails mantiene. Su nombre es `schema_migrations` y sólo tiene una columna:
+```
+mysql> desc schema_migrations;
+FIeld version
+Type varchar(255)
+Null NO
+Key PRI
+Default NULL
+Extra
+
+1 row in set (0.00 sec)
+```
+
+Cuando usted empuja una nueva migración desde el control de fuente, `rake db:migrate` chequeará la tabla `schema_migrations` y ejecuta todas las migraciones que aún no se han ejecutado (incluso si tienen timestamps anteriores a las migraciones que usted ha agregado en el intertanto).
+
+###6.1.2 `change`
+
+Introducido en la versión 3.1, Rails agregó la habilidad de definir migraciones reversibles. En las versiones previas de Rails, uno tendría que definir dos métodos de instancias de migración, `up` y `down`, El método `up` incluye la lógica de qué cambiar en la base de datos, mientras que el método `down` incluye la lógica de cómo revertir ese cambio. Al usar el método `change`, uno sólo necesita especificar la lógica `up` para la mayoría de los casos.
+
+El siguiente archivo de migración 20130313005347_create_clients.rb ilustra la creación de una nueva tabla llamada `clients`:
+```
+class CreateClients < ActiveRecord::Migration
+  def change
+    create_table :clients do |t|
+      t.string :name
+      t.string :code
+      t.timestamps
+    end
+  end
+end
+```
+
+Como usted puede ver en el ejemplo, la directiva migración ocurre dentro de la instancia de la definición del método `change`. Si vamos a la línea de comandos en nuestro directorio de proyecto y tipea `rake db:migrate`, la tabla `clients` será creada. Rails nos da una salida informativa durante el proceso de migración para que podamos ver que está pasando:
+```
+$ rake db:migrate
+== CreateClients: migrating ================================
+-- create_table(:clients)
+    -> 0.0448s
+== CreateClients: migrated (0.0450s) ========================
+```
+
+Si usted necesita volver a una versión anterior del schema, use la tarea migrate, pero pásele un número de versión a la cual volver, como en `rake db:migrate VERSION=20130313005347`.
+
+###6.1.3 `reversible`
+
+Si una migración es muy compleja, Active Record puede no estar habilitado a revertir sin un poco de ayuda. El método `reversible` actúa en forma muy similar a los métodos  de migración `up` y `down` que eran comunes en las versiones previas de Rails. Al usar `reversible`, uno puede especificar operaciones para realizar cuando se ejecuta una migración y otras cuando se revierte.
+
+En el ejemplo siguiente, el método `reversible` pasa lógica en un block para los métodos `up` y `down` para habilitar y deshabilitar soporte hstore en una base de datos Postgres.
+```
+def change
+  reversible do |dir|
+    dir.up do
+      execute ("CREATE EXTENSION hstore")
+    end
+    dir.down do 
+      execute("DROP EXTENSION hstore")
+    end
+  end
+ 
+  add_column :users, :preferences, :hstore
+end
+```
+
+###6.1.4 Migraciones irreversibles
+
+Algunas migraciones son destructivas en una forma que no puede ser reversada. Las migraciones como esta pueden levantar una excepción _ActiveRecord::IrreversibleMigration_ en su bloque reversible `down`. Por ejemplo, que pasa si alguno de su equipo comete un error tonto y define la columna teléfono de su tabla clients como un entero? Usted puede cambiar la columna a un string y la data será migrada claramente, pero ir de string a entero? no se puede.
+```
+def change
+  reversible do |dir|
+    dir.up do
+      # Phone number fields are not integers, duh!
+      change_column :clients, :phone, :string
+    end
+
+    dir.down { raise ActiveRecord::IrreversibleMigration }
+  end
+end
+```
+
+###6.1.5 `create_table(name, options, &block)`
+
+El método `create_table` necesita al menos un nombre para la tabla y un block que contenga la definición de columnas. Por que especificamos con símbolos en lugar de strings? Ambos trabajan pero los símbolos requieren menos trabajo.
+
+El método `create_table` asume algo grande pero bastante usualmente verdadero, que deseamos una llave numérica (entero) auto-incrementable. Esta es la razón por la cual usted no la ve declarada en la lista de columnas. Si este supuesto esta equivocado es momento de pasarle algunas opciones a `create_table` en un hash.
+
+Por ejemplo, como ustede define una simple tabla join consistente de dos columnas llaves foráneas y que no necesita su llave primaria? Sólo pase al método `create_table` una opción `:id` seteada a `false` -booleano, no símbolo! Esto evitará que la migración auto-genere ya una clave primaria:
+```
+create_table :ingredients_recipes, id: false do |t|
+  t.column :ingredient_id, :integer
+  t.column :recipe_id, :integer
+end
+```
+
+Alternativamente, la misma funcionalidad puede ser lograda usando el método `create_join_table`, cubierto después en este capítulo.
+
+Si todo lo que usted desea es cambiar el nombre de la columna llave primaria de su valor por defecto "id", pase la opción `:id` un símbolo a cambio. Por ejemplo, digamos que su corporación manda que las llaves primarias sigan el patrón `tablename_id`, entonces el ejemplo luce así:
+```
+create_table :clients, id: :clients_id do |t|
+  t.column :name, :string
+  t.column :code, :string
+  t.column :created_at, :datetime
+  t.column :updated_at, :datetime
+end
+```
+
+La opción `force: true` le cuenta a la migración que se realice y que bote la tabla definida si es que existe. Tenga cuidado con esta, ya que producirá (posiblemente indeseada) pérdida de data cuando corre en producción. Según yo conozco, la opción `:force` es mayormente útil para asegurarse que la migración ponga la base de datos en un estado conocido, pero esto no es una práctica diaria.
+
+La opción `:options` le permite agregar instrucciones personalizadas a la instruccion SQL CREATE y es útil para agregar comandos específicos de la base de datos para su migración. Dependiendo de la base de datos que usted está usando, usted estará habilitado para especificar cosas tales como set de caracteres, collation, comentarios, min/max de tamaños, y muchas otras propiedades usando esta opción.
+
+La opción `temporary: true` especifica la creación de una tabla temporal que sólo existirá durante la conexión actual a la base de datos. En otras palabras, sólo existe durante la migración. En escenarios avanzados, esta opción puede ser útil para la migración de grandes conjuntos de data desde una tabla a otra, pero no es comúnmente usada.
+
+>Un hecho poco conocido es que usted puede remover antiguos archivos de migración (mientras mantiene los nuevos) para mantener el directorio `db/migrate` de un tamaño manejable. Usted puede mover las migraciones antiguas al directorio `db/archived_migrations` o algo como eso. Una vez que usted haya recortado el tamaño de si directorio de migraciones, use la tarea `rake db:reset` para re-crear su base de datos desde `db/schema.rb` y cargar las seeds dentro de su ambiente actual.
+
+###6.1.6 `change_table(table_name, &block)`
+
+Básicamente trabaja como `create_table` y acepta el mismo tipo de definición de columnas.
+
+###6.1.7 `create_join_table`
+
+En Rails 4, un nuevo método de migración `create_join_table` ha sido creado para crear tablas join HABTM. El método `create_join_table` acepta como mínimo el nombre de dos tablas.
+```
+create_join_table :ingredients, :recipes
+```
+
+El código precedente creará una tabla llamada "ingredients_recipes" sin llave primaria.
+
+`create_join_table` también acepta un hash de opciones donde puede especificar lo siguiente:
+
+**:table_name** Si usted no está de acuerdo con la convención de Rails de concatenar ambos nombres de archivos con un underscore, la opción `:table_name` le permite setear una forma de sobre-scribirla.
+**:column_options** Agrega algunas opciones extra para agregar a la definición de la columna de llave primaria.
+**:options, :temporary, y :force** Acepta la misma interface que las opciones equivalentes encontradas en `create_table`.
+
+###6.1.8 Referencia de la API
+
+La tabla siguiente detalla los métodos que están disponibles en el contexto de los métodos `create_table` y `change_table` dentro de una clase migración.
+
+**6.1.8.1 `change(column_name, type, options = {})`**
+
+Cambia la definición de la columna de acuerdo a las nuevas opciones. El hash de opciones opcionalmente contiene un hash con argumentos que corresponden a las opciones usadas cuando se agregan columnas.
+```
+t.change(:name, :string, limit: 80)
+t.change(:description, : text)
+```
+
+**6.1.8.2 `change_default(column_name, default)`**
+
+Setea un nuevo valor por defecto para la columna.
+```
+t.change_default(:qualification, 'new')
+t.change_default(:authorized, 1)
+```
+
+**6.1.8.3 `column(column_name, type, options = {})`**
+
