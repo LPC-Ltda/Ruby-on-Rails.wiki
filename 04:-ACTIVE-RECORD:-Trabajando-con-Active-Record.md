@@ -1331,3 +1331,32 @@ conn.select_all("select name from businesses limit 5")
 
 **5.8.1.9 `select_one(sql_statement)`**
 
+Trabaja similarmente a `select_all` pero retorna sólo la primera fila del conjunto resultado setado como un hash único con los nombres de las columnas como llaves y los valores de las columnas como valores. Note que este método no agrega una cláusula límit a su instrucción SQL automáticamente, así que considere agregar una para consultas sobre conjuntos de datos grandes.
+```
+>> conn.select_one("select name from businesses")
+=> {"name"=>"new York New York Salon"}
+```
+
+**5.8.1.10 `select_value(sql_statement)`**
+
+Trabaja como `select_one`, excepto que retorna un valor único: el valor de la primera columna de la primera fila del conjunto resultado.
+```
+>> conn.select_value("select * from bussinesses limit 1")
+=> "Cimino's Pizza"
+```
+
+**5.8.1.11 select_values(sql_statement)`**
+
+Trabaja como `select_value`, excepto que retorna un arreglo de los valores de la primera columna en todas las filas del conjunto resultado.
+```
+>> conn.select_values("select * from businesses limit 5")
+=> ["Ottersberg Christine E Dds", "Bally Total Fitness", "Behboodikah,
+Mahnaz Md", "Preferred Personnel Solutions", "Throughbred Carpets"]
+```
+
+**5.8.1.12 `update(sql_statement)`**
+
+Ejecuta la instrucción update provista y retorna el número de filas afectadas.
+
+###5.8.2 Otros métods de conexión
+
