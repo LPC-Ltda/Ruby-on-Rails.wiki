@@ -656,5 +656,145 @@ Para datos tontos que puede ser sólo usada en desarrollo o en la puesta ne esce
 
 Las siguientes tareas rake están incluidas por defecto en los proyectos Rails 
 
-**6.5.0.1 `db:create` y `db:create:all`
+**6.5.0.1 `db:create` y `db:create:all`**
 
+Crea la base de datos definida en `config/database.yml` para el `Rails.env` actual. Si el ambiente actual es development, Rails creará tanto la base de datos local de development como la de test (o crea todas las bases de datos locales definidas en `config/database.yml` en el caso de ejecutar `db:create:all`.
+
+**6.5.0.2 `db:drop` y `db:drop:all`**
+
+Deja la base de datos del actual `RAILS_ENV`. Si el ambiente actual es development, deja tanto la base de datos local de development como la test. (o deja todas las bases de datos definidas en `config/database.yml` en el caso de ejecutar `db:drop:all`.
+
+**6.5.0.3 `db:forward` y `db:rollback`**
+
+La tarea `db:rollback` mueve su esquema de base de datos hacia atrás una versión. Similarmente, la tarea `db:forward` mueve su esquema de base de datos hacia adelante una versión y es típicamente usado después de un rollback.
+
+**6.5.0.4 `db:migrate`**
+
+Aplica todas las migraciones pendientes. Si una variable de ambiente VERSION es provista, entonces `db:migrate` aplicará a las migraciones pendientes hasta la migración especificada pero no posteriores. La VERSION es especificada como la porción timestamp del archivo de migración.
+```
+# example of migrating up with param
+$ rake db:migrate VERSION=20130313005347
+== CreateUsers: migrating ==================================
+-- create_table(:users)
+    -> 0.0014s
+== CreateUsers: migrated (0.0015s) ==========================
+```
+
+Si la VERSION provista es más antigua que la versión actual del esquema, entonces esta migración hará un rollback de las versiones más nuevas.
+```
+# example of migrating down with param
+$ rake db:migrate VERSION=20130312152614
+== CreateUsers: reverting ==================================
+-- drop_table(:users)
+    -> 0.0014s
+== CreateUsers: migrated (0.0015s) ==========================
+```
+
+**6.5.0.5 `db:migrate:down`**
+
+Ejecuta el método `down` de una migración especificada solamente. La VERSION es especificada como la porción timestamp del nombre del archivo de migración.
+```
+# example of migrating down with param
+$ rake db:migrate:down VERSION=20130316172801
+== CreateClients: reverting ==================================
+-- drop_table(:clients)
+    -> 0.0028s
+== CreateClients: migrated (0.0054s) ==========================
+```
+
+**6.5.0.6 `db:migrate:up`**
+
+Ejecuta el método `up` de una migración especificada solamente. La VERSION es especificada como la porción timestamp del nombre del archivo de migración.
+```
+# example of migrating down with param
+$ rake db:migrate:up VERSION=20130316172801
+== CreateClients: migrating ==================================
+-- create_table(:clients)
+    -> 0.0260s
+== CreateClients: migrated (0.0261s) ==========================
+```
+
+**6.5.0.7 `db:migrate:redo`**
+
+Ejecuta el método `down` de la último archivo de migración inmediatamente seguido por su método `up`. Esta tarea es típicamente usada justo después de corregir un error en el método `up` o para probar que la migración está corriendo correctamente.
+```
+$ rake db:migrate:redo
+== AddTimesheetUpdatedAtTo Users: reverting ====================
+-- remove_column(:users, :timesheets_updated_at)
+    -> 0,0853s
+== AddTimesheetUpdatedAtToUsers: reverted (0.0861s) =============
+
+== AddTimesheetUpdatedAtToUsers: migrating ====================
+-- add_column(:users, :timesheets_updated_at, :datetime)
+    -> 0.3577s
+== AddTimesheetUpdatedAtToUsers: migrated (0.3579s) =============
+```
+
+**6.5.0.8 `db:migrate:reset`**
+
+Resetea su base de datos para el ambiente actual usando sus migraciones (como opuesto a usar `schema.rb`).
+
+###6.5.1 `db:migrate:status`
+
+Despliega el estado de todas las migraciones existentes en una tabla bien formateada. Esta mostrará `up` para las migraciones que han sido aplicadas y `down` para aquellas que no.
+
+Esta tarea es útil en situaciones donde usted chequear los cambios recientes al esquema antes de realmente aplicarlos (justo después de bajarlos desde un repositorio remoto, por ejemplo).
+```
+$ rake db:migrate:status
+
+database: timesheet_development
+
+ Status    Migration ID             Migration Name
+----------------------------------------------------------
+     up       20130219005505     Create users
+     up       20130219005637     Create timesheets
+     up       20130220001021     Add user id to timesheets
+  down     20130220022039     Create events
+```
+
+**6.5.1.1 `db:reset` y `db:setup`**
+
+El `db:setup` crea la base de datos para el ambiente actual, carga el esquema desde `db/schema.rb`, y entonces carga la alimentación de data. Esto es usado cuando usted está seteando un proyecto existente por primera vez en una estación de trabajo de desarrollo. La tarea similar `db:reset` hace la misma cosa excepto que deja y re-crea la base de datos primero.
+
+**6.5.1.2 `db:schema:dump`**
+
+Crea un archivo `db/schema.rb` que puede ser portablemente usado para contra cualquier base de datos soportada por Active Record. Note que la creación (o actualización) de `schema.rb` pasa automáticamente cada vez que usted realiza una migración.
+
+**6.5.1.3 `db:schema:load`**
+
+Carga el  archivo `schema.rb` dentro de la base de datos para el ambiente actual.
+
+**6.5.1.4 `db:seed`**
+
+Carga la data de alimentación desde `db/seeds.rb` como se describe en la sección de este capítulo "Alimentación de bases de datos".
+
+**6.5.1.5 `db:structure:dump`**
+
+Vacía la estructura de base de datos a un archivo SQL que contiene código DLL (data description language) puro en un formato correspondiente al driver de la base de datos especificado en `database.yml` para su ambiente actual.
+```
+$ rake db:structure:dump
+
+$ cat db/development_structure.sql
+CREATE TABLE 'avatars' (
+  'id' int(11) NOT NULL AUTO_INCREMENT,
+  'user_id' int(11) DEFAULT NULL,
+  'url' varchar(255) COLLATE utf8_unicode_ci DEFAULT NULL,
+  PRIMARY KEY ('id')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+...
+```
+
+Rara vez he necesitado usar esta tarea. Es posible que algunos equipos Rails trabajando en conjunción con DBAs que ejercen control estricto sobre sus esquemas de bases de datos de aplicación necesitarán esta tarea regularmente.
+
+**6.5.1.6 `db:test:prepare`**
+
+Chequea migraciones pendientes y carga el esquema test al hacer un `db:schema:dump` seguido por un `db:schema:load`.
+
+Esta tarea es usada muy frecuentemente durante el desarrollo activo donde quiera que usted esté corriendo specs o pruebas sin usar rake. (La tarea rake stándar relacionada con spec corre `db:test:prepare` automáticamente por usted.)
+
+**6.5.1.7 `db:version`**
+
+Retorna el timestamp del último archivo migración que ha sido corrido. Trabaja incluso si su base de datos ha sido creada desde `db/schema.rb`, ya que este contiene el último timestamp de versión en él:
+```
+ActiveRecord::Schema.define(version: 20130316172801)
+```
