@@ -242,3 +242,27 @@ t:remove(:qualification, :experience)
 
 **6.1.8.7 `remove_index(options = {})`**
 
+Remueve un índice dado de una tabla.
+```
+# Remove the accounts_branch_id_index from the account table.
+t.remove_index column: :branch_id
+
+# Remove the accounts_branch_id_party_id_index from the accounts table.
+t.remove_index column: [:branch_id, :party_id]
+
+# Remove the index named by_branch_party in the accounts table.
+t.remove_index name: :by_branch_party
+```
+
+**6.1.8.8 `remove_references(*args)` y `remove_belongs_to`**
+
+Remueve una referencia. Opcionalmente remueve una columna `type`.
+```
+t.remove_belongs_to(:person)
+t.remove_references(:commentable, polimorphic: true)
+```
+
+**6.1.8.9 `remove_timestamps`**
+
+Aquí un método que usted nunca usará a menos que olvide agregar un timestamp en el block `create_table` y haga esto en una migración posterior. Este remueve las columnas timestamps (`created_at` y `updated_at`) de la tabla.
+
