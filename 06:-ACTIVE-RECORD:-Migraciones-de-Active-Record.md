@@ -613,3 +613,6 @@ Por que no usa sólo sus clases de modelo de su aplicación en el script de migr
 
 ## `schema.rb`
 
+El archivo `schema.rb` es generado cada vez que usted migra y refleja el último estado de su esquema de base de datos. Usted no debe nunca editar el archivo `db/schema.rb` manualmente ya que este archivo es auto.generado desde el estado actual de la base de datos. En lugar de editar este archivo, por favor use la característica migraciones de Active Record para incrementalmente modificar su base de datos, y _entonces_ regenerar esta definición de schema.
+
+Note que esta definición `schema.rb` es la fuente de autoría  para su esquema de base de datos. Si usted necesita crear la base de datos de la aplicación en otro sistema, usted debería usar `db:schema:load`, no correr todas las migraciones desde cero. El último es un enfoque erróneo e insostenible (mientras más migraciones más lento correrá y mayor probabilidad de errores).
