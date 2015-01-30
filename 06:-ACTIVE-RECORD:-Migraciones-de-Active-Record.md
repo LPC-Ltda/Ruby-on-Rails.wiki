@@ -543,3 +543,73 @@ end
 
 ## Migración de data
 
+Hasta el momento sólo hemos discutido el uso de archivos de migración para modificar el esquema de su base de datos. Inevitablemente, iremos a situaciones donde usted también necesita realizar migración de datos, en conjunción con un cambio de esquema o no.
+
+###6.2.1 Usando SQL
+
+En la mayoría de los casos, usted debe diseñar la migración de su data en SQL puro usando el comando `execute` que está disponible dentro de la clase migración.
+
+Por ejemplo, digamos que usted tiene una tabla `phones` que pone números telefónicos en sus partes componentes, y usted desea más tarde simplificar su modelo teniendo sólo una columna `number` a cambio. Usted escribirá una migración como esta:
+```
+class CombineNumberInPhones < ActiveRecord::Migration
+  def change
+    add_column :phones, :number, :string
+    reversible do |dir|
+      dir.up{execute("update phones set number=concat(area_code, prefix, suffix)")}
+        dir.down {...}
+      end
+
+      remove_column :phones, :area_code
+      remove_column :phones, :prefix
+      remove_column :phones, :suffix
+    end
+  end
+```
+
+La alternativa naive usando SQL en el ejemplo previo tendrá más líneas de código y será mucho más lenta.
+```
+Phone.find_each do |p|
+  p.number = p.area_code + p.prefix + p.suffix
+  p.save
+end
+```
+
+En este caso particular, usted puede usar el método de Active Record `update_all` para mantener la migración en una sóla línea.
+```
+Phone.update_all("set number = concat(area_code, prefix, suffix)")
+```
+
+Sin embargo, usted puede generar problemas en la medida que su esquema evoluciona; como se describe en la sección siguiente, usted deseo declarar un modelo `Phone` independiente en el archivo de migración mismo. Esto es por que yo recomiendo pegarse al SQL puro donde sea posible.
+
+###6.2.2 Modelos de migración
+
+Si usted declara un modelo de migración dentro del script de migración, este será "namespaced" a la clase de migración.
+```
+class HashPasswordsOnUsers < ActiveRecord::Migration
+  class User < ActiveRecord::Base
+  end
+
+  def change
+    reversible do |dir|
+      dir.up do
+        add_column :users, :hashed_password, :string
+        User.reset_column_information
+        User.find_each do |user|
+          user.hashed_password = Digest::SHA1.hexdigest(user.password)
+          user.save!
+        end
+        remove_column :users, password
+      end
+
+      dir.down { raise ActiveRecord::IrreversibleMigration }
+    end
+  end
+end
+```
+
+Por que no usa sólo sus clases de modelo de su aplicación en el script de migración directamente? En la medida que su esquema evoluciona, las antiguas migraciones que usan las clases de modelo directamente se podrán romper y hacerse no usables. Los apropiados modelos de migración con namespacing previenen que usted tenga que lamentar enfrentamiento de nombres con sus clases de modelo de la aplicación o con aquellos que son definidos en otras migraciones.
+
+> Note que Active Record pone en cache la información de las columnas en el primer requerimiento a la base de datos, así que si usted desea realizar una migración de data inmediatamente después de la migración, usted caerá en una situación donde las nuevas columnas aún no han sido cargadas. Este es el caso donde usando `reset_column_information` puede ser útil. Simplemente llame este método de clase sobre su modelo y todo será vuelto a cargar en el siguiente requerimiento.
+
+## `schema.rb`
+
