@@ -453,3 +453,60 @@ Como usted puede haber notado en el código ejemplo previo, el adaptador Postgre
 
 **6.1.9.2 Opciones de columnas**
 
+Para muchos tipos de columnas, sólo especificar el tipo no es información suficiente. Todas las declaraciones de columnas aceptan las siguientes opciones:
+```
+default: value
+```
+
+Esto setea un valor por defecto para ser usado como el valor inicial de la columna para una nueva fila. Usted nunca necesitará setear explícitamente el valor por defecto a `null`. Sólo no utilice esta opción para tener un valor por defecto `null`. Es bueno notar que MySQL 5.x ignora los valores por defecto para columnas bunary y text.
+```
+limit: size
+```
+
+Esto agrega un parámetro tamaño para columnas string, text, binary o integer. Esto significa distinto dependiendo del tipo de columna a la que se aplique. Generalizando, limit para el tipo string se refiere al número de caracteres, mientras que para los otros tipos, se refiere al número de bytes usados para almacenar el valor en la base de datos.
+```
+null: false
+```
+
+Esto hace que la columna sea requerida e nivel de la base de datos agregando una restricción `not null`.
+
+**6.1.9.3 Precisión decimal**
+
+Las columnas declaradas como `:decimal` aceptan las siguientes opciones:
+```
+precision: number
+```
+
+Precisión es en número total de dígitos de un número.
+```
+scale: number
+```
+
+Escale es el número de dígitos a la derecha del punto decimal. Por ejemplo el número 123.45 tiene una precisión de 5 y una escala de 2. Lógicamente la escala no puede sera mayor que la precisión.
+
+> Tipos decimales tienen una seria oportunidad de pérdida de data durante las migraciones de data de producción entre diferentes tipos de bases de datos. Por jemplo, la precisión por defecto entre Oracle y SQL Server puede causar que el proceso de migración trunque y cambie el valor de su data numérica. Es siempre una buena idea especificar detalles de precisión para su data.
+
+**6.1.9.4 trampas de tipos de columnas**
+
+La elección del tipo de columna no es simple y depende tanto de la base de datos como de los requerimientos de su aplicación.
+
+**:binay** dependiendo de su particular escenario de uso, almacenar data binaria en la base de datos puede causar enormes problemas de desempeño. Active Record no excluye generalmente ninguna columna cuando carga objetos desde una base de datos, y poner enormes atributos binarios en modelos comúnmente usados incrementará la carga sobre su servidor de bases de datos significativamente. Si usted debe poner contenido binario en una clase comúnmente usada, tome ventaja del método `:select` para sólo traer las columnas que usted necesita.
+**:boolean** La forma en que los valores booleanos son almacenados varía de base de datos en base de datos. Algunas usan los valores enteros 1 y 0 para representar verdadero y falso, respectivamente. Otras usan caracteres tales como T y F. Rails maneja en mapeo entre el `true` y `false` de Ruby muy bien, así que usted no necesita preocuparse acerca del esquema subyacente por usted mismo. Setear atributos directamente  a los valores de la base de datos como 1 o F puede funcionar pero es considerado un antipatrón.
+**:datetime** y **:timestamp** La clase Ruby que Rails mapea a las columnas `datetime` y `timestamp` es `Time`. En un ambiente de 32_bits, `Time` no funciona para fechas anteriores a 1902. La clase Ruby `DateTime` funciona con fechas anteriores a 1902, y Rails retrocede a usarlo si es necesario. No usa `DateTime` por razones de desempeño. Bajo la cubierta, `Time` es implementado en C y es muy rápido, mientras que `DateTime` está escrito en Ruby puro y es comparativamente más lento.
+**:time** Es muy raro que usted desee usar un tipo de data `:time` -quiza si usted está modelando un reloj alarma. Rails leerá el contenido de la base de datos como valores hora, minuto y segundo dentro del objeto Time con valores dummy para el año, mes y día.
+**:decimal** Las antiguas versiones de Rails (anteriores a la 1.2) no soportaban el tipo `:decimal` de precisión fija, y como resultado muchas aplicaciones incorrectamente usaban tipos de datos `:float`. Los tipos de datos de punto flotante son por naturaleza imprecisos, por lo que es importante elegir `:decimal` en lugar de `:float` para muchas aplicaciones relacionadas con negocios.
+
+>Si usted está usando un float para almacenar valores que necesitan ser precisos, como dinero, usted es un jackass. Los cálculos de punto flotante son hechos en binario más bien que en decimal, errores de redondeo abundan en lugares donde usted no lo espera.
+```
+>> 0.1+0.2 == 0.3
+=> false
+>> BigDecimal('0.1') + BigDecimal('0.2') == BigDecimal('0.3')
+=> true
+```
+
+**:float** No use float para almacenar valores de dinero, o más precisamente, cualquier tipo de data que necesita precisión fija. Ya que los números de punto flotante son más bien aproximaciones, una simple representación de un número como un float esta probablemente OK. Sin embargo, una vez que usted comienza haciendo operaciones matemáticas o comparación de valores float, es ridículamente fácil introducir bugs difíciles de diagnosticar en su aplicación.
+**:integer** y **:string** No hay muchas trampas que se me ocurre cuando se trata de números enteros y strings. Ellos son los bloques de construcción básicos de su aplicación, y muchos desarrolladore de Rails dejan de especificar el tamaño, lo cual resulta en un máximo por defecto de 11 digitos y 255 caracteres, respectivamente. Usted debe tener en mente que no obtendrá un error si trata de almacenar valores que exceden el máximo tamaño definido para la columna de la base de datos, su string será simplemente truncado. Use validaciones para estar seguro que la data ingresada por el usuario no excede el máximo tamaño permitido.
+**:text** Hay reportes de campos text que disminuyen el desempeño de las consultas en algunas bases de datos -suficiente para tener en consideración en aplicaciones que necesitan escalar a altas cargas. Si usted debe usar una columna text en una aplicación de performance crítica, póngala en una tabla separada.
+
+**6.1.9.5 Tipos de data personalizados**
+
