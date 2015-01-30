@@ -616,3 +616,45 @@ Por que no usa sólo sus clases de modelo de su aplicación en el script de migr
 El archivo `schema.rb` es generado cada vez que usted migra y refleja el último estado de su esquema de base de datos. Usted no debe nunca editar el archivo `db/schema.rb` manualmente ya que este archivo es auto.generado desde el estado actual de la base de datos. En lugar de editar este archivo, por favor use la característica migraciones de Active Record para incrementalmente modificar su base de datos, y _entonces_ regenerar esta definición de schema.
 
 Note que esta definición `schema.rb` es la fuente de autoría  para su esquema de base de datos. Si usted necesita crear la base de datos de la aplicación en otro sistema, usted debería usar `db:schema:load`, no correr todas las migraciones desde cero. El último es un enfoque erróneo e insostenible (mientras más migraciones más lento correrá y mayor probabilidad de errores).
+
+Esta fuertemente recomendado chequear este archivo dentro de su sistema de control de versiones. Primero que nada, ayuda tener una definición de esquema definitiva como referencia. Segundo, usted puede correr `rake db:schema:load` para crear su esquema de base de datos desde cero sin tener que correr todas las migraciones. Esto es especialmente importante considerando que, en la medida que su proyecto evoluciona, es probable que se haga imposible correr todas las migraciones desde un comienzo debido a incompatibilidad de código, tal como el re-nombramiento de clases nombradas explícitamente.
+
+##6.4 Alimentación de la base de datos
+
+El archivo creado automáticamente `db/seeds.rb` es una ubicación por defecto para crear data para alimentar su base de datos. Fue introducida con el propósito de detener la práctica de insertar data en archivos de migración individuales si usted acepta la premisa de que las migraciones nunca debieran servir para alimentar ejemplos o data básica requerida para la aplicación. Esta es ejecutada con la tarea `rake db:seed` (o creada junto con la base de datos cuando ejecuta `rake db:setup`).
+
+En su forma más simple, el contenido de `seed.rb` es sólo una serie de instrucciones `create!` que generan la data base para su aplicación, si es por defecto o relacionada con la configuración. Por ejemplo, agreguemos un usuario administrador y algunos códigos de facturación para nuestra aplicación de tiempo y gasto:
+```
+User.create!(login: 'admin', email: 'admin@example.com', :password: '123',
+    password_confirmation: '123', authorized_approver: true)
+
+client = Client.create!(name: 'Workbeast', code: 'BEAST')
+client.billing_codes.create!(name: 'Meetings', code: 'MTG')
+client.billing_codes.create!(name: 'Development', code: 'DEV')
+```
+
+Por qué usar la versión bang del método create? Porque de otra forma, usted no podrá averiguar si tiene errores en su archivo seed. Una alternativa sería usar el método `first_or_create` para hacer seeding idempotente.
+```
+c = Client.where(name: 'Workbeast', code: 'BEAST').first_or_create!
+c.billing_codes.where(name: 'Meetings', code: 'MTG').first_or_create!
+c.billing_codes.where(name: 'Development', code: 'DEV').first_or_create!
+```
+
+Otra práctica común de seeding que vale la pena mencionar es llamar a `delete_all` antes de llamar a la creación de un nuevo registro, de esta forma el seeding no genera registro duplicados. Esta práctica elimina la necesidad de rutinas de seeding idempotentes y lo deja muy seguro acerca de cómo lucirá la base de datos después de la alimentación.
+```
+User.delete_all
+User.create!(login: 'admin', ...
+
+Client.delete_all
+client = Client.create!(name: 'Workbeast', ...
+```
+
+> Yo uso típicamente el archivo `seed.rb` para data que es escencialmente para _todos_ los ambientes incluido producción.
+Para datos tontos que puede ser sólo usada en desarrollo o en la puesta ne escena. Yo prefiero crear tareas rake personalizadas bajo el directorio `lib/task` -por jemplo, `lib/task/load_dev_data.rake`. Esto ayuda a mantener `seed.rb` limpio y libre de condiciones innecesarias, como `unless Rails.env.production?`.
+
+##6.5 Tareas rake relacionadas con la base de datos
+
+Las siguientes tareas rake están incluidas por defecto en los proyectos Rails 
+
+**6.5.0.1 `db:create` y `db:create:all`
+
