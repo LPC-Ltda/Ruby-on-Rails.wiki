@@ -266,3 +266,152 @@ t.remove_references(:commentable, polimorphic: true)
 
 Aquí un método que usted nunca usará a menos que olvide agregar un timestamp en el block `create_table` y haga esto en una migración posterior. Este remueve las columnas timestamps (`created_at` y `updated_at`) de la tabla.
 
+**6.1.8.10 `rename(column_name, new_column_name)`**
+
+Renombra una columna. El viejo nombre va primero -un hecho que usualmente no recuerdo.
+```
+t.rename(:description, :name)
+```
+
+**6.1.8.11 `revert`**
+
+Si alguna vez usted buscó revertir un archivo de migración específico dentro de otra migración, ahora usted puede. El método `revert` puede aceptar el nombre de una clase migración, lo cual cuando es ejecutado, revierte la migración data.
+```
+revert CreateProductsMigration
+```
+
+El método `revert` puede también aceptar un bloque de directivas para reversar en ejecución.
+
+**6.1.8.12 `timestamps`**
+
+Agrega las columnas timestamps mantenidos por Active Record (`created_at` y `updated_at`) a la tabla.
+```
+t.timestamps
+```
+
+###6.1.9 Definiendo columnas
+
+Las columnas pueden ser agregadas a una tabla usando el método `column`, dentro del bloque de una instrucción `create_table`, o con el método `add_column`. Aparte de tomar el nombre de la tabla para agregar la columna como su primer argumento, los métodos trabajan idénticamente.
+```
+create_table :clients do |t|
+  t.column :name, :string
+end
+
+add_column :clients, :code, :string
+add_column :clients, :created_at, :datetime
+```
+
+El primer (o segundo) parámetro obviamente especifica el nombre de la columna, y el segundo (o tercero) especifica su tipo. El estándar SQL92 define los tipos de datos fundamentales, pero cada base de datos implementa su propia variación sobre el estándar.
+
+Si usted está familiarizado con los tipos de columnas de bases de datos, cuando usted examina el ejemplo precedente, le parecerá un poco raro que haya una columna de base de datos declarada como `string`, ya que las bases de datos no tienen columnas string -ellas tienen tipos char o varchar.
+
+**6.1.9.1 Mapeo de tipos de columnas**
+
+La razón para declarar una columna de base de datos del tipo string es que las migraciones de Rails tienen la intención de ser agnósticos de bases de datos. Esto es porque usted puede (como yo lo he hecho en ocasiones) desarrollar usando Postgres como su base de datos y desplegar en producción en Oracle.
+
+Una completa discusión acerca de cómo elegir el tipo de datos correcto que su aplicación necesita está fuera del alcance de este libro. Sin embargo, es útil tener una referencia de cómo los tipos genéricos de la migración mapean a los tipos específicos de la base de datos. El mapeo para las bases de datos más comúnmente usadas con Rails está en la Tabla 6.1.
+
+>Tabla 6.1 Tipos de bases de datos en Rails
+
+<table>
+<thead>
+  <tr>
+    <th>Tipo Migración</th>
+    <th>MySQL</th>
+    <th>Postgres</th>
+    <th>SQLite</th>
+    <th>Oracle</th>
+    <th>Clase Ruby</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>:binary</td>
+    <td>blob</td>
+    <td>bytea</td>
+    <td>blob</td>
+    <td>blob</td>
+    <td>String</td>
+  </tr>
+  <tr>
+    <td>:boolean</td>
+    <td>tinyint(1)</td>
+    <td>boolean</td>
+    <td>boolean</td>
+    <td>number(1)</td>
+    <td>Boolean</td>
+  </tr>
+  <tr>
+    <td>:date</td>
+    <td>date</td>
+    <td>date</td>
+    <td>date</td>
+    <td>date</td>
+    <td>Date</td>
+  </tr>
+  <tr>
+    <td>:datetime</td>
+    <td>datetime</td>
+    <td>timestamp</td>
+    <td>datetime</td>
+    <td>date</td>
+    <td>Time</td>
+  </tr>
+  <tr>
+    <td>:decimal</td>
+    <td>decimal</td>
+    <td>decimal</td>
+    <td>decimal</td>
+    <td>decimal</td>
+    <td>BigDecimal</td>
+  </tr>
+  <tr>
+    <td>:float</td>
+    <td>float</td>
+    <td>float</td>
+    <td>float</td>
+    <td>number</td>
+    <td>Float</td>
+  </tr>
+  <tr>
+    <td>:integer</td>
+    <td>int(11)</td>
+    <td>integer</td>
+    <td>integer</td>
+    <td>number(38)</td>
+    <td>Fixnum</td>
+  </tr>
+  <tr>
+    <td>:string</td>
+    <td>varchar(255)</td>
+    <td>character varying(255)</td>
+    <td>varchar(255)</td>
+    <td>varchar2(255)</td>
+    <td>String</td>
+  </tr>
+  <tr>
+    <td>:text</td>
+    <td>text</td>
+    <td>text</td>
+    <td>text</td>
+    <td>clob</td>
+    <td>String</td>
+  </tr>
+  <tr>
+    <td>:time</td>
+    <td>time</td>
+    <td>time</td>
+    <td>time</td>
+    <td>date</td>
+    <td>Time</td>
+  </tr>
+  <tr>
+    <td>:timestamp</td>
+    <td>datetime</td>
+    <td>timestamp</td>
+    <td>datetime</td>
+    <td>date</td>
+    <td>Time</td>
+  </tr>
+</tbody>
+</table>
