@@ -510,3 +510,36 @@ La elección del tipo de columna no es simple y depende tanto de la base de dato
 
 **6.1.9.5 Tipos de data personalizados**
 
+Si usar un tipo de data específico de una base de datos (como `:double` para una mayor precisión que `:float`) es crítico para su proyecto, use el `seteo `config.active_record.schema_format = sql` en `config/application.rb` para hacer que Rails vuelque la información del esquema en formato SQL DDL nativo en lugar de su código Ruby cross-plataform-compatible, vía el archivo `db/schema.rb`.
+
+**6.1.9.0 Columnas timestamp "mágicas**
+
+Rails hace magia con las columnas datetime si ellas están nombradas de una cierta forma. Active Record automáticamente haré el timestamp de la operación creación si la tabla tiene una columna llamada `created_at` o `created_on`. Lo mismo aplica a las actualizaciones cuando hay columnas llamadas `updated_at` o `updated_on`.
+
+Note que `created_at` y `updated_at` deben ser definidas como `datetime` pero si usted usa `t.timestamps`, entonces no tendrá que preocuparse del tipo de columnas que son.
+
+El timestampeo automático puede ser apagado globalmente setando la siguiente variable en un inicializador.
+```
+ActiveRecord::Base.record_timestamps = false
+```
+
+El código anterior apaga los timestamps para todos los modelos, pero `record_timestamps` es heredable, así que usted puede hacerl caso a caso al setar `self.record_timestamps` a falso en la cima de un modelo específico.
+
+###6.1.10 Declaración de columnas en la línea de comandos
+
+Usted puede proporcionar pares nombre/tipo en la línea de comandos cuando usted invoca el generador de migraciones y esto insertará automáticamente los métodos correspondientes `add_column` y `remove_column`.
+```
+$ rails generate migration AddTitleBodyToPosts title:string body:text published:boolean
+```
+
+Esto creará al _AddTitleBodyToPosts_ en `db/migrate/20130316164654_add_title_body_to_posts.rb` con esto en la migración `change`:
+```
+def change
+  add_column :posts, :title, :string
+  add_column :posts, :body, :text
+  add_column :posts, :published, :boolean
+end
+```
+
+## Migración de data
+
