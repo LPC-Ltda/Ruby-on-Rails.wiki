@@ -415,3 +415,41 @@ Una completa discusión acerca de cómo elegir el tipo de datos correcto que su 
   </tr>
 </tbody>
 </table>
+
+Cada clase adaptador de conexión tiene un hash `native_database_types`, el cual describe el mapeo descrito en la tabla 6.1. Si usted necesita mirar el mapeo para una base de datos no listada en la Tabla 6.1, usted puede abrir el código de adaptador de Ruby y buscar el hash `native_database_types`, como el siguiente dentro de la clase _PostgreSQLAdapter_ dentro  del archivo `postgresql_adapter.rb`:
+```
+NATIVE_DATABASE_TYPES = {
+  primary_key: "serial primary key",
+  string: { name: "character varying", limit: 255 },
+  text: { name: "text" },
+  integer: { name: "integer" },
+  float: { name: "float" },
+  decimal: { name: "decimal" },
+  datetime: { name: "timestamp" },
+  timestamp: { name: "timestamp" },
+  time: { name: "time" },
+  date: { name: "date" },
+  daterange: { name: "daterange" },
+  numrange: { name: "numrange" },
+  tsrange: { name: "tsrange" },
+  tstzrange: { name: "tstzrange" },
+  int4range: { name: "int4range" },
+  int8range: { name: "int8range" },
+  binary: { name: "bytea" },
+  boolean: { name: "boolean" },
+  xml: { name: "xml" },
+  tsvector: { name: "tsvector" },
+  hstore: { name: "hstore" },
+  inet: { name: "inet" },
+  cidr: { name: "cidr" },
+  macaddr: { name: "macaddr" },
+  uuid: { name: "uuid" },
+  json: { name: "json" },
+  ltree: { name: "ltree" }
+}
+```
+
+Como usted puede haber notado en el código ejemplo previo, el adaptador PostgreSQL incluye una gran cantidad de mapeos de tipos de columnas que no están disponibles en otras bases de datos. Note que usando estos únicos tipos de columnas puede hacer que Rails ya no sea agnóstica de las bases de datos. Cubrimos el porque usted debe desear usar algunos de estos tipos de datos, como `hstore` y `array` en el Capítulo 9, "Active Record avanzado".
+
+**6.1.9.2 Opciones de columnas**
+
