@@ -18,3 +18,12 @@ Sin embargo, la gente se puede confundir acerca del tipo de objeto por asociaci�
 ```
 
 Esto está mintiendole, aunque muy inocentemente. Los métodos de asociación para asociaciones `has_many` son realmente instancias de _HasManyAssociation_.
+
+El _CollectionProxy_ actua como intermediario entre el objeto que posee la asociación y el objeto actual asociado. Los métodos que son desconocidos para el proxy son enviados al objeto objetivo mediante `method_missing`.
+
+Afortunadamente no es la forma de Ruby preocuparse por la clase actual de un objeto. Qué mensajes responde un objeto es mucho más significante.
+
+La clase padre de todas las asociaciones `has_many` es `CollectionAssociation` y la mayoría de los métodos que define trabajan en forma similar. Antes de profundizar en los detalles de los proxies de asociación,  profundicemos en el tipo más fundamental de asociación usada en las aplicaciones Rails: el par `has_many`/`belongs_to`, usado para definir relaciones uno-a-muchos.
+
+##7.2 Relaciones uno-a-muchos
+
