@@ -106,3 +106,16 @@ Note que el objeto `Timesheet` obtiene inmediatamente in `id`.
 
 ###7.2.1 Agregar objetos asociados a una colección
 
+Como puede deducir del ejemplo previo, al agregar un objeto a una colección `has_many` automáticamente graba el objeto -esto es, a menos que el objeto padre aún no esté almacenado en la base de datos. Vamos a asegurarnos de que es el caso con el método de `reload` de Active Record, que vuelve a obtener los atributos de un objeto a partir de la base de datos:
+```
+>> obie.timesheets.reload
+=> #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1, user_id: 1 ...]>
+```
+
+Ahí está, la llave externa, `user_id` fue automáticamente seteado por el método `<<`. Este toma uno o más objetos asociados para agregarlos a una colección, y ya que este aplana su lista de argumentos e inserta cada registro, `push` y `concat` se comportan idénticamente.
+
+En el ejemplo del timesheet en blanco, pudimos haber usado el método `create` sobre el proxy de asociación, y habría funcionado escencialmente de la misma forma:
+```
+>> obie.timesheets.create
+=> #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1, user_id: 1 ...]>
+```
