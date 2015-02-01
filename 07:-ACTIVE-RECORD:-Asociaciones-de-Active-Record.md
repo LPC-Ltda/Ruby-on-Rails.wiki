@@ -306,4 +306,7 @@ Envoltorio conveniente para `calculate(:sum, ...)` cubierto en detalle en el Cap
 
 Itera sobre la colección objetivo y llena un array con los valores únicos presentes. Tenga en mente que la igualdad de objetos Active Record está determinada por la identidad, lo cual significa que el valor del attributo `id` es el mismo para ambos objetos comparados.
 
->No cree asociaciones que tengan el mismo nombre como métodos de instancias de _ActiveRecord::Base_. Ya que la
+>No cree asociaciones que tengan el mismo nombre como métodos de instancias de _ActiveRecord::Base_. Ya que la asociación agrega un modelo con ese nombre a su modelo, esto puede sobre-escribir el método heredado y rompres cosas. Por ejemplo, `attributes` y `connection` son realmente malas opciones para nombres de asociaciones.
+
+##7.3 La asociación `belong_to`
+
