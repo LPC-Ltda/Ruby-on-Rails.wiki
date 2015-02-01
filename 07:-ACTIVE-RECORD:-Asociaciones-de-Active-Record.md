@@ -310,3 +310,60 @@ Itera sobre la colección objetivo y llena un array con los valores únicos pres
 
 ##7.3 La asociación `belong_to`
 
+El método de clase `belong_to` expresa una relación desde un objeto Active Record a un objeto asociado único para lo cual tiene un atributo llave externa. El truco para recordar si una clase "belong_to" otra es considerar cual tiene una column llave externa en su tabla de base de datos.
+
+Asignar un objeto a una asociación "belong_to" seteará su atributo llave externa al id del objeto propietario pero no grabará el objeto a la base de datos automáticamente, somo en el siguiente ejemplo:
+```
+>> timesheets = Timesheet.create
+=> #<Timesheet id: 1409, user_id: nil ...>
+>> timesheets.user = obie
+=> #<User id: 1, login: "obie" ...>
+>> timesheets.user.login
+=> "obie"
+>> timesheets.reload
+=> #<Timesheet id: 1409, user_id: nil...>
+```
+
+Definir una relación `belong_to` sobre una clase crea un método con el mismo nombre sobre sus instancias. Como mencionamos antes, el método es realmente un proxy al objeto Active Record relacionado y agrega capacidades útiles para manipular la relación.
+
+###7.3.1 Volviendo a cargar la asociación
+
+Sólo invocando el método de asociación consultara la base de datos (si es necesario) y retornará una instancia del objeto relacionado. El método toma un parámetro `force_reload` que le cuenta a Active Record si cargar el objeto relacionado, si sucede que se han almacenado en caché ya por un acceso anterior.
+
+En la siguiente captura de mi consola, miro un timesheet y veo el `object_id` de su objeto user relacionado. Note que la segunda vez que invoco la asociación vía `user`, el `object_id` permanece igual. El objeto relacionado ha sido puesto en cache. Sin embargo, al pasar `true` al accesor vuelve a cargar la relación y tengo una nueva instancia.
+```
+>> ts = Timesheet.first
+= #<Timesheet id: 3, user_id: 1 ...>
+>> ts.user.object_id
+=> 70279541443160
+>> ts.user,object_id
+=> 70279541443160
+>> ts.user(true).object_id
+=> 70279549419740
+```
+
+###7.3.2 Construyendo y creando objetos relacionados vías la asociación
+
+Durante la metaprogramación del método `belong_to`, también se agregan métodos factory para la creación de nuevas instancias de la clase relacionada y se le adjuntan vía la llave exterior automáticamente.
+
+El método `build_association` no graba el nuevo objeto, pero el método `create_association` sí lo hace. Ambos métodos toman un hash opcional de parámetros de atributos con el cual inicializan el objeto de la nueva instancia. Ambos son escencialmente métodos convenientemente de una línea, lo cual yo no encuentro particularmente útil. Simplemente no suele tener sentido para crear instancias en esa dirección!
+
+Para ejemplificar, mostraré simplemente el código para construir un `Client` desde un `BillingCode` ninguna de las cuales pasará en un código real porque no hace sentido hacerlo así.
+```
+>> ts = Timesheet.First
+=> #<Timesheet id: 3, user_id: 1 ...>
+
+>> ts.build_user
+=> #<User id: nil, email: nil ...>
+
+>> bc = BillingCode.first
+=> #<BillingCode id: 1, code: "TRAVEL" ...>
+
+>> bc.create_client
+=> "<Client id: 1, name=> nil, code=> nil ...>
+```
+
+Usted se encontrará creando instancias de objetos pertenecientes desde el lado `has_many` de la relación más frecuentemente.
+
+###7.3.3 Opciones de `belong_to`
+
