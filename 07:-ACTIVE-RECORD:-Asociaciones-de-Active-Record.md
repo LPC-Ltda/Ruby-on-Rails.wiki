@@ -119,3 +119,191 @@ En el ejemplo del timesheet en blanco, pudimos haber usado el método `create` s
 >> obie.timesheets.create
 => #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1, user_id: 1 ...]>
 ```
+
+Aunque a primera vista `<<` y `create` hacen la misma cosa, hay importantes diferencias en el cómo son implementadas que son cubiertas en la siguiente sección.
+
+###7.2.2 Métodos de colecciones de asociación
+
+Las colecciones de asociación son básicamente un envoltorio elegante de un array de Ruby que tiene los métodos normales de un array. Alcances nombrados y todos los métodos de las clases _ActiveRecord::Base están también disponibes en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
+```
+user.timesheets.where(submited: true).order('updated_at desc')
+user.timesheets.late  # assuming a scope :late defined on the Timesheet class
+```
+
+Los siguientes métodos del `CollectionProxy` están disponibles a colecciones de asociación.
+
+**7.2.2.1 `<<(*records)` y `create(attributes = {})`**
+
+Ambos métodos agregarán uno o muchos objetos asociados, dependiendo de si usted pasa un array o no. Ambos gatillan también los callbacks `:before_add` y `after_add` (cubierto en la sección "Opciones `has_many`").
+
+FInalmente, el comportamiento del valor retornado varía ampliamente. El método `create` retorna una nueva instancia creada, que es lo que usted espera dada su contraparte en _ActiveRecord::Base_. El método `<<` retorna el proxy de asociación, el cual permite encadenamiento y es también el comportamiento natural para un array de Ruby.
+
+Sin embargo, `<<` retornará `false` y no el mismo si alguno de los registros agregados causa que la operación falle. Usted no debe depender de que valor de retorno `<<` sea una matriz con la que se puede seguir operando en una manera encadenada.
+
+**7.2.2.2 `any?` y `many?`**
+
+El método `any?` se comporta como su contraparte `Enumerable` si usted le entrega un bloque; de otra forma, es lo contrario de `empty?`. Su método complementario `many?`, el cual es una extensión Active Support de Enumerable, retorna true si el tamaño de la colección es más grande que uno o , cuando se entrega un bloque, si dos o más elementos coinciden con el criterio entregado.
+
+**7.2.2.3 `average(column_name, options = {})`**
+
+Envoltorio conveniente de `calculate(:average, ...).
+
+**7.2.2.4 `build(attributes={}, &block)`**
+
+Tradicionalmente, el método `build` ha correspondido al método `new` de las clases Active Record, excepto que esta presetea la llave propietaria y la agrega a la colección de asociación en una operación. Sin embargo, a partir de Rails 2.2, el método `new` tiene el mismo comportamiento y probablemente es usado en lugar de `build`.
+```
+user.timesheets.build(attributes)
+user.timesheets.new(attributes) # same as calling build
+```
+
+Una posible razón para seguir aún usando `build` es por conveniencia, si un parámetro `attributes` es un array de hashes (en lugar de sólo uno), entonces `build` es ejecutado para cada uno. Sin embargo, usted puede lograr este tipo de comportamiento usando `accepts_nested_attributes_for` en la clase dueña, cubierto en el Capítulo 11 "Todo acerca de los Helpers", en la sección 11.9.3 "Integrando objetos adicionales en un formulario".
+
+**7.2.2.5 `calculate(operation, column_name, options = {})`**
+
+Provee los valores agregados (:sum, :average, :minimun y :maximun) dentro del alcance de registros asociados. Cubierto en detalle en el Capítulo 9, "Active Record Avanzado".
+
+**7.2.2.6 `clear`**
+
+El método `clear` es similar a invocar `delete_all` (cubierto después en esta sección); sin embargo, en lugar de retornar un array de objetos borrados, este es encadenable.
+
+**7.2.2.7 `count(column_name=nil, options={})`**
+
+Cuenta todos los registros asociados en una base de datos. El primer parámetro, `column_name`, le da la opción de contar sobre una columna en lugar de generar COUNT (*) en el SQL resultante. Si la opción `:counter_sql` es seteada para la asociación, será usada para la consulta; de otra forma, usted puede pasar un valor personalizado vía el hash de opciones de este método.
+
+Asumiendo que las opciones `:counter_sql` o `:finder_sql` no son seteadas sobre la asociación o pasadas a `count`, se usa la cuenta de clase objetivo, con alcance a sólo contar registro asociados.
+
+**7.2.2.8 `create(atributtes, &block)` y `create!(attributes, &block)`**
+
+Hacer una nueva instancia de un registro con su atributo de llave externa seteado al id del dueño, agregarlo a la colección de asociación y grabarlo, todo un una única llamada de método. La variante bang levanta un _Active::RecordInvalid_ si falla al guardar, mientras que la variante no bang retorna true o false, como usted puede esperar del comportamiento del método create en otros lugares.
+
+El registro propietario debe estar guardado al usar create; de otra forma, una excepción _ActiveRecord::RecordNotSaved_ es levantada.
+```
+>> User.new.timesheets.create
+ActiveRecord::RecordNotSaved: You cannot call create unless the parent is saved
+```
+
+Si un bloque es pasado a `create` o `create!`, conseguirá producida la nueva instancia después de que los atributos pasados son asignados pero antes de grabar el registro en la base de datos.
+
+**7.2.2.9 `delete(*records)` y `delete_all`**
+
+Los métodos `delete` y `delete_all` son usados para cortar asociaciones específicas o todas ellas, respectivamente. Ambos métodos operan transaccionalmente.
+
+Al invocar `delete_all` se ejecuta un UPDATE de QSL que setea las llaves externas para todas los objetos asociados actualmente a nil, efectivamente desasociándolos de su padre.
+
+>Los nombres de los métodos `delete` y `delete_all` pueden ser engañosos. Por defecto, ellos no borran nada de la base de datos -ellos sólo cortan la asociación al limpiar el campo de llave externa del registro asociado. Este comportamiento esta relacionado a la opción `:dependent`, la cual por defecto esta en `:nullify`. Si la asociación es configurada con la opción `:dependent` seteada `:delete` o `:destroy`, entonces los registros asociados serán realmente borrados de la base de datos.
+
+**7.2.2.10 `destroy(*records)` y `destroy_all`**
+
+Los métodos `destroy` y `destroy_all` son usados para remover una o todas las asociaciones de una base de datos. Ambos métodos operan transaccionalmente.
+
+El método `destroy_all` no toma parámetros; es un asunto de todo o nada. Cuando se llama, comienza una transacción e invoca `destroy` sobre cada objeto en la asociación, causando que todos ellos sean borrados de la base de datos con instrucciones SQL DELETE individuales. Hay temas de carga que considerar si usted planea usar este método con grandes colecciones de asociaciones, ya que muchos objetos pueden ser cargados en la memoria de una sola vez.
+
+**7.2.2.11 `empty?`**
+
+Simplemente llama a `size.zero?`.
+
+**7.2.2.12 `find(id)`**
+
+Encuentra un registro asociado por `id` -una operación muy común cuando se trata con recursos REST anidados. Levantará una excepción _ActiveRecord::RecordNotFound_ si el `id` o la `foreign_key` del registro dueño no es encontrada.
+
+**7.2.2.13 `first(*args)`**
+
+Retorna el primer registro asociado. Se pregunta cómo Active Record descubre si ir a la base de datos en lugar de cargar la colección de asociación entera en memoria?
+```
+def fetch_first_or_last_using_find?(args)
+  if args.first.is_a?(Hash)
+    true
+  else
+    !(loaded? || owner.new_record? || options[:finder_sql] || 
+      target.any? {|record| record.new_record? || record_changed? ||
+      args.first.kind_of?(Integer))
+  end
+end
+```
+
+Al pasar a `first` un argumento entero imita la semántica del `Array #first` de Ruby, retornando el número de registros.
+```
+>> c = Client.first
+=> #<Client id: 1, name: "Taigan", code: "TAIGAN", created_at: "2010-01-24
+03:18:58", updated_at: "2010-01-24 03:18:58">
+>> c,billingCode id: 1, client_id: 1, code: "MIG", description: "Meetings">,
+#<BillingCode id: 2, client_id: 1, code: "DEV", description: "Development">]
+```
+
+**7.2.2.14 `ids`**
+
+Envoltorio conveniente para `pluck(primary_key)`, cubierto en detalle en el Capítulo 9, "Active Record Avanzado".
+
+**7.2.2.15 `inlcude?(record)`**
+
+Chequea mirando si el registro suministrado existe en la colección de asociación y si aún existe en la tabla de base de datos subyacente.
+
+**7.2.2.16 `last(*args)`**
+
+Retorna el último registro asociado. Refiérase a la descripción de `first` antes en esta sección para más detalles -esta se comporta igual salvo por lo obvio.
+
+**7.2.2.17 `length`**
+
+Retorna el tamaño de la colección cargándola y llamando `size` sobre el array.
+
+**7,2,2,18 `maximun(column_name, options = {})`**
+
+Envoltorio conveniente para `calculate(:maximun, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+
+**7.2.2.19 `minimun(column_name, options = {})`**
+
+Envoltorio conveniente para `calculate(:minimun, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+
+**7.2.2.20 `new(attributes, &block)`**
+
+Genera una instancia para un nuevo registro con su atributo llave externa seteado al id del padre y lo agrega a la colección de asociaciones, en una llamada al método.
+
+**7.2.2.21 `pluck(*column_names)`**
+
+Retorna una array de valores de atributos, cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+
+**7.2.2.22 `replace(other_array)`**
+
+Reemplaza la colección con `other_array`. Trabaja borrando los objetos que existen en la colección actual y no en `other_array` e insertando (usando `concat`) objetos que no existen el la colección actual pero que existen en `other_array`.
+
+**7.2.2.23 `select(select=nil, &block)`**
+
+El método `select` le permite especificar uno o más atributos para ser seleccionados para un conjunto de resultados de asociación.
+```
+>> user.timesheets.select(:submited).to_a
+=> [#<Timesheet id: nil, submitted: false>,
+      #<Timesheet id: nil, submitted: true>]
+>> user.timesheets.select([:id, :submited]).to_a
+=> [#<Timesheet id: 1, submitted: false>,
+      #<Timesheet id: 2, submitted: true>]
+```
+
+Tenga en mente que sólo los atributos especificados serán poblados en el objeto resultante! Por ejemplo, continuando con el primer ejemplo,  tratando de acceder a `updated_at` sobre cualquiera de los resultados timesheets retornados resultará en que una excepción _ActionModel::MissingAttributeError_ será levantada.
+```
+>> timesheets = user.timesheets.select(:submitted).first
+=> #<Timesheet id: nil, submitted: false>
+>> timesheet.updated_at
+ActiveModel::MissingAttributeError: misssing attribute: updated_at
+```
+
+Alternatívamente, pasar un bloque al método `select` se comporta similarmente a `Array#select`. El conjunto resultado desde el alcance a la base de datos será convertido a un array de objetos e iterado usando `Array#select`, incluyendo sólo los objetos donde el block especificado retorna true.
+
+**7.2.2.24 `size`**
+
+Si la colección ya ha sido cargada y su objeto dueño nunca ha sido grabado, el método `size` simplemente retorna el tamaño del actual array subyacente de objetos asociados. De otra forma, asumiendo las opciones por defecto, una consulta SELECT COUNT(*) es ejecutada para obtener el tamaño de la colección asociada sin tener que cargar ningún objeto. La consulta está limitada a la opción `:limit` de la asociación, si hay cualquier conjunto.
+
+Note que si hay una opción `counter_cache`  seteada sobre la asociación, entonces este valor es usado en lugar de golpear la base de datos.
+
+Cuando usted sabe que está partiendo desde un estado no cargado y es probable que haya registros asociados en la base de datos que usted necesite cargar sin importar que, es más eficiente usar `length` en lugar de `size`.
+
+Algunas opciones de asociación, tales como `:group` y `:uniq` entran en juego cuando se calcula el tamaño -básicamente ellas siempre forzarán que todos los objetos sean cargados desde la base de datos para que el tamaño resultante del array de asociación pueda ser retornado.
+
+**7.2.2.25 `sum(column_name, options = {})`**
+
+Envoltorio conveniente para `calculate(:sum, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+
+**7.2.2.26 `uniq`**
+
+Itera sobre la colección objetivo y llena un array con los valores únicos presentes. Tenga en mente que la igualdad de objetos Active Record está determinada por la identidad, lo cual significa que el valor del attributo `id` es el mismo para ambos objetos comparados.
+
+>No cree asociaciones que tengan el mismo nombre como métodos de instancias de _ActiveRecord::Base_. Ya que la
