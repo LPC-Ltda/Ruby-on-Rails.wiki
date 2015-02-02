@@ -423,3 +423,48 @@ belong_to :administrator, foreign_key: 'admin_user_id'
 
 **7.3.3.6 `inverse_of: name_of_has_association`**
 
+Explícitamente declara el nombre de la asociación inversa en una relación bi-direccional. Considerada una optimización, el uso de esta opción le permite a Rails retornar la misma instancia de un objeto sin importar de que lado de la relación se accede.
+
+Esto es cubierto en detalle en la sección "inverse_of: name_of_belongs_to_association" en este capítulo.
+
+**7.3.3.7 `polymorphic: true`**
+
+Use la opción `:polymorphic` para especificar que un objeto esta relacionado con su asociación en una forma polimorfica, la cual es la forma Rails de decir que el tipo de su objeto relacionado esta almacenado en la base de datos junto a su llave externa. Al hacer una relación `belongs_to` polimórfica, usted abstrae la asociación para que cualquier otro modelo en el sistema pueda llenarla.
+
+Las asociaciones polomórficas le permiten comerciar alguna medida de la integridad relacional por la conveniencia de implementar relaciones hijas que son vueltas a usar a través de su aplicación. Los ejemplos comunes son fotos adjuntas, notas de comentarios, líneas de ítems, etc.
+
+Ilustraremos escribiendo una clase `Comment` que se adjunta a sus temas polimórficamente. La asociaremos tanto a los expense reports como a los Timesheets. El Listado 7.1 tiene la información del esquema y el código de la migración, seguido del código para las clases involucradas. Note que la columna `:subject_type`, la cual almacena el nombre de la clase de la clase asociada.
+
+>Listado 7.1 Clase Comment usando relación `belongs_to` polimórfica
+
+```
+create_table :comments do |t|
+  t.text :body
+  t.references :subject, polymorphic: true
+
+  # References can be used as a  shortcut for following two statements
+  # t.integer :subject_id
+  # t.string :subject_type
+
+  t.timestamps 
+end
+
+class Comment < ActiveRecord::Base
+  belongs_to :subject, polymorphic: true
+end
+
+class ExpenseReport < ActiveReport::Base
+  belongs_to :user
+  has_many :comments, as: :subject
+end
+
+class Timesheet < ActiveRecord::Base
+  belongs_to :user
+  has_many :comments, as: :subject
+end
+```
+
+Como usted puede ver en las clases `ExpenseReport` y `Timesheet` del Listado 7.1, hay una sintaxis correspondiente donde usted le da a Active Record una pista de que la relación es polimórfica especificando `as: :subject`. No hemos cubierto las opciones de `has_many` aún en este capítulo, y las relaciones polimórficas tienen su propia sección en el Capítulo 9, "Active Record avanzado".
+
+**7.3.3.8 `primary_key: column_name`**
+
