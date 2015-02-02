@@ -367,3 +367,59 @@ Usted se encontrará creando instancias de objetos pertenecientes desde el lado 
 
 ###7.3.3 Opciones de `belong_to`
 
+Las siguientes opciones pueden ser pasadas en un hash al método `belong_to`
+
+**7.3.3.1 `autosave: true`**
+
+Indica si grabar automáticamente el registro padre donde quiera que este registro sea grabado. Por defecto es `false`.
+
+**7.3.3.2 `:class_name`**
+
+Asume por un momento que buscamos establecer otra relación `belong_to` desde la clase `Timesheet` a `User`, esta vez modela la relación desde el aprobador del Timesheet. Usted puede partir agregando una columna `approver_id` a la tabla `timesheets` y una columna `authorized_approver` a la tabla `users` vía migración. Entonces usted puede agregar una segunda declaración `belong_to` a la clase `Timesheet`:
+```
+class Timesheet < ActiveRecord::Base
+  belong_to :approver
+  belong_to :user
+```
+
+Active Record no estará habilitado para averiguar que clase está tratando de linkear, con sólo la información provista, porque usted ha actuado (legítimamente) en contra de las convenciones de Rails para nombrar una relación de acuerdo a la clase relacionada. Es tiempo para un parámetro `:class_name`.
+```
+class Timesheet < ActiveRecord::Base
+  belong_to :approver, class_name: 'User'
+  belong_to :user
+```
+
+**7.3.3.3 `:counter_cache`**
+
+Use esta opción  para hacer que Rails automáticamente actualice un campo contador sobre el objeto asociado con el número de objetos pertenecientes. El valor de la opción puede ser `true`, en cuyo caso el nombre pluralizado de la clase preteneciente más `_count` es usado, o usted puede proporcionar su propio nombre de columna para ser usado:
+```
+counter_cache: true
+counter_cache: :number_of_chindren
+```
+
+Si un porcentaje significativo de su colección de asociaciones estará vacío en un momento dado, usted puede optimizar el desempeño al costo de algo de almacenaje de base de datos por el uso de contadores de cache libremente. La razón es que cuando al atributo contador de cache está en cero, Rails no tratará de consultar la base de datos por los registros asociados!
+
+>El valor de la columna contador cache debe ser seteada a cero por defecto en la base de datos! De otra forma, el cache del contador no funcionará del todo. Esto es porque la forma en que Rails implementa el comportamiento del cache del contador es agregando  un simple callback que va directamente a la base de datos con un comando UPDATE e incrementa el valor del contador. Si usted no es cuidadoso y negligente para setear el valor por defecto a cero para la columna cache del contador en la base de datos o se equivoca en escribir el nombre de la columna, el cache del contador aún parecerá trabajar. Hay un método mágico sobre todas las clases con asociación `has_many` llamado `collection_count`, justo como un cache contador. Este retornará un contador basado en valor correcto sobre el objeto en memoria, incluso si usted no tiene una opción de cache de contador seteada o el valor de la columna cache contador es null!
+
+En el caso que un cache de contador es alterado por el lado de la base de datos, usted puede contarle a Active Record que resetee un potencial valor añejo al contador correcto via el método de clase `reset_counters`. Sus parámetros son el id del objeto y una lista de nombres de asociación.
+```
+Timesheet.reset_counters(5, :weeks)
+```
+
+**7.3.3.4 `dependent: :destroy` o `:delete`**
+
+Especifica una regla en que el registro dueño asociado debe ser destruido o sólo borrado desde la base de datos, dependiendo del valor de la opción. Cuando es gatillado, `:destroy` llamará los callbacks de los dependientes, mientras que `:delete` no lo hará.
+
+El uso de esta opción puede hacer sentido par `has_one`/`belong_to`. Sin embargo, es muy probable que usted  desee este comportamiento en una relación `has_many`/`belong_to`; simplemente no parece tener sentido codificar cosas de esta forma. Adicionalmente, si el registro dueño tiene su opción `:dependent` seteada sobre la asociación `has_many` correspondiente, entonces destruir un registro asociado tendrá el efecto en cadena de destruir todos sus hermanos.
+
+**7.3.3.5 `foreign_key: column_name`**
+
+Especifica el nombre de la columna de la llave externa que debe ser usada para encontrar el objeto asociado. Rails normalmente inferirá esto usando el nombre de la asociación más un `_id`. Usted puede sobre-escribir el nombre de la llave primaria inferida con esta opción si es necesario.
+```
+# Without the explicit option, Rails would gess administrator_id.
+
+belong_to :administrator, foreign_key: 'admin_user_id'
+```
+
+**7.3.3.6 `inverse_of: name_of_has_association`**
+
