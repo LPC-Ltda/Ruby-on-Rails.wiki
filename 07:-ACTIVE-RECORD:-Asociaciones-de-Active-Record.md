@@ -493,3 +493,107 @@ class Timesheet < ActiveRecord::Base
 
 **7.3.3.10 `validate: true`**
 
+Por defecto es `false` en las asociaciones `belong_to`, contrario al seteo de su contraparte `has_many`. Le cuenta a Active Record que valide el registro padre, pero sólo en sircunstancias donde pueda normalmente grabar el registro padre, como cuando el registro en nuevo y guardar es requerido con el fin de obtener el valor de una llave externa.
+
+> Use `validates_associated` si usted desea validación de asociaciones fuera del grabado automático.
+
+###7.3.4 Alcance de `belong_to`
+
+A veces surge la necesidad de tener una relación que debe reunir una serie de condiciones para que ésta sea válida. Para facilitar esto, Rails nos permite proporcionar cadena de criterios de búsqueda, o un _scope_, a una definición de relación como un segundo bloque argumento opcional. El scope de Active Record es cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+
+**7.3.4.1 `where(*conditions)`**
+
+Ilustramos entregando una condición a una relación `belongs_to`, asumamos que la table `users` tiene una columna `approver`:
+```
+class Timesheet < ActiveRecord::Base
+  belong_to :approver, -> { where(approver: true) }, class_name: 'User'
+end
+```
+
+Ahora bien, para la asignación de un usuario al campo `approver` para trabajar, ese usuario debe estar autoriado. Seguiré adelante y agregaré un spec que indica la intención de mi código y lo muestra en acción. Pongo mi atención en `spec/models/timesheet_spec.rb`.
+```
+require 'spec_helper'
+
+describe Timesheet do
+  subject(:timesheet) { Timesheet.create }
+
+  describe Timesheet do
+    it 'may have a user associated as an approver' do
+      timesheet.approver = User.create(approver: true)
+      expect(timesheet.approver).to be
+    end
+  end
+end
+```
+
+Este es un buen comenzo, pero también deseo asegurarme que algo pase para prevenir al sistema de la asignación de un usuario no autorizado al campo `approver`, así que agrego otro spec:
+```
+it 'cannot be associated with  nonauthorized user' do
+  timesheet.approver = User.create(approver: false)
+  expect(timesheet.approver).to_not be
+end
+```
+
+Tengo algunas suspicacias acerca de la validez de este spec, aunque, como yo medianamente espero, realmente no funciona en la forma que yo deseo trabaje:
+```
+1) Timesheet#approver cannot be associated with a nonauthorized user
+        Failure/Error: expect(timesheet.approver).to_not be
+            expected #<User id: 1, approver: false ...> to evaluate to false
+```
+
+El problema es que Active Record (para bien o para mal -probablemente para mal) me permite hacer una asignación inválida. La opción `scope` sólo aplica durante la consulta para obtener la asociación de vuelta desde la base de datos. Tendré algo más de trabajo si quiero lograr el comportamiento deseado, pero voy a seguir adelante y mostraré al cabo la conducta real de Rails reparando mi specs. Lo haré pasando `true` al argumento opcional `force_reload` del método `approver`, lo cual le cuenta que debe volver a cargar su objeto objetivo:
+```
+describe Timesheet do
+  it 'may have a user associated as an approver' do
+    timesheet.aprover = User.create(approver: true)
+    timesheet.save
+    expect(timesheet.approver(true)).to be
+  end
+
+  it ''cannot be associate with a nonauthorized user' do
+    timesheet.aprover = User.create(approver: false)
+    timesheet.save
+    expect(timesheet.approver(true)).to_not be
+  end
+end
+```
+
+Estas dos spects pasan, pero note que grabé el `timesheet` ya que sólo asignarle el valor no graba el registro. Entonces, como mencioné, tomé ventaja del parámetro `force_reload` para hacer que Rails vuelva a cargar `approver` desde la base de datos y no sólo me de la misma instancia que originalmente le asigné.
+
+La lección a aprender es que proveer un `scope` a una ralación nunca afecta la asignación de los objetos asociados, sólo el cómo se leen ellos de vuelta de la base de datos. Reforzar la regla que un aprobador de timesheet debe estar autorizado, usted necesitó agregar un callback `before_save` a la clase `Timesheet` misma. Los callbacks son cubiertos en detalle al comienzo del Capitulo 9, "Active Record avanzado".
+
+**7.3.4.2 `inlcudes`**
+
+En las versiones previas de Rails, la definición de relaciones tenía una opción `:include` que tomaría una lista de nombres de asociación de segundo orden (sobre el registro dueño) esto puede ser cargado ansiosamente cuando el objeto actual fue cargado. A partir de Rails 4, la forma de hacer esto es simplemente entregar un método de consulta `includes` al argumento scope de una relación.
+```
+belong_to :post, -> { includes(:author) }
+```
+
+En general, esta técnica es usada para llamar N+1 operaciones select hasta N más el número de asociaciones que son incluida. Es raro que se use esta técnica por el lado `belong_to` más que por el lado `has_many`.
+
+Si es necesario, debido a las condiciones u órdenes que hacen referencia a tablas distintas a la principal, una instrucción SELECT con el necesario LEFT OUTER JOINS será construida la vuelo para que toda la data necesaria para construir el grafo del objeto completo sea consultada en una gran consulta a la base de datos.
+
+Con el uso juicioso de la utilización del scope de relación para incluir asociaciones de segundo orden y una cuidadosa evaluación comparativa, principalmente por la eliminación de N+1 consultas.  Por otro lado, traer mucha data desde la base de datos e instanciar grandes árboles de objetos puede ser muy costoso, así que usar un scope `inlcudes` no es una "bala plateda". COmo dicen, su kilometraje puede variar.
+
+**7.3.4.3 `select`**
+
+Reemplaza la cláusula SQL select que es normalmente generada cuando se carga esta asociación, la cual usualmente toma la forma `table_name.*`. Esto e sólo flexibilidad adicional que normalmente nunca es necesaria.
+
+**7.3.4.4 `readonly`**
+
+Bloquea la referencia al registro padre para que usted no pueda modificarlo. Teóricamente, esto puede hacer sentido en términos de restringir su contexto de programación muy específicamente, pero nunca he encontrado un uso para esto. Aún para propósitos ilustrativos, aquí hay un ejemplo donde he hecho una asociación `user` sobre `Timesheet` readonly:
+```
+class Timesheet < ActiveRecord::Base
+  belong_to :user, -> { readonly }
+  ...
+
+
+>> t = Timesheet.first
+=> #<Timesheet id: 1, login: "admin" ...>
+
+>> t.user.save
+ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
+```
+
+##7.4 La asociación `has_many`
+
