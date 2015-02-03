@@ -468,3 +468,28 @@ Como usted puede ver en las clases `ExpenseReport` y `Timesheet` del Listado 7.1
 
 **7.3.3.8 `primary_key: column_name`**
 
+Usted no debiera necesitar nunca usar esta opción, excepto quizá con esquemas de base de datos extraños heredados. Le permite especificar una columna subrrogante sobre el registro propietario para como objetivo de la clave externa en lugar de la llave primaria usual.
+
+**7.3.3.8 `touch: true` o `column_name`**
+
+"Toca" el timestamp `updated_at` del registro padre o una columna timestamp específicada por `column_name`, si es proporcionada. Útil para poner en cache esquemas donde los timestamps son usados para invalidar contenido de vistas en cache. La opción `column_name` es particularmente útil aquí si usted desea hacer un cache de fragmento fino de la vista del registro padre.
+
+Por ejemplo, setiemos los fundamentos para hacer justo eso con la asociación user/timesheet:
+```
+$ rails generate migration AddTimesheetsUpdateAtToUsers timesheets_updated_at:datetime
+    invoke active_record
+    create     db/migrate/20130413175038_add_timesheets_updated_at_to_user.rb
+
+$ rake db:migrate
+== AddTimesheetsUpdateAtToUsers: migrating ====================
+-- add_column(:users, :timesheets_update_at, :datetime)
+    -> 0.0005s
+== AddTimesheetsUpdateAtToUsers: migrated (0.0005s) ============
+
+class Timesheet < ActiveRecord::Base
+  belong_to :user, touch: :timesheets_updated_at
+  ...
+```
+
+**7.3.3.10 `validate: true`**
+
