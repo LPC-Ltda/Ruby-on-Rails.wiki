@@ -597,3 +597,87 @@ ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 
 ##7.4 La asociación `has_many`
 
+Tal como suena, la asociación `has_many` le permite definir una relación en la cual un modelo tiene muchos otros modelos que le pertenecen. La sola legibilidad de constructos de código cómo `has_many` es la mayor razón para que la gente se enamore de Rails.
+
+El método de clase `has_many` es frecuentemente usado sin opciones adicionales. Si Rails puede adivinar el tipo de clase en la relación a partir del nombre de la asociación, no se necesita configuración adicional. Este pedazo de código le parecerá favmiliar:
+```
+class User < ActiveRecord::Base
+  has_many :timesheets
+  has_many :expense_reports
+```
+
+Los nombres de la asociación pueden ser singularizados y coincidir con los nombres de los modelos en la aplicación, así todo funcionará como se espera.
+
+###7.4.1 Opciones de `has_many`
+
+A pesar de la facilidad de uso de `has_many` hay una sorprendente cantidad de poder y de personalización posible para aquellos que conocen y comprenden las opciones disponibles.
+
+**7.4.1.1 `after_add: callback`**
+
+Llamado después de que un registro es agregado a la colección vía el método `<<`. Esto es no es gatillado por el método `create` de la colección, así que consideraciones de cuidado son necesarias cuando confiamos en las asociaciones de callbacks. Un callbck lambda puede ser llamado directamente versus un simbolo, el cual correlaciona a un método sobre el propio registro que toma el recién creado hijo como un parámetro. Es también posible pasar un arreglo de lambda o símbolos.
+
+Agregue opciones callback de métodos a `has_many` pasando un arreglo de uno o más símbolos correspondientes a nombres de método u objetos `Proc`. Ver Listado 7.2 en la opción `:before_add` por un ejemplo.
+
+**7.4.1.2 `after_remove: callback`**
+
+Llamada después de que un registro ha sido removido desde la colección con el método `delete`. Un callback lambda será llamado directamente versus un símbolo, el cual se correlaciona con un método del propio registro que toma al hijo recién creado como parámetro. También es posible pasar un arreglo de lambdas o símbolos. Ver listado 7.2 en la opción `before_add` por un ejemplo.
+
+**7.4.1.3 `as: association_name` **
+
+Especifica la asociación polimorfica `belong_to` para usar en la clase relacionada (Ver Capítulo 9 "Active Record Avanzado" para más acerca las relaciones polimórficas).
+
+**7.4.1.4 `autosave: true`**
+
+Indica si graba automáticamente _todos los registros modificados_  en una colección asociada cuando el padre es grabado. Por defecto es `false`, pero note que el comportamiento normal de Active Record es grabar los regitros de nuevas asociaciones automáticamente cuando el padre es grabado.
+
+**7.4.1.5 `before_add: callback`**
+
+Gatillado cuando el registro es agregado a la colección vía el método `<<`. (Recurde que `concat` y `push` son alias de `<<`).
+
+Un callback lambda puede ser llamado directamente versus un símbolo, el cual correlaciona a un método sobre el propio registro que puede tomar el hijo recién creado como parámetro. Es también posible pasar un arreglo de lambda o símbolos.
+
+Levantar una excepción en el callback puede detener que el objet sea agregado a la colección (básicamente porque el callback es gatillado justo después del chequeo de tipo no coincidente y no hay cláusula de rescate que se encuentre dentro del `<<`).
+
+> Listasdo 7.2 Un ejemplo simple del uso del callback `before_add`
+
+```
+has_many :unchangable_posts,
+                  class_name: "Post",
+                  before_add: :raise_exception
+
+private
+
+def raise_exception(object)
+  raise "You can't add a post"
+end
+```
+
+Por supuesto, esto habría sido mucho más corto de codificar usando un `Proc` ya que es una única línea. El parámetro `owner` es el objeto con la asociación. El parámetro `record` es el objeto que ha sido agregado.
+```
+has_many :unchangable_posts,
+                  class_name: "Post",
+                  before_add: lambda { raise "You can't add a post" }
+```
+
+**7.4.1.6 `before_remove: callback`**
+
+Llamado antes de que un registro es removido desde una colección con el método `delete`. Ver `before_add` para más información. Así como con `:before_add`, levantar una exepción detiene una operación de remoción.
+```
+class User < ActiveRecord::Base
+  has_many :timesheets,
+                    before_remove: :check_timesheet_destruction,
+                    dependent: :destroy
+
+  protected
+
+  def check_timesheet_destruction(timesheet)
+    if timesheet.submitted?
+      raise TimesheetError, "Cannot destroy a submitted timesheet."
+    end
+  end
+```
+
+Note que este es un ejemplo un tanto artificial, porque viola mi sentido de buenos principios de orientación al objeto. La clase `User` no puede ser realmente responsable de saber cuando esta bien borrar o no un timesheet. El método `check_timesheet_destruction` puede ser agregado más apropiadamente como un callback `before_destroy` en la clase `Timesheet`.
+
+**7.4.1.7 `:class_name`**
+
