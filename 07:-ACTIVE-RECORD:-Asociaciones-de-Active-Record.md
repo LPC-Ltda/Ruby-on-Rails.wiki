@@ -681,3 +681,32 @@ Note que este es un ejemplo un tanto artificial, porque viola mi sentido de buen
 
 **7.4.1.7 `:class_name`**
 
+La opción `class_name` es común a todas las asociaciones. Esta le permite especificar, como un string, el nombre de la clase de la asociación y si es necesario cuando el nombre de la clase no puede ser inferido desde el nombre mismo de la asociación.
+```
+has_many :draft_timesheets, -> { where(submitted: false) },
+class_name: 'Timesheet'
+```
+
+**7.4.1.8 `dependent: :delete_all`**
+
+Todos los objetos asociados son borrados de un sólo golpe usando un único comando SQL. Nota: Mientras esta opción es mucho más rápida que `:destroy`, no gatilla ninguna callback de destroy en los objetos asociados - usted puede usar esta opción muy cuidadosamente. Esto debe ser usado sólo en asociaciones que dependan solamente del objeto padre.
+
+**7.4.1.9 `dependent: :destroy`**
+
+Todos los objetos asociados son destruidos junto con el objeto padre iterando sus métodos `destroy`.
+
+**7.4.1.10 `dependent: :nullify`**
+
+El comportamiento por defecto cuando se elimina un registro con asociación `has_many` es dejar esos registros asociados solos. Sus campos de llave externa aún apuntarán al registro que fue borrado. La opción `:nullify` le cuenta a Active Record limpiar las llaves externas que las unen al registro padre.
+
+**7.4.1.11 `dependent: :restrict_with_exception`**
+
+Si los objetos asociados están presentes cuando el registro padre es detruido, Rails levanta una excepción _ActiveRecord::DeleteRestrictionError_.
+
+**7.4.1.12 `dependent: :restrict_with_error`**
+
+Un error es agregado al registro padre si cualquier objeto asociado esta presente, retrocediendo el borrado desde la base de datos.
+
+**7.4.1.13 `foreign_key: column_name`**
+
+Sobre-escribe
