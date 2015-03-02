@@ -709,4 +709,39 @@ Un error es agregado al registro padre si cualquier objeto asociado esta present
 
 **7.4.1.13 `foreign_key: column_name`**
 
-Sobre-escribe
+Sobre-escribe el nombre de la llave externa basada en la covención que sería usada normalmente en las instrucciones SQL que carga la asociación. Normalmente esta sería el el nombre de clase propio con un `_id` agregado a él.
+
+**7.4.1.14 `inverse_of: name_of_belong_to_association`**
+
+Declara explicitamente el nombre de la asociación inversa en una relación bi-direccional. Considerado una optimización, el uso de esta opción le permite a Rails retornar la misma instancia de un objeto sin importar de que lado de la relación ha sido accesado.
+
+Considere lo siguiente, usando nuestro ejemplo recurrente _sin_ el uso de `inverse_of`.
+```
+>> user = User.first
+>> timesheet = user.timesheet.first
+=> <Timesheet id: 1, user_id 1...>
+>> timesheet.user.equal? user
+=> false
+```
+
+Si agregamos `:inverse_of` a la objeción de asociación sobre `User`, como
+```
+has_many :timesheets, inverse_of: :user
+```
+
+entonces `timesheet.user.equal? user` será `true`. Intente algo similar en alguna de sus aplicaciones para ver por usted mismo.
+
+**7.4.1.15 `primary_key: column:name`**
+
+Especifica una llave sustituta para usar en lugar de la llave primaria propia del registro, cuyo valor debe ser usado cuando se consulta llenar la colección de asociación.
+
+**7.4.1.16 `:source` y `:source_type`**
+
+Usar exclusivamente como opción adicional para apoyar el uso de asociaciones `has_many :through` con `belongs_to` polimórfico. Cubierto en detalle después en este capítulo.
+
+**7.4.1.17 `through: association_name`**
+
+Crea una colección de asosiciación vía otra asociación. Ver la sección en este capítulo titulado "has_many :through" para más información.
+
+**7.4.1.18 `validate: false`**
+
