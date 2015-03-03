@@ -1025,3 +1025,109 @@ class Timesheet < ActiveRecord::Base
   has_many :clients, through: billable_weeks
 end
 ```
+
+Note que `has_many :through` es siempre usado en conjunto con una asociación `has_many` normal. También note que la asociación `has_many` normal frecuentemente tendrá el mismo nombre en ambas clases que son joined juntas, lo cual significa que la opción `:through` leerá lo mismo en ambos lados.
+```
+through: :billable_weeks
+```
+
+Que pasa con el modelo join; tendrá siempre dos asociaciones `belongs_to`?
+No.
+
+Usted también puede usar `has_many :through` para fácilmente agregar asociaciones `has_many` o `has_one` sobre el modelo join. Perdóneme por cambiarme a un dominio no realista por el momento -es sólo a cambio de demostrar lo que estoy tratando de describir:
+```
+class Grandparent < ActiveRecord::Base
+  has_many :parents
+  has_many :grand_children, though: :parents, source: :children
+end
+
+class Parent < ActiveRecord::Base
+  belongs_to :grandparent
+  has_many :children
+end
+```
+
+En aras de la claridad en capítulos posteriores, me referiré a este uso de `has_many :through` como agregación.
+
+>Yo uso mucho `has_many :through`! ha casi reemplazado el viejo `has_and_belongs_to_many` porque le permite unir (join) modelos para hacer upgrade a objetos completos. Esto es como cuando usted está recién conociendo a alguien y ella comienza a hablarle de la relación (o eventualmente matrimonio). Este es un ejemplo de asociación siendo a algo más importante que el objeto individual en cada lado.
+
+**7.5.2.2 Consideraciones de uso y ejemplos**
+
+Usted puede usar asociaciones `has_many :through` no agregadas en casi la misma forma que cualquier otra asociación `has_many`. Por ejemplo, agregando un objeto a una colección `has_many :through` grabará el objeto como esperaba:
+```
+>> c = Client.create(name: "Trotter's Tomahawks", code "ttom")
+=> #<Client id: 5 ...>
+
+>> c.timesheets << Timesheet.new
+=> #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 2 ...>]>
+```
+
+El principal beneficio de `has_many :through` es que Active Record cuida de manejar las instancias del modelo join por usted. Si llamamos a `reload` sobre la asociación `billable_weeks`, veremos que hay un objeto week creado para nosotros:
+```
+>> c.billable_week.reload.to_a
+=> [#<BillableWeek id: 2, tuesday_hours: nil, start_date: nil,
+      timesheet_id: 2, billing_code_id: nil, sunday_hours: nil,
+      friday_hours: nil, monday_hours: nil, client_id: 2, wednesday_hours: nil,
+      saturday_hours: nil, thursday_hours: nil>]
+```
+
+El objeto `BillableWeek` que fue creado está apropiadamente asociado tanto con cliente y con el `Timesheet`. Desafortunadamente, hay un montón de otros atributos (por ejemplo `start_date` y la columna horas) que no fueron llenados.
+
+Una posible solución es usar `create` en la asociación `billable_weeks` en lugar de e incluir el nuevo objeto `Timesheet` como una de las propiedades proporcionadas.
+```
+>> bw = c.billable_weeks.create(start_date: Time.now, timesheet: Timesheet.new)
+```
+
+**7.5.2.3 Asociaciones agregadas**
+
+Cuando usted esta usando `has_many :through` para agregar multiples asociaciones hijas, hay más limitaciones significativas -esencialmente, usted puede consultar a corazón de su contenido usando `find` y sus amigos, pero usted no puede agregar o crear registros nuevos a través de ellos.
+
+Por ejemplo, agreguemos una asociación `billable_weeks` a nuestro clase ejemplo `User`:
+```
+class User < ActiveRecord::Base
+  has_many :timesheets
+  has_many :billable_weeks, through: :timesheets
+  ...
+```
+
+La asociación `billable_weeks` agrega todos los objetos billable weeks que le pertenecen a los timesheets del usuario.
+```
+class Timesheet < ActiveRecord::Base
+  belongs_to :user
+  has_many :billable_weeks. -> { include(:billing_code) }
+  ...
+```
+
+Ahora vamos a la consola Rails y seteemos alguna data de ejemplo para que podamos usar la colección `billable_weeks` (sobre `User`).
+```
+>> quentin = User.first
+=> #<User id: 1, login: "quentin" ...>
+
+>>quentin.timesheets.to_a
+=> []
+
+>> ts1 = quentin.timesheets.create
+=> #<Timesheet id: 1 ...>
+
+>> ts2 = quentin.timesheets.create
+=> #<Timesheet id: 2 ...>
+
+>> ts1.billable_weeks.create(start_date: 1.week.ago)
+=> #<BillableWeek id: 1, timesheet_id: 1 ...>
+
+>> ts2.billable_weeks.create(start_date: 2.week.ago)
+=> #<BillableWeek id: 2, timesheet_id: 2 ...>
+
+>> quentin.billable_weeks.to_a
+=> [#<BillableWeek id: 1, timesheet_id: 1 ...>, #<BillableWeek id: 2, timesheet_id: 2 ...>]
+```
+
+Sólo por entretenerse, veamos que pasa si tratamos de crear un `BillableWeek` con una instancia de `User`:
+```
+>> quentin.billable_weeks.create(start_date: 3.weeks.ago)
+ActiveRecord::HasManyThroughCantAssociateThroughHasOneOrManyReflection: Cannot modify association 'User#billable_weeks' because the source reflection class ´BillableWeek' is associated to 'Timesheet' via :has_many.
+```
+
+Ahí va usted. Ya que `BillableWeek` sólo pertenece a un timesheet y no a user, Rails levanta una excepción HasManyThroughCantAssociateThroughHasOneOrManyReflection.
+
+**7.5.2.4 Modelos join y validaciones**
