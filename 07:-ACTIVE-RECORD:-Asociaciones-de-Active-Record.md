@@ -1131,3 +1131,20 @@ ActiveRecord::HasManyThroughCantAssociateThroughHasOneOrManyReflection: Cannot m
 Ahí va usted. Ya que `BillableWeek` sólo pertenece a un timesheet y no a user, Rails levanta una excepción HasManyThroughCantAssociateThroughHasOneOrManyReflection.
 
 **7.5.2.4 Modelos join y validaciones**
+
+Cuando usted está agregando una asociación no agregada `has_many :through` con `<<`, Active Record siempre creará un nuevo modelo join, incluso si uno ya existe para los dos registros que esta siendo unidos (join). Usted puede agregar restricciones `validate_uniqueness_of` sobre el modelo join para mantener uniones (joins) duplicadas desde lo ocurrido.
+
+Esto es lo cómo una restricción puede lucir sobre nuestro modelo join `BillableWeek`.
+```
+validates_uniqueness_of :client_id, scope: :timesheet_id
+```
+
+Esto dice, en efecto, " sólo habrá sólo un cliente por timesheet".
+
+Si su modelo join tiene atributos adicionales con su propia lógica de validación, luego hay otra consideración importante para tener en mente. Agregar registros directamente a la asociación `has_many :through` causa un nuevo modelo join para ser automáticamente creado con un conjunto de atributos en blanco. Validación sobre las columnas adicionales del modelo join probablemente fallará. Si esto pasa, usted necesitará agregar nuevos registros para crear objetos modelo join y asociarlos apropiadamente a través de sus propios proxy de asociación.
+```
+timesheet.billable_weeks.create(start_date: 1.week.ago)
+```
+
+###7.5.3 Opciones de `has_many :through`
+
