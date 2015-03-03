@@ -990,3 +990,9 @@ Resumiendo, `habtm` es una forma simple de establecer una relación muchos a muc
 
 **7.5.1.4 "Modelos join reales" y `habtm`**
 
+La documentación de Rails aconseja a los lectores que "es fuertemente recomendado que haga un upgrade de cualquier asociación `habtm` con atributos a un modelo join real". El uso de `habtm`, la cual fue una de las características originales en Rails, cayó en desgracia una vez que la habilidad de crear modelos join reales fue introducida via las asociaciones `has_many :through`.
+
+En realidad, `habtm` no será removida de Rails por un par de razones sensibles. Primera que nada, un abundante legado de aplicaciones Rails lo necesitan. Segundo, `habtm` provee una forma de hacer join de clases sin una llave primaria definida en la tabla join, lo cual es ocasionalmente útil. Pero la mayor parte del tiempo usted deseará modelar relaciones muchos a muchos con `has_many :through`.
+
+###7.5.2 `has_many :through`
+
