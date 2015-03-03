@@ -961,3 +961,32 @@ end
 ```
 
 Corrí el spec y pasó. Ahora puedo modificar el ejemplo para probar que el comportamiento bidireccional que voy a agregar funciona. Esto terminará luciendo similar al primer ejemplo.
+```
+describe BillingCode do
+  let(:travel_code) { BillingCode.create(code: 'TRAVEL') }
+  let(:dev_code) { BillingCode.create(code: 'DEV') }
+
+  it "has a bidirectional habtm association" do
+    travel_code.related << dev_code
+    expect(travel_code.reload.related).to include(dev_code)
+    expect(dev_code.reload.related).to include(travel_code)
+  end
+end
+```
+
+Por supuesto, la nueva versión falla, ya que no hemos agregado el nuevo comportamiento aún. Omito la salida del spec ya que no nos cuenta nada que ya no sepamos.
+
+**7.5.1.3 Columnas extra sobre tablas join `has_and_belongs_to_many`**
+
+Rails no tiene problema con agregar tantas columnas extras como desee a la tabla join `habtm`. Los atributos extra serán leidos y agregados sobre los objetos modelos accesados vía la asociación `habtm`. Sin ambargo, hablando desde la experiencia, las grandes molestias con las que tiene que tratar en el código de su aplicación hacen poco atractiva esta ruta.
+
+Qué tipo de molestias? Primero, los registros retornados desde las tablas join con atributos adicionales serán marcados como readonly, porque no es posible grabar cambios para esos atributos adicionales.
+
+Usted debe también considerar que la forma en que Rails construye estas columnas extra de la tabla join disponible puede causar problemas en otras partes de su código. Tener atributos extra apareciendo magicamente sobre un objeto es cool, paro que pasa cuando usted intenta acceder a esas propiedades extra sobre un objetos que no ha sido obtenido vía la asociación `hsbtm`? Kabbom! Alistese para algunos ejercicios desconcertantes de debugging.
+
+Los métodos de un proxy `habtm` actúan tal como lo hacen los de una relación `has_many`. Similarmente, `habtm` comparte opciones con `has_many`; sólo su opción `:join_table` es única. Esta le permite personalizar el nombre de la tabla join.
+
+Resumiendo, `habtm` es una forma simple de establecer una relación muchos a muchos usando una tabla join. En la medida que usted no necesite capturar data adicional de la relación, todo está bien. Los problemas con `habtm` comienzan una vez que usted desea agregar columnas extra a la tabla join, después de lo cual usted deseará hacer un upgrade de la relación para usar `has_many :through` a cambio.
+
+**7.5.1.4 "Modelos join reales" y `habtm`**
+
