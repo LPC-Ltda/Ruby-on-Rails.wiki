@@ -996,3 +996,9 @@ En realidad, `habtm` no será removida de Rails por un par de razones sensibles.
 
 ###7.5.2 `has_many :through`
 
+El muy conocido tipo Rails Josh Susser es considerado el experto en asociaciones Active Record -incluso su blog se llama `has_many :through`. Su descripción de la asociación `:through` escrita cuando la característica fue originalmente introducida en Rails 1.1 es muy consisa y bien escrita como yo no puedo esperar hacerlo mejor aquí está:
+
+>La asociación `has_many :through` le permite especificar una relación uno a muchos indirectamente vía una tabla join intermediaria. De hecho, usted puede especificar más de una de tales relaciones vía la misma tabla, lo cual efectivamente reemplaza a `has_and_belongs_to_many`. La mayor ventaja es que la tabla join contiene modelo de pleno derecho de objetos completa con claves primarias y datos auxiliares. No más `push_with_attributes`; modelos join sólo funcionan en la misma forma que lo hacen todos sus otros modelos Active Record. (http://blog.hasmanythrough.com/2006/2/28/association-goodness).
+
+**7.5.2.1 Modelos join**
+
