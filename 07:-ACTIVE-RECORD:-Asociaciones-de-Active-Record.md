@@ -949,5 +949,15 @@ Vale la pena notar que la relación `related` en el Listado 7.3 no es bidireccio
 
 Primero escribamos un spec para la clase `BillingCode` para probar nuestra solución. Cuando agregamos bidireccional, no deseamos romper el comportamiento normal, así que primero mi ejemplo spec establece que la relación `habtm` normal funcione:
 ```
-describe
+describe BillingCode do
+  let(:travel_code) { BillingCode.create(code: 'TRAVEL') }
+  let(:dev_code) { BillingCode.create(code: 'DEV') }
+
+  it "has a working related habtm association" do
+    travel_code.related << dev_code
+    expect(travel_code.reload.related).to include(dev_code)
+  end
+end
 ```
+
+Corrí el spec y pasó. Ahora puedo modificar el ejemplo para probar que el comportamiento bidireccional que voy a agregar funciona. Esto terminará luciendo similar al primer ejemplo.
