@@ -886,3 +886,37 @@ Antes de seguir con esta opción, debo limpiar mi conciencia estableciendo que `
 El método `has_and_belongs_to_many` establece un link entre dos modelos Active Record asociados vía una tabla join intermediadora. A menos que la tabla join este explícitamente definida como una opción, Rails adivina su nombre por la concatenación los nombres de las tablas de clases joineadas en orden alfabético y separadas por un underscore.
 
 Por ejemplo, estamos usando `has_and_belongs_to_many` (o `habtm` abreviado) para establecer una relación entre `Timesheet` y `BillingCode`, la tabla join será nombrada `billing_codes_timesheets` y la relación podrá ser definida en los modelos. Tanto la clase de migración como el modelo son listados:
+```
+class CreateBillingCodesTimesheets < ActiveRecord::Migration
+  def change
+    create_table :billing_codes_timesheets, id: false do |t|
+      t.references :billing_code, null: false
+      t.references :timesheet, null: false
+    end
+  end
+end
+
+class Timesheet < ActiveRecord::Base
+  has_and_belongs_to_many :billings_codes
+end
+
+class BillingCode < ActiveRecord::Base
+  has_and_belongs_to_many :timesheets
+end
+```
+
+Note que no es necesaria una llave primaria `id`; ya que la opción `id: false` fue pasada al método `create_table`. También, ya que ambas columnas de llave externa son necesarias, le pasamos una opción `null: false`. (En la codificación real, usted deseará asegurarse que ambas columnas llaves externas sean indexadas apropiadamente).
+
+>
+Un nuevo método de migración `create_join_table` fue agregado a Rails 4 para crear una tabla join usando el orden de los dos primeros argumentos. La migración del código anterior es equivalente a la siguiente:
+```
+class CreateBillingCodesTimesheets < ActiveRecord::Migration
+  def change
+    create_join_table :billing_codes, :timesheets
+  end
+end
+```
+>
+
+**7.5.1.1 Relaciones auto-referenciales**
+
