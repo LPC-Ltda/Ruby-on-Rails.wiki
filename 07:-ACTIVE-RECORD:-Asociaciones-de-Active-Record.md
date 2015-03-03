@@ -876,3 +876,9 @@ Por defecto, esto es * como en SELECT * FROM pero puede ser cambiado por usted, 
 saca los objetos duplicados desde la colección. Algunas veces es útil en conjunto con `has_many :through`.
 
 ## Relaciones muchos a muchos
+
+Asociar objetos persistentes vía una tabla join puede ser uno de los aspectos engañosos del mapeo relacional de objetos para implementar correctamente un framework. Rails tiene un par de técnicas que le permiten representar relaciones muchos a muchos en su modelo. Comenzaremos con con la vieja y simple `has_and_belongs_to_many` y luego cubriremos la nueva `has_many _through`.
+
+###7.5.1 `has_and_belongs_to_many`
+
+Antes de seguir con esta opción, debo limpiar mi conciencia estableciendo que `has_and_belongs_to_many` está prácticamente obsoleto en la mente de muchos desarrolladores Rails, incluido el autor de este libro. Use `has_many :through` a cambio y su vida será mucho más simple. La sección es preservada en esta edición casi exactamente como aparece en la edición anterior porque contiene buenas técnicas que ilumina acerca de los matices del comportamiento de Active Record.
