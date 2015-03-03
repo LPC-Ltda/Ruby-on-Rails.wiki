@@ -943,3 +943,11 @@ class BillingCode < ActiveRecord::Base
 end
 ```
 
+**7.5.1.2 Relaciones bidireccionales**
+
+Vale la pena notar que la relación `related` en el Listado 7.3 no es bidireccional.  Sólo porque usted asocia dos objetos en una dirección no significa que ellos estén asociados en la otra dirección, pero que pasa si usted necesita establecer automáticamente una relación bidireccional?
+
+Primero escribamos un spec para la clase `BillingCode` para probar nuestra solución. Cuando agregamos bidireccional, no deseamos romper el comportamiento normal, así que primero mi ejemplo spec establece que la relación `habtm` normal funcione:
+```
+describe
+```
