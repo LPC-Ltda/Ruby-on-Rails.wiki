@@ -1018,4 +1018,10 @@ class BilleableWeek < ActiveRecord::Base
 end
 ```
 
-Podemos también setear la relación inversa, 
+Podemos también setear la relación inversa, desde timesheets a clients así:
+```
+class Timesheet < ActiveRecord::Base
+  has_many :billable_weeks
+  has_many :clients, through: billable_weeks
+end
+```
