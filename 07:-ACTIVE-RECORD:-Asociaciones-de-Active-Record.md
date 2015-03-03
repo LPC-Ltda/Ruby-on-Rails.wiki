@@ -1002,3 +1002,20 @@ El muy conocido tipo Rails Josh Susser es considerado el experto en asociaciones
 
 **7.5.2.1 Modelos join**
 
+Para ilustrar la asociación `has_many :trough`, setearemos un modelo `Client` para que tenga muchos objetos `Timesheet` a traves de una asociación `has_many` normal llamada `billeable_weeks`.
+```
+class Client < ActiveRecord::Base
+  has_many :billeable_weeks
+  has_many :timesheets, through: :billeable_weeks
+end
+```
+
+La clase `BilleableWeek` ya fue estaba en nuestra aplicación ejemplo y  está lista para ser usada como un modelo join:
+```
+class BilleableWeek < ActiveRecord::Base
+  belongs_to :client
+  belongs_to .timesheet
+end
+```
+
+Podemos también setear la relación inversa, 
