@@ -1151,3 +1151,96 @@ timesheet.billable_weeks.create(start_date: 1.week.ago)
 Las opciones para `has_many :through` son las mismas opciones que para `has_many` -recuerde que `:through` es sólo una opción de `has_many`! Sin embargo, el uso de algunas opciones de `has_many` cambia y se hacen más significativas cuando `:through` es usado. Primero que nada, las opciones `class_name` y `:foreign_key` ya no son más validas ya que ellas están implicadas desde desde la asociación objetivo sobre el modelo join. Las siguientes son el resto de las opciones que tienen especial significado junto con `has_many : through`.
 
 **7.5.3.1 `source: association_name`**
+La opción `:source` especifica cuales asociaciones usar sobre una clase asociada. Esta opción no es obligatoria porque normalmente Active Record asume que la asociación objetivo es la versión singular (o plural) del nombre de la asociación `has_many`. Si su nombre de asociación no coincide, entonces usted tendrá que setear `:source` explícitamente.
+
+Por ejemplo, el siguiente código usa la asociación `sheet` de `BillableWeek` para llenar `timesheets`.
+```
+has_many :timesheets, through: :billable_weeks, source: :sheet
+```
+
+**7.5.3.2 `source_type: class_name`**
+
+La opción `source_type` se necesita cuando usted establece un `has_many :through` a una asociación `belongs_to` polimórfica sobre el modelo join. Considere el siguiente ejemplo acerca de cliente y contactos:
+```
+class Client < ActiveRecord::Base
+  has_many :client_contacts
+  has_many :contacts, through: :client_contacts
+end
+
+class ClientContact < ActiveRecord::Base
+  belongs_to :client
+  belongs_to :contact, polymorphic: true
+end
+```
+
+En este ejemplo de alguna forma artificioso, el hecho más importante es que un  `Client` tiene muchos contactos a través de su relación polimórfica al modelo join `ClientContact`. No hay una clase `Contact`; sólo deseamos estar habilitados para referirnos a los contactos en un sentido polimórfico, lo cual significa una `Person` o un `Business`.
+```
+class Person < ActiveRecord::Base
+  has_many :client_contacts, as: :contact
+end
+
+class Business < ActiveRecord::Base
+  has_many :client_contacts, as: :contact
+end
+```
+
+Ahora tome un momento para considerar el tirón de espalda que Active Record debe realizar con el fin de averiguar cuales tablas consultar para los contactos de los clientes. Recuerde que no hay una tablas de contactos!
+```
+>> Client.first.contacts
+```
+
+Active Record necesitará teóricamente cuidar cada clase modelo que este linkeada al otro extremo de la asociación polimórfica contacts. De hecho, no puede hacer este tipo de tirón de espalda, el cual es probablemente una buena cosa si no nos preocupa el desempeño:
+```
+>> Client.first.contacts
+ActiveRecord::HasManyThroughAssociationPolymoephicSourceError: Cannot have a has_many :through association 'Client#contacts' on the polymorphic object 'Contact#contact' without 'source_type'.
+```
+
+La única forma de hacer que este escenario funcione (de alguna forma) es dar algo de ayuda a Active Record especificando que tabla debiera buscar cuando usted pregunte por la colección `contacts`, y usted hacer que con la opción `source_type` se nombre la clase objetivo, simbolizada como esto:
+```
+class Client < ActiveRecord::Base
+  has_many :client_contacts
+  has_many :people, through: :client_contacts, source: :contact, source_type: :person
+
+  has_many :businesses, through: :client_contacts, source: :contact, source_type: :business
+end
+```
+
+Después de que el `:source_type` es especificado, la asociación puede funcionar como esperamos, pero lamentablemente no obtenemos una colección `contacts` de propósito general que funcione con, como imaginamos posible al comienzo.
+```
+>> Client.first.people.create!
+=> [#<Person id: 1>]
+```
+
+Si usted esta trastornado por no poder asociar `people` y `business` juntos en una asociación de contactos, usted puede tratar escribiendo su propio método de acceso para los contactos de los clientes:
+```
+class Client < ActiveRecord::Base
+  def contacts
+    people_contacts + business_contacts
+  end
+end
+```
+
+Por supuesto, usted debe tener cuidado que llamar al método `contacts` puede resultar en al menos dos requerimientos a la base de datos y retornará un }`` `Array`, sin los métodos del proxy de asociación que usted puede esperar que tenga.
+
+###7.5.4 Objetos de asociación única
+
+El método scope `distinct` le cuenta a la asociación que debe incluir sólo objetos únicos, esto es especialmente útil cuando se usa `has_many :through` ya que dos `BillableWeeks` diferentes pueden referenciar el mismo `Timesheet`.
+```
+>> Client.first.timesheets.reload.to_a
+[#<Timesheet id: 1 ...>, #<Timesheet id: 1...>]
+```
+
+No es extraordinario que dos instancias de modelo distintas del mismo registro de la base de datos este en memoria al mismo tiempo -sólo no es usualmente deseable.
+```
+class Client < ActiveRecord::Base
+  has_many :timesheets, -> { distinct }, through: :billable_weeks
+end
+```
+
+Después de agregar el scope `distinct` a la asociación `has_many :through`, sólo una instancia por registro es retornada.
+```
+>> Client.first.timesheets-reload.to_a
+=> [#<Timesheet id: 1 ...>]
+```
+
+##7.6 Relaciones uno a uno
