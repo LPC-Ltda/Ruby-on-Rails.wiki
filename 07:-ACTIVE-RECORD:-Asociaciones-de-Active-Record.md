@@ -1148,3 +1148,6 @@ timesheet.billable_weeks.create(start_date: 1.week.ago)
 
 ###7.5.3 Opciones de `has_many :through`
 
+Las opciones para `has_many :through` son las mismas opciones que para `has_many` -recuerde que `:through` es sólo una opción de `has_many`! Sin embargo, el uso de algunas opciones de `has_many` cambia y se hacen más significativas cuando `:through` es usado. Primero que nada, las opciones `class_name` y `:foreign_key` ya no son más validas ya que ellas están implicadas desde desde la asociación objetivo sobre el modelo join. Las siguientes son el resto de las opciones que tienen especial significado junto con `has_many : through`.
+
+**7.5.3.1 `source: association_name`**
