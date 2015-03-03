@@ -920,3 +920,26 @@ end
 
 **7.5.1.1 Relaciones auto-referenciales**
 
+Que pasa con las relaciones muchos a muchos auto-referenciales? Linkear un modelo a sí mismo vía una relación `habtm` es fácil -usted sólo debe proveer opciones explícitas. En el Listado 7.3 he creado una tabla join y establecido un link entre objetos `BillingCode` relacionados. Nuevamente, tanto la migración como el modelo son listados:
+
+>Listado 7.3 Billing Codes relacionados
+
+```
+class CreateRelateBillingCodes < ActiveRecord::Migration
+  def change
+    create_table :related_billing_codes, id: false do |t|
+      t.column :first_billing_code_id, :integer, null: false
+      t.column :second_billing_code_id, :integer, null: false
+    end
+  end
+end
+
+class BillingCode < ActiveRecord::Base
+  has_and_belong_to_many :related,
+      join_table: 'related_billing_codes',
+      foreign_key: 'first_billing_code_id',
+      association_foreign_key: 'second_billing_code_id',
+      class_name: 'BillingCode'
+end
+```
+
