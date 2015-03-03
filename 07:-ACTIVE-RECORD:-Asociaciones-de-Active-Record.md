@@ -882,3 +882,7 @@ Asociar objetos persistentes vía una tabla join puede ser uno de los aspectos e
 ###7.5.1 `has_and_belongs_to_many`
 
 Antes de seguir con esta opción, debo limpiar mi conciencia estableciendo que `has_and_belongs_to_many` está prácticamente obsoleto en la mente de muchos desarrolladores Rails, incluido el autor de este libro. Use `has_many :through` a cambio y su vida será mucho más simple. La sección es preservada en esta edición casi exactamente como aparece en la edición anterior porque contiene buenas técnicas que ilumina acerca de los matices del comportamiento de Active Record.
+
+El método `has_and_belongs_to_many` establece un link entre dos modelos Active Record asociados vía una tabla join intermediadora. A menos que la tabla join este explícitamente definida como una opción, Rails adivina su nombre por la concatenación los nombres de las tablas de clases joineadas en orden alfabético y separadas por un underscore.
+
+Por ejemplo, estamos usando `has_and_belongs_to_many` (o `habtm` abreviado) para establecer una relación entre `Timesheet` y `BillingCode`, la tabla join será nombrada `billing_codes_timesheets` y la relación podrá ser definida en los modelos. Tanto la clase de migración como el modelo son listados:
