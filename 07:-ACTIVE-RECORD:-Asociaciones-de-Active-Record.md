@@ -1244,3 +1244,59 @@ Después de agregar el scope `distinct` a la asociación `has_many :through`, s�
 ```
 
 ##7.6 Relaciones uno a uno
+
+Uno de los tipos de relaciones más básicos es la relación de objetos uno a uno. En Active Record declaramos una relación uno a uno usando los métodos `has_one` y `belongs_to` juntos. Como en el caso de las relaciones `has_many`, usted llama a `belongs_to` sobre el modelo cuya tabla de base de datos contiene la columna de llave externa linkeando los dos registros.
+
+###7.6.1 `has_one`
+
+Conceptualmente `has_one` trabaja casi exáctamente como lo hace `has_many`, excepto que cuando la consulta de la base de datos es ejecutada para obtener el objeto relacionado, una cláusula LIMIT 1 es agregada al SQL generado para que sólo una fila sea retornada.
+
+El nombre de una relación `has_one` debe ser singular, lo cual hará que se lea naturalmente -por ejemplo, `has_one :last_timesheet`, `has_one :primary_account`, `has_one :profile_photo`, y así. Mire `has_one` en acción para agregar avatars para nuestros usuarios.
+```
+class Avatar < ActiveRecord::Base
+  belongs_to :user
+end
+
+class User < ActiveRecord::Base
+  has_one :avatar
+  # ... the rest of our User code ...
+end
+```
+
+Esta es suficientemente simple. Ejecutando esto en `rails console`, podemos mirar algunos de los nuevos métodos que `has_one` agrega a `User`.
+```
+>> u = User.first
+>> u.avatar
+=> nil
+
+>> u.build_avatar(url: '/avatars/smiling')
+=> #<Avatar id: nil, url: "/avatars/smiling", user_id: 1>
+
+>> u.avatar.save
+=> true
+```
+
+Como usted puede ver, podemos usar `build_avatar` para construir un nuevo objeto avatar y asociarlo con el usuario. Mientras es grandioso que `has_one` asocie un avatar con el usuario, no es nada que `has_many` no haga también. Así que mire que pasa cuando asignamos un nuevo avatar a el usuario.
+```
+>> u = User.first
+>> u.avatar
+=> #<Avatar id: 1, url: "/avatars/smiling", user_id: 1>
+
+>> u.create_avatar(url: '/avatars/frowning')
+=> #<Avatar id: 2, url: "/avatars/4567", user_id: 1>
+
+>> Avatar.all.to_a
+=> [#<Avatar id: 1, url: "/avatars/smiling", user_id: nil>, #<Avatar id: 2, url: "/avatars/4567", user_id: 1>]
+```
+
+La última línea desde la sesión de la consola es la más interesante, porque muestra que nuestro avatar inicial ahora ya no está más asociado con el usuario. Por supuesto, el avatar previo no es removido de la base de datos, lo cual es algo que deseamos en este escenario. Así usaremos la opción `dependent: :destroy` para forzar que los avatars sean destruidos cuando ya no  estén asociados a un usuario.
+```
+class User < ActiveRecord::Base
+  has_one :avatar, dependent: :destroy
+end
+```
+
+Con algo más de jugueteo con la consola, podemos verificar que funciona como pretendemos. Al hacerlo, usted notará que Rails sólo destruye el avatar que fue removido del usuario, así que la data mala que estaba en su computador desde antes puede aún permanecer. Tenga esto en mente cuando decida agregar `dependent: :destroy` a su código y recuerde borrar manualmente la data huérfana que pueda permanecer.
+
+**7.6.1.1 Usando `has_one` con `has_many`**
+
