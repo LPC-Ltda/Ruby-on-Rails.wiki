@@ -1373,3 +1373,11 @@ Asignando un objeto a una asociación `has_one` automáticamente graba ese objet
 
 ###7.7.2 Colecciones
 
+Agregar un objetos a las colecciones `has_many` y `has_and_belongs_to_many` automáticamente los graba, a menos que el objeto padre (el propietario de la coección) no esté aún grabado en la base de datos.
+
+Si un objeto agregado a una colección (vía `<<` o un medio similar) falla al grabarse apropiadamente, entonces la operación de adición retornará `false`. Si usted desea que su código sea un poco más explícito o usted desea agregar un objeto a una colección sin grabarlo automáticamente, entonces usted puede usar el método `build` de las colecciones. Este es exactamente lo mismo que `create` excepto que no lo graba.
+
+Los miembros de una colección son automáticamente grabados o actualizados cuando sus padres son grabados o actualizados, a menos que `autosave: false` sea seteado en la asociación.
+
+###7.7.3 Borrado
+
