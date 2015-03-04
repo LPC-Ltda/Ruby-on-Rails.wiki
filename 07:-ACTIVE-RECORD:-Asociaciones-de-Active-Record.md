@@ -1381,3 +1381,91 @@ Los miembros de una colección son automáticamente grabados o actualizados cuan
 
 ###7.7.3 Borrado
 
+A las asociaciones que son seteadas con una opción `autosave: true` también se les otorga la habilidad de tener sus registros borrados cuando un registro inverso es grabado. Esto es para permitir que los registros de ambos lados de la asociación se conserven dentro de la misma transacción y es manajado a través del método `mark_for_destruction`. Considere nuestros modelos `User` y `Timesheet` nuevamente:
+```
+class User < ActiveRecord::Base
+  has_many :timesheets, autosave: true
+end
+```
+
+Si me gustaría haber un `Timesheet` destruido cuando se guarda el `User`, márquelo para su destrucción.
+```
+user = User.where(name: "Durran")
+timesheet = user.timesheets.closed
+timesheet.mark_for_destruction # => Flags timesheet
+user.save # => The timesheet gets deleted.
+```
+
+Ya que ambos son persistidos en la misma transacción, si la operación va a fallar, la base de datos no puede estar en un estado inconsistente. Ten en cuenta que si bien el registro hijo no ha sido borrado en este caso, todavía estaría marcado por la destrucción y los últimos intentos de grabar la inversa una vez más tratar de eliminarlo.
+
+##7.8 Extensiones de asociación
+
+Los objetos proxy que manejan el acceso a las asociaciones pueden ser extendidos con nuestro propio código de aplicaciones. Usted puede agregar sus propios métodos personalizados finders y factory para ser usados específicamente con una asociación particular.
+
+Por ejemplo, digamos que usted busca una forma concisa de referirse a gente de una cuenta por su nombre. Usted puede crear una extensión sobre la asociación como la siguiente:
+
+>Listado 7.4 Una extensión de asociación sobre una colección People
+
+```
+class Account < ActiveRecord::Base
+  has_many :people do
+    def named(full_name)
+      first_name, last_name = full_name.split(" ", 2)
+      where(first_name: first_name, last_name: last_name).first_or_create
+    end
+  end
+end
+```
+
+Ahora tenemos un método `named` disponible para usar sobre la colección `people`.
+```
+account = Account.first
+person = account.people.named("David Heinemeier Hansson")
+person.first_name # => "David"
+person.last_name # => "Heinemeier Hansson"
+```
+
+Si usted necesita compartir el mismo conjunto de extensiones entre muchas asociaciones, usted puede especificar un módulo de extensión en lugar de un block con definiciones de métodos. Aquí está la misma característica mostrada en el Listado 7.4, excepto que está roto en sus propios módulos Ruby:
+```
+module ByNameExtension
+  def named(full_name)
+    first_name, last_name = full_name.split(" ", 2)
+    where(first_name: first_name, last_name: last_name).first_or_create
+  end
+end
+```
+
+Ahora podemos usarlo para extender diferentes relaciones en la medida que sean compatibles. (Nuestro contrato en el ejemplo consiste de un modelo con columnas `first_name` y `last_name`).
+```
+class Account < ActiveRecord::Base
+  has_many :people, -> { extending(ByNameExtension) } 
+end
+
+clas Company < ActiveRecord::Base
+  has_many :people, -> { extending(ByNameExtension) }
+end
+```
+
+Si usted necesita usar módulos de extensión nombrados múltiples, usted puede pasar un arreglo de módulos al método de consulta `extending` en lugar de un único módulo, como esto:
+```
+has_many :people, -> { extending(ByNameExtension, ByRecentExtension) }
+```
+
+En el caso de conflicto de nombres, los métodos contenidos en los módulos agregados después en el arreglo reemplazan a los anteriores en el arreglo.
+
+_Considere un método de clase en su lugar_
+
+A menos que usted tenga una razón válida para reusar la extensión lógica con más de un tipo de modelo, usted estará mejor aprovechando el hecho de que los métodos de clase están automáticamente disponibles sobre asociaciones `has_many`.
+```
+class Person < ActiveRecord::Base
+  belongs_to :account
+
+  def self.named(full_name)
+    first_name, last_name = full_name.split(" ", 2)
+    where(first_name: first_name, last_name: last_name).first_or_create
+  end
+end
+```
+
+## La clase `CollectionProxy`
+
