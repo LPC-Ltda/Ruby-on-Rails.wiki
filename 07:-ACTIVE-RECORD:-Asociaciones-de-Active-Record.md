@@ -1467,5 +1467,35 @@ class Person < ActiveRecord::Base
 end
 ```
 
-## La clase `CollectionProxy`
+##7.9 La clase `CollectionProxy`
+
+`CollectionProxy`, el padre de todos los proxies de asociación, contribuye con un puñado de métodos útiles que aplican a casi todos los tipos de asociaciones y pueden entrar al juego cuando usted está escribiendo extensiones de asociaciones.
+
+**7.9.0.1 Owner, Reflection y Target**
+
+El método `owner` provee una referencia al objeto padre que sostiene la asociación.
+
+El objeto `refection` es una instancia de `ActiveRecord::Reflection::AssociationReflection` y contiene todas las opciones de configuración para la asociación. Esto incluye tanto el seteo por defecto como los que fueron pasados al método de asociación cuando fue declarado.
+
+Finalmente, el `target` es la colección asociada de objetos (o los objetos asociados mismos en el caso de `belongs_to` y `has_one`).
+
+Pude que no parezca sano exponer estos atributos públicamente y permitir su manipulación. Sin embargo, sin acceso a ellos, sería más difícil escribir extensiones de asociación avanzadas. Los métodos `loaded?`, `loaded`, `target`, y `target=` son públicos por razones similares.
+
+El siguiente código ejemplo muestra el uso de `owner` dentro de un método de extensión `published_prior_to`, originalmente contribuido por Wilson Bilkovich:
+```
+class ArticleCategory < ActiveRecord::Base
+  has_ancestry
+
+  has_many :article do
+    def published_prior_to(date, options = {})
+      if owner.is_root?
+        Article.where('published_at < ? and category_id = ?, date, proxy_owner)
+      else
+        # Self is the "articles" associations here, so we inherit its scope.
+        self.all(options)
+      end
+    end
+  end
+end
+```
 
