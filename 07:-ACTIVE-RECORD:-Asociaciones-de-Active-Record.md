@@ -1499,3 +1499,8 @@ class ArticleCategory < ActiveRecord::Base
 end
 ```
 
+La gema de extensión Active Record `has_ancestry` agrega la habilidad modelos de Active Record como una estructura árbol. La asociación auto-referencial esta basada en la columna string `ancestry`. La referencia `owner` es usada para chequear si el padre de esta asociación esta en el nodo cima del arbol.
+
+**7.9.0.2 `reload` y `reset`
+
+El método `reset` pone al proxy de la asociación de vuelta en su estado inicial, el cual es descargado (los objetos asociados en el cache son limpiados). El método `reload` invoca `reset` y luego carga objetos asociados desde la base de datos.
