@@ -1332,4 +1332,38 @@ has_one :latest_timesheet, class_name: 'Timesheet'
 
 **7.6.1.5 `:dependent`**
 
-La opción `:dependent` especifica como Active Record debe tratar los objetos asociados cuando el objeto padre es borrado. (Por defecto no hace nada con los objetos asociados, lo cual puede dejar objetos huérfanos en la base de datos). Hay unos pocos valores diferentes que usted puede pasar  y ellos trabajan justo como lo hace la opción `:dependent` de `has_many`. Si usted pasa `:destroy` le cuenta a Rails que destruya el objeto asociado cuando ya no esté asociado al objeto primario. Pasando `:delete` destruirá el objeto asociado sin llamar ninguno de los enganches normales de Rails. Pasando `:restrict_with_exception` hace que Rails levante una excepción si hay algún objeto presente, mientras que `:restrict_with_error` agrega un error al objeto propietario causando que la validación falle antes de grabar. Finalmente `:nulify` simplemente seteará el valor de la llave primaria a `nil`
+La opción `:dependent` especifica como Active Record debe tratar los objetos asociados cuando el objeto padre es borrado. (Por defecto no hace nada con los objetos asociados, lo cual puede dejar objetos huérfanos en la base de datos). Hay unos pocos valores diferentes que usted puede pasar  y ellos trabajan justo como lo hace la opción `:dependent` de `has_many`. Si usted pasa `:destroy` le cuenta a Rails que destruya el objeto asociado cuando ya no esté asociado al objeto primario. Pasando `:delete` destruirá el objeto asociado sin llamar ninguno de los enganches normales de Rails. Pasando `:restrict_with_exception` hace que Rails levante una excepción si hay algún objeto presente, mientras que `:restrict_with_error` agrega un error al objeto propietario causando que la validación falle antes de grabar. Finalmente `:nulify` simplemente seteará el valor de la llave primaria a `nil` así la relación se romperá.
+
+###7.6.2 Scopes de `has_one`
+
+Los scopes para las asociaciones `has_one` son similares a las de `has_many`. Para su conveniencia, cubriremos aquí las más relevantes.
+
+**7.6.2.1 `where(*condition)` 
+
+Le permite especificar condiciones que los objetos deben cumplir para ser incluidos en la asociación.
+```
+class User < ActiveRecord::Base
+  has_one :manager, -> ( where(type: 'manager') ), class_name: 'Person'
+```
+
+Aquí `manager` es especificado como un objetos person que tiene `type = 'manager'`. Yo casi siempre uso un block scope `where` en conjunción con `has_one`. Cuando Active Record carga la asociación, está agarrando una de las potencialmente muchas que tienen la llave externa correcta. En ausencia de algunas condiciones explícitas (o quizá un scope `order`), usted dejará en manos de la base de datos tomar una fila.
+
+**7.6.2.2 `order(*clauses)`**
+
+Le permite especificar un fragmento SQL que será usado para ordenar los resultados. Esto es especialmente útil con `has_one` cuando lo último de algo u otra cosa.
+```
+class User < ActiveRecord::Base
+  has_one :latest_timesheet, -> { order('created_at desc') }, class_name: 'Timesheet'
+end
+```
+
+**7.6.2.3 `readonly`**
+
+Setea el registro en la asociación al modo readonly, lo cual previene que se grabe.
+
+##7.7 Trabajando con objetos sin grabar y Asociaciones
+
+Usted puede manipular objetos y asociaciones antes de que ellas sean grabadas en la base de datos, pero hay ciertos comportamientos especiales de los que debe cuidarse, la mayoría relacionados con grabar objetos asociados. Si un objeto es considerado sin grabar se basa en el resultado del llamado a `new_record?`.
+
+###7.7.1 Asociaciones uno a uno
+
