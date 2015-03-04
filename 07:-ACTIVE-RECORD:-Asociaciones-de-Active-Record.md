@@ -1367,3 +1367,9 @@ Usted puede manipular objetos y asociaciones antes de que ellas sean grabadas en
 
 ###7.7.1 Asociaciones uno a uno
 
+Asignando un objeto a una asociación `belongs_to` no graba el padre del objeto asociado.
+
+Asignando un objeto a una asociación `has_one` automáticamente graba ese objeto y el objeto es que es reemplazado (si hay uno) así sus llaves externas son actualizadas. La excepción a este comportamiento es si el objeto padre no esta grabado, ya que eso puede significar que no hay llave externa seteada. Si el seteo falla para alguno de los objetos que están siendo actualizados (debido a que uno de ellos no es valido), la operación de asignación retorna false y la asignación es cancelada. Este comportamiento hace sentido (si usted lo piensa), pero puede ser la causa de mucha confusión cuando usted no tiene cuidado con ello. Si usted tiene una asociación que no parece funcionar, chequee las reglas de validación de los objetos relacionados.
+
+###7.7.2 Colecciones
+
