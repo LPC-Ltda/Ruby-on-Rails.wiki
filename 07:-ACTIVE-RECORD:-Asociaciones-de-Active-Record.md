@@ -1300,3 +1300,36 @@ Con algo más de jugueteo con la consola, podemos verificar que funciona como pr
 
 **7.6.1.1 Usando `has_one` con `has_many`**
 
+Como he aludido antes, `has_one` es a veces utilizado para señalar un registro de importancia junto a una ya establecida relación `has_many`. Por ejemplo, digamos que deseamos fácilmente habilitar el acceso a la última timesheet en la cual un usuario está trabajando:
+```
+class User < ActiveRecord::Base
+  has_many :timesheets
+
+  has_one :latest_sheet, -> { order('created_at desc') }, class_name: 'Timesheet'
+end
+```
+
+Tengo que especificar una `:class_name` para que Active Record conozca que tipo de objeto estamos asociando. (esto puede averiguarse basado en el nombre de la asociación `:latest_sheet`).
+
+Cuando agregamos una relación `has_one` a un modelo que ya tiene una `has_many` definida al mismo modelo relacionado, no es necesario agregar otro llamada al método `belongs_to` en el objeto objetivo sólo para la nueva `has_one`. Esto puede parecer un poco contraintuitivo al comienzo, pero si lo piensa, el mismo valor de la llave externa está siendo usado para leer la data desde la base de datos.
+
+**7.6.1.2 Opciones de `has_one`**
+
+Las opciones para `has_one` son similares a las para `has_many`. Para su conveniencia, cubrimos aquí brevemente las más relevantes.
+
+**7.6.1.3 `:as`**
+
+Le permite setear una asociación polimórfica, cubierta en el Capítulo 9. "Active Record Avanzado".
+
+**7.6.1.4 `:class_name`**
+
+Le permite especificar la clase que esta asociación usa
+```
+has_one :latest_timesheet, class_name: 'Timesheet'
+```
+
+`class_name: 'Timesheet'` especifica que `latest_timesheet` es realmente el último objeto `Timesheet` en la base de datos asociado con el usuario. Normalmente, esta opción es inferida por Rails desde el nombre de la asociación.
+
+**7.6.1.5 `:dependent`**
+
+La opción `:dependent` especifica como Active Record debe tratar los objetos asociados cuando el objeto padre es borrado. (Por defecto no hace nada con los objetos asociados, lo cual puede dejar objetos huérfanos en la base de datos). Hay unos pocos valores diferentes que usted puede pasar  y ellos trabajan justo como lo hace la opción `:dependent` de `has_many`. Si usted pasa `:destroy` le cuenta a Rails que destruya el objeto asociado cuando ya no esté asociado al objeto primario. Pasando `:delete` destruirá el objeto asociado sin llamar ninguno de los enganches normales de Rails. Pasando `:restrict_with_exception` hace que Rails levante una excepción si hay algún objeto presente, mientras que `:restrict_with_error` agrega un error al objeto propietario causando que la validación falle antes de grabar. Finalmente `:nulify` simplemente seteará el valor de la llave primaria a `nil`
