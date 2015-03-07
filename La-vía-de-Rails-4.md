@@ -11,3 +11,5 @@
 [06: ACTIVE RECORD: Migraciones de Active Record](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/06:-ACTIVE-RECORD:-Migraciones-de-Active-Record)
 
 [07: ACTIVE RECORD: Asociaciones de Active Record](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/07:-ACTIVE-RECORD:-Asociaciones-de-Active-Record)
+
+[08: ACTIVE RECORD: Validaciones](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/08:-ACTIVE-RECORD:-Validaciones)
