@@ -92,3 +92,42 @@ La interface de usuario usada para setear los valores del modelo `Account` neces
 
 ###8.2.5 `validate_each`
 
+El método `validates_each` es una forma un poco más libre que sus compañeros en la familia de validaciones en el sentido que no tiene  una función de validación predefinida. A cambio, usted le entrega un arreglo de nombres de atributos para chequear y proporciona un block Ruby para ser usado en el chequeo de la validez de cada atributo. Note que los parámetros para la instancia del modelo _(record)_, el nombre del atributo es un símbolo, y el valor a chaquear es pasado como parámetro del block. La función block designa el objeto modelo como válido o no en la medida que agrega a su arreglo `errors` o no. El valor que retorna el block es ignorado.
+
+Hay muchas sitiaciones donde este método es necesario, pero un ujemplo plausible es cuando interactuamos con servicios externos de validación. Usted puede envolver la validación externa en una fachada específica para su aplicación y entonces llamarla usando un block `validates_each`.
+```
+class Invoice < ActiveRecord::Base
+  validates_each :supplier_id, :purchase_order do |record, attr, value|
+    record.errors.add(attr) unless PurchasingSystem.validate(attr, value)
+  end
+end
+```
+
+###8.2.6 `validate_format_of`
+
+Para usar `validates_format_of`, usted debe conocer como usar expresiones regulares de Ruby (http://rubular.com). Pase al método uno o más atributos para chequear y una expresión regular como la opción (requerida) `:with`. Un buen ejemplo, como se muestra en la documentación Rails, es chequear el formato de un email válido:
+```
+class Person < ActiveRecord::Base
+  validates_format_of :email, with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/
+end
+```
+
+Por cierto, este ejemplo no es un corrector de formato de dirección de correo electrónico RFC compilant. Si usted necesita validar direcciones de email, intente el plugin en http://github.com/spectator/validates_email
+
+>
+Las expresiones regulares son increíbles pero pueden ser muy complejas, particularmente cuando validan nombres de dominios o direcciones de correo. Usted puede usar #{} dentro de una expresión regular, así divide su expresión regular en pedazos como este:
+```
+validates_format_of :name, with: /\A((localhost)|#{DOMAIN}|#{NUMERIC_IP})#{PORT}\z/
+```
+
+Esta expresión en más directa y fácil de comprender. Las constantes mismas no son fáciles de entender pero más simples de si ellas fueran enredadas juntas:
+```
+PORT = /(([:]\d+)?)/
+DOMAIN = (/[a-z0-9\-]+\.?)*([a-z0-9]{2,})\.[a.z]{2,}/
+NUMERIC_IP = /(?>(?:1?\d?\d|2[0-4]\d|25[0-5])\.){3}(?:1?\d?\d|2[0-4]\d|25[0-5])(?:\/(?:[12]?\d|3[012])|-(?:1\d?\d|2[0-4]\d|25[0-5])\.){3}(?:1?\d?\d|2[0-4]\d|25[0-5]))?/
+```
+>
+
+>Voy a tomar tu legibilidad y levantar su prueba de aislamiento. Tu expresión regular misma es una constante así que se puede probar
+
+###8.2.7 `validates_inclusion_of` y `validates_exclusion_of`
