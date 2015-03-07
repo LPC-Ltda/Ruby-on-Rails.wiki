@@ -59,3 +59,36 @@ Si usted usa el ejemplo precedente en conjunto con el campo de texto conectado a
 
 ###8.2.3 `validates_asociated`
 
+Usado para asegurarse que _todos_ los objetos asociados son válidos al grabar. Trabaja con cualquier tipo de asociación y es específica de Active Recors (no para Active Model). Enfatizamos el _todos_ porque el comportamiento por defecto de las asociaciones `has_many` es asegurar la validez de los nuevos registros hijos al grabar.
+
+>Sugerencia: usted probablemente no necesita esta validación particular hoy en día ya que las asociaciones `has_many` por defecto tienen `validate: true`. Adicionalmente, note que una de las implicancias es que setear `validate: true` sin cuidado en una asociación `belongs_to` puede causar plroblemas de loops infinitos.
+
+Un `validates_associated` sobre `belongs_to` no fallará si la asociación es `nil`. Si usted necesita asegurarse de que la asociación está llena y válida, usted debe usar `validates_associated` en conjunto con `validates_presence_of`.
+
+>Es posible obtener un comportamiento similar usando una combinación de las opciones `:autosave` y `:validate` sobre un `has_many`.
+
+###8.2.4 `validates_confirmation_of`
+
+El método `validates_confirmation_of es otro caso de azucar sintáctica para aplicaciones web, ya que es común incluir ingresos duales de campos de texto para asegurarnos que el usuario ingrese correctamente datos críticos como la password o la dirección de email. Esta validación creará un atributo virtual para el valor de confirmación y compara los dos atributos para asegurarse que ellos coincidan con el propósito de que el modelo sea válido.
+
+Aquí un ejemplo, usando nuestro modelo ficticio `Account` nuevamente:
+```
+class Account < ActiveRecord::Base
+  validates_confirmation_of :password
+end
+```
+
+La interface de usuario usada para setear los valores del modelo `Account` necesitará incluir campos de texto extra nombrados con el sufijo `_confirmation`, y cuando sea enviado, el valor de estos campos deberá coincidir para pasar la validación. Un ejemplo simplificado del código de la coincidencia en la vista es provisto.
+```
+= form_for account do |f|
+  = f,label :login
+  = f.text_field : login
+  = f.label :password
+  = f.password_field :password
+  = f.label :password_confirmation
+  = f.password_field :password_confirmation
+  = f.submit
+```
+
+###8.2.5 `validate_each`
+
