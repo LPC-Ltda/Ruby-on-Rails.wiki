@@ -2,7 +2,7 @@
 
 El API de validaciones de Active Model, junto con su funcionalidad suplementaria en Active Record, le permite definir declarativamente estados válidos para sus objetos de modelos. Los métodos de validación enganchan dentro del ciclo de vida de un objeto de modelo Active Record y está habilitado para inspeccionar el objeto para determinar si ciertos atributos estan seteados, tienen valores en un determinado rango, o pasan cualquier otro obstáculo que usted especifique.
 
-En este capítulo, describiremos los métodos de validación disponibles y c´mo usarlos efectivamente. También exploraremos cómo estos métodos de validación interactúan con sus atributos del modelo y cómo el sistema de mensajes de error empaquetados pueden ser usados efectivamente en la interface de usuario de la aplicación para proveer feedback descriptivo.
+En este capítulo, describiremos los métodos de validación disponibles y cómo usarlos efectivamente. También exploraremos cómo estos métodos de validación interactúan con sus atributos del modelo y cómo el sistema de mensajes de error empaquetados pueden ser usados efectivamente en la interface de usuario de la aplicación para proveer feedback descriptivo.
 
 Finalmente, cubriremos cómo usar la funcionalidad de validación de Active Model por usted mismo, - clases No-Active Record.
 
@@ -289,3 +289,20 @@ class Course < ActiveRecord::Base
   has_many :students, through: :resgistrations
 end
 ```
+
+Como asegurarnos de que un usuario no se registre más de una vez a un curso particular? La forma más concisa es usar `validates_uniqueness_of` con una restricción `:scope`. Lo importante de recordar con esta técnica es referenciar la llave externa, no los nombres de las asociaciones:
+```
+class Registration < ActiveRecord::Base
+  belongs_to :student
+  belongs_to :course
+
+  validates_uniqueness_of :student_id, scope: course_id, message: "can only register once per course"
+end
+```
+
+Note que ya que el mensaje de error por defecto generado cuando esta validación falla podría no tener sentido, se puede usar "Student can only register once per course."
+
+>Los lectores astutos notarán que la validación fue sobre `student_id` pero el mensaje de error referencia a "Students". 
+
+**8.2.11.2 Limit constraint lookup**
+
