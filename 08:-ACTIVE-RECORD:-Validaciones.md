@@ -131,3 +131,87 @@ NUMERIC_IP = /(?>(?:1?\d?\d|2[0-4]\d|25[0-5])\.){3}(?:1?\d?\d|2[0-4]\d|25[0-5])(
 >Voy a tomar tu legibilidad y levantar su prueba de aislamiento. Tu expresión regular misma es una constante así que se puede probar
 
 ###8.2.7 `validates_inclusion_of` y `validates_exclusion_of`
+
+Estos métodos toman un número variable de nombres de atributos y una opción `:in`. Cuando se ejecutan, chequean que el valor del atributo está incluido (o excluido respectivamente) en el objeto enumerable pasado como la opción `:in`.
+
+Los ejemplos en la documentación Rails son probablemente algunas de las mejores ilustraciones de su uso, así que me inspiraré en ellos:
+```
+class Person < ActiveRecord::Base
+  validates_inclusion_of :gender, in: %w( m f ), message: 'O RLY?'
+  ...
+
+class Acoount < ActiveRecord::Base
+  validates_exclusion_of :username, in: %w( admin superuser ), message: 'Borat says "Naughty, naughty!"'
+  ...
+```
+
+Note que en los ejemplos, he introducido el uso de la opción `:message`, común a todos los métodos de validación, para personalizar el mensaje de error construido y agregado a la colección `Errors` cuando la validación falla. Cubriremos el mensaje de error por defecto y cómo personalizarlo después en este capítulo.
+
+###8.2.8 `validates_length_of`
+
+El método `validates_length_of` toma una variedad de diferentes opciones y le permite especificar restricciones de largo para un atributo dado de su modelo.
+```
+class Account < ActiveRecord::Base
+  validates_length_of :login, minimum: 5
+end
+```
+
+**8.2.8.1 Opciones de restricción**
+
+Las opciones `:minimum` y `:maximum` trabajan como se espera, pero no las use juntas. Para especificar un rango, use la opción `:within` y pase un rango Ruby, como en los siguientes ejemplos:
+```
+class Account < ActiveRecord::Base
+  validates_length_of :username, within: 5..20
+end
+```
+
+Para especificar el largo exacto use la opción `:is`:
+```
+class Account < ActiveRecord::Base
+  validates_length_of :account_number, is: 16
+end
+```
+
+**8.2.8.2 Opciones de mensaje de error**
+
+Rails le da la habilidad de generar un mensaje de error detallado para `validates_length_of` vía las opciones `:too_long`, `:too_short` y `wrong_length`. Use %{count} en su mensaje de erros personalizado como un placeholder para el número correspondiente a la restricción.
+```
+class Account < ActiveRecord::Base
+  validates_length_of :account_number, is: 16, wrong_length: "Should be %{count} charecters long"
+end
+```
+
+###8.2.9 `validates_numericality_of`
+
+El método torpemente llamado `validates_numericality_of` es usado para asegurarnos que un atributo puede tener sólo un valor numérico.
+
+La opción `:only_integer` le permite especificar adicionalmente que el valor debe ser un valor entero y por defecto es falso.
+```
+class Account < ActiveRecord::Base
+  validates_numericality_of :account_number, only_integer: true
+end
+```
+
+Las opciones `:even` y `odd` hacen lo que usted espera y son útiles para cosas como, no sé, chequear la valencia de electrones (En realidad no soy lo suficientemente creativo para pensar como puede usar esta validación, pero usted podrá).
+
+Las siguientes opciones de comparación también están disponibles:
+
+* `:equal_to`
+* `:greater_than`
+* `:greater_than_or_equal_to`
+* `:less_than`
+* `:less_than_or_equal_to`
+* `:other_than`
+
+**8.2.9.1 Infinito y otros valores especiales float**
+
+Interesante, Ruby tiene el concepto de infinito empaquetado. Si usted no ha visto el infinito antes, intente lo siguiente en la consola:
+```
+>> (1.0/0.0)
+=> Infinity
+```
+
+`Infinity` es considerado un numero para `validates_numericality_of`. Las bases de datos (como PostgreSQL) que soportan el estándar IEEE 754 pueden permitir que valores especiales de float como `Infinity` puedan ser almacenados. Los otros valores especiales son el infinito positivo (-INF), infinito negativo (-INF), y no-número (NaN). IEEE 754 también distingue entre el cero positivo (+0) y el cero negativo (-0). `NaN` es usado para representar resultados de operaciones indefinidos.
+
+###8.2.10 `validates_presence_of`
+
