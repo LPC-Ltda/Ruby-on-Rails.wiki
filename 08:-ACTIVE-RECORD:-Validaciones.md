@@ -215,3 +215,38 @@ Interesante, Ruby tiene el concepto de infinito empaquetado. Si usted no ha vist
 
 ###8.2.10 `validates_presence_of`
 
+Uno de los métodos de validación más comunes, `validates_presence_of` es usado para denotar atributos obligatorios. Este método chequea si un atributo está en blanco usando el método `blank?`, definido sobre `Object`, el cual retorna `true` para valores que son `nil` o strings en blanco ("").
+```
+class Account < ActiveRecord::Base
+  validates_presence_of :username, :email, :account_number
+end
+```
+
+Un error común es usar `validates_presence_of` con un atributo booleano, como el campo que respalda un check box. Si usted desea asegurarse que el atributo es `true`, use `validates_acceptace_of`. El valor booleano `false` es considerado en blanco, así si usted desea asegurarse de que sólo valores `true` o `false` son seteados en su modelo, use el siguiente patrón:
+```
+validates_inclusion_of :protected, in: [true, false]
+```
+
+**8.2.10.1 Validando la presencia y/o existencia de objetos asociados**
+
+Cuando usted esta tratando de asegurarse que una asociación esta presente, pase `validates_presence_of` a su atributo llave externa, no a la variable de asociación misma. Note que la asociación puede fallar en casos donde tanto el padre como el hijo están sin grabar (ya que la llave externa estará en blanco).
+
+Muchos desarrolladores tratan de usar esta validación con la intención de asegurarse que los objetos asociados existan realmente en la base de datos. Personalmente, pienso que puede ser un caso de uso válido para una restricción de llave externa actual en la base de datos, pero si usted desea hacer el chequeo en su código Rails, entonces emule el siguiente ejemplo:
+```
+class Timesheet < ActiveRecord::Base
+  belongs_to :user
+  validates_presence_of :user_id
+  validate :user_exists
+
+  protected
+
+  def user_exists
+    errors.add(:user_id, "doesn't exist") unless User.exists?(user_id)
+  end
+end
+```
+
+Sin una validación, si su aplicación viola una restricción de llave externa, usted puede obtener una excepción de Active Record.
+
+###8.2.11 `validates_uniqueness_of`
+
