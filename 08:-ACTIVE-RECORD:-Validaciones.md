@@ -250,3 +250,42 @@ Sin una validación, si su aplicación viola una restricción de llave externa, 
 
 ###8.2.11 `validates_uniqueness_of`
 
+El método `validates_uniqueness_of`, también exclusivo de Active Record, se asegura que el valor de un atributo es único para todos los modelos del mismo tipo. Esta validación no trabaja al agregar una restricción de unicidad al nivel de la base de datos. Trabaja construyendo y ejecutando una consulta por registros coincidentes en la base de datos. Si cualquier registro es retornado cuando este método hace la consulta, la evaluación falla.
+```
+class Account < ActiveRecord::Base
+  validates_uniqueness_of :username
+end
+```
+
+Al especificar una opción `:scope`, atributos adicionales pueden ser usados para determinar la unicidad. Usted puede pasar a `:scope` uno o más nombres de atributos como símbolos (poniendo múltiples símbolos en un arreglo).
+```
+class Address < ActiveRecord::Base
+  validates_uniqueness_of :line_two, scope: [:line_one, :city, :zip]
+end
+```
+
+También es posible especificar si hacemos una restricción de unicidad con sensibilidad a las mayúsculas vía la opción `case_sensitive` (ignorada para atributos no texto).
+
+Con la inclusión del soporte para arreglos de columnas de PostgreSQL en Rails 4, el método `validates_uniqueness_of` puede ser usado para validar que todos los items en ese arreglo son únicos. Los arreglos de columnas de PostgreSQL son cubiertos en detalle en el Capítulo 9 "Active Record Avanzado".
+
+>Esta validación no es a prueba de tontos, debido a una potencial competencia entre la consulta SELECT que chequea los duplicados y los INSERT o UPDATE que almacenan el registro. Una excepción de Active Record puede ser generada como un resultado, así que prepárese para manejar esta falla en su controlador. Yo recomiendo que usted use una restricción de índice único en la base de datos si usted debe estar absolutamente seguro de que el valor de la columna es único.
+
+**8.2.11.1 Obligando la unicidad de modelos join**
+
+En la medida que usted use modelos join (con `has_many :through`), es muy común necesitar que la relación sea única. Considere una aplicación que modelo students, courses y resgistrations con el código siguiente:
+```
+class Student < ActiveRecord::Base
+  has_many :resgistrations
+  has_many :courses, through: :registrations
+end
+
+class Registration < ActiveRecord::Base
+  belongs_to :student
+  belongs_to :course
+end
+
+class Course < ActiveRecord::Base
+  has_many :registrations
+  has_many :students, through: :resgistrations
+end
+```
