@@ -701,3 +701,19 @@ Como usted puede imaginar, el método `clear` limpia la colección `Errors`.
 
 ###8.8.1  Chequeando por errores
 
+También es posible chequear el objeto `Errors` por fallas de validación en atributos específicos con sólo usar la notación de paréntesis cuadrados. Un arreglo es siempre retornado, pero estará vacío si no hay errores de validación para el atributo especificado.
+```
+>> user.errors[:login]
+=> ["Zed is already registered"]
+>> user.errors[:password]
+=> []
+```
+
+Alternativamente, uno puede accesar los mensajes de error completos para un atributo específico usando el método `full_messages_for`, como si estuviera accesando fallas de validación para atributos con la notación de paréntesis cuadrados, un arreglo será siempre retornado.
+```
+>> user.errors.full_messages_for(:email)
+=> ["Email can't be blank"]
+```
+
+##8.9 Probando validaciones con Shoulda
+
