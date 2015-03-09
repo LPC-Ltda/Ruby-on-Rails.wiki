@@ -6,3 +6,31 @@ En este capítulo, envolvemos la cubierta comprensiva de Active Record de este l
 
 ##9.1 Scopes
 
+Los scopes (o "named scopes" si usted es de la vieja escuela) le permite definir y encadenar criterios de consulta en una forma declarativa y reusable.
+```
+class Timesheet < ActiveRecord::Base
+  scope :submited, -> { where(submitted: true) }
+  scope :underutilized, -> { where('total_hours < 40') }
+```
+
+Para declarar un scope, use el método de clase `scope`, pásele un nombre como símbolo y un objeto llamable que contine un criterio de consulta dentro de él. Usted puede usar los métodos de criterio Arel, tales como `where`, `order` y `limit` para construir la definición como se muestra en el ejemplo. Las consultas definidas en un scope son solo evaluadas cuando el scope es invocado.
+```
+class User < ActiveRecord::Base
+ scope :delinquent, -> { where('timesheets_updated_at < ?', 1.week.ago) }
+```
+
+Invoque los scopes como lo haría con los métodos de clase.
+```
+>> User.delinquent
+=> [#<User id: 2, timesheets_updated_at: "2013-04-20 20:02:13" ...>]
+```
+
+Note que en lugar de usar el método estilo macro `scope`, usted puede simplemente definir un método de clase sobre un modelo Active Record que retorna un método scopeado, tal como `where`. Para ilustrar, el siguiente método de clase es equivalente al scope `delinquent` definido en el ejemplo previo.
+```
+def self.delinquent
+  where('timesheets_updated_at < ?', 1.week.ago)
+end
+```
+
+### Parámetros de scope
+
