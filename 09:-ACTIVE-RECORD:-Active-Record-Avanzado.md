@@ -34,3 +34,16 @@ end
 
 ### Parámetros de scope
 
+Usted puede pasar argumentos a la invocación de un scope agregando parámetros al proc que usted usa para definir la consulta scope.
+```
+class BillableWeek < ActiveRecord::Base
+  scope :newer_than, ->(date) { where('start_date > ?', date) }
+```
+
+Entonces pase el argumento al scope como usted lo haría normalmente.
+```
+BillableWeek.newer_than(Date.today)
+```
+
+###9.1.2 Encadenando scopes
+
