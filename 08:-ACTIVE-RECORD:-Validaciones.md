@@ -420,3 +420,25 @@ validates_uniqueness_of :username, message: "%{value} is already registered"
 
 ###8.3.4 `:on`
 
+Por defecto, las validaciones corren al grabar (create y update). Si usted necesita, puede limitar una validación dada a sólo una de esas operaciones pasando una opción `:on` con `:create` o `:update`.
+
+Asumiendo que su aplicación no soporta cambios de email, un buen uso para `on: :create` puede ser en conjunto con `validates_uniqueness_of`, ya que la consulta de unicidad en bases de datos grandes puede consumir mucho tiempo.
+```
+class Account < ActiveRecord::Base
+  validates_uniqueness_of :email, on: :create
+end
+```
+
+###8.3.5 `:strict`
+
+Nueva en Rails 4 es la opción de validación `:strict`. Seteando `:strict` en `true` causa que una excepción -`ActiveModel::StrictValidationFailed`- sea levantada cuando el modelo no es válido.
+```
+class Account < ActiveRecord::Base
+  validates :email, presence: { strict: true }
+end
+```
+
+Para sobre-escribir el tipo de excepción levantada sobre el error, pase la excepción personalizada a la opción `:strict`.
+
+##8.4 Validación condicional
+
