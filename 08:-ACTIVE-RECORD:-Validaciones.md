@@ -657,3 +657,25 @@ end
 
 ###8.6.3 Agregar un método `validate` en su modelo
 
+Un método de instancia `validate` puede ser una forma de chequear el estado de su objeto holísticamente y poner el código para hacerlo dentro de la clase modelo misma. (Esta es una técnica antigua que no puedo endosar completamente, agrega complejidad a su clase de modelo innecesariamente, dado lo fácil que es crear una clase de validador personalizado).
+
+Por ejemplo, asuma que usted está tratando con un objeto modelo con un conjunto de tres atributos enteros (:attr1, :attr2, y :attr3) y un atributo total precalculado. El total debe ser siempre igual a la suma de los tres atributos:
+```
+class CompletelyLameTotalExample < ActiveRecord::Base
+  def validate
+    if total != (attr1 + attr2 + attr3)
+      errors[:total] << "The total doesn't add up!"
+    end
+  end
+end
+```
+
+Usted puede alternativamente agregar un mensaje de error al objeto completo en lugar de sólo a un atributo particular usando la llave `:base`, como a continuación:
+```
+errors[:base] << "The total doesn't add up!"
+```
+
+Recuerde, la forma de marcar un objeto como no válido es agregar a su objeto `Errors`. El valor retornado de un método de validación personalizado no es usado.
+
+##8.7 Saltandose las validaciones
+
