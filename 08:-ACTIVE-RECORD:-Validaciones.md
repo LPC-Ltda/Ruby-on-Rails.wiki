@@ -455,3 +455,81 @@ validates_presence_of :approver, if: -> { approved? && !legacy? }
 
 ###8.4.1 Uso y consideraciones
 
+Cuando tiene sentido usar validaciones condicionales? La respuesta es cuando un objeto pueda ser válidamente registrado en más de un estado. Un ejemplo muy común involucra el modelo `User` (o `Person`), usado para el login y autenticación.
+```
+validates_presence_of :password, if: :password_requiered?
+validates_presence_of : password_confirmation, if: :password_required?
+validates_length_of :password, within 4..40, if: :password_required?
+validates_confirmation_of :password, if: :password_required?
+```
+
+Este código no es DRY (es repetitivo). Usted puede refactorizarlo para hacerlo un poco más dry usando el método `with_options` que Rails mezcla dentro del objeto.
+```
+with_options if: password_required? do |user|
+  user.validates_presence_of :password
+  user.validates_presence_of :password_confirmation
+  user.validates_length_of :password, within: 4..40
+  user.validates_confirmation_of :password
+end
+```
+
+Todas las validaciones ejemplo chequean los dos casos cuando un campo password (texto plano) debe ser requerido con el fin de que el modelo sea válido.
+```
+def password_requiered?
+  encrypted_password.blank? || !password.blank?
+end
+```
+
+El primer caso es si el atributo `encrypted_password` es blank, porque eso significa que estamos tratando con una nueva instancia de `User` a la que aún no se le ha dado una password. El otro caso es cuando el atributo password no es blank; quizá esto pasa durante la actualización y el usuario intenta volver a setear su propia password.
+
+###8.4.2 Contextos de validación
+
+Otra forma de generar validaciones condicionales esta soportadas por los _contextos de validación_. Declare una validación y pase el nombre de un contexto de validación específico de la aplicación como valor de la opción `:on`. Esta validación puede ahora ser sólo chequeada cuando es explícitamente invocada usando `record.valid?(context_name).
+
+Considere el ejemplo siguiente que involucra una aplicación de generación de reportes. Grabar un reporte sin nombre está bien pero publicar uno sin nombre no.
+```
+class Report < ActiveReport::Base
+  validates_presence_of :name, on: : publish
+end
+
+class ReportsController < ApplicationController
+  expose(:report)
+
+  # POST /reports/1/publish
+  def publish
+    if report.valid? : publish
+      redirect_to report, notice: "Report published"
+    else
+      flash.now.alert = "Can't publish unnamed reports!"
+      render :show
+    end
+  end
+end
+```
+
+##8.5 Validaciones abreviadas
+
+Introducido en Rails 3, el método `validates` identifica un atributo y acepta opciones que corresponden a las que hemos cubierto en el capítulo. Usando `validates` puede apretar el código de su modelo simpáticamente.
+```
+validates :username, presence: true,
+  format: { with: /[A-Za-z0-9]+/ },
+  length: { minimum: 3 },
+  uniqueness: true
+```
+
+Las siguientes opciones están disponibles para usar con el método `validates`.
+
+**absence: true** Alias para `validates_absence_of`. Entrega opciones adicionales al reemplazar `true` con un hash.
+```
+validates :unwanted, absence: { message: "You shouldn't have set that" }
+```
+
+**acceptance: true** Alias para `validates_acceptance_of`, usado tipicamente con check boxes que indican la aceptación de términos. Entrega opciones adicionales al reemplazar `true` por un hash.
+```
+validates :terms, acceptance: { message: "You must accept terms." }
+```
+
+**confirmation: true** Alias para `validates_confirmation_of`, usado típicamente para asegurarnos que los campos de confirmación email y password coincidan correctamente. Entrega opciones adicionales al reeplazar `true` por un hash.
+```
+validates :email, confirmation: { message: 'Try again.' }
+```
