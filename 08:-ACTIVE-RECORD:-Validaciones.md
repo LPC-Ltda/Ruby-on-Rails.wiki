@@ -367,3 +367,8 @@ is 5 characters), Email can't be blank, Email address format is bad
 
 ##8.3 Opciones de validación comunes
 
+Las siguientes opciones aplican a todos los métodos de validación.
+
+###8.3.1 `:allow_blank` y `:allow_nil`
+
+En algunos casos
