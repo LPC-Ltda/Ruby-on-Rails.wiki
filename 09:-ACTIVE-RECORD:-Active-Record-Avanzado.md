@@ -62,3 +62,15 @@ class Timesheet < ActiveRecords::Base
 
 ###9.1.3 Scopes y `has_many`
 
+Adicionalmente a estar disponible en el contexto de clase, los scopes están disponibles automáticamente sobre los atributos de asociaciones `has_many`.
+```
+>> u = User.find(2)
+=> #<User id: 2, username: "obie" ...>
+>> u.timesheet.size
+=> 3
+>> u.timesheets.underutilized.size
+=> 1
+```
+
+###9.1.4 Scopes y Joins
+
