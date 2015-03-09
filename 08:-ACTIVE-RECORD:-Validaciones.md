@@ -622,3 +622,38 @@ end
 
 ###8.6.2 Crear una clase de validador personalizada
 
+Esta técnica involucra la herencia desde `ActiveModel::Validator` y la implementación de un método `validate` que toma el registro a validar.
+
+Lo mostraré con un ejemplo realmente malvado.
+```
+class RandomlyValidator < ActiveModel::Validator
+  def validate(record)
+    record.errors[:base] << "FAIL #1" unless first_hurdle(record)
+    record.errors[:base] << "FAIL #2" unless second_hurdle(record)
+    record.errors[:base] << "FAIL #3" unless third_hurdle(record)
+  end
+
+  private
+
+  def first_hurdle(record)
+    rand > 0.3
+  end
+
+  def second_hurdle(record)
+    rand > 0.6
+  end
+
+  def third_hurdle(record)
+    rand > 0.9
+  end
+```
+
+Use su validador personalizado en un modelo con la macro `validates_with`.
+```
+class Report < ActiveRecord::Base
+  validates_with RandomlyValidator
+end
+```
+
+###8.6.3 Agregar un método `validate` en su modelo
+
