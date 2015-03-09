@@ -679,3 +679,9 @@ Recuerde, la forma de marcar un objeto como no válido es agregar a su objeto `E
 
 ##8.7 Saltandose las validaciones
 
+Los métodos `update_attribute` y `update_column` no invocan validaciones, aunque su método acompañante `update` si lo hace. Quienquiera que haya escrito los dosumentos de las API piensa  que este comportamiento es "especialmente útil para banderas booleanas sobre registros existentes".
+
+Yo no sé si esto es verdad o no, pero sí sé que es fuente de discordia en la comunidad. Desafortunadamente, no tengo mucho más que agregar más que un simple consejo de sentido común. Sea muy cuidadoso al usar los métodos `update_attribute` o `update_column`. Pueden llevar sus modelos fácilmente a estados no válidos.
+
+##8.8 Trabajando con el hash de errores
+
