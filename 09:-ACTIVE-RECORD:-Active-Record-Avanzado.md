@@ -74,3 +74,25 @@ Adicionalmente a estar disponible en el contexto de clase, los scopes están dis
 
 ###9.1.4 Scopes y Joins
 
+Usted puede usar los métodos `join` de Arel para crear scopes inter modelos. Por ejemplo, si tenemos nuestro ejemplo recurrente `Timesheet` un atributo date `submitted_at` en lugar de sólo un booleano, podemos agregar un scope a `User` que nos permite ver quien está atrasado en el envío de sus timesheets.
+```
+scope :tardy, -> {
+  joins(:timesheets).
+  where("timesheets.submitted_at <= ?", 7.days.ago).
+  group("users.id")
+}
+```
+
+El método `to_sql` de Arel es útil hacer debugg de la definición del scope y su uso.
+```
+>> User.tardy.to_sql
+=> "SELECT "users".* FROM "users"
+  INNER JOIN "timesheets" ON "timesheets"."user_id" = "users"."id"
+  WHERE (timesheets.submitted_at <= '2013-04-13 18:16:15.203293')
+  GROUP BY users.id"  # query formatted nicely for the book
+```
+
+Note que como es demostrado en el ejamplo, es una buena idea usar referencias de columnas no ambiguas (incluir el nombre de la tabla) en la definición de scopes inter modelos de manera que Arel no se confunda.
+
+###9.1.5 Combinaciones de scope
+
