@@ -442,3 +442,16 @@ Para sobre-escribir el tipo de excepción levantada sobre el error, pase la exce
 
 ##8.4 Validación condicional
 
+Ya que todos los métodos de validación son implementados vía el API de Callbacks de Active Model, ellos aceptan también las opciones `:if` y `:unless` para determinar en tiempo de ejecución (y no durante la definición de clase) si la validación necesita ser ejecutada o no. Los siguientes tres tipos de argumentos pueden ser entregados como opciones `:if` y `:unless`:
+
+**Simbolo** El nombre de un método a invocar como un símbolo. Esta es probablemente la opción más común y ofrece el mejor desempeño.
+
+*String** Un retazo de código Ruby a `eval` puede ser útil cuando la condición es realmente muy corta, pero tenga en mente que evaluar instrucciones es relativamente más lento.
+
+**Proc** Un bloque de código para ser evaluado con `instance_eval`, de modo que `self` es el registro actual. Quizá la opción más elegante para condicionales de una línea.
+```
+validates_presence_of :approver, if: -> { approved? && !legacy? }
+```
+
+###8.4.1 Uso y consideraciones
+
