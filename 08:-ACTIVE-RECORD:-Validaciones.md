@@ -533,3 +533,41 @@ validates :terms, acceptance: { message: "You must accept terms." }
 ```
 validates :email, confirmation: { message: 'Try again.' }
 ```
+
+**exclusion: { in: [1,2,3] }** Alias para `validates_exclusion_of`. Si su única opción es el arreglo contra el cual se excluye, usted puede acortar la sintaxis entregando un arreglo como el valor.
+```
+validates :username, exclusion: %w(admin superuser)
+```
+
+**format: { with: /.*/ }** Alias para `validates_format_of`. Si su única opción es la expresión regular, usted puede acortar la sintaxis al valor como lo siguiente:
+```
+format: /[A-Za-z0-9]+/
+``` 
+
+**inclusion: { in: [1,2,3] }** Alias para `validates_inclusion_of`. Si su única opción es el arreglo contra lo cual se incluye, usted puede acortar la sintaxis hasta el arreglo de valores.
+```
+validates :gender, inclusion: %w(male female)
+```
+
+**length: { minimum: 0, maximum: 1000}** Alias para `validates_length_of`. Si su únicas opciones son el mínimo y el máximo, usted puede acortar la sintaxis entregando un rango de valores Ruby.
+```
+validates :username, length: 3..20
+```
+
+**numericality: true** Alias para `validates_numericality_of`. Entrega opciones adicionales reemplazando `true` por un hash.
+```
+validates :quantity, numericality: { message: 'Supply a number.' }
+```
+
+**presence: true** Alias para `validates_presence_of`. Entrega opciones adicionales al reemplazar `true` por un hash.
+```
+validates :username, presence: { message: 'How do you expect to login?' }
+```
+
+**uniqueness: true** Alias para `validates_uniqueness_of`. Entrega opciones adicionales al reemplazar `true` por un hash.
+```
+validates :quantity, uniqueness: { message: "You're SOL on that login choice, buddy!" }
+```
+
+##8.6 Técnicas de validación personalizada
+
