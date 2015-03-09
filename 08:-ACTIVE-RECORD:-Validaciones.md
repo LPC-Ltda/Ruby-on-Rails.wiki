@@ -719,4 +719,19 @@ Alternativamente, uno puede accesar los mensajes de error completos para un atri
 
 A pesar de que las validaciones son código declarativo, si usted está haciendo TDD, entonces usted deberá especificarlas antes de escribirlas. Afortunadamente, la librería Shoulda Matchers de Thoughtbot contiene un conjunto de matchers diseñados para probar fácilemente validaciones.
 ```
+describe Post do
+  it { should validate_uniqueness_of(:title) }
+  it { should validate_presence_of(:body).with_message(/wtf/) }
+  it { should validate_presence_of(:title) }
+  it { should validate_numericality_of(:user_id) }
+end
+
+describe User do
+  it { should_not allow_value("blah").for(:email) }
+  it { should_not allow_value("b lah").for(:email) }
+  it { should allow_value("a@b.com").for(:email) }
+  it { should allow_value("asdf@asdf.com").for(:email) }
+  it { should ensure_length_of(:email)is_at_least(1).is_at_most(100) }
+  it { should ensure_inclusion_of(:age).in_range(1..100) }
+end
 ```
