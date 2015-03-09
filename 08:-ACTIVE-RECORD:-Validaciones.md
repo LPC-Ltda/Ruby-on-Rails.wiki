@@ -717,3 +717,6 @@ Alternativamente, uno puede accesar los mensajes de error completos para un atri
 
 ##8.9 Probando validaciones con Shoulda
 
+A pesar de que las validaciones son código declarativo, si usted está haciendo TDD, entonces usted deberá especificarlas antes de escribirlas. Afortunadamente, la librería Shoulda Matchers de Thoughtbot contiene un conjunto de matchers diseñados para probar fácilemente validaciones.
+```
+```
