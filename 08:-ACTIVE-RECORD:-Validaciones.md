@@ -685,3 +685,19 @@ Yo no sé si esto es verdad o no, pero sí sé que es fuente de discordia en la 
 
 ##8.8 Trabajando con el hash de errores
 
+Algunos métodos son provistos para permitirle agregar errores de validación a la colección manualmente y alterar el estado del hash `Errors`.
+
+**8.8.0.1 `errors[:base] = msg`**
+
+Agrega un mensaje de error relacionado con el estado del objeto en su totalidad y no con el valor de un atributo en particular. Construya sus mensajes de error con frases completas, porque Rails no hace ningún proceso adicional para hacerlas más legibles.
+
+**8.8.0.2 `errors[:attribute] = msg`**
+
+Agrega un mensaje de error relacionado con un atributo en particular. El mensaje debe ser un fragmento de frase que se lea naturalmente cuando se anteponga al nombre en mayúsculas del atributo.
+
+**8.8.0.3 `clear`**
+
+Como usted puede imaginar, el método `clear` limpia la colección `Errors`.
+
+###8.8.1  Chequeando por errores
+
