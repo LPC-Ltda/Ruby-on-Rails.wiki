@@ -371,4 +371,52 @@ Las siguientes opciones aplican a todos los métodos de validación.
 
 ###8.3.1 `:allow_blank` y `:allow_nil`
 
-En algunos casos
+En algunos casos, usted sólo necesita gatillar una validación si el valor está presente -en otras palabras, el atributo es opcional. Hay dos opciones que proveen esta funcionalidad.
+
+La opción `:allow_blank` salta la validación si el valor en blank de acuerdo al método `blank?`. Similarmente, la opción `:allow_nil` salta la validación si el valor del atributo es `nil`; sólo chequea `nil`, los strings vacíos no estan considerados nil -son considerados blank.
+
+###8.3.2 `:if` y `:unless`
+
+Las opciones `:if` y `:unless` son cubiertas en la siguiente sección, "Validaciones condicionales".
+
+###8.3.3 `:message`
+
+Como hemos discutido anteriormente en el capítulo, la forma en que el proceso de validación registra fallas es agregando ítems a la colección `Errors` del objeto modelo que está siendo chequeado. Parte del ítem error es un mensaje específico que describe la falla de validación. Todos los métodos de validación aceptan la opción `:message` para que usted pueda sobre-escribir el formato del mensaje de error por defecto.
+```
+class Account < ActiveRecord::Base
+  validates_uniqueness_of :username, message: "is already taken"
+end
+```
+
+El archivo local de English en ActiveModel define la mayoría de los templates de mensajes de error estándar.
+```
+inclusion: "is not inlcuded in the list"
+exclusion: "is reserved"
+invalid: "in invalid"
+confirmation: "doesn't match %{attribute}"
+accepted: "must be accepted"
+empty: "can't be empty"
+blank: "can't be blank"
+present: "must be blank"
+too_long: "is too long (maximum is %{count} characters)"
+too_short: "is too short (minimum is %{count} characters)"
+wrong_length: "is the wrong length (should be %{count} characters)"
+not_a_number: "is not a number"
+not_an_integer: "is not an integer"
+greater_than: "must be greater than %{count}"
+greater_than_or_equal_to: "must be grater than or equal to &{count}"
+equal_to: "must be equal to %{count}"
+less_than: "must be less than &{count}"
+less_than_or_equal_to: "must be less than or equal to %{count}"
+other_than: "must be other than %{count}"
+odd: "must be odd"
+even: "must be even"
+```
+
+El mensaje por defecto sólo usa la variable `count` para interpolaciones, donde es apropiado, pero `model`, `attribute` y `value` están siempre disponibles.
+```
+validates_uniqueness_of :username, message: "%{value} is already registered"
+```
+
+###8.3.4 `:on`
+
