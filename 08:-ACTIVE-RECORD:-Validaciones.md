@@ -571,3 +571,54 @@ validates :quantity, uniqueness: { message: "You're SOL on that login choice, bu
 
 ##8.6 Técnicas de validación personalizada
 
+Cuando las macros de validación declarativas no son suficientes para su aplicación, Rails le da algunas técnicas personalizadas.
+
+###8.6.1 Agregar macros de validación personalizada a su aplicación
+
+Rails tiene la habilidad de agregar macros de validación personalizada (disponible para todas sus clases de modelos) extendiendo `ActiveModel::EachValidator`.
+
+El siguiente ejemplo es tonto pero mustra claramente la funcionalidad.
+```
+class ReportLikeValidator < ActiveModel::EachValidator
+  def validate_each(record, attribute, value)
+    unless value["Report"]
+      record.errors.add(attribute, 'does not appear to be a Report')
+    end
+  end
+end
+```
+
+Ahora que su validación personalizada existe, esta disponible para ser usada con la macro `validates` en su modelo.
+```
+class Report < ActiveRecord::Base
+  validates :name, report_like: true
+end
+```
+
+La llave `report_like` es inferida desde el nombre de la clase del validador, el cual en este caso es `ReportLikeValidator`.
+
+Usted puede recibir opciones vía el método `validates` agregando un método `initializer` a su clase de validador personalizado. Por ejemplo, hagamos que `ReportLikeValidator` más genérico.
+```
+class LikeValidator < ActiveModel::EachValidator
+  def initializer(options)
+    @with = options[:with]
+    super
+  end
+
+  def validate_each(record, attribute, value)
+    unless value[@with]
+      record.errors.add(attribute, "does not appear to be like #{@with}")
+    end
+  end
+end
+```
+
+Nuestro código de modelo podría cambiar a lo siguiente:
+```
+class Report < ActiveRecord::Base
+  validates :name, like: { with: "Report" }
+end
+```
+
+###8.6.2 Crear una clase de validador personalizada
+
