@@ -304,5 +304,66 @@ Note que ya que el mensaje de error por defecto generado cuando esta validación
 
 >Los lectores astutos notarán que la validación fue sobre `student_id` pero el mensaje de error referencia a "Students". 
 
-**8.2.11.2 Limit constraint lookup**
+**8.2.11.2 Limitar la vista de la restricción**
+
+A partir de Rails 4, uno puede especificar criterios que restrinjan una validación de unicidad contra un conjunto de registros setando la opción `:conditions`.
+
+Para ilustrar, asumamos que tenemos un artículo que requiere títulos que deben ser únicos contra todos los artículos publicados en una base de datos. Podemos lograr esto usando `validates_uniqueness_of` al hacer lo siguiente:
+```
+class Article < ActiveRecord::Base
+  validates_uniqueness_of :title, conditions: -> { where.not(published_at: nil) }
+  ...
+end
+```
+
+Cuando el modelo es grabado, Active Record consultará por el título contra todos los artículos en la base de datos que son publicados. Si no se retornan resultados, el modelo es válido.
+
+###8.2.12 `validates_with`
+
+Todos los métodos de validación que hemos discutido hasta el momento son esencialmente locales a la clase en la cual son usados. Si usted desea desarrollar una suite de clases de validación personalizadas y reusables, entonces usted necesita una forma de aplicarlos a sus modelos, y eso es lo que el método `validates_with` le permite hacer.
+
+Para implementar un validador personalizado, extender `ActiveRecord::Validator` e implemente el método `validate`. El registro será validado si está disponible como `record`, y usted manipula su hash `errors` para hacer el log de la validación.
+
+Los ejemplos siguientes, desde el excelente blog de Ryan Daigle sobre esta característica (http://ryandaigle.com/articles/2009/8/11/what-s-new-in-edge-rails-independent-model-validators), muestra un validador de campo email reusable:
+```
+class EmailValidator < ActiveRecord::Validator
+  def validate()
+    record.errors[:email] << "is not valid" unless record.email =~ /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/
+  end
+end
+
+class Account < ActiveRecord::Base
+  validates_with EmailValidator
+end
+```
+
+El ejemplo asume la existencia de un atributo email en el registro. Si usted necesita hacer su validador reusable más flaxible, usted puede acceder la opción de validación en tiempo de ejecución vía el hash `options` como el siguiente código:
+```
+class EmailValidator < ActiveRecord::Validator
+  def validate()
+    email_field = options[:attr]
+    record.errors[email_field] << "is not valid" unless record.send(email_field) =~ /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/
+  end
+end
+
+class Account < ActiveRecord::Base
+  validates_with EmailValidator, attr: :email
+end
+```
+
+###8.2.13 `RecordInvalid`
+
+Donde quiera que usted realice una operación bang (como `save!`) y la validación falla, usted debe estar preparado para rescatar `ActiveRecord::RecordInvalid`. Las fallas de la validación pueden causar que `RecordInvalid` sea levantado y su mensaje contendrá una descripción de la falla.
+
+Aquí un pequeño ejemplo desde una de mis aplicaciones que tiene validaciones restrictivas sobre el modelo `User`.
+```
+>> u = User.new
+=> #<User ...>
+>> u.save!
+ActiveRecord::RecordInvalid: Validation failed: Name can't be blenk,
+password confirmation can't be blank, Password is too short (nimimum
+is 5 characters), Email can't be blank, Email address format is bad
+```
+
+##8.3 Opciones de validación comunes
 
