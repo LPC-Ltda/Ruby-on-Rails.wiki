@@ -47,3 +47,18 @@ BillableWeek.newer_than(Date.today)
 
 ###9.1.2 Encadenando scopes
 
+Uno de los beneficios de los scopes es que usted puede juntarlos para crear consultas desde otras más simples:
+```
+>> Timesheet.underutilized.submitted.to_a
+=> [#<Timesheet id: 3, submitted: true, total_hours: 37 ...]
+```
+
+Los scopes pueden ser encadenados juntos para ser reusados dentro de las definiciones de scope mismas. Por ejemplo, digamos que deseamos restringir siempre el conjunto resultado del scope `underutilized` a sólo los timesheets emitidos:
+```
+class Timesheet < ActiveRecords::Base
+  scope :submitted, -> { where(submitted: true) }
+  scope :underutilized, -> { submitted.where('total_hours < 40') }
+```
+
+###9.1.3 Scopes y `has_many`
+
