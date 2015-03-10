@@ -738,3 +738,104 @@ Ahora Rails llenará automáticamente la columna `object_type` con el tipo de ob
 
 ###9.4.3 STI y las asociaciones
 
+Parece muy común para aplicaciones, particularmente las que manejan data, tener modelos que son muy similares en términos de su costo de caga de datos, la mayoría varía en su comportamiento y en las asociaciones con otras. Si usted usó lenguajes orientados al objeto antes que Rails, usted está probablemente acostumbrado a romper dominios de problemas en estructuras jerárquicas.
+
+Tome, por ejemplo, una aplicación Rails que trabaja con la población de estados, países, ciudades, y barrios. Todos ellos son lugares, lo cual puede llevarlo a definir una clase STI llamada `Place` como muestra el listado 9.2. También incluimos el schema de la base de datos por claridad (Para información de schemas autogenerada en la cima de su clase modelo, inetente la gema en https://github.com/ctran/annotate_models):
+
+>Listado 9.2 El schema de base de datos Places y la clase Pace
+
+```
+# == Schema Information
+#
+# Table name: places
+#
+# id :integer(11) not null, primary key
+# region_id :integer(11)
+# type :string(255)
+# name :string(255)
+# descrption :string(255)
+# latitud :decimal(20, 1)
+# longitude :decimal(20, 1)
+# population :integer(11)
+# created_at :datetime
+# updated_at :datetime
+
+class Place < ActiveRecord::Base
+end
+```
+
+`Place` es en escencia una clase abstracta. No debe ser instanciada, pero no hay forma a prueba de tontos para obligar esto en Ruby. (No es gran cosa, esto no es Java) Ahora vamos adelante y definamos subclases concretas de `Place`:
+```
+class State < Place
+  has_many :counties, foreign_key: 'region_id'
+end
+
+class County < Place
+  belongs_to :state, foreign_key: 'region_id'
+  has_many :cities, foreign_key: 'region_id'
+end
+
+class City < Place
+  belongs_to :county, foreign_key: 'region_id'
+end
+```
+
+Usted puede estar tentado a agregar una asociación `cities` a `State`, sabiendo que `has_many :through` funciona tanto con asociaciones objetivo `has_many` como `belongs_to`. Esto podría hacer que la clase `State` luzca de la siguiente forma:
+```
+class State < Place
+  has_many :counties, foreign_key: 'region_id'
+  has_many :cities, :through: :counties
+end
+```
+
+Esto sería cool si funcionara. Desafortunadamente, en este caso particular, ya que sólo hay una tabla subyacente a la que estamos consultando, no hay forma simple de distinguir entre los diferentes tipos de objetos en la consulta:
+```
+Mysql::Error: Not unique table/alias: 'places': SELECT places.* FROM
+places INNER JOIN places ON places.region_id = places.id WHERE
+((places.region_id = 187912) AND ((places.type = 'County'))) AND 
+((places.'type' = 'City'))
+```
+
+Que debemos hacer para que funcione? Bien, lo más realista sería usar llaves externas específicas en lugar de tratar de sobrecargar el significado de `region_id` para todas las subclases. Para empezar, la tabla `places` se verá como en el ejemplo del Listado 9.3.
+
+>Listado 9.3 El schema de la base de datos Places revisado
+
+```
+# == Schema Information
+#
+# Table name: places
+#
+# id :integer(11) not null, primary key
+# state_id :integer(11)
+# county_id :integer(11)
+# region_id :integer(11)
+# type :string(255)
+# name :string(255)
+# descrption :string(255)
+# latitud :decimal(20, 1)
+# longitude :decimal(20, 1)
+# population :integer(11)
+# created_at :datetime
+# updated_at :datetime
+```
+
+Las subclases serán más simples sin la opción `foreign_key` sobre la asociación. Además usted puede usar una relación `has_many` regular desde `State` a `City` en lugar de la más complicada `has_many :through`.
+```
+class State < Place
+  has_many :counties
+  has_many :cities
+end
+
+class County < Place
+  belongs_to :state
+  has_many :cities
+end
+
+class City < Place
+  belongs_to :county
+end
+```
+
+Por supuesto, todas esas columnas nulas en la tabla places no le ganaran ningún amigo con los puristas de bases de dato relacionales. Esto es nada, aunque. Solo un poco después en este capítulo, tomaremos una segunda mirada más profunda sobre las relaciones `has_many` polimórficas, que harán que los puristas definitivamente lo odien.
+
+##9.5
