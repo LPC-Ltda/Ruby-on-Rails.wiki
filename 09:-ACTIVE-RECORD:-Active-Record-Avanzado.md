@@ -171,3 +171,30 @@ Similarmente para sobre-escribir nuestro scope por defecto con una relación cua
 
 ###9.1.7 Usando scopes para CRUD
 
+Usted tiene un amplio rango de métodos CRUD de Active Record disponibles sobre scopes, los cuales le dan algunas habilidades poderosas, Por ejemplo, demosle a todas nuestras timesheets subutilizadas algunas horas extras.
+```
+u.timesheets.underutilized.pluck(:total_hours)
+=> [37, 38]
+
+u.timesheets.underutilized.update_all("total_hours = total_hours + 2")
+=> 2
+
+u.timesheets.underutilized.pluck(:total_hours)
+=> [39]
+```
+
+Los scopes -incluida la cláusula where usando condiciones en hash- puede poblar atributos de objetos construidos fuera de ellos con estos atributos como valores por defecto. Es cierto, es un poco difícil pensar un caso de uso para esta característica, pero la mostraremos en un ejemplo. Primero, agregamos el siguiente scope a `Timesheet`:
+```
+scope :perfect, -> { submitted.where(total_hours: 40) }
+```
+
+Ahora construimos un objeto sobre el scope `perfect` que nos pueda dar un timesheet enviado con 40 horas.
+```
+>> Timesheet.perfect.build
+=> #<Timesheet id: nil, submitted: true, user_id: nil, total_hours: 40 ...>
+```
+
+Como usted probablemente notó, el apoyo de Arel para Active Record es tremendamente poderoso y realmente eleva la plataforma Rails.
+
+##9.2 Callbacks
+
