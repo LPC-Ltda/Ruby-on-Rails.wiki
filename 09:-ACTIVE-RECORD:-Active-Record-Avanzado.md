@@ -621,3 +621,70 @@ Calcula un valor sumado en la base de datos usando SQL. El primer parámetro pue
 
 ##9.4 Herencia de una sólo tabla (single-table inheritance (STI))
 
+Muchas aplicaciones comienzan con un modelo `User` de algún tipo. En el tiempo, en la forma que distintos tipos de usuarios emergen, puede hacer sentido hacer una gran distinción entre ellos. Las clases `Admin` y `Guest` son introducidas como sub-clases de `User`. Ahora el comportamiento compartido puede residir en `User`, y el comportamiento particular puede ser puesto en las sub-clases. Sin embargo, toda la data del usuario puede aún residir en la tabla `users` -todo lo que usted necesita es introducir una columna `type` que tendrá el nombre de la clase que debe ser instanciada por una fila determinada.
+
+Para seguir explicando la herencia de tabla única, volvamos a nuestro ejemplo de la clase `Timesheet`. Necesitamos conocer cuantas `billable_hours` son exepcionales para un usuario dado. El cálculo puede ser implementado en varias formas, pero en este caso hemos elegido escribir un par de clases y métodos de instancia en la clase `Timesheet`:
+```
+class Timesheet < ActiveRecord::Base
+  ...
+
+  def billable_hours_outstanding
+    if submitted?
+      billable_weeks.map(&:total_hours).sum
+    else
+      0
+    end
+  end
+
+  def self.billable_hours_outstanding_for(user)
+    user.timesheets.map(&:billable_hours_outstanding).sum
+  end
+end
+```
+
+No estoy sugiriendo que este sea un buen código. Funciona pero es ineficiente y las condiciones `if/else` son un poco sospechosas. Sus deficiencias se hacen evidentes una vez que emergen requerimientos de marcar `Timesheet` como pagado. Esto nos fuerza a modificar el método `billable_hours_outstanding` de `Timesheet` una vez más:
+```
+def billable_hours_outstanding
+  if submitted? && not paid?
+    billable_weeks.map(&:total_hours).sum
+  else
+    0
+  end
+end
+```
+
+Este ultimo cambio es una clara violación del principio open-closed (http://en.wikipedia.org/wiki/Open/closed_principle), el cual lo insta a crear código que esté abierto a las extensiones pero cerrado para las modificaciones. Sabemos que hemos violado el principio porque hemos forzado cambiar al método `billable_hours_outstanding` para acomodar el nuevo estado de `Timesheet`. Aunque esto no parece un gran problema en nuestro ejemplo simple, considere la cantidad de código condicional que terminará en la clase `Timesheet` una vez que comencemos a implementar funcionalidad como `paid_hours` y `unsubmitted_hours`.
+
+Así que cual es la respuesta a esta caótica pregunta del constante cambio condicional? Dado que usted está leyendo la sección del libro acerca herencia de tabla única, es probable que no sea una gran sorpresa que pensemos que una buena respuesta es usar herencia orientada al objeto. Para hacer esto, rompamos nuestra clase `Timesheet` original en cuatro clases.
+```
+class Timesheet < ActiveRecord::Base
+  # nonrelevant code ommited
+
+  def self.billable_hours_outstanding_for(user)
+    user.timesheets.map(&:billable_hours_outstanding).sum
+  end
+end
+
+class DraftTimesheet < Timesheet
+  def billable_hours_outstanding
+    0
+  end
+end
+
+class SubmittedTimesheet < Timesheet
+  def billable_hours_outstanding
+    billable_weeks.map(&:total_hours).sum
+  end
+end
+```
+
+Ahora cuando los requerimientos demandan la habilidad de calcular timesheets de pagos parciales, necesitamos sólo agregar algo de comportamiento a una clase `PaidTimesheet`. Ninguna desordenada sentencia condicional a la vista!
+```
+class PaidTimesheet < Timesheet
+  def billable_hours_outstanding
+    billable_weeks.map(&:total_hours).sum = paid_hours
+  end
+end
+```
+
+###9.4.1 Mapeando herencia a la base de datos
