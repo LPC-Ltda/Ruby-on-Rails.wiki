@@ -867,3 +867,17 @@ En otras palabras, esto no es polimorfismo en el sentido de la orientación al o
 
 ###9.6.1 En el caso de modelos con comentarios
 
+En nuestro ejemplo recurrente de tiempo y gastos, asumamos que deseamos que tanto `BillableWeek` como `Timesheet` tengan muchos comentarios (y compartan la clase `Comment`). Una forma simplista de resolver este problema puede ser que la clase `Comment` pertenezca tanto a `BillableWeek` como a `Timesheet` y tenga a `billable_week_id` y a `timesheet_id` como columnas en la tabla de la base de datos.
+```
+class Comment < ActiveRecord::Base
+  belongs_to :timesheet
+  belongs_to :expense_report
+end
+```
+
+Llamo esta aproximación simplista porque puede ser difícil de trabajar y extender. Entre otras cosas, usted podría necesitar agregar código a la aplicación para asegurarse que un `Comment` nunca pertenezca tanto a `BillableWeek` como a `Timesheet` al mismo tiempo. El código para descifrar a que un comentario dado está atachado puede ser incómodo de escribir. Incluso peor, cada vez que usted quiera estar habilitado para agregar comentarios a otro tipo de clase, usted tendrá que agregar otra columna llave externa anulable a la tabla de comentarios.
+
+Rails resuelve este problema en una forma elegante permitiéndonos definir que es una asociación polimórfica, lo cual fue cubierto cuando describimos la opción `polymorphic: true` de la asociación `belongs_to` en el Capítulo 7, "Asociaciones de Active Record".
+
+**9.6.1.1 La interface**
+
