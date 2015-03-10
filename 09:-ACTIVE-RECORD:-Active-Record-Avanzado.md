@@ -311,3 +311,57 @@ end
 
 **9.2.5.2 Geocodifcando con `before_save`**
 
+Asumamos que usted tiene una aplicación que da seguimiento a direcciones y tiene características de mapeo. Las direcciones deben ser siempre geocodificadas antes de grabarlas para que puedan ser rápidamente desplegadas después. (Recomiendo la excelente gema geocodificadora en http://www.rubygeocoder.com).
+
+Como es frecuentemente el caso, la explicación del requerimiento lo encamina en la dirección del callback `before_save`:
+```
+class Address < ActiveRecord::Base
+  before_save :geocode
+  validates_presence_of :street, :city, :state, :country
+  ...
+
+  def to_s
+    [street, city, state, country].compac.join(', ')
+  end
+
+  protected
+
+  def geocode
+    result = Geocoder.coordinates(to_s)
+    self.latitude = result.first
+    self.longitude = result.last
+  end
+end
+```
+
+>_Nota_: En aras de este ejemplo, no estamos usando las extensiones Active Record de Geocoder.
+
+Antes de seguir adelante tenemos un par de consideraciones adicionales. El código anterior trabaja genial si el geocoder tiene éxito, pero que pasa si no? Desearemos todavía entregar el registro para ser grabado? Si no, podemos detener la cadena de ejecución:
+```
+  def geocode
+    result = Geocoder.coordinates(to_s)
+    return false if result.empty?  # halt execution
+
+    self.latitude = result.first
+    self.longitude = result.last
+  end
+```
+
+El único problema que permanece es que no le dimos al resto del código (y por ende al usuario final) ninguna indicación del porque la cadena fue detenida. Aunque no estamos en una rutina de validación, pienso que podemos poner la colección `errors` para buenos usuarios aquí:
+```
+  def geocode
+    result = Geocoder.coordinates(to_s)
+    if result.present?
+      self.latitude = result.first
+      self.longitude = result.last
+    else
+      errors[:base] << "Geocodding failed. Please check address."
+      false
+    end
+  end
+```
+
+Si el geocoding falla, agregamos un mensaje de error de base (para todo el proyecto) y detenemos la ejecución así que el registro no es grabado.
+
+**9.2.5.3 Ejercite su Paranoia con `before_destroy`
+
