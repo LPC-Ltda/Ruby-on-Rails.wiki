@@ -482,3 +482,60 @@ end
 
 **9.2.7.1 Múltiples métodos callback en una clase**
 
+No hay regla que diga que usted no pueda tener más de un método callback en una clase callback. Por ejemplo, usted puede tener requerimientos de auditoria de logs especiales para impementar:
+```
+class Auditor
+  def initialize(audit_log)
+    @audit_log = audit_log
+  end
+
+  def after_create(model)
+    @audit_log.created(model.inspect)
+  end
+
+  def after_update(model)
+    @audit_log.destroyed(model.inspect)
+  end
+
+  def after_destroy(model)
+    @audit_log.destroyed(model.inspect)
+  end
+end
+```
+
+Para agregar audit logging a una clase Active Record, usted debe hacer lo siguiente:
+```
+class Account < ActiveRecord::Base
+  after_create Auditor.new(DEFAULT_AUDIT_LOG)
+  after_update Auditor.new(DEFAULT_AUDIT_LOG)
+  after_destroy Auditor.new(DEFAULT_AUDIT_LOG)
+end
+```
+
+Wow, esto es feo, tener que agregar tres `Auditors` en tres líneas. Podemos extraer una variable local llamada `auditor`, pero esto será aún repetitivo. Esta puede ser una oportunidad de sacar ventaja de las clases abiertas de Ruby, que le permiten clases que no son parte de su aplicación.
+
+No sería mejor decir `acts_as_audited` en la cima del modelo que desea ser auditado? Podemos rápidamente agregarlo a la clase `ActiveRecord::Base` así estará disponible para todos nuestros modelos.
+
+En mi proyecto, el archivo fue codificado "rápido y sucio" como el método en el Listado 9.1 que reside en `lib/core_ext/active_record_base.rb`, pero usted puede ponerlo donde desee. Usted puede incluso hacerlo un plugin.
+
+>Listado 9.1 Método `acts_as_audited` Rápido y sucio
+
+```
+class ActiveRecord::Base
+  def self.acts_as_audited(audit_log=DEFAULT_AUDIT_LOG)
+    auditor = Auditor.new(audit_log)
+    after_create auditor
+    after_update auditor
+    after_destroy auditor
+  end
+end
+```
+
+Ahora la cima de `Account` es mucho menos desordenada:
+```
+class Acount < ActiveRecord::Base
+  acts_as_audited
+```
+
+**9.2.7.2 Comprobalidad**
+
