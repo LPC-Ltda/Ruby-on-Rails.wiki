@@ -266,4 +266,28 @@ Los callbacks pueden ser limitados a un ciclo de vida específico de Active Reco
 before_validation :some_callback, on: :create
 ```
 
-Adicionalmente, las transacciones tienen callbacks
+Adicionalmente, las transacciones tienen callbacks para cuando quieras que las acciones ocurran después de que esté garantizado que la base de datos esté en un estado permanente. Note que sólo existen aqui callbacks "after" debido a la naturaleza de las transacciones -es una mala idea estar habilitado a interferir con la operación actual misma.
+
+* `after_commit`
+* `after_rollback`
+* `after_touch`
+
+>
+_Saltarse la ejecución de un callback_. Los siguientes métodos de Active Record no corren ningún callback cuando son ejecutados:
+
+* `decrement`
+* `decrement_counter`
+* `delete`
+* `delete_all`
+* `increment`
+* `increment_counter`
+* `toggle`
+* `touch`
+* `update_column`
+* `update_columns`
+* `update_all`
+* `update_counters`
+>
+
+###9.2.4 Detener la ejecución
+
