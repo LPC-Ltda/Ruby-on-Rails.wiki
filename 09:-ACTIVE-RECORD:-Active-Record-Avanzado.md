@@ -838,4 +838,24 @@ end
 
 Por supuesto, todas esas columnas nulas en la tabla places no le ganaran ningún amigo con los puristas de bases de dato relacionales. Esto es nada, aunque. Solo un poco después en este capítulo, tomaremos una segunda mirada más profunda sobre las relaciones `has_many` polimórficas, que harán que los puristas definitivamente lo odien.
 
-##9.5
+##9.5 Clases de modelo Base abstractas
+
+En contraste con la herencia de tabla única, es posible para los modelos de Active Record compartir código común vía herencia y aún ser almacenados en diferentes tablas de bases de datos. De hecho todo desarrollador Rails usa un modelo abstracto en su código lo noten o no: `ActiveRecord::Base` (http://m.onkey.org/namespaced-models).
+
+La técnica involucra la creación de una clase modelo base abstracto que las subclases persistentes puedan extender. Estoa es realmente una de las técnicas más simples que revisamos en este capítulo. Tomemos la clase `Place` de la sección previa (referida al Listado 9.3) y revísela para que sea una clase base abstracta en el Listado 9.4. Esto es simple - sólo tenemos que agregar una línea de código:
+```
+class Place < ActiveRecord::Base
+  self.abstract_class = true
+end
+```
+
+Marcar un modelo Active Record como abstracto es esencialmente el opuesto de hacerlo una clase STI con una columna tipo. Usted le esta contando a Rails, "Hey, no deseo que asumas que hay una tabla llamada `places`".
+
+En su ejemplo corriendo esto significa que deberemos establecer tablas para states, counties, y cities, lo cual puede ser exactamente lo que deseamos. Recuerde, sin embargo, que dejaríamos de ser capaz de consultar a través de subtipos con código como `Place.all`.
+
+Las clases abstractas están en un área de Rails donde no hay muchas reglas seguras y rápidas para guiarlo -la experiencia y las tripas le ayudaran a salir.
+
+En caso de que no lo haya notado aún, tanto los métodos de clase como los de instancia son compartidos hacia abajo en la jerarquía de los modelos de Active Record. Esto significa que podemos poner todo tipo código dentro de `Place` que pueda ser útil para sus subclases.
+
+##9.6 Relaciones `has_many` polimórficas
+
