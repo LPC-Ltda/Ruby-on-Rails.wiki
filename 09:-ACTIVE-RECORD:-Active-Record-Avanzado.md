@@ -859,3 +859,11 @@ En caso de que no lo haya notado aún, tanto los métodos de clase como los de i
 
 ##9.6 Relaciones `has_many` polimórficas
 
+Rails le da la habilidad de hacer que una clase pertenezca `belongs_to` a más de un tipo de otras clases, como elocuentemente estableción el blogger Mike Bayer:
+
+>La "asociación polimórfica", por otro lado, si bien tiene cierta semejanza con la unión polimórfica regular de una jerarquía de clases, no es realmente lo mismo, ya que sólo está tratando con una asociación particular a una sola clase de destino desde cualquier número de clases de fuentes, clases de fuentes que no tienen nada más que ver las unas con las otras; por ejemplo, ellas no están en ninguna relación de herencia particular y probablemente son almacenadas en tablas completamente diferentes. De esta forma, la asociación polimórfica tiene mucho menos que hacer con la herencia de objetos y mucho más que hacer con la programación orientada a aspectos (AOP); un concepto particular necesita ser aplicado a un conjunto divergente de entidades las cuales de otra forma no estrían directamente relacionadas.  Tal concepto se conoce como una preocupación de corte transversal, tales como, todas las entidades en su dominio necesitan para soportar un registro de la historia de todos los cambios una tabla de registro común. En el ejemplo AR, un objeto Order y un objeto User se ilustra que requieren linquear a un objeto Address (http://techspot.zzzeek.org/2007/05/29/polymorphic-associations-with-sqlalchemy/).
+
+En otras palabras, esto no es polimorfismo en el sentido de la orientación al objeto típico de la palabra; si no que es algo típico de Rails.
+
+###9.6.1 En el caso de modelos con comentarios
+
