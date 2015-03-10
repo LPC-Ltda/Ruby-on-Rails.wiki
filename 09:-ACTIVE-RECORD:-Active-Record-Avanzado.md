@@ -290,3 +290,9 @@ _Saltarse la ejecución de un callback_. Los siguientes métodos de Active Recor
 
 ###9.2.4 Detener la ejecución
 
+Si usted retorna un `false` (no `nil`) desde un método callback, Active Record detiene la cadena de ejecución. No más callbacks son ejecutados. El método `save` retornará `false` y `save!` levantará un error `RecordNotSaved`.
+
+Tenga en mente que ya que la última expresión de un método Ruby es retornada implícitamente, es un error muy común escribir un callback que detiene la ejecución accidentalmente. Si usted tiene un objeto con callbacks que misteriosamente falla al grabar, asegúrese que no esté retornando `false` por error.
+
+###9.2.5 Usos de los callbacks
+
