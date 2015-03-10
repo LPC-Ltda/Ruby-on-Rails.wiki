@@ -96,3 +96,19 @@ Note que como es demostrado en el ejamplo, es una buena idea usar referencias de
 
 ###9.1.5 Combinaciones de scope
 
+Nuestro ejemplo de scope inter-modelo viola los principios de un buen diseño orientado al objeto: contiene la lógica para determinar si en envía o no un Timesheet, lo cual es código que pertenece en propiedad al la clase `Timesheet`. Afortunadamente, podemos usar el método merge de Arel para solucionarlo. Primero, ponemos ponemos la lógica donde pertenece -en `Timesheet`:
+```
+scope :late, -> { where("timesheet.submited_at <= ?", 7.days.ago) }
+```
+
+Luego usamos nuestro nuevo scope `late` en `tardy`:
+```
+scope :tardy, -> {
+  joins(:timesheets).group("users.id").merge(Timesheet.late)
+}
+```
+
+Si usted tiene problemas con esta técnica, asegúrese de que las cláusulas de sus scopes se refieran a nombres de columnas completamente calificados. (En otras palabras, no olvide prefijar los nombres de columnas con las tablas) La consola y el método `to_sql` son sus amigos para hacer el debugg.
+
+###9.1.6 Scopes por defecto
+
