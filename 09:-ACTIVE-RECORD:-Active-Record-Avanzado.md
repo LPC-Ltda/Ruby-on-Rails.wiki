@@ -217,3 +217,29 @@ Así antes de morir (ser destruida), las últimas palabras de la clase `Beethove
 
 ###9.2.1 De línea única (one-liners)
 
+Ahora sí (y sólo sí) su rutina callback es realmente corta, usted puede agregarla pasando un block a la macro callback.
+```
+class Napoleon < ActiveRecord::Base
+  before_destroy { logger.info "Josephine..." }
+  ...
+end
+```
+
+A partir de Rails 3, el block pasado al callback es ejecutado vía `instance_eval` así que su scope es el registro mismo (versus necesitar actuar sobre un registro pasado como variable). El siguiente ejemplo implementa el comportamiento del modelo "paranoid", cubierto después en este capítulo.
+```
+class Account < ActiveRecord::Base
+  before_destroy { self.update_attribute(:deleted_at, Time.now); false }
+```
+
+###9.2.2 Protected o Private
+
+Exepto cuando usted está usando un block, el nivel de acceso para métodos callbacks debe ser siempre protected o private. Jamás debe ser public, ya que los callbacks nunca deben ser llamados desde código fuera del modelo.
+
+Créalo o no, hay incluso más formas de implementar callbacks, pero cubriremos estas técnicas más tarde en este capítulo. Por ahora, miremos una lista de engenches de callbacks disponibles.
+
+###9.2.3 Callbacks `before`/`after`
+
+En total, hay 19 tipos de callbacks que usted puede registrar en sus modelos! trece de ellos coinciden con el par de callbacks `before`/`after`, como los `before_validation` y `after_validation`. Cuatro de ellos son callbacks around, tales como `around_save`. (Los otros dos, `after_initialize` y `after_find` son especiales, y los discutiremos luego en esta sección).
+
+**9.2.3.1 Lista de callbacks**
+
