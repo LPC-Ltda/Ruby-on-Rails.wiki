@@ -390,3 +390,63 @@ Probablemente vale la pena mencionar que hay formas en que Rails le permite elud
 
 **9.2.5.4 Limpiando archivos asociados con `after_destroy`**
 
+Los objetos de modelos que tienen archivos asociados con ellos, tales como un registro de attachment e imagenes subidas, pueden limpiar limpiarlos cuando sea borrado usando el callback `after_destroy`. El siguiente método de la gema Paperclip (https://github.com/thoughbot/paperclip) de Thoughbot es un buen ejemplo:
+```
+# Destroy the file. Called in an after_destroy callback.
+def destroy_attached_files
+  Paperclip.log("Deleting attachment.")
+  each_attachment do |name, attachment|
+    attachment.send(:flush_deletes)
+  end
+end
+```
+
+###9.2.6 Callbacks especiales `after_initialize` y `after_find`
+
+El callback `after_initialize` es invocado donde quiera que un modelo Active Record es instanciado (ya sea desde cero o desde la base de datos). Tenerlo disponible le impide tener que enrredarse con la sustitución del método `initialize` actual.
+
+El callback `after_find` es invocado donde quiera que Active Record carga un objeto del modelo desde una base de datos y se llama antes que `after_initialized` si ambos son implementados. Ya que tanto `after_find` como `after_initialize` son llamados por cada objeto encontrado e instanciado por los buscadores, las restricciones de desempelño dictan que ellos pueden sólo ser agregados como métodos y no vía macros de callback.
+
+Que pasa si usted desea ejecutar algo de código la primera vez que un objeto es instanciado y no cada vez que es cargado desde la base de datos? No hay callbacks nativos para ese escenario, pero usted puede hacerlo usando un callback `after_initialize`. Sólo agregue una condición que chequee ver si es un registro nuevo:
+```
+after_initialize do
+  if new_record?
+    ...
+  end
+end
+```
+
+En un número de aplicaciones Rails que he escrito, he encntrado útil capturar las preferencias del usuario en un hash serializado asociado con el objeto `User`. La característica `serialize` de los modelos Active Record hace esto posible, ya que registran transparentemente graphos de objetos Ruby en columnas de texto dentro de la base de datos. Desafortunadamente, usted no puede pasarles un valor por defecto, así que tengo que setearlos por mi mismo:
+```
+class User < ActiveRecord::Base
+  serialize :preferences # defaults to nil
+  ...
+
+  protected
+
+  def after_initialize
+    self.preferences ||= Hash.new
+  end
+end
+```
+
+Usando el callback `after_initialize`, puedo automáticamente poblar el atributo `preferences` de mi modelo user con un hash vacío, así nunca deberé preocuparme de que sea `nil` cuando acceda a él con código como `user.preferences[:show_help_text] = false.
+
+>
+Usted puede cambiar el ejemplo previo para no usar callbacks usando el `store` de Active Record, un envoltorio de serialize que es usado exclusivamente para almacenar hashes en una columna de base de datos.
+```
+class User < ActiveRecord::Base
+  serialize :preferences # defaults to nil
+  store :preferences, accesors: [:show_help_text]
+  ...
+end
+```
+Por defecto el  atributo `preferences` será llenado con un hash vacío. Otro beneficio agregado es la habilidad para definir explícitaente accesors. eliminando la necesidad de interactuar directamente con el hash subyacente. Para ilustrar setiemos la preferencia `show_help_text` a `true`:
+```
+>> user = User.new
+=> #<User id: nil, properties: {}, ...>
+>> user.show_help_text = true
+=> true
+>> user.properties
+=> {"show_help_text" => true}
+```
