@@ -274,7 +274,6 @@ Adicionalmente, las transacciones tienen callbacks para cuando quieras que las a
 
 >
 _Saltarse la ejecución de un callback_. Los siguientes métodos de Active Record no corren ningún callback cuando son ejecutados:
-
 * `decrement`
 * `decrement_counter`
 * `delete`
