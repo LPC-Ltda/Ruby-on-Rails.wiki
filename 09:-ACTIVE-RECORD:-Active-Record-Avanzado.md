@@ -112,3 +112,62 @@ Si usted tiene problemas con esta técnica, asegúrese de que las cláusulas de 
 
 ###9.1.6 Scopes por defecto
 
+Pueden surgir casos donde usted desea ciertas condiciones aplicadas a los buscadores para su modelo. Considere que nuestra aplicación timesheet tiene una vista pr defecto de timesheets abiertos -podemos usar un scope por defecto para simplificar nuestras consultas generales.
+```
+class Timesheet < ActiveRecord::Base
+  default_scope { where(status: open) }
+end
+```
+
+Ahora cuando consultemos por nuestras `Timesheets`, por defecto, la condición abierta será aplicada:
+```
+>> Timesheet.pluck(:status)
+=> ["open", "open", "open"]
+```
+
+Los scopes por defecto son también aplicados a sus modelos cuando los construye o crea, lo cual puede ser muy conveniente o una molestia si usted no tiene cuidado. En nuestro ejemplo previo, todo los nuevos `Timesheets` serán creados con el status "open".
+```
+>> Timesheet.new
+=> #<Tmesheet id: nil, status: "open">
+>> Timesheet.create
+=> #<Tmesheet id: 1, status: "open">
+```
+
+Usted puede sobre-escribir este comportamiento entregando sus propias condiciones o scope para sobre-escribir el seteo por defecto de los atributos.
+```
+>> Timesheet.where(status: "new").new
+=> #<Tmesheet id: nil, status: "open">
+>> Timesheet.where(status: "new").create
+=> #<Tmesheet id: 1, status: "open">
+```
+
+Puede haber casos en los que en tiempo de ejecución usted desea crear un scope y pasarlo al rededor como un objeto de primera clase aprovechando su scope por defecto. En este caso, Active Record provee el método `all`.
+```
+>> timesheets = Timesheet.all.order("submitted_at DESC")
+=> #<ActiveRecord::Relation [#<Timesheet id: 1, status: "open"]>
+>> timesheets.where(name: "Durran Jordan").to_a
+=> []
+```
+
+Hay otra aproximación a los scopes que provee una sintaxis más elegante: `scoping`, la cual le permite encadenar scopes al anidar dentro de un block.
+```
+>> Timesheet.order("submitted_at DESC").scoping do
+>>    Timesheet.first
+>> end
+=> #<Timesheet id: 1, status: "open">
+```
+
+Esto es simpático, pero que pasa si _no necesitamos_ que nuestro scope por defecto sea incluido en nuestras consultas? En este caso, Active Record cuida de nosotros a través del método `unscoped`.
+```
+>> Timesheet.unscoped.order("submitted_at DESC").to_a
+=> [#<Timesheet id: 2, status: "submited">]
+```
+
+Similarmente para sobre-escribir nuestro scope por defecto con una relación cuando creamos nuevos objetos, podemos aplicar `unscoped` también para remover los atributos por defecto.
+```
+>> Timesheet.unscoped.new
+=> #<Timesheet id: nil, status: nil>
+```
+
+###9.1.7 Usando scopes para CRUD
+
