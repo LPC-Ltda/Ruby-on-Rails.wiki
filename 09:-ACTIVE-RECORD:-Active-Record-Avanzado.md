@@ -617,3 +617,7 @@ Retorna un arreglo de valores de la columna especificada con el tipo de data cor
 
 ###9.3.7 `sum(column_name, *options)
 
+Calcula un valor sumado en la base de datos usando SQL. El primer parámetro puede ser un símbolo identificando la columna que será sumada.
+
+##9.4 Herencia de una sólo tabla (single-table inheritance (STI))
+
