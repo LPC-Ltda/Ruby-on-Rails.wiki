@@ -537,5 +537,22 @@ class Acount < ActiveRecord::Base
   acts_as_audited
 ```
 
-**9.2.7.2 Comprobalidad**
+**9.2.7.2 Comprobabilidad**
+
+Cuando usted agrega métodos callback a una clase modelo, usted tiene que probar bastante bien si están funcionando correctamente en conjunto con el modelo al cual fueron agregadas. Esto puede o no ser un problema. En contraste, las clases callback son simples de probar aisladas.
+```
+describe '#after_ceate' do
+  let(:auditable) { double() }
+  let(:log) { double() }
+  let(:content) { 'foo' }
+
+  it 'audits a model was created' do
+    expect(auditable).to receive(:inspect) .and_return(content)
+    expect(log).to receive(:created) .and_return(content)
+    Auditor.new(log).after_create(auditable)
+  end
+end
+```
+
+##9.3 Métodos de cálculo
 
