@@ -198,3 +198,22 @@ Como usted probablemente notó, el apoyo de Arel para Active Record es tremendam
 
 ##9.2 Callbacks
 
+Esta característica avanzada de Active Record le permite al desarrollador experto adjuntar comportamiento en una variedad de puntos diferentes a lo largo del ciclo de vida de un modelo, como después de la inicialización; antes de que el registro de la base de datos sea insertado, actualizado o removido, y así.
+
+Los callbacks pueden hacer una variedad de tareas, que van desde cosas simples como el logeo y el masajeo de valores de atributos antes de la validación de un cálculo complejo. Los callbacks pueden detener la ejecución del proceso del ciclo de vida que está tomando lugar. Algunos callbacks pueden incluso modificar el comportamiento de la clase modelo durante la ejecución. Cubriremos todos estos escenarios en esta sección, pero primero miremos como luce un callback. Mire el siguiente ejemplo tonto:
+```
+class Beethoven < ActiveRecord::Base
+  before_destroy :last_words
+
+  protected
+
+  def last_words
+    logger.info "Friends applaud, the comedy is over"
+  end
+end
+```
+
+Así antes de morir (ser destruida), las últimas palabras de la clase `Beethoven` serán siempre logeadas para la posteridad. Como veremos pronto, hay 14 diferentes oportunidades para agregar comportamiento a su modelo en esta forma. Antes de irnos a esta lista, cubriremos los mecanismos de registrar un callback.
+
+###9.2.1 De línea única (one-liners)
+
