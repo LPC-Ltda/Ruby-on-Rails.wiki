@@ -450,3 +450,35 @@ Por defecto el  atributo `preferences` será llenado con un hash vacío. Otro be
 >> user.properties
 => {"show_help_text" => true}
 ```
+
+Las capacidades de metaprogramación de Ruby combinadas con la habilidad de ejecutar código donde quiera que se cargue el modelo usando el callback `after_find` son una mezcla poderosa. Ya que aún no hemos terminado el aprendizaje acerca de los callbacks aún, volveremos sobre el uso de `after_find` después en este capítulo en la sección "Modificando clases Active Record en tiempo de ejecución".
+
+###9.2.7 Clases callback
+
+Es suficientemente común desear reusar código callback para más de un objeto que Rails provee una forma de escribir clases callback. Todo lo que usted tiene que hacer es pasar a un queue de callback dado un objeto que responda al nombre del callback y que tome el objeto modelo como parámetro.
+
+Aquí está nuestro ejemplo paranoid de la sección previa como una clase callback:
+```
+class MarkDeleted
+  def self.before_destroy(model)
+    model.update_attribute(:deleted_at, Time.current)
+    false
+  end
+end
+```
+
+El comportamiento de `MarkDeleted` es apátrida, así agregue el callback como un método de clase. Ahora usted no tiene que instanciar objetos `MarkDeleted` por malas razones. Todo lo que usted hace es pasar la clase al queue de callback para cualquier modelo que usted desee que tenga el comportamiento mark-deleted:
+```
+class Account < ActiveRecord::Base
+  before_destroy MarkDeleted
+  ...
+end
+
+clas Invoice < ActiveRecord::Base
+  before_destroy MarkDeleted
+  ...
+end
+```
+
+**9.2.7.1 Múltiples métodos callback en una clase**
+
