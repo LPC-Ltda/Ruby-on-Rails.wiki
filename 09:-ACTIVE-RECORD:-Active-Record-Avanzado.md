@@ -296,3 +296,18 @@ Tenga en mente que ya que la última expresión de un método Ruby es retornada 
 
 ###9.2.5 Usos de los callbacks
 
+Por supuesto, los callbacks que usted debe usar para una situación dada depende de lo que usted está tratando de lograr. Lo mejor que puedo hacer es entregarle algunos ejemplos para inspirarlo con su propio código.
+
+**9.2.5.1 Limpiando el formateo de atributos con `before_validation` sobre create**
+
+Los ejemplos más comunes del uso del callback `before_validation` tiene que ser la limpieza de atributos ingresados por el usuario. Por ejemplo, la siguiente clase `CreditCard` limpia su atributo `number` para que no ocurra una falsa negativa en la validación:
+```
+class CreditCard < ActiveRecord::Base
+  before_validation on: create do
+    self.number = number.gsub(/[^0-9]/, "")
+  end
+end
+```
+
+**9.2.5.2 Geocodifcando con `before_save`**
+
