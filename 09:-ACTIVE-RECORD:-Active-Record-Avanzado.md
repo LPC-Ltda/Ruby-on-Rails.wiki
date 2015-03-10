@@ -365,3 +365,28 @@ Si el geocoding falla, agregamos un mensaje de error de base (para todo el proye
 
 **9.2.5.3 Ejercite su Paranoia con `before_destroy`
 
+Que pasa si su aplicación tiene que manejar un tipo importante de data que, una vez ingresada, nunca debe ser borrada? Quizá para esto hace sentido colgarse del mecanismo destroy y de alguna manera marcar el registro como borrado a cambio?
+
+El siguiente ejemplo depende de la tabla `accounts` teniendo una columna `delete_at`.
+```
+class Account < ActiveRecord::Base
+  before_destroy do
+    self.update_attribute(:delete_at, Time.current)
+    false
+  end
+
+  ...
+end
+```
+
+Después de llenar la columna `deleted_at` con la hora actual, corremos `false` en el callback para detener la ejecución. Esto asegura que el registro subyacente no es realmente borrado de la base de datos.
+
+>Implementaciones de la vida real del ejemplo puede también necesitar modificar todos los buscadores para incluir condiciones donde `delete_at` es nulo; de otra forma, los registros marcados delete pueden continuar mostrándose en la aplicación. Esta no es una empresa trivial, y afortunadamente usted no necesita hacerlo por usted mismo. Existe un plugin Rails llamado destroyed_at creado por Dockyard que hace exactamente eso y usted puede encontrarlo en https://github.com/dockyard/destroyed_at
+
+Probablemente vale la pena mencionar que hay formas en que Rails le permite eludir involuntariamente los callbacks `before_destroy`:
+
+* Los métodos de clase `delete` y `delete_all` de `ActiveRecord::Base` son casi idénticos. Ellos remueven filar directamente de la base de datos sin hacer instancias de la correspondiente instancia del modelo, lo cual significa que los callback no ocurrirán.
+* Objetos de modelos en asociaciones definidas con la opción `dependent: :delete_all` serán borradas directamente desde la base de datos cuando sea removida de la colección usando los métodos de asociación `clear` o `delete`.
+
+**9.2.5.4 Limpiando archivos asociados con `after_destroy`**
+
