@@ -688,3 +688,53 @@ end
 ```
 
 ###9.4.1 Mapeando herencia a la base de datos
+
+El mapeo de la herencia de objetos efectivamente a un base de datos relacional no es uno de esos problemas con definición definitiva. Sólo vamos a hablar de una de las estrategias de mapeo que Rails soporta en forma nativa, la cual es la herencia de tabla única, llamada STI como abreviación.
+
+En STI, usted establece una tabla en la base de datos para contener todos los registros para cualquier objeto en una jerarquía de herencia dada. En STI de Active Record esa tabla es nombrada después de la c lase padre de la cima de la jerarquía. En el ejemplo que hemos considerado, esa tabla será llamada `timesheets`.
+
+Hey, es como la habíamos llamado antes, correcto? Sí, pero para habilitar STI, tenemos que agregar una columna `type` que contenga un string representando el tipo de objeto almacenado. La siguiente migración puede setear apropiadamente la base de datos para nuestro ejemplo:
+```
+class AddTypeToTimesheet < ActiveRecord::Migration
+  def change
+    add_column :timesheet, :type, :string
+  end
+end
+```
+
+No se necesita valor por defecto, Una vez que la columna tipo es agregada a un modelo Active Record, Rails automáticamente se preocupa de llenarla con el valor correcto. Usando la consola podemos ver este comportamiento en acción:
+```
+>> d = DraftTimesheet.create
+>> d.type
+=> 'DraftTimesheet'
+```
+
+Cuando usted intenta encontrar un objeto usando los métodos de consulta de una clase STI base, Rails instanciará automáticamente objetos usando las subclases apropiadas. Esto es especialmente útil en situaciones polimórficas, tales como el ejemplo timesheet que hemos descrito, donde obtenemos todos los registros para un usuario particular y luego llamamos métodos que se comportan diferente dependiendo de la clase de objetos.
+```
+>> Timesheet.first
+=> #<DraftTimesheet: 0x2212354...>
+```
+
+>_Nota:_ Rails no se quejara por las columnas desaparecidas; simplemente las ignorará. Recientemente, el mensaje de error fue reformulado con una mejor explicación, pero muchos desarrolladores separan los mensaje de errores y luego gastan intentando imaginar que está mal con sus modelos. (Mucha gente separa columnas de barras laterales también cuando leen libros, pero, hey, pero al menos yo estoy doblando sus posibilidades de aprender acerca de este problema).
+
+###9.4.2 Consideraciones de STI
+
+Aunque Rails hace muy simple usar la herencia de tabla única, hay cuatro advertencias que usted debe tener en mente.
+
+Primero, usted no puede tener un atributo en dos subclases diferentes con el mismo nombre pero con diferente tipo. Ya que Rails usa una tabla para almacenar todas las subclases, estos atributos con el mismo nombre ocuparán la misma columna en la tabla. Francamente, no hay muchas razones para que esto sea un problema, a menos que usted tome muy malas decisiones de modelamiento.
+
+Segundo  y más importante, usted necesita tener una columna por atributo sobre cualquier subclase, y cualquier atributo que no sea compartido por todas las subclases debe aceptar valores `nil`. En el ejemplo recurrente, `PaidTimesheet` tiene una columna `paid_hours` que no es usada por ninguna de las otras subclases. `DraftTimesheet` y `SubmittedTimesheet` no usan la columna `paid_hours` y la dejan nula en la base de datos. Con el fin de validar la data de las columnas no compartidas por todas las subclases, usted debe usar Active Record y no la base de datos.
+
+Tercero, no es buena idea tener subclases con demasiados atributos únicos. Si usted lo hace, usted tendrá una base de datos con muchos valores nulos en ella. Normalmente, un árbol de subclases con una gran cantidad de atributos únicos sugiere que algo está mal con el diseño de su aplicación y que usted debe refactorizar. Si usted tiene una tabla STI que se le está yendo de las manos, es tiempo de reconsiderar su decisión de usar herencia para resolver su problema particular. Quizá su clase base es demasiado abstracta?
+
+Finalmente, las restricciones de una base de datos heredada pueden requerir un diferente nombre en la base de datos para la columna `type`. En este caso, usted puede setear el nuevo nombre de columna usando el método seteador de clases `inheritance_column` en la clase base. Para el ejemplo `Timesheet` podemos hacer lo siguiente:
+```
+class Timesheet < ActiveRecord::Base
+  self.inheritance_column = 'object_type'
+end
+```
+
+Ahora Rails llenará automáticamente la columna `object_type` con el tipo de objeto.
+
+###9.4.3 STI y las asociaciones
+
