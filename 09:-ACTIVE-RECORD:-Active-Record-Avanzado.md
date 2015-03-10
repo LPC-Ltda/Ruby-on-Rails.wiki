@@ -556,3 +556,64 @@ end
 
 ##9.3 Métodos de cálculo
 
+Todas las clases Active Record tienen un método `calculate` que provee acceso fácil a consultas de función agregada en las bases de datos. Métodos para `count`, `sum`, `average`, `minimum` y `maximum` han sido agregados con abreviaciones convenientes.
+
+Los métodos de cálculo pueden ser usados en combinación con los métodos de relación para personalizar la consulta. Ya que los métodos de cálculo no retornan una `ActiveRecord::Relation`, deben ser el último método en una cadena de scope.
+
+Hay dos formas básicas de salida:
+
+**Valor agregado simple** El único valor es llevado a `Fixnum` para `COUNT`, `Float` para `AVG`, y al tipo de columna dado para todo lo demás.
+
+**Valores agrupados** Esto retorna un hash ordenado de los valores y los agrupa por la opción `:group`. Toma ya sea el nombre de la columna o el nombre de la asociación `belongs_to`.
+
+El siguiente ejemplo ilustra el uso de varios métodos de cálculo.
+```
+Person.calculate(:count, :all) # the same as Person.count
+
+# SELECT AVG(age) FROM people
+Person.average(:age)
+
+# Selects the minimum age for everyone with a last name other than "Drake."
+Person.where.not(last_name: 'Drake').minimum(:age)
+
+# Selects the minimum age for any family without any minors.
+Person.having('min(age) > 17').group(:last_name).minimum(:age)
+```
+
+###9.3.1 `average(column_name, *options)`
+
+Calcula el valor promedio de una columna dada. El primer parámetro debe ser un símbolo que identifica la columna que se promediará.
+
+###9.3.2 `count(column_name, *options)`
+
+Count opera usando tres diferentes aproximaciones. Count sin parámetros retornará una cuenta de todas las filas en un modelo. Count con `column_name` retornará la cuenta de todas las filas del modelo con dicha columna presente.
+
+###9.3.3 `ids`
+
+Retorna todos los `ids` para una relación basada en su llave primaria de tabla:
+```
+User.ids # SELECT id FROM "users"
+```
+
+###9.3.4 `maximum(column_name, *options)`
+
+Calcula el máximo valor de una columna dada. El primer parámetro debe ser un símbolo que identifique la columna a calcular.
+
+###9.3.5 `minimum(column_name, *options)`
+
+Calcula el mínimo valor de una columna dada. El primer parámetro debe ser un símbolo que identifique la columna a calcular.
+
+###9.3.6 `pluck(*column_name)`
+
+El método de `pluck` consulta la base de datos por una o más columnas del la tabla del modelo subyacente.
+```
+>> User.pluck(:id, :names)
+=> [[1, 'Obie']]
+>> User.pluck(:name)
+=> ['Obie']
+```
+
+Retorna un arreglo de valores de la columna especificada con el tipo de data correspondiente.
+
+###9.3.7 `sum(column_name, *options)
+
