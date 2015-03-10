@@ -243,3 +243,27 @@ En total, hay 19 tipos de callbacks que usted puede registrar en sus modelos! tr
 
 **9.2.3.1 Lista de callbacks**
 
+Esta es la lista de enganches callbacks disponibles durante la operación `save`. (La lista varía levemente dependiendo de si usted está grabando un registro nuevo o uno ya existente).
+
+* `before_validation`
+* `after_validation`
+* `before_save`
+* `around_save`
+* `before_create` (para registros nuevos) y `before_update` (para registros existentes)
+* `around_create` (para registros nuevos) y `around_update` (para registros existentes)
+* `after_create` (para registros nuevos) y `after_update` (para registros existentes)
+* `after_save`
+
+Las operaciones de borrado tienen sus propios callbacks:
+
+* `before_destroy`
+* `around_destroy` el cual ejecuta una instrucción de base de datos DELETE sobre `yield`
+* `after_destroy`, el cual es llamado después que e registro ha sido removido de la base de datos y todos los atributos han sido congelados (`readonly`).
+
+Los callbacks pueden ser limitados a un ciclo de vida específico de Active Record (`:create`, `:update`, `:destroy`) definiendo explícitamente cuales gatillarlo usando la opción `:on`. La opción `:on` puede aceptar un único ciclo de vida (como `on: :create`) o un arreglo de ciclos de vida (como `on: [:create, :update]`).
+```
+# Run only on create
+before_validation :some_callback, on: :create
+```
+
+Adicionalmente, las transacciones tienen callbacks
