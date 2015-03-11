@@ -1122,3 +1122,4 @@ Whoops, este código no funciona! Para repararlo, necesitamos comprender un aspe
 
 ###9.9.1 Una revisión de scopes de clases y los contextos
 
+En muchos otros lenguajes de programación orientados al objeto interpretados, usted tiene dos fases de ejecución: una en la cual el interprete carga las definiciónes de clase y dice, "Esta es la definición de qué debo trabajar con" y una segunda en la cual ejecuta el código. Esto hace difícil (aunque no necesariamente imposible) agregar nuevos métodos a la clase dinámicamente durante la ejecución.
