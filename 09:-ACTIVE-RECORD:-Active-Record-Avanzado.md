@@ -987,3 +987,57 @@ class Post < ActiveRecord::Base
 end
 ```
 
+Active Record implícitamente mapea cada valor predefinido de un atributo `enum` a un entero; de esta forma, el tipo de columna del atributo `enum` debe ser un entero también. Por defecto, un atributo `enum` será seteado a `nil`. Para setear un estado inicial, uno puede setear un valor por defecto en la migración. Es recomendado setear este valor al primer estatus declarado, el cual se debe mapear a 0.
+```
+class CreatePosts < ActiveRecord::Migration
+  def change
+    create_table :posts do |t|
+      t.integer :status, default: 0
+    end
+  end
+end
+```
+
+Por ejemplo, dado nuestro ejemplo, el estado por defecto de un modelo `Post` es "draft":
+```
+>> Post.new.status
+=> "draft"
+```
+
+Usted podría nunca tener que trabajar con el tipo de dato entero subyacente de un atributo `enum`, ya que Active Record crea los métodos predicado y bang para cada valor de estatus.
+```
+post.draft!
+post.draft?  # => true
+post.published  # => false
+post.status # => "draft"
+
+post.published!
+post.published?  # => true
+post.draft?  # => false
+post.status  # => "published"
+
+post.status = nil
+post.status.nil?  # => true
+post.status  # => nil
+```
+
+Active Record también provee métodos scope para cada valor status. Invocando uno de estos scopes retornarán los registros con ese estado.
+```
+Post.draft
+# Post Load (0.1ms)  SELECT "post".* FROM "post"
+  WHERE "posts"."status" = 0
+```
+
+>
+_Nota:_ Active Record crea un método de clase con un nombre pluralizado del `enum` definido sobre el modelo que retorna un hash con la llave y valor de cada status. En nuestro ejemplo precedente, el método `Post` podría tener un método de clase llamado `statuses`.
+```
+>> Post.statuses
+=> {"draft"=>0, "published"=>1, "archived"=>2}
+```
+Usted puede sólo necesitar accesar este método de clase cuando necesite conocer el valor ordinal subyacente de un enum.
+>
+
+Con la adición del atributo `enum`, Active Record finalmente tiene una simple máquina de estado de alto nivel. Esta característica sola puede simplificar modelos que tienen  dependencia previa de múltiples campos booleanos para manejar estado. Si usted requiere una funcionalidad más avanzada, como callbacks de transición de estados y transiciones condicionales, se recomienda usar una máquina de estado completa como `state_machine` (https://github.com/pluginaweek/state_machine).
+
+##9.8 Restricciones de llave externa
+
