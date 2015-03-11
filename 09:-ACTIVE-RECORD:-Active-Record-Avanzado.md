@@ -881,3 +881,25 @@ Rails resuelve este problema en una forma elegante permitiéndonos definir que e
 
 **9.6.1.1 La interface**
 
+Usando una relación polmórfica, necesitamos definir sólo un único `belongs_to` y agregar un par de columnas relacionadas a la tabla de base de datos subyacente. A partir de este momento, cualquier clase en nuestro sistema puede tener comentarios atachados a ella (lo cual puede hacerla comentable) sin la necesidad de modificar el schema de base de datos o el modelo `Comment` mismo.
+```
+class Comment < ActiveRecord::Base
+  belongs_to :commentable, polymorphic: true
+end
+```
+
+No hay una clase `Commentable` (o modulo) en su aplicación. Nombramos la asociación `commentable` porque describe precisamente la interface de objetos que asociaremos de esta forma. El nombre `commentable` retornará de nuevo sobre el otro lado de la asociación:
+```
+class Timesheet < ActiveRecord::Base
+  has_many :comments, as: commentable
+end
+
+class BillableWeek < ActiveRecord::Base
+  has_many :comments, as: :comentable
+end
+```
+
+Aquí tenemos la amigable asociación `has_many` usando la opción `:as`. La opción `:as` marca esta asociación como polimórfica y espcifica cual interface estamos usando sobre el otro lado de la asociación. Mientras entamos sobre el tema, el otro final de un `belongs_to` polimórfico puede ser un `has_many` o un `has_one` y trabajan idénticamente.
+
+**9.6.1.2 Las columnas de la base de datos**
+
