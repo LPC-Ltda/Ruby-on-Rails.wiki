@@ -1041,3 +1041,84 @@ Con la adición del atributo `enum`, Active Record finalmente tiene una simple m
 
 ##9.8 Restricciones de llave externa
 
+Como trabajaremos hacia el final de la cobertura de Active Record de este libro, usted habrá notado que no hemos tocado un tema de importancia particular para muchos programadores: restricciones de llaves externas en una base de datos. Esto es principalmente porque el uso de restricciones de llaves externas simplemente no es la forma de Rails de enfrentar el problema de la integridad relacional. Por decirlo suavemente, esa opinión es controversial, y algunos desarrolladores le han escrito a Rails y a sus autores para expresarlo.
+
+No hay realmente nada que le detenga de agregar restricciones de llaves externas a las tablas de su base de datos, aunque haría bien en esperar hasta que la mayoría del desarrollo fuera hecho. La excepción, por supuesto, son estas asociaciones polimórficas, las cuales las cuales son probablemente la más extrema manifestación de la opinión de Rails en contra de las restricciones de llaves externas. A menos que usted esté armado para la batalla, usted puede no desear hablar este tema particular con su DBA.
+##9.9 Módulos para reusar comportamiento común
+
+En esta sección, hablaremos acerca de una estrategia para romper la funcionalidad que es compartida entre distintas clases de modelos. En lugar de usar la herencia, ponemos el código compartido dentro de módulos.
+
+En la sección "Relaciones polimórficas `has_many`" en este capítulo, describimos como agregar una característica de comentarios a nuestro ejemplo recurrente de la aplicación "Tiempo y gastos". Continuaremos dándole contenido a este ejemplo, ya que se presta para ser factorizado en módulos.
+
+Los requerimientos que implementaremos son los siguientes: Tanto usuarios como aprobadores deben estar habilitados a agregar sus comentarios a `Timesheet` como a `ExpenseReport`. También, ya que los comentarios son indicadores de que un timesheet o expense report requiere escrutinio extra o tiempo de proceso, los administradores de la aplicación estarán habilitados para ver fácilmente una lista de comentarios recientes. La naturaleza humana siendo lo que es, los administradores ocasionalmente pasarán por alto los comentarios sin llegar a leerlos, así que el requerimiento especifica que un mecanismo debe ser provisto para marcar comentarios como "OK" primero por el aprobador y luego por el administrador.
+
+Una vez más, aquí está el polimórfico `has_many :comments, as: :commentable` que usamos como el fundamento de esta funcionalidad:
+```
+class Timesheet < ActiveRecord::Base
+  has_many :comments, as: :commentable
+end
+
+class ExpenseReport < ActiveRecord::Base
+  has_many :comments, as: commentable
+end
+
+class Comment < ActiveRecord::Base
+  belongs_to :commentable, polymorphic: true
+end
+```
+
+Luego habilitamos el controlador y la acción que lista los recientes 10 comentarios con links a los items que ellos están atachados.
+```
+class Comment < ActiveRecord::Base
+  scope :recent, -> { order('created_at desc').limit(10) }
+end
+
+class CommentsController < ApplicationController
+  before_action :requiere_admin, only: :recent
+  expose(:recent_comments) { Comments.recent }
+end
+```
+
+Aquí algunas de los templates de vista simples usado para desplegar los comentarios recientes:
+```
+%ul.recent.comments
+  - recent_comments.each do |comment|
+    %li.comment
+      %h4= comment.created_at
+      = comment.text
+      .meta
+        Comment on:
+        = link_to comment.commentable.title, coment.commentable
+        # Yes, this would result in N+1 selects.
+```
+
+Hasta ahora todo bien. Las asociaciones polimórficas simplifican el acceso a todo tipo de comentarios en un listado. Con el fin de encontrar todos los comentarios sin revisar para un ítem, podemos usar scope nombrado sobre la clase `Comment` junto a la asociación comments.
+```
+class Comment < ActiveRecord::Base
+  scope :unreviewed, -> { where(reviewed: false) }
+end
+
+>> timesheet.coments.unreviewed
+```
+
+Tanto `Timesheet` como `ExpenseReport` actualmente tienen métodos idénticos `has_many` para comments. Escencialmente, ambos comparten una interface común. Ellos son comentables!
+
+Para minimizar la duplicación, podemos especificar interfaces comunes que compartan código en Ruby incluyendo un módulo en cada una de esas clases, donde el módulo contiene el código común a todas la implementaciones de la interface común. Así, principalmente a modo de ejemplo, vamos adelante a definir un módulo `Commentable` que haga sólo esto e inlcluirlo en nuestra clase de modelo:
+```
+module Commentable
+  has_many :comments, as: :commentable
+end
+
+Class Timesheet < ActiveRecord::Base
+  include Commentable
+end
+
+class ExpenseReport < ActiveRecord::Base
+  include Commentable
+end
+```
+
+Whoops, este código no funciona! Para repararlo, necesitamos comprender un aspecto esencial de la forma en que Ruby interpreta nuestro código lideando con clases abiertas.
+
+###9.9.1 Una revisión de scopes de clases y los contextos
+
