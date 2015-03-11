@@ -903,3 +903,77 @@ Aquí tenemos la amigable asociación `has_many` usando la opción `:as`. La opc
 
 **9.6.1.2 Las columnas de la base de datos**
 
+Aquí está una migración que puede crear la tabla `comments`:
+```
+class CreateComments < ActiveRecord::Migration
+  def change
+    create_table :comments do |t|
+      t.text :body
+      t.integer :commentable
+      t.string :commentable_type
+    end
+  end
+end
+```
+
+Como usted puede ver, hay una columna llamada `commentable_type`, la cual almacena el nombre de clase de los objetos asociados. La API de migraciones realmente le da una abreviación de una línea con el método `references`, el cual toma una opción `polymorphic`:
+```
+create_table :comments do |t|
+  t.text :body
+  t.references :commentable, polymorphic: true
+end
+```
+
+Podemos ver como funciona usando la consola de Rails (algunas líneas son omitidas para abreviar):
+```
+>> c = Comment.create(body: 'I cuold be commenting anything.')
+>> t = Timesheet.create
+>> b = BillableWeek.create
+>> c.update_attribute(:commentable, t)
+=> true
+>> "#{c.commentable_type}: #{c.commentable_id}"
+=> "Timesheet: 1"
+>> c.update_attribute(:commentable, b)
+=> true
+>> "#{c.commentable_type}: #{c.commentable_id}"
+=> "BillableWeek: 1"
+```
+
+Como usted puede ver, tanto el `Timesheet` como el `BillableWeek` que usamos en la consola tiene el mismo id (1). Gracias al atributo `commentable_trype` almacenado en un string, Rails puede imaginar cual es el objeto relacionado correcto.
+
+**9.6.1.3 `has_many :through` y los polimórficos**
+
+Hay algunas limitaciones lógicas que entran al juego con las asociaciones polimórficas. Por ejemplo, ya que s imposible para Rails conocer las tablas necesarias para juntar (join) a través de asociaciones polimórficas, el siguiente código hipotético, el cual intenta encontrar todo lo que el usuario ha comentado, no funcionará:
+```
+class Comment < ActiveRecord::Base
+  belongs_to :user # author of the comment
+  belongs_to :commentable, polymorphic: true
+end
+
+class User < ActiveRecord::Base
+  has_many :comments
+  has_many :commmentables, through: :comments
+end
+
+>> User.first.commentables
+ActiveRecord::HasManyThroughAssociationPolymorphicSourceError: Cannot 
+have a has_many :through association 'User#commentables' on the polymorphic object
+```
+
+Si usted realmente lo necesita, `has_many :through` es posible con asociaciones polimórficas pero sólo especificando exactamente que tipo de asociación polimórfica usted desea. Para hacerlo, usted debe usar la opción `:source_type`. En la mayoría de los casos, usted también necesitará usar la opción `:source`, ya que el nombre de la asociación puede no coincidir con el nombre de la interface usado para la asociación polimórfica:
+```
+class User < ActiveRecord::Base
+  has_many :comments
+  has_many :commented_timesheets, through: :comments, source: :commentable, source_type: 'Timesheet'
+  has_many :commented_billable_weeks, through: :comments, source: :commentable, source_type: 'BillableWeek'
+end
+```
+
+Es extenso, y el esquema completo pierde su elegancia si usted toma este camino, pero funciona:
+```
+>> User.first.commented_timesheets.to_a
+=> [#<Timesheet ...>]
+```
+
+##9.7 Enums
+
