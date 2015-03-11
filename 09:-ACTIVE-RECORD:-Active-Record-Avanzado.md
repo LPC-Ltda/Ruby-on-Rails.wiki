@@ -977,3 +977,13 @@ Es extenso, y el esquema completo pierde su elegancia si usted toma este camino,
 
 ##9.7 Enums
 
+Una de las nuevas adiciones a Active Record introducida en Rails 4.1 es la habilidad de setear un atributo como enumerable. Una vez que un atributo es seteado como enumerable, Active Record restringirá la asignación del atributo a la colección de valores pre-definidos.
+
+Para declarar un atributo enumerable, use el método de clase estilo macro `enum`, pásele el nombre de un atributo y una arreglo de valores de estado que el atributo puede setear.
+```
+class Post < ActiveRecord::Base
+  enum status: %i(draft published archived)
+  ...
+end
+```
+
