@@ -1596,3 +1596,39 @@ add_index :articles, :tags, using: 'gin'
 
 ###9.13.3 Tipos de direcciones de red
 
+PostgreSQL viene con tipos de columnas exclusivos para direcciones IPv4, IPv6, y MAC. Las direcciones de host IPv4 o IPv6 son representadas con el tipo de data de Active Record `inet` y `cidr`, donde el formador acepta valores con bits distintos de cero a la derecha del netmask. Cuando Active Record recupera tipos de data `inet/cidr` desde la base de datos, convierte los valores a objetos `IPADDr`. Las direcciones MAC son representadas con el tipo de data `macaddr`, el cual es representado como un string en Ruby.
+
+Para setar una columna como una dirección de red en una migración de Active Record, setee el tipo de data de la columna a `inet`, `cidr` o `macaddr`:
+```
+class CreateNetworkAddresses < ActiveRecord::Migration
+  def change
+    create_table :network_addresses do |t|
+      t.inet :inet_address
+      t.cidr :cidr_address
+      t.macaddr :mac_address
+    end
+  end
+end
+```
+
+Al setear un tipo `inet` o `cidr` a una dirección de red inválida resultara que una excepción `Addr::InvalidAddressError` será levantada. Si una dirección MAC inválida es seteada, un error ocurrirá a nivel de la base de datos resultando que una excepción `ActiveRecord::StatementInvalid: PG::InvalidTextRepresentation` será levantada.
+```
+>> address = NetworkAddress.new
+=> #<NetworkAddress id: nil, inet_address: nil, ... >
+
+>> address.inet_address = 'abc'
+IPAddr::InvalidAddressError: invalid address
+
+>> address.inet_address = "127.0.0.1"
+=> "127.0.0.1"
+
+>> address.inet_address
+=> #<IPAddr: IPv4:127.0.0.1/255.255.255.255>
+
+>> address.save && address.reload
+=> #<NetworkAddress id: 1,
+      inet_address: #<IPAddr: IPv4:127.0.0.1/255.255.255.255>, ...>
+```
+
+###9.13.4 Tipo UUID
+
