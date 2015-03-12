@@ -1523,3 +1523,59 @@ Los índices GIN y GiST soportan consultas con los operadores `@>`, `?`, `?&` y 
 
 ###9.13.2 Tipo Array
 
+Otro tipo de columna del tipo NoSQL soportada por PostgreSQL y Rails 4 es `array`. Esto nos permite almacenar una colección de un tipo de data, como string, dentro de la base de datos misma. Por ejemplo, asumamos que tenemos un modelo `Article`, podemos almacenar todas las etiquetas del artículo en un atributo array llamado `tags`. Ya que las etiquetas no son almacenadas en otra tabla, cuando Active Record recupera un artículo de la base de datos, lo hace en una única consulta.
+
+Para declarar una columna como un arreglo, pase `true` a la opción `:array` para un tipo de columna como `string`:
+```
+class AddTagsToArticles < ActiveRecord::Migration
+  def change
+    change_table :articles do |t|
+      t.string :tags, array: true
+    end
+  end
+end
+# ALTER TABLE "articles" ADD COLUMN "tags" character varying(255)[]
+```
+
+El tipo de columna array también puede aceptar la opción `:length` para limitar la cantidad de item permitidos en el array.
+```
+t.string :tags, array: true, length: 10
+```
+
+Para setear un valor por defecto a una columna array, usted debe usar la notación array de PostgreSQL ({value}). Seteando el valor por defecto a {} segura que cada fila en la base de datos por defecto tendrá un arreglo vacío.
+```
+t.string :tags, array: true, default: '{rails, ruby}'
+```
+
+La migración en el ejemplo de código anterior creará un arreglo de strings que por defecto cada fila en la base de datos tendrá un arreglo que contiene los strings "rails" y "ruby".
+```
+>> article = Article.create
+    (0.1ms) BEGIN
+    SQL (66.2ms) INSERT INTO "articles" ("created_at", "updated_at") VALUES
+    ($1, $2) RETURNING "id" [["created_at", Wed, 23 Oct 2013 15:03:12
+
+>> article.tags
+=> ["rails", "ruby"]
+```
+
+Note que Active Record no da seguimiento a los cambios destructivos o en el lugar a instancias de `Array`.
+```
+article.tags.pop
+article.tags # ["rails"]
+article.save && article.reload
+article.tags # ["rails", "ruby"]
+```
+
+Para asegurarnos de que los cambios sean persistentes, debe contarle a Active Record que el atributo ha cambiado llamando a `<attribute>_will_change!`.
+```
+article.tags.pop
+article.tags # ["rails"]
+article.tags_will_change!
+article.save && article.reload
+article.tags # ["rails"]
+```
+
+Si la gema `pg_array_parser` es incluida en el `Gemfile` de la aplicación, Rails la usará cuando parsee la representación array de PostgreSQL. La gema incluye una extensión nativa en C y soporte de JRuby.
+
+**9.13.2.1 Buscando en Arrays**
+
