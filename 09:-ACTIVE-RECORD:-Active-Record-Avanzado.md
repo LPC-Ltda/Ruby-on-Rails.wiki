@@ -1579,3 +1579,20 @@ Si la gema `pg_array_parser` es incluida en el `Gemfile` de la aplicación, Rail
 
 **9.13.2.1 Buscando en Arrays**
 
+Si usted desea consultar sobre una columna array usando Active Record, usted debe usar los metodos de PSQL `ANY` y `ALL`. Para mostrarlo, dado nuestro ejemplo previo, usando el método `ANY`, podemos consultar por cualquier artículo que tiene un tag "rails":
+```
+Article.where("'rails' = ANY(tags)")
+```
+
+Alternatívamente, el método `ALL` busca por arreglos donde todos los valores en el arreglo sean iguales a los valores especificados.
+```
+Article.where("'rails' = ALL(tags)")
+```
+
+Como con el tipo de columna hstore, si usted esta haciendo consultas sobre un tipo de columna `array`, la columna puede ser indexada con GiST o GIN.
+```
+add_index :articles, :tags, using: 'gin'
+```
+
+###9.13.3 Tipos de direcciones de red
+
