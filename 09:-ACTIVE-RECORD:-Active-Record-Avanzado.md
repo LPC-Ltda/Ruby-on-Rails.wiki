@@ -1677,4 +1677,31 @@ Note que la clase `Range` no soporta límites inferiores exclusivos. Para más i
 
 ###9.13.6 Tipo JSON
 
-Introducido en PostgreSQL 9.2, el tipo de columna `json`
+Introducido en PostgreSQL 9.2, el tipo de columna `json` agrega la habilidad de que PostgreSQL almacene data estructurada JSON directamente en la base de datos. Cuando un objeto Active Record tiene un atributo con el tipo `json`, la codificación/decodificación del JSON mismo es manejada detrás de la escena por `ActiveSupport::JSON`. Esto le permite setear el atributo a un hash o a un string ya codificado en JSON. Si usted intenta setear al atributo JSON a un string que no pueda ser decodificado, se levantará un `JSON::ParserError`.
+
+Para setear una columna como JSON en una migración Active Record, setee el tipo de data de la columna a `json:`:
+```
+add_column :users, :preferences, :json
+```
+
+Para mostrar, jugemos con el atributo `preferences` del ejemplo previo en la consola. Para comenzar, crearé un usuario cuya preferencia de color sea azul.
+```
+>> user = User.create(preferences: { color: "blue" })
+      (0.2ms) BEGIN
+      SQL (1.1ms) INSERT INTO "users" ("preferences") VALUES ($1) RETURNING
+      "id" [["preferences", {:color=>"blue"}]]
+      (0.4ms) COMMIT
+=> #<User id: 1, preferences: {:color=>"blue"}>
+```
+ 
+A continuación, verificamos cuando recuperamos el usuario desde la base de datos que el atributo `preferences` no retorna un string JSON sino una representación hash a cambio.
+```
+>> user.reload
+    User Load (10.7ms) SELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT 1 [["id", 1]]
+=> #<User id: 1, preferences: {"color"=>"blue"}>
+
+>> user.preferences.class
+=> Hash
+```
+
+Es importante notar que como con el tipo de data `array`, Active Record no da seguimiento a los cambios en el lugar. Esto significa que actualizar un hash existente no registra los cambios en la base de datos. Para asegurar que los cambios sean persistentes, debe llamar a `<attribute>_will_change!` o reemplazar completamente la instancia del objeto con el nuevo valor a cambio.
