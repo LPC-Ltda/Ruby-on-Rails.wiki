@@ -1632,3 +1632,19 @@ IPAddr::InvalidAddressError: invalid address
 
 ###9.13.4 Tipo UUID
 
+El tipo de columna `uuid` representa un identificador universalmente único (UUID), un valor de 128 bits que es generado por un algoritmo que hace que sea altamente improbable que el mismo valor sea generado dos veces.
+
+Para setear una columna como un UUID en una migración de Active Record, setee el tipo dela columna a `uuid`.
+```
+add_column :table_name, :unique_identifier, :uuid
+```
+
+Cuando leemos o escribimos un atributo UUID, usted siempre lidiará con un string Ruby:
+```
+record.unique_identifier = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+```
+
+Si un UUID inválido es seteado un error ocurrirá a nivel de base de datos, resultando que una excepción `ActiveRecord::StatementInvalid: PG::InvalidTextRepresentation`.
+
+###9.13.5 Tipos rangos
+
