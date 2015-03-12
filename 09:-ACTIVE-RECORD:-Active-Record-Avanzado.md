@@ -1510,3 +1510,16 @@ Para mas información sobre cómo construir consultas hstore, usted puede consul
 
 **9.13.1.2 Índices GiST y GIN**
 
+Si usted está haciendo cualquier consulta sobre un tipo de columna hstore, asegúrese de agregar al índice apropiado. Cuando agregamos un índice, usted debe decidir si usar un tipo de índice GIN o GiST. El factor que distingue entre los dos tipos de índice es que el índice GIN encuentra tres veces más rápido que el índice GiST; sin embargo, ellos demoran tres veces más tiempo para ser construidos.
+
+Usted puede definir entre los índices GIN o GiST usando las migraciones de Active Record para setear la opció de índice `:using` a `gin` o `gist` respectivamente.
+```
+add_index :photos, :properties, using: :gin
+# or
+add_index :photos, :properties, using: :gist
+```
+
+Los índices GIN y GiST soportan consultas con los operadores `@>`, `?`, `?&` y `?|`.
+
+###9.13.2 Tipo Array
+
