@@ -1648,3 +1648,32 @@ Si un UUID inválido es seteado un error ocurrirá a nivel de base de datos, res
 
 ###9.13.5 Tipos rangos
 
+Si usted alguna vez ha necesitado almacenar un rango de valores, Active Record ahora soporta tipos de rango PostgreSQL. Estos rangos pueden ser creados con límites inclusivos y exclusivos. Los tipos de rango siguientes son nativamente soportados:
+
+* daterange
+* int4range
+* int8range
+* numrange
+* tsrange
+* tstzrange
+
+Para ilustrar, considere la aplicación de agendamiento que almacene un rango de días que represente la disponibilidad de una sala.
+```
+class CreateRooms < ActiveRecord::Migration
+  def change
+    create_table :rooms do |t|
+      t.daterange :availability
+    end
+  end
+end
+
+room = Room.create(availability: Date.today..Float::INFINITY)
+room.reload
+room.availability # Tue, 22 Oct 2013...Infinity
+room.availability.class # Range
+```
+
+Note que la clase `Range` no soporta límites inferiores exclusivos. Para más información acerca de los tipos de rango PostgreSQL, consulte la documentación oficial (http://www.postgresql.org/docs/9.3/static/rangetypes.html).
+
+###9.13.6 Tipo JSON
+
