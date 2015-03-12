@@ -1243,4 +1243,85 @@ compensate 1 percent of gross profits if gross profits are grater than 3,000,000
 
 La habilidad de potenciar técnicas avanzadas tales como DSLs son aún otra poderosa herramienta en manos de un desarrollador Rails experimentado.
 
->Las DSLs apestan! Excepto las escritas por Obie, por supuesto. Los únicos que pueden leer y escribir la mayoría de las DSLs son sus autores originales. En la medida que un desarrollador se hace cargo de un proyecto, es más rápido volver a implementar que comprender la particularidad y que palabras está habilitado para usar en un DSL existente. De hecho, una gran cantidad de la metaprogramación de Ruby apesta también. Es común en las personas dotadas de estas nuevas herramienta irse un poco por la borda. Yo considero la metaprogramación, `self_included`, `class_eval` y sus amigos tiene poco olor a código en la mayoría de los proyectos. Si usted está haciendo una aplicación web, los futuros desarrolladores y mantenedores del proyecto apreciarán que usted use métodos simples, granulares y bien probados más que parches de mono dentro de las clases existentes u ocultar asociaciones dentro de módulos. 
+>Las DSLs apestan! Excepto las escritas por Obie, por supuesto. Los únicos que pueden leer y escribir la mayoría de las DSLs son sus autores originales. En la medida que un desarrollador se hace cargo de un proyecto, es más rápido volver a implementar que comprender la particularidad y que palabras está habilitado para usar en un DSL existente. De hecho, una gran cantidad de la metaprogramación de Ruby apesta también. Es común en las personas dotadas de estas nuevas herramienta irse un poco por la borda. Yo considero la metaprogramación, `self_included`, `class_eval` y sus amigos tiene poco olor a código en la mayoría de los proyectos. Si usted está haciendo una aplicación web, los futuros desarrolladores y mantenedores del proyecto apreciarán que usted use métodos simples, granulares y bien probados más que parches de mono dentro de las clases existentes u ocultar asociaciones dentro de módulos. Es decir, si usted puede evitarlos, su código será más poderoso de lo que pueda imaginar.
+
+##9.11 Usando objetos valor
+
+En el diseño dirigido por dominios (DDD http://domaindrivendesign.org), hay una distinción entre objetos de entidad y objetos de valor. Todos los objetos de modelo que heredan de `ActiveRecord::Base` pueden ser considerados objetos de entidad en DDD. Un objeto de entidad se preocupa de la identidad, ya que cada uno es único. En Active Record, la unicidad es derivada de una llave primaria.
+
+Al comparar dos diferentes objetos entidad buscando la igualdad, siempre retornará falso, incluso si todos sus atributos (salvo la llave primaria) son equivalentes.
+
+Aquí un ejemplo comparando dos direcciones Active Record:
+```
+>> home = Adress.create(city: "Broklyn", state: "NY")
+>> office = Address.create(city: "Broklyn", state: "NY")
+>> home == office
+=> false
+```
+
+En este caso, usted está creando realmente dos nuevos registros `Address` y almacenándolos en la base de datos; sin embargo, ellos tienen diferente valor de la llave primaria.
+
+Los objetos valor, por el otro lado, sólo se preocupan de que sus atributos sean iguales. Cuando creamos objetos valor para usar con Active Record, usted no hereda de Active Record::Base, sino que a cambio, simplemente define un objeto Ruby estándar. Esto es una forma de composición llamada un _agregado_ en DDD. Los atributos del objeto valor son almacenados en la base de datos junto con los objetos padres, y el objeto Ruby estándar provee un tipo de interacción con esos valores en una forma más orientada al objeto.
+
+Un ejemplo simple es una `Person` con una única `Address`. Para modelar esto usando composición, primero necesitamos un modelo `Person` con campos para las `Address`. Lo creamos con la siguiente migración:
+```
+class CreatePeople < ActiveRecord::Migration
+  def change
+    create_table :people do |t|
+      t.string :name
+      t.string :address_city
+      t.string :address_state
+    end
+  end
+end
+```
+
+El modelo `Person` lucirá así:
+```
+class Person < ActiveRecord::Base
+  def address
+    @address ||= Address.new(address_city, address_state)
+  end
+
+  def address=(address)
+    self[:address_city] = address.city
+    self[:address_state] = address.state
+
+    @address = address
+  end
+end
+```
+
+Necesitamos un objeto `Address` correspondiente, el cual luce así:
+```
+class Address
+  attr_reader :city, :state
+
+  def initialize(city, state)
+    @city, @state = city, state
+  end
+
+  def == (other_address)
+    city == other_address.city && state == other_address.state
+  end
+end
+```
+
+Note que este es sólo un objeto Ruby estándar que no hereda de `ActiveRecord::Base`. Hemos definido métodos reader para nuestros atributos y son asignados sobre la inicialización. También tenemos que definir nuestro método `==` para usar en las comparaciones. Envolviendo todo esto, tenemos el siguiente uso:
+```
+>> gary = Person.create(name: "Gary")
+>> gary.address_city = "Brooklyn"
+>> gary.address_state = "NY"
+>> gary.address
+=> #<Address:0x007fcbfcce0188 @city="Brooklyn", @state="NY">
+```
+
+Alternativamente, usted puede instanciar la dirección directamente y asignarla usando el accesor address:
+```
+>> gary.address = Address.new("Brooklyn", "NY")
+>> gary.address
+=> #<Address:0x007fcbfcce0188 @city="Brooklyn", @state="NY">
+```
+
+###9.11.1 Inmutabilidad
+
