@@ -1329,3 +1329,42 @@ Es también importante tratar el objeto valor como inmutable. No habilitarlos pa
 
 **9.11.1.1 La gema Money**
 
+Una aproximación común al uso de objetos valor esta en conjunto con la gema `money` (https://github.com/RubyMoney/money).
+```
+class Expense < ActiveRecord::Base
+  def cost
+    @cost ||= Money.new(cents || 0, currency || Money.default_currency)
+  end
+
+  def cost=(cost)
+    self[:cents] = cost.cents
+    self[:currency] = cost.currency.to_s
+
+    cost
+  end
+```
+
+Recuerde agregar una migración con las dos columnas -el entero `cents` y el string `currency` que el dinero necesita.
+```
+class CreateExpenses < ActiveRecord::Migration
+  def change
+    create_table :expenses do |t|
+      t.integer :cents
+      t.string :currency
+    end
+  end
+end
+```
+
+Ahora cuando preguntamos por el seteo del costo de un ítem, usaremos una instancia de `Money`.
+```
+>> expense = Expense.create(cost: Money.new(1000, "USD"))
+>> cost = expense.cost
+>> cost.cents
+=> 1000
+>> expense.currency
+=> "USD"
+```
+
+##9.12 Modelos no  persistentes
+
