@@ -1136,3 +1136,57 @@ class Foo < ActiveRecord::Base
   belongs_to :spam
 end
 ```
+
+Cuando el intérprete toma la línea1, le estamos contando que ejecute el código siguiente (hasta que encuentre el end) en el contexto del objeto clase `Foo`. Ya que la clase `Foo` no existe aún, sigue adelante y crea la clase. En la línea 2, ejecutamos la línea `has_many :bars` en el contexto del objeto de clase `Foo`. Lo que sea que el método `has_many` hace, lo hace ahora.
+
+Cuando decimos nuevamente class `Foo` en la línea 4, estamos una vez más contándole al interprete que ejecute el código siguiente en el contexto del objeto clase `Foo`, pero esta vez el interprete ya conoce la clase `Foo`; por lo que no crea una nueva clase. Por lo tanto, en la línea 5, sólo le estamos contando al intérprete que ejecute la instrucción `belongs_to` en el contexto del objeto clase `Foo`
+
+Con el fin de ejecutar las instrucciones `has_many` y `belongs_to`, estos métodos necesitan existir en el contexto en el que ellos son ejecutados. Ya que están definidos como métodos de clase en `ActiveRecord::Base`, y hemos definido previamente la clase `Foo` como una extensión de `ActiveRecord::Base`, el código se ejecutará sin problema.
+
+Sin embargo, digamos que definimos nuestro módulo `Commentable` de la siguiente forma:
+```
+module Commentable
+  has_many :coments, as: :commentable
+end
+```
+
+En este caso, obtenemos un error cuando intentamos ejecutar la instrucción `has_many`. Esto es porque el método `has_many` no está definido en el contexto de objeto módulo `Commentable`
+
+Dado que ahora sabemos cómo Ruby está interpretando el código, ahora concluimos lo que realmente deseamos es que la instrucción `has_many` sea ejecutada en el contexto de la clase que la incluye.
+
+###9.9.2 El callback `included`
+
+Afortunadamente, la clase `Module` de Ruby define un callback que podemos usar para hacer exáctamente esto. Si un objeto `Module` define un método `inlcuded`, este corre donde quiera que el módulo es incluido en otro módulo o clase. El argumento pasado a este método es el método/clase dentro del cual este módulo está siendo incluido.
+
+Podemos definir un método `included` sobre nuestro objeto módulo `Commentable` para que se ejecute la instrucción `has_many` en el contexto de la clase que lo inlcuye (`Timesheet`, `ExpenseReport`, etc.):
+```
+module Commentable
+  def self.included(base)
+    base.class_eval do
+      has_many :comments, as: :comentable
+    end
+  end
+end
+```
+
+Ahora cuando incluimos el módulo Commentable en nuestras clases de módelo, se ejecutará la instrucción `has_many` cómo si las hubiéramos tipeado dentro del cuerpo de cada una de esas clases.
+
+La técnica es suficientemente común, en Rails y las gemas, esto fue agregado como un concepto de primera clase en la API Active Suport desde Rails 3. El ejemplo previo se hace más corto y fácil de leer como un resultado:
+```
+# app/models/concern/commentable.rb
+module Commentable
+  extend ActiveSupport::Concern
+  included do
+    has_many :comments, as: :commentable
+  end
+end
+```
+
+Lo que sea que esté dentro del bloque `included` será ejecutado en el contexto de la clase donde el módulo es incluido.
+
+Desde la versión 4.0, Rails inlcuye el directorio `app/models/concerns` como un lugar para poner todos las preocupaciones (_concerns_) de su aplicación. Cualquier archivo encontrado dentro este directorio será automáticamente parte de la ruta de carga de la aplicación.
+
+>Hay un delicado equilibrio que golpea aquí. la magia como `include Commentable` ciertamente nos ahorra escritura y hace nuestro modelo menos complejo, pero esto puede también significar que su código de asociación esté haciendo cosas que usted no conoce. Esto puede conducir a  confuciones y horas de romperse la cabeza mientras usted sigue el código en un módelo separado. Mi preferencia personal es dejar todas las asociaciones en el modelo y extenderlas con un módulo. De esta forma usted puede rápidamente tener una lista de todas sus asociaciones con sólo mirar el código.
+
+##9.10 Modificar clases Active Record en tiempo de ejecución
+
