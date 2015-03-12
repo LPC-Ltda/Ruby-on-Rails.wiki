@@ -1325,3 +1325,7 @@ Alternativamente, usted puede instanciar la dirección directamente y asignarla 
 
 ###9.11.1 Inmutabilidad
 
+Es también importante tratar el objeto valor como inmutable. No habilitarlos para ser cambiados después de la creación. A cambio, se debe crear una nueva instancia de objeto con el nuevo valor a cambio. Active Record no almacenará objetos valor que hayan sido cambiados por medios distintos que el método writer en el objeto padre.
+
+**9.11.1.1 La gema Money**
+
