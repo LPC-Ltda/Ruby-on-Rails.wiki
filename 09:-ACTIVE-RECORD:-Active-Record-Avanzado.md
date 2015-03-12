@@ -1412,3 +1412,74 @@ end
 
 ##9.13 Mejoras de PostgreSQL
 
+Fuera de todas las bases de datos soportadas en Active Record, PostgreSQL recibió la mayor atención durante el desarrollo de Rails 4. En esta sección, veremos varias adaptaciones hechas al adaptador de la base de datos PostgreSQL.
+
+###9.13.1 Data sin schema con `hstore`
+
+El tipo de datos `hstore` de PostgreSQL permite el almacenamiento de pares llave/valor o simplemente un hash dentro de una columna única. En otras palabras, si usted está usando PostgreSQL y Rails 4, usted puede ahora tener data sin esquema dentro de sus modelos.
+
+Para comenzar, primero setee su base de datos PostgreSQL para usar extensiones hstore vía el método de migración `enable_extension`:
+```
+class AddHstoreExtension < ActiveRecord::Migration
+  def change
+    enable_extension "hstore"
+  end
+end
+```
+
+Luego, agegue el tipo de columna `hstore` al modelo. Para el propósito de nuestros ejemplos, usaremos el modelo `Photo` con una tributo `hstore` `properties`.
+```
+class AddPropertiesToPhoto < ActiveRecord::Migration
+  change_table :photos do |t|
+    t.hstore :properties
+  end
+end 
+```
+
+Con la columna `hstore` `properties` seteada, estamos habilitados para escribir un hash en la base de datos:
+```
+photo = Photo.new
+photo.properties # nil
+photo.properties = { aperture: 'f/4.5', shutter_speed: '1/100 secs' }
+photo.save && photo.reload
+photo.properties # { aperture: 'f/4.5', shutter_speed: '1/100 secs' }
+```
+
+Aunque esto funciona suficientemente bien, Active Record no lleva seguimiento de ningún cambio realizado en el atributo `properties` mismo.
+```
+photo,properties[:taken] = Time.current
+photo.properties
+# { aperture: 'f/4.5', shutter_speed: '1/100 secs',
+# :taken=>Wed, 23 Oct 2013 16:03:35 UTC +00:00}
+
+photo.save && photo.reload
+photo.properties # { aperture: 'f/4.5', shutter_speed: '1/100 secs' }
+```
+
+Como con otros tipos de columnas PostgreSQL, como el `array` y `json`, usted debe contarle a Active Record que un cambio ha tenido lugar vía el método `<attribute_will_change!`. Sin embargo, una mejor solución es usar el método estilo macro `store_accessor` para agregar accessors read/write a los valores hstore.
+```
+class Photo < ActiveRecord::Base
+  store_accessor :properties, :aperture, :shutter:speed
+end
+```
+
+Cuando seteamos nuevos valores a cualquiera de esos accessors, Active Record está habilitado a dar seguimiento a los cambios realizados en el hash subyacente, eliminando la necesidad de llamar al método `<atribute>_will_change!`. Como todo accessor, pueden tener validaciones de Active Record agregadas a ellos y también pueden ser usados en formularios.
+```
+photo = Photo.new
+photo.aperture = "f4/5"
+photo.shutter_speed = "1/100 secs"
+photo.properties # { aperture: 'f/4.5', shutter_speed: '1/100 secs' }
+
+photo.save && photo.reload
+
+photo.properties # { aperture: 'f/4.5', shutter_speed: '1/100 secs' }
+photo.aperture = "f/1.4"
+
+photo.save && photo.reload
+photo.properties # { aperture: 'f/1.4', shutter_speed: '1/100 secs' }
+```
+
+Tenga cuidado que cuando un atributo hstore es retornado desde PostgreSQL, todos los llave/valor serán string.
+
+**9.13.1.1 Consultando hstore**
+
