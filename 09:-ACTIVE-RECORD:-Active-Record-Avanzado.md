@@ -1677,3 +1677,4 @@ Note que la clase `Range` no soporta límites inferiores exclusivos. Para más i
 
 ###9.13.6 Tipo JSON
 
+Introducido en PostgreSQL 9.2, el tipo de columna `json`
