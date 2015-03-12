@@ -1219,3 +1219,10 @@ validates_length_of :product_code, is: 10
 ```
 
 ###9.10.1 Consideraciones
+
+Una descripción relativamente completa de todo lo que usted puede hacer con la metaprogramación de Ruby, y cómo hacerlo correctamente, podría llenar su propio libro. Por ejemplo, usted puede imaginar que hacer cosas com ejecutar código Ruby arbitrario directamente desde su base de datos puede ser inherentemente peligroso. Eso es porque yo enfatizo que los ejemplos mostrados aquí son muy simplificados. Todo lo que deseo es darle una impresión de las posibilidades.
+
+Si usted ha decidido apoyarse en este tipo de técnicas en las aplicaciones del mundo real, usted tendrá que considerar la seguridad y un flujo de trabajo aprobado y una cantidad de otras preocupaciones importantes. En lugar de permitir que código Ruby arbitrario sea ejecutado, usted puede sentirse motivado a limitarlo a un pequeño subconjunto relacionado con el problema que maneja. Usted puede diseñar una API compacta o incluso ahondar en la autoría de un lenguaje de dominio específico (DSL), diseñado para específicamente expresar las reglas de negocio y comportamientos que den ser cargados dinámicamente. Bajando a la cueva del conejo, usted puede escribir analizadores personalizados para su DSL que se pueden ejecutar en diferentes contextos -algunos para la detección de errores y otros para la creación de reportes. Esta es una de esas áreas donde las posibilidades son ilimitadas.
+
+###9.10.2 Ruby y los lenguajes de dominio específico
+
