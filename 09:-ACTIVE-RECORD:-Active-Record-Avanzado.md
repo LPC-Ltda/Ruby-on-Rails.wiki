@@ -1190,3 +1190,32 @@ Desde la versión 4.0, Rails inlcuye el directorio `app/models/concerns` como un
 
 ##9.10 Modificar clases Active Record en tiempo de ejecución
 
+Las capacidades de metaprogramación de Ruby, combinada con el callback `after_find`, abren la puerta al agunas posibilidades interesantes, especialmente si usted está dispuesto a distorsionar su percepción de la diferencia entre código y data. Estoy hablando de modificar el comportamiento de las clases de modelo en tiempo de ejecución, como si ellas estuvieran cargadas en su aplicación.
+
+El listado 9.5 es un ejemplo de la técnica drásticamente simplificada, el cual asume la presencia de una columna `config` en su modelo. Durante el callback `after_find`, obtenemos un identificador para la clase singleton única de la instancia de modelo que está siendo cargada (No espero que esto le haga sentido a menos que le sea familiar las clases singleton de Ruby y tenga la habilidad de evaluar strings de Ruby arbitrarios en tiempo de ejecución. Un buen lugar para comenzar es http:://yehudakatz.com/2009/11/15/metaprograming-in-ruby-its-all-about-the-self/). Luego ejecutamos el contenido del atributo `config` perteneciente a esta instancia particular de `Account`, usando el método `class_eval` de Ruby. Ya que estamos haciendo esto usando la clase síngleton para esta instancia en lugar de una clase `Account` global, otras instancias account en el sistema están completamente inafectadas.
+
+>Listado 9.5 Metaprogramación en tiempo de ejecución con `after_eval`
+
+```
+class Account < ActiveRecord::Base
+  ...
+
+  protected
+
+  def after_find
+    singleton = class << self; self; end
+    singleton.class_eval(config)
+  end
+```
+
+Use técnicas poderosas como esta en una aplicación de cadena de suministro que escribí para un gran cliente industrial. Un _lote_ es un término genérico en la industria para describir un envío de productos. Dependiendo del vendedor y producto involucrado, los atributos y lógica de negocios para un lote dado varía mucho. Ya que el conjunto de vendedores y productos manejados cambió en torno a una semana (en ocasiones diariamente), el sistema necesita ser reconfigurable sin requerir un desarrollo de producción.
+
+Sin entrar en muchos detalles, la aplicación permite al programador de mantenimiento fácilmente personalizar el comportamiento del sistema manipulando código Ruby almacenado en la base de datos, asociado con cualquier producto que contenga el lote.
+
+Por ejemplo, una de las reglas de negocio asociadas con el envío de mantequilla por Acme Dairy Co. puede obligar a un código de producto integral estricto, exactamente 10 dígitos de largo. El código (almacenado en la base de datos) asociado con la entrada de producto para matequilla de Acme Dairy debería contener las siguientes dos líneas:
+```
+validates_numericality_of :product_code, only_integer: true
+validates_length_of :product_code, is: 10
+```
+
+###9.10.1 Consideraciones
