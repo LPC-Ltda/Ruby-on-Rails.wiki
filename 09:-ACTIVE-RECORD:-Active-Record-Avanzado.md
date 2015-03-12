@@ -1226,3 +1226,20 @@ Si usted ha decidido apoyarse en este tipo de técnicas en las aplicaciones del 
 
 ###9.10.2 Ruby y los lenguajes de dominio específico
 
+Mi colega formador Jay Fields y yo fuimos pioneros en la mezcla de la metaprogramación de Ruby, y los lenguajes de dominio específico internos mientras desarrollabamos aplicaciones Rails para clientes. Yo aún hablo ocasionalmente en conferencias y blogueo acerca de escribir DSLs en Ruby.
+
+Jay ha escrito también y realizado conferencias acerca de su evolución en las técnicas DSL de Ruby, las cuales ha llamado _lenguaje natural de negocios_ (o BNL abreviado en http://blog.jayfield.com/2006/07/business-natural-languages-material.html) . Cuando desarrolla BNLs, usted diseña un lenguaje de dominio específico que no necesariamente es una sintaxis de Ruby válida pero está lo suficientemente cerca de ser transformada fácilmente a Ruby y ejecutada en tiempo de ejecución, como se muestra en el Listado 9.6.
+
+>Listado 9.6 Ejemplo de Business Natural Language
+
+```
+employee John Doe
+compensate 500 dollars for each deal closed in the past 30 days
+compensate 100 dollars for each active deal that closed more than 365 days ago
+compensate 5 percent of gross profits if gross profits are greater than 1,000,000 dollars
+compensate 3 percent of gross profits if gross profits are grater than 2,000,000 dollars
+compensate 1 percent of gross profits if gross profits are grater than 3,000,000 dollars
+```
+
+La habilidad de potenciar técnicas avanzadas tales como DSLs son aún otra poderosa herramienta en manos de un desarrollador Rails experimentado.
+
