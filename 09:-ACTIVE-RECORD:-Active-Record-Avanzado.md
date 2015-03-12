@@ -1368,3 +1368,47 @@ Ahora cuando preguntamos por el seteo del costo de un ítem, usaremos una instan
 
 ##9.12 Modelos no  persistentes
 
+En Rails 3, si uno busca usar objetos Ruby estándar con los helpers de Action View, tales como `form_for`, el objeto debe actuar como una instancia Active Record. Esto involucro la inclusión/extensión de varios mixins de módulos de Active Record e implementar el método `persisted?`. Como mínimo, `ActiveModel::Conversion` debe ser incluido y `ActiveModel::Naming` extendido. Estos dos módulos por sí solos proveen al objeto todos los métodos necesitados por Rails para determinar path, rutas y nombres parciales. Opcionalmente, extendiendo `ActiveRecord::Translation` agrega soporte de internacionalización a sus objetos, mientras que incluir `ActiveRecord::Validations` le permite definir validaciones. Todos los módulos son cubiertos en la referencia API de Active Model.
+
+Para ilustrar, asumamos que tenemos una clase `Contact` que tiene atributos para `name`, `email` y `message`. La siguiente implementación es Action Pack y Action View compatible tanto con Rails 3 como con Rails 4:
+```
+class Contact
+  extend ActiveModel::Naming
+  extend ActiveModel::Translation
+  include ActiveModel::Conversion
+  include ActiveModel::Validations
+
+  attr_accessor :name, :email, :message
+
+  validates :name, presence: true
+  validates :email
+    format: { with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2, })\z/ }, presence: true
+  validates :message, length: {maximum: 1000}, presence: true
+
+  def initialize(attributes = {})
+    attributes.each do |name, value|
+      send("#{name}=", value)
+    end
+  end
+
+  def persisted?
+    false
+  end
+end
+```
+
+Nuevo en Rails 4 es el `ActiveModel::Model`, un módulo mixin que remueve el trabajo penoso de manualmente tener que implementar una interface compatible. Hay que cuidar de incluir/extender los módulos mencionados antes, definir un initilizer para setear todos los atributos en la inicialización, y setear `persisted?` a `false` por defecto. Usando `ActiveModel::Model`, la clase `Contact` puede ser implementada como sigue:
+```
+class Contact
+  include ActiveModel::Model
+
+  attr_accessor :name, :email, :message
+
+  validates :name, presence: true
+  validates :email, format { with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2, })\z/ }, presence: true
+  validates :message, length: {maximum: 1000}, presence: true
+end
+```
+
+##9.13 Mejoras de PostgreSQL
+
