@@ -1483,3 +1483,30 @@ Tenga cuidado que cuando un atributo hstore es retornado desde PostgreSQL, todos
 
 **9.13.1.1 Consultando hstore**
 
+Para consultar sobre un valor hstore en Active Record, use condiciones string de SQL con el método de consulta `where`. En aras de la claridad, aquí hay un par de ejemplos de varias consultas que pueden ser hechas sobre una columna del tipo hstore:
+```
+# Nonindexed query to find all photos that have a key 'aperture' with a
+# value of f/1.4
+Photo.where("properties -> :key = :value", key: 'aperture', value: 'f/1.4')
+
+# Indexed query to find all photos that have a key 'aperture' with a value
+# of f/1.4
+Photo.where("properties @> 'aperture=>f/1,4'")
+
+# All photos that have a key 'aperture' in properties
+Photo.where("properties ? :key", key: 'aperture')
+
+# All photos that do not have a key 'aperture' in properties
+Photo.where("not properties ? :key", key: 'aperture')
+
+# All photos that contain all keys 'aperture' or 'shutter_speed'
+Photo.where("properties ?& ARRAY[:key]", keys: %w(aperture shutter_speed))
+
+# All photos that contain any of the keys 'aperture' or 'shutter_speed'
+Photo.where("properties ?| ARRAY[:key]", keys: %w(aperture shutter_speed))
+```
+
+Para mas información sobre cómo construir consultas hstore, usted puede consultar la documentación de PostgreSQL directamente (http://www.postgresql.org/docs/9.3/static/hstore.html).
+
+**9.13.1.2 Índices GiST y GIN**
+
