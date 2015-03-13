@@ -384,3 +384,36 @@ Si usted compara los Listados 10.4 y  10.6, notará que la estructura de la tabl
 
 ###10.2.3 Parciales compartidos
 
+Hasta ahora hemos considerado el uso de parciales que residen en el mismo directorio que sus templates padres. Sin ambargo, usted puede fácilmete referirse a paciales que están en otros directorios sólo prefijando el nombre del directorio. Usted aún debe obviar el underscore, que siempre se ha sentido un poco raro.
+
+Agreguemos un parcial `captcha` abajo del formulario de registro del LIstado 10.4 para ayudarnos a prevenir que los spammers invadan nuestra aplicación web:
+```
+...
+  .terms
+    = render 'terms'
+  .captcha
+    = render 'shared/captcha'
+%p= submit_tag ?Register' 
+```
+
+Ya que el parcial `captcha` es usado en diferentes partes de la aplicación, hace sentido que resida en una carpeta shared en lugar de un carpeta de una vista particular. Sin embargo debe tener un poco de cuidado cuando mueva código de un template existente a un parcial compartido, Es muy posible que inadvertidamente separe un parcial que depende implícitamente de donde es rendereado.
+
+Por ejemplo, tome el caso del miembro de la lista de correos Rails-talk con un parcial molesto definido en `login/_login.html.haml`:
+```
+= form_tag do
+  %fieldset
+    %label
+      Username:
+      = text_field_tag :username, params[:username]
+    %br
+    %label
+      Password
+      = password_field_tag :password, params[:password]
+    %br
+    = submit_tag "Login"
+```
+
+El envío del formulario login trabaja cuando él rendereo su parcial como parte del login acción `login` del controlador ("la página login") pero no cuando fue incluido como parte de la vista para cualquier otra sección de su website. El problema es que `form_tag` (cubierto en el próximo capítulo) normalmente toma un parámetro de acción opcional contándole donde postear su información. Si usted deja fuera la opción, el formulario posteará de vuelta a su URL actual, lo cual puede variar para parciales compartidos, dependiendo de donde sea usado el formulario.
+
+###10.2.4 Pasando variables a un parcial
+
