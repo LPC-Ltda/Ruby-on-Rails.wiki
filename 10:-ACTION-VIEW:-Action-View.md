@@ -267,3 +267,47 @@ El CSS para `.notice` define la mayoría del estilo para el elemento, y `.alert`
 
 ###10.1.8 `flash.now`
 
+Algunas veces usted desea darle un mensaje flash al usuario pero sólo por el requerimiento actual. De hecho, un error de principiante común es setear una noticia flash y no redireccionar, de este modo mostramos incorrectamente un mensaje en el requerimiento siguiente.
+
+Es posible hacer que flash coopere con un render usando el método `flash.now`.
+```
+class ReportController < ActiveRecord::Base
+  def create
+    if report.save
+      flash.notice = "#{report.title} has been created."
+      redirect_to report_path(report)
+    else
+      flash.now.alert = "#{@post.title} could not be created."
+      render :new
+    end
+  end
+end
+```
+
+El objeto `flash.now` también tiene accessors `notice` y `alert`, como su contraparte tradicional.
+
+**10.1.8.1 `logger`**
+
+Usted tiene algo que grabar para la posteridad en el logs mientras usted está rendereando la vista? Use el método `logger` para obtener la instancia `Logger` de la vista -igual que `Rails.logger`, a menos que usted lo haya cambiado.
+
+**10.1.8.2 `params`**
+
+Este es el mismo hash `params` que está disponible en su controlador, conteniendo los pares llave/valor de su requerimiento. Yo ocasionalmente use un valor desde el hash `params` directamente en la vista, particularmente cuando estoy tratando con páginas que tema de filtrado u ordenamiento de filas.
+```
+%p
+  Filter by month:
+  = select_tag(:month_filter, options_for_select(@month_options, params[:month_filter]))
+```
+
+Es muy dañino desde la perspectiva de la seguridad, data de parámetros sin filtrar dentro del stream de salida de su template. El Capítulo 15, "seguridad" cubre este tópico en profundidad.
+
+**10.1.8.3 `request` y `response`**
+
+Los objetos HTTP `request` y `response` son expuestos a la vista, pero sólo con propósitos de debugg, no puedo imaginar otra razón para usarlos directamente desde su template.
+
+**10.1.8.4 `session`**
+
+La variable `session` es el hash de sesión del usuario. Puede haber situaciones donde estará bien sacar de ahí valores para afectar el rendereado, pero me estremezco al pensar de que usted pueda tratar de setear valores en la sessión desde la capa de vistas. Úselo con cuidado y principalemente para debugging, igual que con `request` y `response`.
+
+##10.2 Parciales
+
