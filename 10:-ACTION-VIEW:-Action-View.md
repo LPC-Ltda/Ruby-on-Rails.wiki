@@ -203,3 +203,67 @@ body {
 
 **10.1.6.4 `cookies`**
 
+La variable `cookie` es un hash que contiene las cookies del usuario. Puede haber situaciones donde estará OK halar valores para afectar el rendereo, pero la mayoría del tiempo usted usará las cookies en el controlador, no en la vista.
+
+**10.1.6.5 `flash`**
+
+El flash ha aparecido en ejemplos de código más grandes en todo el libro hasta el momento cada vez que desea enviar al usuario un mensaje desde la capa del controlador, pero sólo por la duración de la siguiente solicitud.
+```
+def create
+  if user.try(:authorize, params[:user][:password])
+    flash[:notice] = "Welcome, #{user.first_name}!"
+    redirect_to home_url
+  else
+    flash[:alert] = "Login invalid"
+    redirect_to :new
+  end
+end
+```
+
+Es una práctica común en Rails usar `flash[:notice]` ara contener mensajes de noticias benignas y `flash[:alert]` para la comunicación de naturaleza más seria.
+
+>_Nota:_ Es también común setear noticias `flash` y mensajes de `alert` sobre los redireccionamientos que Rails le permite setear en el método `redirect_to` como parámetros opcionales.
+```
+def create
+  if user.try(:authorize, params[:user][:password])
+    redirect_to home_url, notice: "Welcome, #{user.first_name}!"
+  else
+    redirect_to home_url, alert: "Bad login"
+  end
+end
+```
+
+Accessors especiales para noticias y alertas son incluidos como métodos helper en el objeto flash mismo, ya que su uso es muy común.
+```
+def create
+  if user.try(:authorize, params[:user][:password])
+    flash.notice = "Welcome, #{user.first_name}!"
+    redirect_to home_url
+  else
+    flash.alert = "Login invalid"
+    redirect_to action: "new"
+  end
+end
+```
+
+###10.1.7 Desplegando mensajes `flash`
+
+Personalmente, me gusta condicionar tanto la salida de los mensajes `notice` como de los mensajes `alert` en un elemento `div`, en la cima de mi layout, y uso CSS para definir su estilo, como muestro en el Listado 10.3:
+
+>Listado 10.3 Ubicación estandarizada de noticias y errores flash en `application.html.haml`
+
+```
+%html
+  ...
+  %body
+    - if flash.notice
+      .notice= flash.notice
+    - if flash.alert
+      .notice.alert= flash.alert
+    = yield
+```
+
+El CSS para `.notice` define la mayoría del estilo para el elemento, y `.alert` sobre escribe sólo el aspecto que es diferente para las alertas.
+
+###10.1.8 `flash.now`
+
