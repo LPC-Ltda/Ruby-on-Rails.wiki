@@ -15,3 +15,5 @@
 [08: ACTIVE RECORD: Validaciones](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/08:-ACTIVE-RECORD:-Validaciones)
 
 [09: ACTIVE RECORD: Active Record Avanzado](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/09:-ACTIVE-RECORD:-Active-Record-Avanzado)
+
+[10: ACTION VIEW: Action View](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/10:-ACTION-VIEW:-Action-View)
