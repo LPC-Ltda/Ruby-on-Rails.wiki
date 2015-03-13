@@ -311,3 +311,53 @@ La variable `session` es el hash de sesión del usuario. Puede haber situaciones
 
 ##10.2 Parciales
 
+Un parcial es un fragmento de código de template. La forma de Rails de usar parciales para factorizar código de vistas dentro de pedazos modulares que pueden ser ensamblados en layouts con la menor repetición posible. En antiguas versiones de Rails, la sintaxis para incluir un parcial dentro de un template comenzaba con `render :partial`, pero ahora pasar un string a `render` dentro de su vista puede ser interpretado como que usted desea renderear un parcial. Los nombres de templates parciales deben comenzar con un underscore, lo cual sirve para separarlos visualmente dentro de un directorio de templates de vistas. Sin embargo, usted puede omitir el underscore cuando se refiere a ellos.
+```
+%h1 Details
+= render 'details'
+```
+
+###10.2.1 Casos de uso simples
+
+El caso de uso más simple de un parcial es simplemente extraer una porción de código template. Algunos desarrolladores dividen sus templates en partes lógicas al usar la extracción de parciales.Algunas veces es más simple de entender una estructura de una pantalla si las partes significantes son factorizadas fuera de ellas. Por ejemplo, el Listado 10.4 es una pantalla simple de registro de usuario que tiene sus partes factorizadas en parciales.
+
+>Listado 10.4 Formulario de registro de usuario simple con parciales
+
+```
+%h1 User Registration
+= error_messages_for :user
+= form_for :user, url: user_path do
+  .registration
+    .details.demographic
+      = render 'details'
+      = render 'demographics'
+    .location
+      = render 0location'
+    .opt_in
+      = render 'opt_in'
+    .terms
+      = render 'terms'
+  %p= submit_tag 'Register'
+```
+
+Mientras estamos en ello, dejeme abrirle uno de esos parciales. Para consevar espacio, miraremos uno de los más pequeños, el parcial que contiene los check-boxes opt-in de esta aplicación particular. La fuente esta en el Listado 10.5; note que el nombre comienza con un underscore.
+
+>Listado 10.5 El parcial Opt-in en el archivo `app/views/users/_opt_in.html.haml`
+
+```
+%fieldset#opt_in
+  %legend Spam Opt In
+  %p
+    = check_box :user, :send_event_updates
+    Send me updates about events!
+    %br
+    = check_box :user, :send_site_updates
+    Notify me about new services
+```
+
+Personalmente, me gustan los parciales contenidos enteramente en un contenedor etiquetado semánticamente significativo. En el caso del parcial en el Listado 10.5, ambos controles check box están contenidos dentro de un único elemento `fieldset`, al cual le he dado un atributo `id`. Siguiendo la regla, más como una guía aislada que cualquier otra cosa, me ayuda a identificar mentalmente a identificar cómo los contenidos de este parcial van a encajar dentro del template padre. Si hemos lideado con otras etiquetas, quizá fuera de un formulario, puedo elegir envolver el markup del parcial dentro de un contenedor `div` bien identificado en lugar de un `fieldset`.
+
+Porque no incluir una etiqueta `td` dentro del template parcial? Es cosa de estilo - a mí me gusta poder ver el esqueleto de etiquetas completo en una pieza. En este caso, el esqueleto es la estructura de la tabla que usted ve en el listado 10.4. Si porciones de la tabla fueran insertadas en templates parciales, complicaría el layout de la página. Tengo que admitir que esta es una de esas áreas donde el estilo y preferencias personales debe tener precedencia, y yo sólo puedo aconsejarle lo que ha funcionado para mi, personalmente.
+
+###10.2.2 Reutilización de parciales
+
