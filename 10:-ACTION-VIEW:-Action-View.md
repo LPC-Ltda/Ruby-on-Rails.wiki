@@ -417,3 +417,74 @@ El envío del formulario login trabaja cuando él rendereo su parcial como parte
 
 ###10.2.4 Pasando variables a un parcial
 
+Los parciales heredan el método expuesto a sus templates padres implícitamente. Por esto es que los helpers de formulario usados en los parciales de los listados 10.4 y 10.6 funcionan: Ellos confían implícitamente que un método `user` esta en scope. Me parece bien usar este compartir implícito en algunos casos, particularmente cuando los parciales están herméticamente unidos a sus templates padres. Esto puede ser especialmente verdadero en casos donde la única razón para romper en un parcial es en primer lugar reducir el tamaño y complejidad de un template particularmente largo.
+
+Sin embargo, una vez que usted adquiere la práctica de romper en templates parciales para su reutilización, dependiendo del contexto implícito se hace mucho más arriesgado. Esta es la razón por la que Rails soporta el paso de variables de alcance local a los templates parciales, como en el siguiente fragmento:
+```
+= render 'shared/address', form: form
+```
+
+Los valores del hash opcional son convertidos a variables de alcance local (sin signo @) en el parcial. El Listado 10.7 es una variación sobre el template de registro. Esta vez estamos usando la versión de `form_for` que produce un parámetro bloque representando el formulario a sus métodos helpers de formulario. Pasaremos el parámetro form también.
+```
+%h1 User Registration
+= form_for :user, url: users_path do |form|
+  .registration
+    .details.address.demographic
+      = render 'details', form: form
+      = render 'shared/address', form: form
+  %p= form.submit 'Register'
+```
+
+Y finalmente, en el Listado 10.8 tenemos el formulario de address compartido.
+
+>Listado 10.8 Un parcial Address simple compartido usando variable local
+
+```
+%fieldset.address
+  %legend.Address
+  %p
+    %label Street
+    %br
+    = form.text_area :street, rows: 2, cols: 40
+  %p
+    %label City
+    =form.text_field :city
+  %p
+    %label State
+    %br
+    = form.text_field :state, size: 2
+  %p
+    %label Zip
+    %br
+    = form.text_field :zip, size: 15
+```
+
+Los métodos helper form, los cuales son cubiertos en el Capítulo 11, "Todo acerca de los Helpers" tienen una variación en la cual son llamados sobre la variable `form` producida por el método `form_for`. Esto es exactamente lo qeu hemos pasado a estos parciales.
+
+**10.2.4.1 El hash `local_assigns`**
+
+Si usted necesita chequear la presencia de cierta variable local en un parcial, usted necesita hacerlo chequeando el hash `local_assigns` que es parte de todo template. Usar `defined? variable` no funciona debido a las limitaciones del sistema de rendereado.
+```
+- if local_assigns.has_key? :special
+  = special
+```
+
+###10.2.5 Rendereando un objeto
+
+El método `render` también provee una sintaxis abreviada pra renderear un objeto dentro de un parcial, lo cual depende estrictamente de la convención de nombres de Rails.
+```
+render entry
+```
+
+El parcial correspondiente al último fragmento de código es nombrado `_entry.html.haml` y toma una variable local llamada `entry`. Esto es equivalente a lo siguiente:
+```
+= render partial: 'entry', object: entry
+```
+
+Para setear el nombre de una variable local diferente a la del nombre del parcial, uno puede usar la hash `locals` como vimos antes en el capítulo o especificar el nombre deseado a través de la opción `:as`.
+```
+= render partial: 'entry', object: some_entry, as: :item
+```
+
+###10.2.6 Rendereando colecciones
+
