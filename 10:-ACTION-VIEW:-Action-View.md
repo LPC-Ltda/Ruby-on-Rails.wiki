@@ -100,3 +100,30 @@ Junto a los laterales y otros tipos de bloques visibles de contenido, Sugiero ha
 
 ###10.1.4 Salida condicional
 
+Uno de los idiomas más comunes que usará cuando codifique vistas Rails es la salida de contenido condicional a la vista. La forma más elemental de controlar salidas condicionales es usar la instrucción `if`.
+```
+- if show_subtitle?
+  %h2= article.subtitle
+```
+
+Muchas veces usted puede usar la condición `if` en línea para abreviar su código, ya que el `=` de salida no se preocupa si usted lo alimenta con un valor nil. Solo agregue una condición `if` al final de la instrucción:
+```
+%h2= article.subtitle if show_subtitle?
+```
+
+Por supuesto, hay un problema con el ejemplo anterior. La instrucción if en una línea separada eliminará completamente el tag `<h2>` pero el segundo ejemplo en línea no.
+
+Hay un par de formas de tratar con el problema y mantenerlo en una línea. Primero, hay una solución fea que ocasionalmente veo en las aplicaciones Rails, la cual es la única razón por la cual la menciono aqui!
+```
+= "<h2>#{h(article.subtitle)}</h2>".html_safe if show_subtitle?
+```
+
+Una solución más elegante involucra el método helper `content_tag` de Rails, pero admitimos que la solución en una línea es probablemente infereior a la equivalente en dos líneas en este caso.
+```
+content_tag('h2', article.subtitle) if show_subtitle?
+```
+
+Los métodos helper, tanto los incluidos en Rails como `content_tag` como los que puede escribir por usted mismo, son su herramienta principal para construir templates de vistas elegantes. Los helpers serán cubiertos en extenso el en Capítulo 11, "Todo acerca de los Helpers".
+
+###10.1.5 Exposición decente
+
