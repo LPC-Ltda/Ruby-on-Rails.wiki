@@ -488,3 +488,60 @@ Para setear el nombre de una variable local diferente a la del nombre del parcia
 
 ###10.2.6 Rendereando colecciones
 
+Uno de los mejores usos de los parciales es renderear colecciones. Una vez que usted tenga el habito de renderear colecciones con parciales, usted no deseará volver a fealdad de saturar sus templates con loops `for` y `each`. Cuando el método `render` toma un `Enumerable` como su primer argumento, asume que usted desea renderear una colección de parciales.
+```
+render entries
+```
+
+Es simple y muy dependiente de la convención de nombres. El objeto que es rendereado es expuesto al template parcial como una variable local llamada exáctamente como el template parcial mismo. Sucesivamente, el template debe ser nombrado de acuerdo a la clase del objeto que está siendo rendereado.
+
+El parcial correspondiente al último fragmento de código es llamado `_entry.html.haml` y obtiene la variable local llamada `entry`.
+```
+= div_for(entry) do
+  = entry.description
+  #(distance_of_time_in_words_to_now entry.created_at) ago
+```
+
+>Si la colección pasada dentro del método `render` está vacía, retorna `nil`. Usando este conocimiento, usted puede escribir código como el siguiente para proveer contenido de vuelta:
+```
+= render(entries) ||  "No entries exist"
+```
+
+Ya que el template parcial usado está basado en la clase de cada ítem, usted puede fácilmente renderear una colección heterogénea de objetos. Esta técnica es particularmente útil en conjunción con colecciones de subclases STI.
+
+Si usted desea sobre escribir este comportamiento, entonces vuelva a la antigua sintaxis de parciales y especifique las opciones `:partial` y `collection` explícitamente, como sigue:
+```
+partial: 'entry', collection: @entries
+```
+
+**10.2.6.1 la variable `partial_counter`
+
+Hay otro conjunto de variable para parciales de rendereo de colecciones al que no prestan mucha atención. Es una variable contador indexado en cero que da seguimiento al número de veces que un parcial ha sido rendereado. Es útil para renderear listas numeradas de cosas. El nombre de la variable es el nombre del parcial más `_counter`.
+```
+= div_for(entry) do
+  "#{entry_counter}:#{entry.description}
+  #{distance_of_time_in_words_to_now entry.created_at} ago"
+```
+
+**10.2.6.2 Compartiendo parciales de colecciones**
+
+Si usted busca usar el mismo parcial que usted usa con una colección, pero con un único objeto entry, usted tiene que pasar esa instancia única vía el hash locals descrito en la sección precedente, así:
+```
+render 'entry', entry: some_entry
+```
+
+###10.2.7 Logging
+
+Si usted hecha una mirada a su log de desarrollo, notará que muestra que parciales ha rendreado y cuanto tiempo le tomó.
+```
+Rendering template within layouts/application
+Rendering listings/index
+Rendered listings/_listing 0.6ms)
+Rendered listings/_listing 0.3ms)
+Rendered listings/_listing 0.2ms)
+Rendered listings/_listing 0.2ms)
+Rendered listings/_listing 0.2ms)
+Rendered layouts/_login 2.4ms)
+Rendered layouts/_header 3.3ms)
+Rendered layouts/_footer 0.1ms)
+```
