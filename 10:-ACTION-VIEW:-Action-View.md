@@ -10,3 +10,93 @@ En este capítulo cubrimos los fundamentos del framework Action View, desde el u
 
 ##10.1 Layouts y Templates
 
+Rails tiene convenciones simples para el uso de templates relacionada con la ubicación de templates en los directorios de proyecto de Rails.
+
+El directorio `app/views` contiene subdirectorios correspondientes al nombre del controlador en su aplicación. Dentro de cada subdirectorio de vista de controlador, usted pone un template cuyo nombre debe coincidir con su acción correspondiente.
+
+El directorio especial `app/views/layout` contiene templates layout destinado a ser contenedores reusables para sus vistas. De nuevo, convenciones de nombre son usadas para determinar cuales templates renderear, except que esta vez es el nombre del controlador el que es usado para la coincidencia.
+
+###10.1.1 Convenciones de nombres de archivo de templates
+
+El nombre de archivo de un template en Rails trae consigo mucho significado. Sus partes, delimitadas por puntos, corresponden a la siguiente información:
+
+* Nombre (usualmente mapeados a la acción)
+* Locale (opcional)
+* Tipo de contenido
+* Template engine(s)
+* Variant (opcional, nuevo en Rails 4.1)
+
+###10.1.2 Layouts
+
+Action View decide que layout renderear basado en la herencia jerárquica de los controladores que están siendo ejecutados. La mayoría de las aplicaciones Rails tienen un archivo `application.html.haml` en su directorio layout. Este comparte su nombre con el `ApplicationController`, el cual es típicamente extendido por todos los otros controladores en la aplicación; por lo tanto, es elegido como el layout por defecto para todas las vistas.
+
+Es elegido, a menos, por supuesto, que un template de layout más específico este en el lugar, pero frecuentemente usar sólo un template para toda la aplicación, como el simple mostrado en el Listado 10.1.
+```
+!!! 5
+%html
+  %head
+    %meta{ charset: 'utf-8' }
+    %title TRW4 Time and Expenses Sample Application
+    = csrf_meta_tag
+    = stylesheet_link_tag 'application', media: 'all'
+  %body
+    = yield
+```
+
+###10.1.3 Contenido producido
+
+La palabra clave del lenguaje Ruby `yield` es puesta para la colaborar en la construcción de templates de layout y acción. Note el uso de `yield` al final del template de layout:
+```
+%body
+  = yield
+```
+
+En este caso, `yield` por si mismo es un mensaje especial al sistema de rendereo. Marca el lugar donde insertar la salida del rendereo de la acción, la cual es generalmente el template correspondiente a la acción.
+
+Usted puede agregar lugares extras en su layout donde usted desea poder hacer un yield de contenido para incluir invocaciones de yield adicionales -sólo asegúrese que usted pasa un único identificador como argumento. Un buen ejemplo es un layout que tiene contenido lateral a la derecha e izqueirda (simplificado por supuesto):
+```
+%body
+  .left.sidebar
+    =yield :left
+  .content
+    = yield 
+  .right.sidebar
+    = yield :right
+```
+
+El div `.content` recibe el template marcado principal generado. Pero cómo obtiene Rails contenido para los laterales de la derecha e izquierda? Es fácil: sólo use el método `content_for` donde quiera en el código de su template. Yo usualmente lo pongo en la cima del template así esto obvio.
+```
+- content_for :left do
+  %h2 Navigation
+  %ul
+    %li ...
+
+- content_for :right do
+  %h2 Help
+  %p Lorem ipsum dolor sit amet, consectetur adipisicing elit...
+
+%h1 Page Heading
+%p ...
+```
+
+Junto a los laterales y otros tipos de bloques visibles de contenido, Sugiero hacer un yield del contenido adicional agregado al elemento `HEAD` de su página, como se muestra en el Listado 10.2.
+
+>Listado 10.2 Produciendo contenido adicional de Head
+
+```
+!!! 5
+%html
+  %head
+    %meta{ charset: 'utf-8' }
+    %title TRW4 Time and Expenses Sample Application
+    = csrf_meta_tag
+    = stylesheet_link_tag 'application', media: 'all'
+    = yield :head
+  %body
+    = yield
+```
+
+>Un yield en el `HEAD` es también una buena técnica para incluir tags `meta` específicos de una página, como los requeridos por Facebook Open Graph.
+
+###10.1.4 Salida condicional
+
