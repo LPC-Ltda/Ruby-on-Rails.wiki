@@ -161,3 +161,45 @@ En Hashrocket, el uso de Decent Exposure ha provisto tanto beneficio que ha reem
 
 ###10.1.6 Variables de instancia estándar
 
+Más que sólo variables de instancia desde el controlador son copiadas sobre el template. No es una buena idea depender de algunos de los siguientes objetos directamente, y especialmente no los use para operaciones de data. Otros son una parte estándar de la mayoría de las aplicaciones Rails.
+
+**10.1.6.1 `assigns`**
+
+Desea ver todo lo que viene desde el borde controlador-vista? `Throw = debug(assign)` dentro de su template y heche una mirada a su salida. El atributo `assigns` es escencialmente interno de Rails, y usted no debe usarlo directamente en su código de producción.
+
+**10.1.6.2 `base_path`**
+
+Ruta del sistema de archivos local que apunta al directorio base de su aplicación donde los templates han sido puestos.
+
+**10.1.6.3 `controller`**
+
+La instancia de controlador actual se hace disponible vía `controller`, antes que se salga del ámbito final del proceso de requerimientos. Usted puede tomar ventaja del conocimiento del controlador de su nombre (vía el atributo `controller_name`) y la acción que ha sido recién realizada (vía el atributo `action_name`) con el fin de estructurar su CSS más eficazmente.
+```
+%body{ class: "#{controller.controller_name} #{controller.action_name}" }
+```
+
+Esto puede resultar en un tag `BODY` que luce como este, dependiendo de la acción ejecutada:
+```
+<body class="timesheet index">
+```
+
+>_Nota:_ Usted puede replicar la funcionalidad en el ejemplo previo usando el método helper de Haml `page_class`.
+```
+%body{ class: page_class }
+```
+
+Tenemos la esperanza que usted ya sepa que la C en CSS está por _cascading_, lo cual se refiere al hecho de que los nombres de clase caen en cascada hacia abalo del árbol de elementos en su código etiquetado (markup) y están disponibles para la creación de reglas. El truco es incluir automáticamente los nombres de controlador y acción como nombres de clase de su elemento `body` para que usted pueda usarlos para personalizar el look and feel de la página muy flexiblemente al final de su ciclo de desarrollo. Por ejemplo, aquí está el cómo usted debe usar la técnica de variar el background de los elementos encabezados dependiendo de la ruta del controlador en CSS:
+```
+body {
+  .timesheet .header {
+    background: image_url(timesheet-bg.png) no-repeat left top;
+  }
+
+  .expense_reports .header {
+    background: image_url(expense-report-bg.png) no-repeat left top;
+  }
+}
+```
+
+**10.1.6.4 `cookies`**
+
