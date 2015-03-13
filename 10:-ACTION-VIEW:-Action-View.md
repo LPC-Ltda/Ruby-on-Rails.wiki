@@ -361,3 +361,26 @@ Porque no incluir una etiqueta `td` dentro del template parcial? Es cosa de esti
 
 ###10.2.2 Reutilización de parciales
 
+Ya que el formulario de registro esta púlcramente factorizado en sus partes componentes, es fácil crear un formulario de edición simple usando algunos de sus parciales, como en el Listado 10.6.
+
+>Listado 10.6 Formulario de edición de usuario simple reutilizando algunos de los mismos parciales
+
+```
+%h1 Edit User
+= form_for :user, url: user_path(@user), method: :put do
+  .settings
+    .details
+      = render 'details'
+    .demographic
+      = render 'demographics'
+    .location
+      = render 0location'
+  .opt_in
+    = render 'opt_in'
+  %p= submit_tag 'Save Settings'
+```
+
+Si usted compara los Listados 10.4 y  10.6, notará que la estructura de la tabla cambió un poco en el formulario de edición, y tiene menos contenido que el formulario de registro. Quizá la "location" es manejada en mayor detalle en otra pantalla, y ciertamente usted no necesita aceptar los términos cada vez que cambia su seteo.
+
+###10.2.3 Parciales compartidos
+
