@@ -125,5 +125,39 @@ content_tag('h2', article.subtitle) if show_subtitle?
 
 Los métodos helper, tanto los incluidos en Rails como `content_tag` como los que puede escribir por usted mismo, son su herramienta principal para construir templates de vistas elegantes. Los helpers serán cubiertos en extenso el en Capítulo 11, "Todo acerca de los Helpers".
 
-###10.1.5 Exposición decente
+###10.1.5 Decent Exposure
+
+Hemos visto como los layouts y los bloques de producción (yield) de contenido funcionan, pero aparte de esto, cómo puede la data ir desde el nivel del controlador a la vista? Durante la preparación del template, las variables de instancias seteadas durante la ejecución de la acción del controlador, serán copiadas como variables de instancia del contexto del tamplate. Aunque esta es la forma estándar expuesta en la documentación Rails, compartir el estado via variables de instancia en los controladores promueve una estrecha emparejamiento con las vistas. La Decent Exposure gem1 de Stephen Caudill provee una manera declarativa de exponer una interface del estado que los controladores contienen, de este modo decrece el emparejamiento y mejora la posibilidad de probar y el diseño general.
+
+Cuando se invoca, la macro `expose` crea un método con un nombre dado, evalúa el bloque provisto y memoriza el resultado. Este método es entonces declarado como un `helper_method` para que las vistas tengan acceso a él y se hace no ruteable como acción. Cuando ningún bloque es proporcionado, `expose` intenta intuir que recurso usted desea adquirir.
+```
+# Timesheet.find(params[:timesheet_id] || params[:id])
+expose(:timesheet)
+```
+
+Como el ejemplo muestra, el símbolo pasado es usado para adivinar el nombre de la clase del objeto que usted desea encontrar -útil ya que casi todos los controladores usan este tipo de código en las acciones show, edit, y destroy.
+
+En un escenario un poco más complicado, usted puede necesitar encontrar una instancia de un objeto que no se mapea limpiamente a un método `find` simple.
+```
+expose(:timesheet) { client.timesheets.find(params[:id]) }
+```
+
+En el paradigma del controlador REST, usted se encuentra usando esto mismo el las acciones show, update y destroy de los recursos anidados.
+
+Cuando el código se ha hecho lo suficientemente largo para sobrepasar una única línea (pero aún no es apropiado extraerlo dentro de un método de modelo), use un estilo de block `do... end, como en el siguiente ejemplo que usa los tres estilos:
+```
+expose(:client)
+
+expose(:timesheet) { client.timesheet.find(params[:id]) }
+
+expose(:timesheet_approval_presenter) do
+  TimesheetApprovalPresenter.new(timesheet, current_user)
+end
+```
+
+El ejemplo previo también muestra cómo las declaraciones `expose` pueden depender la una de la otra. De hecho, el uso apropiado de `expose` debe eliminar la mayoría del código que mira el modelo desde las acciones de controlador actual.
+
+En Hashrocket, el uso de Decent Exposure ha provisto tanto beneficio que ha reemplazado el uso directo da variables de instancia en controladores y vistas. Los métodos helper creados por la macro `expose` se refieren directamente en la vista.
+
+###10.1.6 Variables de instancia estándar
 
