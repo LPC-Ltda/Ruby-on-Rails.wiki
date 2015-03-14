@@ -157,7 +157,7 @@ $ bundle install --without test
 
 Cada vez que usted corre `bundle install` o `bundle update`. Bundle calcula el árbol de dependencias para su aplicación y almacena el resultado en un archivo llamado _Gemfile.lock_. A partir de este punto, Bundler sólo cargará versiones específicas de las gemas que usted está usando al momento en que el _Gemfile_ fue cerrado -las versiones que usted sabe trabajarán bien con su aplicación.
 
-> _Nota_: El archivo _Gemfile.lock. siempre deberá estar dentro del control de version para asegurarnos que cada máquina que corra la aplicación use siempre exactamente la misma versión de las gemas (http://yehudakatz.com/2010/12/16/clearifying-the-roles-of-the-gemspec-and-gemfile/).
+> _Nota_: El archivo _Gemfile.lock_. siempre deberá estar dentro del control de version para asegurarnos que cada máquina que corra la aplicación use siempre exactamente la misma versión de las gemas (http://yehudakatz.com/2010/12/16/clearifying-the-roles-of-the-gemspec-and-gemfile/).
 Para ilustrar la importancia de esto, imagine que el archivo _Gemfile.lock_ desapareció y la aplicción está siendo desplegada en producción. Ya que el árbol de dependencias no existe, Bundler tiene que resolver todas las gemas del _Gemfile_ desde esta máquina. Esto puede instalar versiones de las gemas más recientes que las que usted probó causando efecto indeseados.
 
 ### Empacando Gemas
