@@ -143,7 +143,7 @@ Usted puede usar una gema que está desarrollando en su estación de trabajo loc
 gem 'nokogiri', path: '~/code/nokogiri'
 ```
 
-### Instalando Gemas
+###1.1.2 Instalando Gemas
 
 El comando _install_ actualiza todas las dependencias nombradas en su _Gemfile_ a las últimas versiones que no tengan conflictos con otras dependencias.
 
