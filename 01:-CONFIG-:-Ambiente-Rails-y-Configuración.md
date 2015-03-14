@@ -160,7 +160,7 @@ Cada vez que usted corre `bundle install` o `bundle update`. Bundle calcula el �
 > _Nota_: El archivo _Gemfile.lock_. siempre deberá estar dentro del control de version para asegurarnos que cada máquina que corra la aplicación use siempre exactamente la misma versión de las gemas (http://yehudakatz.com/2010/12/16/clearifying-the-roles-of-the-gemspec-and-gemfile/).
 Para ilustrar la importancia de esto, imagine que el archivo _Gemfile.lock_ desapareció y la aplicción está siendo desplegada en producción. Ya que el árbol de dependencias no existe, Bundler tiene que resolver todas las gemas del _Gemfile_ desde esta máquina. Esto puede instalar versiones de las gemas más recientes que las que usted probó causando efecto indeseados.
 
-### Empacando Gemas
+###1.1.4 Empacando Gemas
 
 Usted puede empacar todas sus gemas en el directorio _vendor/cache_ dentro de su aplicación Rails.
 ```
@@ -223,7 +223,7 @@ Usando binstub, el script puede ser ejecutado directamente desde el directorio _
 $ bin/guard
 ```
 
-## Configuración de inicio y aplicación
+##1.2 Configuración de inicio y aplicación
 
 Donde quiera usted inicie un proceso para manejar requerimientos con Rails (como con un _rails server_), una de las primeras cosas que ocurre es que el archivo _config/boot.rb_ es cargado.
 
@@ -235,7 +235,7 @@ Hay tres archivos envueltos en la configuración del stack de Rails completo:
 
 Los tres se ejecutan cuando usted necesita el ambiente Rails completo cargado. Es lo que hacen _runner_, _console_, _server_, y así...
 
-### _config/application.rb_
+###1.2.1 _config/application.rb_
 
 El archivo _config/application.rb_ es el hogar de la configuración de su aplicación Rails, y es el único archivo requerido en la cima de _config/environment.rb_.
 
