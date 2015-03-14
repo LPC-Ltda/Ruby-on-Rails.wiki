@@ -16,7 +16,7 @@ Ya que creemos que debe usar Bundler, encontrar la manera de no usar Bundler se 
 
 Una de las más importantes cosas que hace Bundler es la resolución de dependencias sobre la lista completa de gemas especificada en su configuración, todas de una vez. Esto difiere de la aproximación de resolución de dependencias una a la vez empleada por RubyGem y las versiones previas de Rails, las cuales pueden (y frecuentemente lo hacen) resultar en el siguiente problema difícil de resolver:
 
-Asuma que su sistema las siguientes versiones RubyGems instaladas.
+Asuma que su sistema tiene las siguientes versiones RubyGems instaladas.
 ```
 activesupport 4.0.2
 Activesupport 3.2.11
