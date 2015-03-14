@@ -70,7 +70,7 @@ group :development, :test do
 end
 ```
 
-> Haciendo upgrade desde Rails 3. Si usted está haciendo upgrade desde Rails 3, note que Rails 4 no usa más el grupo assets para las gemas relacionadas con el Asset Pipeline. Usted necesitará mover todas las gemas agrupadas en assets a las líneas.
+>Si usted está haciendo upgrade desde Rails 3, note que Rails 4 no usa más el grupo assets para las gemas relacionadas con el Asset Pipeline. Usted necesitará mover todas las gemas agrupadas en assets a las líneas.
 
 La directiva `gem` toma un segundo argumento opcional que describe la versión de la RubyGem deseada. Si no se especifica la versión significa que se desea la última disponible y _estable_, la cual puede no ser la última disponible. Incluir una versión candidata o una gema de preversión, usted necesita especificar la versión explícitamente.
 
