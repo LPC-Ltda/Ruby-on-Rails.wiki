@@ -26,7 +26,7 @@ rails 3.2.11
 
 Y resulta que _activemerchant 1.29.3_ depende de _activesuport 3.2.14_; por lo tanto, cuando usted lo carga usando el comando `gem` (de la librería RubyGems),
 ``` 
-gem 'activemerchant', '3.2.11'
+gem 'activemerchant', '2.29.3'
 ```
 
 resulta en la carga de _activemerchant_, así como las últimas versiones compatibles de sus dependencias, incluida la gema _activesupport 4.0.2_, ya que es mayor o igual a la versión 2.3.14. Subsecuentemente, al tratar de cargar Rails con 
