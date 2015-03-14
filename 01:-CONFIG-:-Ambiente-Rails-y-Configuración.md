@@ -47,7 +47,7 @@ Para una interesante perspectiva acerca de la forma en que Bundler fue concebido
 
 ### 1.1.1 Gemfile
 
-Ubicado en la raíz del directorio de su proyecto Rails está un archivo declaración de sus gemas basadas en Ruby llamado _Gemfile_. El archivo _Gemfile_ especifica todas las dependencias de su aplicación Rails, incluyendo la versión de Ruby que está siendo usada. La sintaxis del archivo _Gemfile_ es simple:
+Ubicado en la raíz del directorio de su proyecto Rails está un archivo de declaración de sus gemas basadas en Ruby llamado _Gemfile_. El archivo _Gemfile_ especifica todas las dependencias de su aplicación Rails, incluyendo la versión de Ruby que está siendo usada. La sintaxis del archivo _Gemfile_ es simple:
 ```
 gem 'kaminari'
 gem 'nokogiri'
