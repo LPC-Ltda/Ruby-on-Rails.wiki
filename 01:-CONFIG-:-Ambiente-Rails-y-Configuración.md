@@ -119,7 +119,7 @@ gem 'action_pack'
 gem 'active_model'
 ```
 
-Adicionalmente, usted puede especificar que un repositorio Git use una _ref_, _branch_, o _tag_ particular com opción de la directiva _git_:
+Adicionalmente, usted puede especificar que un repositorio Git use una _ref_, _branch_, o _tag_ particular como opción de la directiva _git_:
 ```
 git 'git://github.com/rails/rails.git'
   ref: '4aded'
