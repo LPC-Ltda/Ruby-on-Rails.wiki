@@ -230,7 +230,9 @@ Donde quiera usted inicie un proceso para manejar requerimientos con Rails (como
 Hay tres archivos envueltos en la configuración del stack de Rails completo:
 
 **config/boot.rb** Setea las rutas de carga y del Bundler
+
 **config/application.rb** Carga las gemas de Rails y las gemas para _Rails-env_ específicos y configura la aplicación.
+
 **config/environment.rb** Corre todos los inicializadores.
 
 Los tres se ejecutan cuando usted necesita el ambiente Rails completo cargado. Es lo que hacen _runner_, _console_, _server_, y así...
