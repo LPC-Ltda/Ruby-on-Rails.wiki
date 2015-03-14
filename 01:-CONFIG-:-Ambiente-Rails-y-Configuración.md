@@ -1,4 +1,4 @@
-> [Rails] ganó mucho de su foco y atractivo porque yo no trato de agradar a quien no compartían mis problemas. La diferenciación entre producción y desarrollo fue un problema real para mí, así que lo resolví en la mejor forma que conozco.  - David Heinemeier Hansson
+> [Rails] ganó mucho de su foco y atractivo porque yo no trato de agradar a quien no comparte mis problemas. La diferenciación entre producción y desarrollo fue un problema real para mí, así que lo resolví en la mejor forma que conozco.  - David Heinemeier Hansson
 
 Las aplicaciones Rails están pre-configuradas con tres modos estándar de operación: desarrollo, prueba y producción. Estos modos son básicamente ambientes de ejecución y tienen una colección de configuraciones asociadas que determinan cosas como a que base de dato conectar y si las clases de su aplicación pueden ser vueltas a cargar con cada requerimiento. Es también simple crear su propio ambiente personalizado si es necesario.
 
