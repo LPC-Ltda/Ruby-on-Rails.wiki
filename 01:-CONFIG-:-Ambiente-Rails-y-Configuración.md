@@ -241,9 +241,9 @@ Los tres se ejecutan cuando usted necesita el ambiente Rails completo cargado. E
 
 El archivo _config/application.rb_ es el hogar de la configuración de su aplicación Rails, y es el único archivo requerido en la cima de _config/environment.rb_.
 
-Vamos paso a paso a través de la configuración provista por defecto en el archivo _config/application.rb_ que usted encontrará en una aplicación Rails recién creada. A propósito, mientras lea las siguientes secciones, tome nota mental de que cambios a estos archivos requieren un reinicio de servidor para surtir efecto
+Vamos paso a paso a través del seteo provisto por defecto en el archivo _config/application.rb_ que usted encontrará en una aplicación Rails recién creada. A propósito, mientras lea las siguientes secciones, tome nota mental de qué cambios a estos archivos requieren un reinicio de servidor para surtir efecto
 
-La siguiente línea del archivo _config/application.rb_ es donde las ruedas comienzan a rodar, una vez que _config/boot.rb_ es cargado:
+Las siguientes líneas del archivo _config/application.rb_ es donde las ruedas comienzan a rodar, una vez que _config/boot.rb_ es cargado:
 ```
 require File.expand_path('../boot', __FILE__)
 ```
@@ -319,17 +319,17 @@ config.generators do |g|
 end
 ```
 
-Note que RubyGems como _rspec-rails_ y factory_girl_rails manejan esto por usted automáticamente.
+Note que RubyGems como `rspec-rails` y `factory_girl_rails` manejan esto por usted automáticamente.
 
-### Inicializadores
+###1.2.2 Inicializadores
 
-Rails 2 introdujo el concepto de romper el seteo de la configuración dentro de sus propios archivos Ruby bajo el directorio _config/initializers_, desde donde son automáticamente cargados al iniciar. Usted puede agregar seteos de configuración para sus aplicaciones agregando archivos Ruby en el directorio initializers. Los siguientes siete initializers son incluidos por defecto en todos las aplicaciones Rails.
+Rails 2 introdujo el concepto de romper el seteo de la configuración dentro de sus propios pequeños archivos Ruby bajo el directorio `config/initializers`, desde donde son automáticamente cargados al iniciar. Usted puede agregar seteos de configuración para sus aplicaciones agregando archivos Ruby en el directorio initializers. Los siguientes siete initializers son incluidos por defecto en todos las aplicaciones Rails.
 
 **1.2.2.1 Silenciadores de traza (Backtrace silencers)**
 
 A nadie le gustan las trazas extensas de excepciones, excepto quizá a los programadores de Java. Rails tiene un mecanismo para eliminar trazas eliminando líneas que no aportan para su revisión (debugging).
 
-El inicializador backtrace_silencers.rb le permite modificar la forma en que las trazas son acortadas. He encontrado útil remover las trazasde librería ruidosas, pero remover todo los silenciadores no es necesario generalmente durante el desarrollo normal de una aplicación.
+El inicializador `backtrace_silencers.rb` le permite modificar la forma en que las trazas son acortadas. He encontrado útil remover las trazas de librería ruidosas, pero remover todos los silenciadores no es necesario generalmente durante el desarrollo normal de una aplicación.
 ```
 # You can add backtrace silencers for libraries that you're using but
 # don't wish to see in your backtraces.
@@ -340,7 +340,7 @@ Rail.backtrace_cleaner.remove_silencers!
 
 Cuando un requerimiento es hecho para su aplicación, por defecto Rails hace un log de algunos detalles como la ruta del requerimiento, método HTTP, dirección IP, y parámetros. Si un ataque tiene acceso a sus logs puede ver información sensible, como passwords o números de tarjetas de crédito.
 
-El inicializador filter_parameter_logging.rb le permite especificar qué parámetros del requerimiento deben ser filtrados para sus archivos logs. Si Rails recibe un parámetro de requerimiento incluido en la colección filter_parameters, será marcado como [FILTERED] en su logs.
+El inicializador `filter_parameter_logging.rb` le permite especificar qué parámetros del requerimiento deben ser filtrados para sus archivos logs. Si Rails recibe un parámetro de requerimiento incluido en la colección `filter_parameters`, será marcado como `[FILTERED]` en su logs.
 ```
 # Configure sensitive parameters which will be filtered from the log file.
 Rails.application.config.filter_parameters += [:password]
@@ -348,11 +348,11 @@ Rails.application.config.filter_parameters += [:password]
 
 **1.2.2.3 Inflecciones**
 
-Rails tiene una clase llamada _Inflector_ cuya responsabilidad es transformar string (palabras) desde el singular al plural, nombres de clases a nombres de tablas, nombres de clases modularizadas a unas sin ellos, nombres de clases a llaves foráneas, y así. (algunas de sus operaciones tienen nombres divertidos como _dasherize_).
+Rails tiene una clase llamada `Inflector` cuya responsabilidad es transformar string (palabras) desde el singular al plural, nombres de clases a nombres de tablas, nombres de clases modularizadas a unas sin ellos, nombres de clases a llaves foráneas, y así. (algunas de sus operaciones tienen nombres divertidos como `dasherize`).
 
-Las inflecciones por defecto para la pluralización y singularización de incontables palabras son puestas en un archivo interesante dentro de la gema Active Support, llamado _inflections.rb_.
+Las inflecciones por defecto para la pluralización y singularización de incontables palabras son puestas en un archivo interesante dentro de la gema Active Support, llamado `inflections.rb`.
 
-La mayor parte del tiempo la clase _Inflector_ hace un trabajo decente al construir el nombre de la tabla para una determinada clase, pero ocasionalmente no. Esta es una de los primeros bloques de tropiezo para muchos usuarios Rails nuevos, pero no es necesario entrar en pánico. Con un poco de pruebas previas es fácil saber como _Inflector_ reaccionará a ciertas palabras. Sólo necesitamos usar la consola de Rails, la cual es una de las mejores cosas de trabajar con Rails.
+La mayor parte del tiempo la clase `Inflector` hace un trabajo decente al construir el nombre de la tabla para una determinada clase, pero ocasionalmente no. Esta es una de los primeros bloques de tropiezo para muchos usuarios Rails nuevos, pero no es necesario entrar en pánico. Con un poco de pruebas previas es fácil saber como `Inflector` reaccionará a ciertas palabras. Sólo necesitamos usar la consola de Rails, la cual es una de las mejores cosas de trabajar con Rails.
 
 Usted inicia la consola desde su terminal con el comando `rails console`.
 ```
@@ -365,9 +365,9 @@ $ rails console
 => "pensums"
 ```
 
-Como usted puede apreciar en este ejemplo, El _Inflector_ trata de ser inteligente, al pluralizar _virus_ como _viri_; pero si usted sabe Latin, habrá notado que el plural de _pensum_ es _pensa_. El inflector no sabe Latin. La inflección de Rails de _virus_ tampoco es correcta. (http://en:wikipedia.org/wiki/Plural_from_of_words_ending_in_-us#Virus)
+Como usted puede apreciar en este ejemplo, El `Inflector` trata de ser inteligente, al pluralizar _virus_ como _viri_; pero si usted sabe Latin, habrá notado que el plural de _pensum_ es _pensa_. El inflector no sabe Latin. La inflección de Rails de _virus_ tampoco es correcta. (http://en:wikipedia.org/wiki/Plural_from_of_words_ending_in_-us#Virus)
 
-Sin embargo usted le puede enseñar al inflector nuevos trucos para agregar nuevas reglas de patrones, apuntando una excepción, o declarando cierta palabra no pluralizable. El lugar preferido para hacer esto es dentro del archivo _config/initializers/inflections.rb_, donde se provee un ejemplo comentado:
+Sin embargo usted le puede enseñar al inflector nuevos trucos para agregar nuevas reglas de patrones, apuntando una excepción, o declarando cierta palabra no pluralizable. El lugar preferido para hacer esto es dentro del archivo `config/initializers/inflections.rb`, donde se provee un ejemplo comentado:
 ```
 ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.plural /^(ox)$/i, '\1en'
@@ -377,7 +377,7 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
 end
 ```
 
-El archivo _activesupport/test/inflector_test_cases.rb_ tiene una larga lista de pluralizaciones correctamente manejadas por _Inflector_. Yo encuentro algunas de ellas muy interesantes, como las siguientes:
+El archivo `activesupport/test/inflector_test_cases.rb` tiene una larga lista de pluralizaciones correctamente manejadas por `Inflector`. Yo encuentro algunas de ellas muy interesantes, como las siguientes:
 ```
 "datum"    => "data"
 "medium" => "media"
@@ -390,7 +390,7 @@ El archivo _activesupport/test/inflector_test_cases.rb_ tiene una larga lista de
 
 Rails soporte un conjunto estándar de tipos MIME (*/*, text/html, text/plain, text/javascript, text/css, text/calendar, text/csv, application/xml, application/rss+xml, application/atom+xml, application/x-yaml, multipar/form-data, application/x-www-form-urlencoded, application/json).
 
-> Tipos MIME personalizados
+>Tabla 1.1 Tipos MIME personalizados
 
 <table>
 <thead>
@@ -478,16 +478,16 @@ Si su aplicación necesita responder a otro tipo MIME, usted puede registrarlo e
 
 **1.2.2.5  Almacenamiento de sesión**
 
-Como en Rails 4, las cookies de la sesión son encriptadas por defecto usando el nuevo almacén de cookies encriptado. El inicializador session_store.rb configura el almacenamiento de cookies de la aplicación setando su almacenamiento de sesiones tipo y llave.
+Como en Rails 4, las cookies de la sesión son encriptadas por defecto usando el nuevo almacén de cookies encriptado. El inicializador `session_store.rb` configura el almacenamiento de cookies de la aplicación setando el tipo de almacenamiento y llave de su sesion.
 ```
 Rails.application.config.session_store :cookie_store, key: '_example_session'
 ```
 
-La sesión es firmada usando el conjunto secret_key_base en el archivo de configuración _config/secrets.yml_. Si usted es realmente paranoico, puede cambiar la llave secreta en _config/secrets.yml_ o ejecutar `rake secret` para generar una nueva automáticamente.
+Las cookies de la sesión son firmadas usando el conjunto `secret_key_base` en el archivo de configuración `config/secrets.yml`. Si usted es realmente paranoico, puede cambiar la llave secreta en `config/secrets.yml` o ejecutar `rake secret` para generar una nueva automáticamente.
 
 **1.2.2.6 Parámetros de envoltura**
 
-Introducido en Rails 3.1, el inicializador wrap_parameters.rb configura su aplicación para trabajar con frameworks JavaScript MVC como Backbone.js en alto nivel.
+Introducido en Rails 3.1, el inicializador `wrap_parameters.rb` configura su aplicación para trabajar con frameworks JavaScript MVC como Backbone.js en alto nivel.
 ```
 # Be sure to restart your server when you modify this file
 
@@ -511,7 +511,7 @@ Cuando se envía parámetros en la notación de objetos JavaScript (JSON) a un c
 {"title": "The Rails 4 Way"}
 ```
 
-Si un cliente envía este JSON a un controlador llamado ArticlesController, Rails anidará el hash _params_ bajo la llave "article". Esto asegura que el seteo de los atributos del modelo desde los parámetros del requerimiento es consistente con la convención usada cuando se envía desde los helpers de formulario de Rails.
+Si un cliente envía este JSON a un controlador llamado `ArticlesController`, Rails anidará el hash `params` bajo la llave "article". Esto asegura que el seteo de los atributos del modelo desde los parámetros del requerimiento es consistente con la convención usada cuando se envía desde los helpers de formulario de Rails.
 ```
 {"title": "The Rails 4 Way", "article" => {"title": "The Rails 4 Way"}}
 ```
