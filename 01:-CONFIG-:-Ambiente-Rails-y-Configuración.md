@@ -664,7 +664,7 @@ En su ambiente de producción, usted deseará setear esto a `true`, como la mayo
 
 ###1.3.3 Reportes de Error
 
-Los requerimientos desde el _localhost_, como cuando usted está desarrollando, generan mensajes de error útiles que incluyen información de debuggin como el múmero de línea donde el error ocurrió y una traza (backtrace). Al setear consider_all_request_local a _true_ causa que Rails despliegue estas pantallas de errores amigables al desarrollador, incluso cuando la máquina que hace el requerimiento es remota.
+Los requerimientos desde el _localhost_, como cuando usted está desarrollando, generan mensajes de error útiles que incluyen información de debuggin como el número de línea donde el error ocurrió y una traza (backtrace). Setear `consider_all_request_local` a `true` causa que Rails despliegue estas pantallas de errores amigables al desarrollador, incluso cuando la máquina que hace el requerimiento es remota.
 ```
 config.consider_all_request_local = true
 ```
@@ -677,11 +677,11 @@ config.action_controller.perform_caching = true
 #  for testing in development mode
 ```
 
-Recuerde volverlo a _false_ una vez haya realizado la prueba. El comportamiento inesperado del cache puede ser muy complejo de imaginar.
+Recuerde volverlo a `false` una vez haya realizado la prueba. El comportamiento inesperado del cache puede ser muy complejo de imaginar.
 
 ###1.3.5 Envío de errores de Raise
 
-Rails asume que usted no desea que Action Mailer levante excepciones de entrega en modo desarrollo, así, basado en el seteo config.action_mailer.raise_delivery_errors, se las traga. Las capacidades de envío de correo no necesariamente trabajan en una estación de desarrollo promedio, particularmente en Windows y otras plataformas que les falta _sendmail_.
+Rails asume que usted no desea que Action Mailer levante excepciones de entrega en modo desarrollo, así, basado en el seteo `config.action_mailer.raise_delivery_errors`, se las traga. Las capacidades de envío de correo no necesariamente trabajan en una estación de desarrollo promedio, particularmente en Windows y otras plataformas que les falta `sendmail`.
 ```
 # Don't care if the mailer can't send.
 config.action_mailer.raise_delivery_errors = false
@@ -689,11 +689,11 @@ config.action_mailer.raise_delivery_errors = false
 
 Si usted realmente desea enviar un mail mientras está en modo desarrollo como parte del debuggin o de una prueba ad hoc, entonces probablemente desee activar este seteo.
 
-> Me resulta útil setear config.action_mailer.perform_deliveries = false en modo desarrollo. Ningún intento de envío es realizado, pero usted aún ver el mail en el archivo log para verificar que se ve bien, copiar URL de activación de cuentas, etc.
+> Me resulta útil `setear config.action_mailer.perform_deliveries = false` en modo desarrollo. Ningún intento de envío es realizado, pero usted aún puede ver el mail en el archivo log para verificar que se ve bien, copiar URL de activación de cuentas, etc.
 
 ###1.3.6 Avisos de obsolecencia (Deprecation Notices)
 
-Los avisos de obsolescencia son muy útiles para hacerle saber cuando ustede debe dejar de usar una pieza particular de funcionalidad. El seteo de la configuración config.active_support.deprecation le permite setear el c´´omo recibirá sus avisos de obsolescencia. En el modo desarrollo, por defecto todos los avisos de obsolescencia aparecerán en el log de desarrollo.
+Los avisos de obsolescencia son muy útiles para hacerle saber cuando usted debe dejar de usar una pieza particular de funcionalidad. El seteo de la configuración `config.active_support.deprecation` le permite setear el cómo recibirá sus avisos de obsolescencia. En el modo desarrollo, por defecto todos los avisos de obsolescencia aparecerán en el log de desarrollo.
 ```
 # Print deprecation notices to the Rails logger.
 config.active_support.deprecation = :log
@@ -709,7 +709,7 @@ config.active_record.migration_error = :page_load
 
 ###1.3.8 Modo de Debug de Activos (assets)
 
-Rails 3.1 nos presentó el Asset Pipeline, un framework para concatenar y minimizar los activos JavaScript y CSS. Por defecto en el modo desarrollo, los archivos JavaScript y CSS son servidos separadamente en el orden en que son declarados en sus respectivos archivos de declaración. Al setear config.assets.debug a _falso_ resultaría en la concatenación Sprockets y la ejecución de preprocesadores sobre todos los activos.
+Rails 3.1 nos presentó el Asset Pipeline, un framework para concatenar y minimizar los activos JavaScript y CSS. Por defecto en el modo desarrollo, los archivos JavaScript y CSS son servidos separadamente en el orden en que son declarados en sus respectivos archivos de declaración. Al setear `config.assets.debug` a `false` resultaría en la concatenación Sprockets y la ejecución de preprocesadores sobre todos los activos.
 ```
 # Debug mode disables concatenation and preprocessing of assets.
 config.assets.debug = true
@@ -719,7 +719,7 @@ El Asset Pipeline es cubierto en detalle en el capítulo 20 "Asset Pipeline"
 
 ## Modo Prueba (Test)
 
-Donde quiera que usted ejecute Rails en modo prueba -esto es, el valor del valor de ambiente RAILS_ENV es _test_- entonces la siguiente configuración esta en efecto (reproducido sólo para referencia):
+Donde quiera que usted ejecute Rails en modo prueba -esto es, el valor de ambiente de `RAILS_ENV` es `test`- entonces la siguiente configuración está en efecto (reproducido sólo para referencia):
 ```
 # File: config/environment/test.rb
 Rails.application.configure do
@@ -765,11 +765,11 @@ end
 
 La mayoría de las personas se las arreglan sin cambiar su configuración del ambiente de prueba.
 
-> Si es necesario, usted puede crear ambientes adicionales para que sus aplicaciones Rails corran al clonar uno de los archivos de ambientes existentes en el directorio _config/environments_ de su aplicación. El casó más común de uso de ambientes personalizados es en el seteo de configuraciones de producción adicionales, tales como desarrollos por etapas y QA. Tiene usted acceso a la base de datos de producción desde su estación de trabajo de desarrollo? Entonces un ambiente de este tipo puede tener sentido. Use la configuración de ambiente normal para el modo desarrollador, pero apunte su conección de base de datos al servidor de base de datos de producción. Esta es una combinación que le salvará la vida cuando necesite un diagnóstico rápido de temas en producción.
+> Si es necesario, usted puede crear ambientes adicionales para que sus aplicaciones Rails corran, al clonar uno de los archivos de ambientes existentes en el directorio `config/environments` de su aplicación. El casó más común de uso de ambientes personalizados es en el seteo de configuraciones de producción adicionales, tales como desarrollos por etapas y QA. Tiene usted acceso a la base de datos de producción desde su estación de trabajo de desarrollo? Entonces un ambiente de este tipo puede tener sentido. Use la configuración de ambiente normal para el modo desarrollador, pero apunte su conexión de base de datos al servidor de base de datos de producción. Esta es una combinación que le salvará la vida cuando necesite un diagnóstico rápido de temas en producción.
 
 ## Modo Producción
 
-Finalmente, el modo producción es lo que quiere que su aplicación ejecute cuando corra donde quiera que este desplegada en un ambiente de hosting y sirva requerimientos públicos. Hay un número de formas significativas en las cuales un modo de producción puede diferir de otros modos, no menos importante de los cuales es el aumento de velocidad que se obtiene de no volver a cargar todas sus clases de la aplicación para cada requerimiento.
+Finalmente, el modo producción es lo que quiere que su aplicación ejecute cuando corra donde quiera que este desplegada en un ambiente de hosting y sirva requerimientos públicos. Hay un número de formas significativas en las cuales un modo de producción puede diferir de otros modos, uno no menos importante es el aumento de velocidad que se obtiene de no volver a cargar todas sus clases de la aplicación para cada requerimiento.
 ```
 # File: config/environment/production.rb
 Rails.application.configure do
@@ -868,16 +868,16 @@ end
 
 ###1.5.1 Activos
 
-En el modo producción, los activos son precompilados por defecto por el Asset Pipeline. Todos los archivos incluidos en los manifiestos de activos _application.js_ y _application.css_ son comprimidos y concatenados en sus respectivos archivos con el mismo nombre, ubicados en el directorio _public/assets_.
+En el modo producción, los activos son precompilados por defecto por el Asset Pipeline. Todos los archivos incluidos en los manifiestos de activos `application.js` y `application.css` son comprimidos y concatenados en sus respectivos archivos con el mismo nombre, ubicados en el directorio `public/assets`.
 
-Si un activo es solicitado que no exista en el directorio _public/assets_, Rails lanzará una excepción. Para despertar la compilación de reserva en producción, setee config.assets.compile a _true_.
+Si un activo es solicitado que no exista en el directorio `public/assets`, Rails lanzará una excepción. Para permitir el repliegue de la compilación de activos en vivo, setee `config.assets.compile` a `true`.
 
-Los archivos de declaraciones _application.js_ y _application.css_ son los único incluidos durante el paso de precompilado de Asset Pipeline. Para incluir activos adicionales, especifíquelos usando el seteo de configuración config.assets.precompile.
+Los archivos de declaraciones `application.js` y `application.css` son los único incluidos durante el paso de precompilado de Asset Pipeline. Para incluir activos adicionales, especifíquelos usando el seteo de configuración `config.assets.precompile`.
 ```
 config.assets.precompile += %w( administration.css )
 ```
 
-Como muchas características en Rails, el uso del Asset Pipeline es completamente opcional. Para incluir activos en su proyecto como lo hacía en en Rails 3.0, setee config.assets.enabled a _falso_.
+Como muchas características en Rails, el uso del Asset Pipeline es completamente opcional. Para incluir activos en su proyecto como lo hacía en en Rails 3.0, setee `config.assets.enabled` a `false`.
 
 ###1.5.2 Host de Activos
 
@@ -885,9 +885,9 @@ Por defecto, Rails se vincula con los activos en el servidor actual en el direct
 
 ##1.6 Configurando una Base de Datos
 
-El archivo _database.yml_ encontrado en el directorio _config_ especifica todos los seteos de configuración requeridos por Active Record parsa conectarse a una base de datos. Cuando una nueva aplicación es generada, Rails automáticamente genera secciones en el YAML para cada ambiente.
+El archivo `database.yml` encontrado en el directorio `config` especifica todos los seteos de configuración requeridos por Active Record parsa conectarse a una base de datos. Cuando una nueva aplicación es generada, Rails automáticamente genera secciones en el YAML para cada ambiente.
 
-El siguiente es un ejemplo de archivo _database.yml_ configurado para trabajar con PostgreSQL.
+El siguiente es un ejemplo de archivo `database.yml` configurado para trabajar con PostgreSQL.
 ```
 # config/database.yml
 default: &default
@@ -933,7 +933,7 @@ production:
   database: example_production
 ```
 
-Una práctica común dentro de la comunidad Rails es NO almacenar el archivo _config/database.yml_ en el control de versiones. Primero y principalmente, si un hacker logra acceder al repositorio de su aplicación, tendrá todo el seteo de conección a su base de datos de producción. Segundo, los desarrolladores del equipo podrían tener diferentes versiones de los seteos de las bases de datos de producción y prueba. Nuevo en Rails 4.1 es la habilidad de configurar Active Record con una variable de ambiente DATABASE_URL. Esto permite que cada desarrollador trabaje sobre el proyecto que tiene su propia copia de _config/database.yml_ que no es guardada en el control de version. El ambiente de producción de una aplicación Rails sólo necesita tener DATABASE_URL seteado con un string de conección válido para configurarlo correctamente.
+Una práctica común dentro de la comunidad Rails es NO almacenar el archivo `config/database.yml` en el control de versiones. Primero y principalmente, si un hacker logra acceder al repositorio de su aplicación, tendrá todo el seteo de conexión a su base de datos de producción. Segundo, los desarrolladores del equipo podrían tener diferentes versiones de los seteos de las bases de datos de producción y prueba. Nuevo en Rails 4.1 es la habilidad de configurar Active Record con una variable de ambiente `DATABASE_URL`. Esto permite que cada desarrollador trabaje sobre el proyecto que tiene su propia copia de `config/database.yml` que no es guardada en el control de versión. El ambiente de producción de una aplicación Rails sólo necesita tener `DATABASE_URL` seteado con un string de conexión válido para configurarlo correctamente.
 
 ##1.7 Configurando secretos de la aplicación
 
