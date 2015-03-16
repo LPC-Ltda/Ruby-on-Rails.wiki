@@ -717,7 +717,7 @@ config.assets.debug = true
 
 El Asset Pipeline es cubierto en detalle en el capítulo 20 "Asset Pipeline"
 
-## Modo Prueba (Test)
+##1.4 Modo Prueba (Test)
 
 Donde quiera que usted ejecute Rails en modo prueba -esto es, el valor de ambiente de `RAILS_ENV` es `test`- entonces la siguiente configuración está en efecto (reproducido sólo para referencia):
 ```
@@ -767,7 +767,7 @@ La mayoría de las personas se las arreglan sin cambiar su configuración del am
 
 > Si es necesario, usted puede crear ambientes adicionales para que sus aplicaciones Rails corran, al clonar uno de los archivos de ambientes existentes en el directorio `config/environments` de su aplicación. El casó más común de uso de ambientes personalizados es en el seteo de configuraciones de producción adicionales, tales como desarrollos por etapas y QA. Tiene usted acceso a la base de datos de producción desde su estación de trabajo de desarrollo? Entonces un ambiente de este tipo puede tener sentido. Use la configuración de ambiente normal para el modo desarrollador, pero apunte su conexión de base de datos al servidor de base de datos de producción. Esta es una combinación que le salvará la vida cuando necesite un diagnóstico rápido de temas en producción.
 
-## Modo Producción
+##1.5 Modo Producción
 
 Finalmente, el modo producción es lo que quiere que su aplicación ejecute cuando corra donde quiera que este desplegada en un ambiente de hosting y sirva requerimientos públicos. Hay un número de formas significativas en las cuales un modo de producción puede diferir de otros modos, uno no menos importante es el aumento de velocidad que se obtiene de no volver a cargar todas sus clases de la aplicación para cada requerimiento.
 ```
@@ -881,7 +881,7 @@ Como muchas características en Rails, el uso del Asset Pipeline es completament
 
 ###1.5.2 Host de Activos
 
-Por defecto, Rails se vincula con los activos en el servidor actual en el directorio public, pero usted puede direccionar Rails para vincular activos desde un servidor de activos dedicado. El seteo config.action_controller.asset_host es cubierto en detalle en el Capitulo 11 "Todo acerca de los Helpers" en la sección "Usando un Host de Activos".
+Por defecto, Rails se vincula con los activos en el servidor actual en el directorio public, pero usted puede direccionar Rails para vincular activos desde un servidor de activos dedicado. El seteo de `config.action_controller.asset_host` es cubierto en detalle en el Capitulo 11 "Todo acerca de los Helpers" en la sección "Usando un Host de Activos".
 
 ##1.6 Configurando una Base de Datos
 
@@ -937,7 +937,7 @@ Una práctica común dentro de la comunidad Rails es NO almacenar el archivo `co
 
 ##1.7 Configurando secretos de la aplicación
 
-Se está introduciendo en Rails 4.1 el archivo _secrets.yml_ dentro del directorio _config_. Este archivo se entiende que almacena los datos sensibles de su aplicación, como llaves de acceso, passwords que se requieren para APIs externas. Como minimo, Rails requiere que secret_key_base sea seteado para cada ambiente de su aplicación. En Rails 4.0 secret_key_base se setea en el inicializador secret_token.rb.
+Se está introduciendo en Rails 4.1 el archivo `secrets.yml` dentro del directorio `config`. Este archivo se entiende que almacena los datos sensibles de su aplicación, como llaves de acceso, passwords que se requieren para APIs externas. Como mínimo, Rails requiere que `secret_key_base` sea seteado para cada ambiente de su aplicación. En Rails 4.0 `secret_key_base` se setea en el inicializador `secret_token.rb`.
 ```
 # config/secrets.yml
 
@@ -963,9 +963,7 @@ production:
   secret_key_base: 39a63892bd...
 ```
 
-_Kevin Says_
-
-Yo le recomiendo con energía que no almacene ninguna valor secreto de producción en el control de versiones. Como con _database.yml_ si un hacker logra acceder al repositorio de su aplicación, puede usar esos valores para explotar su aplicación. A cambio, setee todos los valores secretos de producción en variables de amibiente. Las variables de ambiente sólo pueden ser seteadas en su máquina de producción.
+>Yo le recomiendo con energía que no almacene ninguna valor secreto de producción en el control de versiones. Como con `database.yml` si un hacker logra acceder al repositorio de su aplicación, puede usar esos valores para explotar su aplicación. A cambio, setee todos los valores secretos de producción en variables de ambiente. Las variables de ambiente sólo pueden ser seteadas en su máquina de producción.
 ```
 # config/secrets.yml
 ...
@@ -973,24 +971,23 @@ production:
   secret_key_base: <% ENV['SECRET_KEY_BASE'] %>
 ```
 
-Un hash de todos los secretos definidos en _config/secrets.yml_ puede ser accesado vía _Rails.application.secrets_.
+Un hash de todos los secretos definidos en `config/secrets.yml` puede ser accesado vía `Rails.application.secrets`.
 ```
 >> Rails.application.secrets
 => {:secret_key_base=>"7aed4bcb28..."}
   To access a specific secrets, pass X to
 ```
 
-Un acceso para cada llave secreta es provisto también. Por ejemplo, para accesar el secreto para secret_key_base, invoque Rails.application.secrets.secret_key_base. Esto retornará el valor de secret_ky_base para el ambiente actual.
+Un acceso (accessor) para cada llave secreta es provisto también. Por ejemplo, para accesar el secreto para `secret_key_base`, invoque `Rails.application.secrets.secret_key_base`. Esto retornará el valor de `secret_key_base` para el ambiente actual.
 ```
 >> Rails.env
 => "development"
 >> Rails.application.secrets.secret_key_base
 => "7aed4bcb28..."
 ```
+>
 
-_Secret Token_
-
-Cierto tipo de hackeo modifica el contenido de las cookies sin que el servidor se dé cuenta. A través de la firma digital de todas las cookies enviadas al browser, Rails puede detectar cuando han sido manipulados. Rails firma las cookies usando el valor de secret_key_base, encontrado en config/secrets.yml, el cual es generado al azar junto con su aplicación.
+>_Secret Token_: Cierto tipo de hackeo modifica el contenido de las cookies sin que el servidor se dé cuenta. A través de la firma digital de todas las cookies enviadas al browser, Rails puede detectar cuando han sido manipulados. Rails firma las cookies usando el valor de `secret_key_base`, encontrado en `config/secrets.yml`, el cual es generado al azar junto con su aplicación.
 
 ##1.8 Logging
 
