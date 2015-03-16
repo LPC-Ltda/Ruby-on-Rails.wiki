@@ -989,7 +989,7 @@ Un acceso (accessor) para cada llave secreta es provisto también. Por ejemplo, 
 
 ##1.8 Logging
 
-Muchos contextos de programación en Rails (modelos, controladores, templates de vistas) tienen un atributo _logger_, el cual contiene una referencia a un logger conforme a interface de _Log4r_ o la clase por defecto para Ruby 1.8+: _Logger_.  No se puede obtener una referencia al Logger en cualquier lugar del código? El método Rails.logger referencia un logger que usted puede usar en cualquier lugar.
+Muchos contextos de programación en Rails (modelos, controladores, templates de vistas) tienen un atributo `logger`, el cual contiene una referencia a un logger conforme a interface de `Log4r` o la clase por defecto para Ruby 1.8+: `Logger`.  No se puede obtener una referencia al Logger en cualquier lugar del código? El método `Rails.logger` referencia un logger que usted puede usar en cualquier lugar.
 
 Es muy fácil crear un nuevo Logger en Ruby, como se muestra en el siguiente ejemplo:
 ```
@@ -1009,13 +1009,13 @@ I, [2013-11-02T18:34:57.186636 #54844]   INFO -- : in your logger, giving info
 => true
 ```
 
-Tipicamente, usted agrega un mensaje al log usando el logger donde la necesidad llegue, usando un método correspondiente a la severidad del mensaje log. Las severidades estandar del logger son las siguietes (en orden creciente de severidad):
+Típicamente, usted agrega un mensaje al log usando el logger donde la necesidad llegue, usando un método correspondiente a la severidad del mensaje log. Las severidades estándar del logger son las siguientes (en orden creciente de severidad):
 
 **Debug** Use el nivel debug para capturar data y estado de la aplicación útiles para hacer debug posterior de problemas. Este nivel no es usualmente capturado en logs de producción.
 
 **Info** Use el nivel info para capturar mensajes informativos. Me gusta usar este nivel de log para seguir en el tiempo (timestamping) eventos no ordinarios que están aún dentro del comportamiento de una buena aplicación.
 
-**Warn** Use el nivel warn para capturar cosas que están fuera de lo ordinario y que deben ser invertigadas. Algunas veces lanzaré una advertencia loggeada en el momento en que las cláusulas de guardia en mi código pesquizan clientes haciendo algo que no se supone deben hacer. Mi objetivo es alertar a quienquiera sóbre el uso malicioso de la aplicación o acerca de un error en la interface de usuario, como en el siguiente ejemplo:
+**Warn** Use el nivel warn para capturar cosas que están fuera de lo ordinario y que deben ser investigadas. Algunas veces lanzaré una advertencia loggeada en el momento en que las cláusulas de guardia en mi código pesquisan clientes haciendo algo que no se supone deben hacer. Mi objetivo es alertar a quienquiera sobre el uso malicioso de la aplicación o acerca de un error en la interface de usuario, como en el siguiente ejemplo:
 ```
 def create
   begin
@@ -1034,14 +1034,14 @@ end
 
 **Fatal** El peor caso imaginable ha ocurrido -su aplicación esta ahora muerta y se requiere intervención manual para reiniciarla.
 
-###Archivos Log de Rails
+###1.8.1 Archivos Log de Rails
 
-El directorio _log_ de su aplicación Rails contiene tres archivos log correspondientes a cada uno de los ambientes estándar. Los archivos log pueden crecer mucho en el tiempo. Se provee una tarea rake para fácilmente limpiar los archivos log:
+El directorio `log` de su aplicación Rails contiene tres archivos log correspondientes a cada uno de los ambientes estándar. Los archivos log pueden crecer mucho en el tiempo. Se provee una tarea rake para fácilmente limpiar los archivos log:
 ```
 $ rake log:clear    # Truncates all *.log files in log/ to zero bytes
 ```
 
-El contenido de _log/development.log_ es muy útil mientras usted está trabajando. Muchos codificadores de Rails mantienen una ventana terminal abierta con la punta continua del log de desarrollo mientras codifican:
+El contenido de `log/development.log` es muy útil mientras usted está trabajando. Muchos codificadores de Rails mantienen una ventana terminal abierta con la punta continua del log de desarrollo mientras codifican:
 ```
 $ tail -f log/development.log
 
@@ -1086,13 +1086,13 @@ Esta es una lista de todos los ítem de datos contenidos en este pedazo de salid
 * Análisis del tiempo utilizado en operaciones de bases de datos versus rendereo
 * Código de estado HTTP y URL de la respuesta enviada de vuelta al cliente.
 
-###1.8.2 Logging marcado (Tagged Logging)
+###1.8.2 Logging etiquetado (Tagged Logging)
 
 Los archivos log pueden contener una extensa cantidad de información, haciendo difícil el seguimiento de un requerimiento particular. Para aliviar este tema, Rails 3.2 introdujo la habilidad de anteponer información a cada uno de sus mensajes de log.
 
-Para agregar información "marcada" a sus logs, pase un arreglo de uno o muchos nombres de métodos que respondan al objeto requerido (_request_) en el seteo de configuración de config.logs_tags.
+Para agregar información "etiquetada" a sus logs, pase un arreglo de uno o muchos nombres de métodos que respondan al objeto `request` en el seteo de configuración de `config.logs_tags`.
 
-Para ilustrar, asumamos que deseamos dar seguimiento al subdominio desde donde cada requerimiento es hecho, podemos lograr esto al setear config.log_tags a [:subdomain]. Cuando Rails escribe el log, prefijara la salida de _request.subdomain_, resultando un mensaje log como el siguiente:
+Para ilustrar, asumamos que deseamos dar seguimiento al subdominio desde donde cada requerimiento es hecho, podemos lograr esto al setear `config.log_tags` a `[:subdomain]`. Cuando Rails escribe el log, prefijara la salida de `request.subdomain`, resultando un mensaje log como el siguiente:
 ```
 [some_subdomain] Started GET "/articles" for 127.0.0.1 at 2013-02-01 11:49:09 -0500
 ```
@@ -1101,7 +1101,7 @@ Para ilustrar, asumamos que deseamos dar seguimiento al subdominio desde donde c
 
 Un número de análisis informal pueden ser realizados usando sólo la salida del log de desarrollo y algo de sentido común.
 
-**Desempeño** Uno de los análisis más obvios es el estudio del desempeño de su aplicación. Que tan rápido se ejecuta su requerimiento, la mayor cantidad de requerimiento que usted puede servir dado un proceso Rails. Esta es la razón por la cual los niveles de desempeño son frecuentemente expresados en términos de requerimientos por segundo. Encuentre las consultas y secciones de rendereo que están tomando mucho tiempo y descifre por que.
+**Desempeño** Uno de los análisis más obvios es el estudio del desempeño de su aplicación. Que tan rápido se ejecuta su requerimiento, la mayor cantidad de requerimientos que usted puede servir dado un proceso Rails. Esta es la razón por la cual los niveles de desempeño son frecuentemente expresados en términos de requerimientos por segundo. Encuentre las consultas y secciones de rendereo que están tomando mucho tiempo y descifre por que.
 
 Es importante darse cuenta que el tiempo registrado por el logger no es exacto. De hecho está equivocado más frecuentemente que correcto, simplemente porque es muy difícil medir la duración de algunas cosas desde dentro de ellas mismas. Sume el procentage de rendereo y tiempo de bases de datos para un requerimiento dado y no siempre estará cerca del 100%.
 
@@ -1109,9 +1109,9 @@ Sin embargo, a pesar de no ser exacta en un sentido purista, el reporte de tiemp
 
 **Consultas SQL** Active Record no se comporta como esperamos? El hecho que el SQL generado por Active Record sea loggeado puede frecuentemente ayudar a resolver problemas causados por consultas complicadas.
 
-**Identificación de N+1 problemas seleccionados** Cada vez que se está visualizando un registro asociado a una colección de registros, hay una posibilidad de que usted tenga un problema llamado select N+1. Usted reconocerá el problema por una serie de muchas instrucciones SELECT, con la única diferencia del valor de la llave primaria.
+**Identificación de N+1 problemas seleccionados** Cada vez que se está visualizando un registro asociado a una colección de registros, hay una posibilidad de que usted tenga un problema llamado select N+1. Usted reconocerá el problema por una serie de muchas instrucciones `SELECT`, con la única diferencia del valor de la llave primaria.
 
-Por ejemplo, aquí hay un francotirador de una salida de los de una aplicación Rails real mostrando un tema select N+1 en la forma en que instancias de _FlickrPhoto_ están siendo cargadas:
+Por ejemplo, aquí hay un francotirador de una salida de los de una aplicación Rails real mostrando un tema select N+1 en la forma en que instancias de `FlickrPhoto` están siendo cargadas:
 ```
 FlickrPhoto Load (1.3ms) SELECT * FROM flickr_photos WHERE
 (flickr_photos.resource_id = 15749 AND flickr_photos.resource_type = 
@@ -1131,22 +1131,21 @@ LIMIT 1
 
 Afortunadamente, cada una de estas consultas a bases de datos es ejecutada muy rápido (cerca de 0.0015 segundos cada una). Esto es porque (1) MySQL es extraordinariamente rápido para instrucciones SELECT pequeñas, y (2) mi proceso Rails está en la misma máquina física que la base de datos.
 
-Aún, acumule suficientes de esas N consultas y consumirán su desempeño. En ausencia de los factores de mitigación que he mencionado, tendría un serio problema de desempeño que manejar. El problema puede ser especialmente severo si la base de datos está en una máquina separada, dandome una latencia de red para lidear en cada una de estas consultas.
+Pero, acumule suficientes de esas N consultas y consumirán su desempeño. En ausencia de los factores de mitigación que he mencionado, tendría un serio problema de desempeño que manejar. El problema puede ser especialmente severo si la base de datos está en una máquina separada, dándome una latencia de red para lidear en cada una de estas consultas.
 
-El tema select N+1 no es el fin del mundo. Muchas veces sólo se necesita un uso apropiado del método _includes_ en una consulta particular para aliviar el problema.
+El tema select N+1 no es el fin del mundo. Muchas veces sólo se necesita un uso apropiado del método `includes` en una consulta particular para aliviar el problema.
 
-_Separación de preocupaciones_
-> Una aplicación MVC bien diseñada sigue ciertos protocolos relacionados con el nivel lógico de las operaciones de bases de datos (esto sería el modelo) versus las tareas de rendereo (las vistas). Generalmente hablando, usted desea que su controlador cause la carga de toda la data que necesitará para renderear desde la base de datos. En Rails, esto es realizado por el código del controlador que consulta al modelo la data necesaria y hace esa data disponible para la vista.
+>_Separación de preocupaciones_: Una aplicación MVC bien diseñada sigue ciertos protocolos relacionados con el nivel lógico de las operaciones de bases de datos (esto sería el modelo) versus las tareas de rendereo (las vistas). Generalmente hablando, usted desea que su controlador cause la carga de toda la data que necesitará para renderear desde la base de datos. En Rails, esto es realizado por el código del controlador que consulta al modelo la data necesaria y hace esa data disponible para la vista.
 
 El acceso a la base de datos durante el rendereo es considerado una mala práctica. Llamar métodos de la base de datos directamente desde el código del template viola la separación apropiada de preocupaciones y es una pesadilla del mantenimiento (prácticamente todas las aplicaciones PHP tienen este problema).
 
 Sin embargo, hay muchas oportunidades para acceso implícito a bases de datos durante el rendereo de una vista para arrastrarse en su código base, encapsulado por el modelo y quizá gatillado por la carga lenta de asociaciones. Podemos llamarlo de forma concluyente una mala práctica? Es difícil decirlo en forma definitiva. Hay casos (tales como el uso de un fragmento de almacenamiento en caché) donde hace sentido tener operaciones de bases de datos ocurriendo durante el rendereo de la vista.
 
-> _Usando esquemas de Loogeo alternados_. Es fácil! Basta con asignar una clase compatible con el Logger de Ruby a una de las variables de clase _logger_, tal como _ActiveRecord::Base.logger_. Un hachazo rápido basado en la habilidad de cambiar loggers fue demostrado por David en varios eventos, incluido su notas claves en Railsconf 2007. Durante una sesión de consola, asignó una nueva instancia de _Logger_ apuntando _STDOUT_ a _ActiveRecord::Base.logger_ con el fin de ver el SQL que se está generando en su consola. Jamis tiene un escrito completo de la técnica y más en _http://weblog.jamisbuck.org/2007/1/31more-on-watching-activerecord_.
+> _Usar esquemas de Loogeo alternados_. Es fácil! Basta con asignar una clase compatible con el Logger de Ruby a una de las variables de clase `logger`, tal como `ActiveRecord::Base.logger`. Un hachazo rápido basado en la habilidad de cambiar loggers fue demostrado por David en varios eventos, incluido su notas claves en Railsconf 2007. Durante una sesión de consola, asignó una nueva instancia de `Logger` apuntando `STDOUT` a `ActiveRecord::Base.logger` con el fin de ver el SQL que se está generando en su consola. Jamis tiene un escrito completo de la técnica y más en _http://weblog.jamisbuck.org/2007/1/31more-on-watching-activerecord_.
 
 **1.8.3.1 `Rails::Subscriber.colorize_logging`**
 
-Este código le cuenta a Rails cuando usar los códigos ANSI para colorear las instrucciones de logging. El color hace que sea más fácil leer los logs (excepto en Windows) y puede complicar las cosas si usted usa software com syslog. Por defecto es _true_. Cámbielo a _false_ si usted ve sus logs con software que no comprende los códigos de color ANSI.
+Este código le cuenta a Rails cuando usar los códigos ANSI para colorear las instrucciones de logging. El color hace que sea más fácil leer los logs (excepto en Windows) y puede complicar las cosas si usted usa software com syslog. Por defecto es `true`. Cámbielo a `false` si usted ve sus logs con software que no comprende los códigos de color ANSI.
 
 Aquí hay un fragmento de salida de código con códigos ANSI visibles:
 ```
@@ -1156,11 +1155,9 @@ Aquí hay un fragmento de salida de código con códigos ANSI visibles:
 int(11) DEFAULT NULL auto_increment PRIMARY KEY, 'user:id' int(11))
 ```
 
-> Casi nadie parece saber cómo mostrar los registros de colorearse en un buscapersonas (pager). La opción `-R` le cuenta a _less_ que arroje caracteres de control "puros" a la pantalla.
+> Casi nadie parece saber cómo mostrar los registros de colorearse en un buscapersonas (pager). La opción `-R` le cuenta a `less` que arroje caracteres de control "puros" a la pantalla.
 
-_Syslog_
-
-Los sistemas del tipo UNIX tienen un servicio de sistema llamado _syslog_. Por varias razones, este puede ser la mejor alternativa para loggear la producción de sus aplicaciones Rails.
+>_Syslog_: Los sistemas del tipo UNIX tienen un servicio de sistema llamado `syslog`. Por varias razones, este puede ser la mejor alternativa para loggear la producción de sus aplicaciones Rails.
 
 * Ofrece un control más preciso sobre los niveles de registro y el contenido.
 * Consolidación de salidas de logger para múltiples applicaciones Rails
@@ -1168,6 +1165,3 @@ Los sistemas del tipo UNIX tienen un servicio de sistema llamado _syslog_. Por v
 
 Usted puede usar SyslogLogger de Eric Holdel (http://docs.seattlerb.org/SyslogLogger/)
 
-## 1.9 Conclusión
-
-Hemos comensado nuestro viaje a Rails cubriendo el Bundler en detalle y luego revisando los diferentes ambientes en los cuales Rails se ejecuta y cómo carga sus dependencias, incluyendo su código de la aplicación. Una mirada profunda al archivo _config/application.rb_ y sus variantes por modo revelaron como podemos personalizar Rails a nuestro modo.
