@@ -970,14 +970,12 @@ production:
 production:
   secret_key_base: <% ENV['SECRET_KEY_BASE'] %>
 ```
-
 Un hash de todos los secretos definidos en `config/secrets.yml` puede ser accesado vía `Rails.application.secrets`.
 ```
 >> Rails.application.secrets
 => {:secret_key_base=>"7aed4bcb28..."}
   To access a specific secrets, pass X to
 ```
-
 Un acceso (accessor) para cada llave secreta es provisto también. Por ejemplo, para accesar el secreto para `secret_key_base`, invoque `Rails.application.secrets.secret_key_base`. Esto retornará el valor de `secret_key_base` para el ambiente actual.
 ```
 >> Rails.env
