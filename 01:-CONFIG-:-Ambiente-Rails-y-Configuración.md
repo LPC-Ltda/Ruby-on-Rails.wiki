@@ -602,7 +602,7 @@ Desarrollo es el modo por defecto y en el que invertiremos más tiempo como desa
 
 ###1.3.1 Recarga de clases automática
 
-Una de los beneficios reconocidos de usar Rails es el rápido ciclo de feedback cuando usted está trabajando en el modo desarrollo. Hacer cambios en su código, hacer un Reload en el browser, y Shazam! Mágicamente, los cambios son reflejados en su aplicación. Este comportamiento es gobernado por el seteo de config.cache_classes:
+Una de los beneficios reconocidos de usar Rails es el rápido ciclo de feedback cuando usted está trabajando en el modo desarrollo. Hacer cambios en su código, hacer un Reload en el browser, y Shazam! Mágicamente, los cambios son reflejados en su aplicación. Este comportamiento es gobernado por el seteo de `config.cache_classes`:
 
 ```
 # In the development environment, your application's code is reloaded on
@@ -612,19 +612,19 @@ Una de los beneficios reconocidos de usar Rails es el rápido ciclo de feedback 
 config.cache_classes = false
 ```
 
-Sin entrar en demasiados detalles, cuando el seteo de config.cache_classes es _true_, Rails usará su instrucción _require_ para hacer su carga de classes, y cuando sea _false_ usará _load_.
+Sin entrar en demasiados detalles, cuando el seteo de `config.cache_classes` es `true`, Rails usará su instrucción `require` para hacer su carga de clases, y cuando sea `false` usará `load`.
 
-Cuando usted _require_ una archivo Ruby, el intérprete lo ejecuta y lo pone en el cache. Si el archvo es _require_ nuevamente (en un requerimiento subsecuente), el intérprete ignora la instrucción _require_ y avanza. Cuando usted _load_ un archivo Ruby, el intérprete ejecuta el archivo nuevamente, sin importar cuantas veces ha sido cargado antes.
+Cuando usted _require_ un archivo Ruby, el intérprete lo ejecuta y lo pone en el cache. Si el archvo es _require_ nuevamente (en un requerimiento subsecuente), el intérprete ignora la instrucción _require_ y avanza. Cuando usted _load_ un archivo Ruby, el intérprete ejecuta el archivo nuevamente, sin importar cuantas veces ha sido cargado antes.
 
-Ahora es tiempo de examinar el comportamiento de la carga de clases de Rails un poco más profundamente, porque a veces usted no será capaz de obtener cierta cosa para recargar automáticamente y se te volverá loco si no se entiende cómo funciona la carga de clases!
+Ahora es tiempo de examinar el comportamiento de la carga de clases de Rails un poco más profundamente, porque a veces usted no será capaz de obtener cierta cosa para recargar automáticamente y se volverá loco si no se entiende cómo funciona la carga de clases!
 
-**1.3.1.1 El cargador de clases de Rails
+**1.3.1.1 El cargador de clases de Rails**
 
-En el viejo y simple Ruby, un archivo script no necesita ser nombrado en una forma particular que coincida con su contenido. En Rails, sin embargo, usted notará que casi siempre hay una correlación directa entre el nombre de un archivo Ruby y la clase o módulo contenido dentro. Rails toma ventaja del hecho de que Ruby provee de un mecanismo de llamada de vuelta para constantes desaparecidas. Cuando Rails encuentra una constante indefinida en el código, usa una rutina cargadora de clases basado en una convención de nombramiento de archivos para encontrar y requerir el script Ruby requerido.
+En el viejo y simple Ruby, un archivo script no necesita ser nombrado en una forma particular que coincida con su contenido. En Rails, sin embargo, usted notará que casi siempre hay una correlación directa entre el nombre de un archivo Ruby y la clase o módulo contenido dentro. Rails toma ventaja del hecho de que Ruby provee de un mecanismo de llamada de vuelta (callbacks) para constantes desaparecidas. Cuando Rails encuentra una constante indefinida en el código, usa una rutina cargadora de clases basado en una convención de nombramiento de archivos para encontrar y requerir el script Ruby requerido.
 
-Cómo sabe el cargador de clases donde buscar? Ya cobrimos esto antes cuando discutimos el rol de _initilizer.rb_ en el proceso de partida de Rails. Rails tiene el concepto de rutas de carga, y las rutas de carga por defecto incluyen los directorios base de todos los lugares donde se le pueda ocurrir agregar código para su aplicación Rails.
+Cómo sabe el cargador de clases donde buscar? Ya cobrimos esto antes cuando discutimos el rol de `initilizer.rb` en el proceso de partida de Rails. Rails tiene el concepto de rutas de carga, y las rutas de carga por defecto incluyen los directorios base de todos los lugares donde se le pueda ocurrir agregar código para su aplicación Rails.
 
-Desea ver el contenido de las rutas de carga de su proyecto? Sólo abra la consola y tipee _$LOAD_PATH_:
+Desea ver el contenido de las rutas de carga de su proyecto? Sólo abra la consola y tipee `$LOAD_PATH`:
 ```
 $ rails console
 Loading development environment.
@@ -636,31 +636,31 @@ Corté la salida de la consola para ahorrar espacio. Las rutas de carga de un pr
 
 **1.3.1.2 Rails, Módulos y Código de autocargado**
 
-Normalmente en Ruby, cuando desea incluir código de otro archivo en su aplicación, ustede debe incluir una instrucción _require_, Sin embargo, Rails extiende su comportamiento por defecto para establecer una convención simple que le permite a Rails cargar automáticamente su código en muchos casos. Si usted ha usado la consola de Rails ya ha visto este comportamiento en acción: usted nunca tienen que explicitar una instrucción _require_ en ninguna parte.
+Normalmente en Ruby, cuando desea incluir código de otro archivo en su aplicación, ustede debe incluir una instrucción `require`, Sin embargo, Rails extiende su comportamiento por defecto para establecer una convención simple que le permite a Rails cargar automáticamente su código en muchos casos. Si usted ha usado la consola de Rails ya ha visto este comportamiento en acción: usted nunca tienen que explicitar una instrucción `require` en ninguna parte.
 
 Así es cómo trabaja: si Rails encuentra una clase o módulo en su código que no ha sido definido aún, usa la siguiente convención para adivinar cual archivo debe cargar ese módulo o clase.
 
 Si la clase o módulo no está anidado, inserta un underscore entre los nombres de la constante y requiere un archivo son ese nombre. Los siguientes son algunos ejemplos:
 
-* _EstimationCalculator_ se transforma en _require_ "estimation_calculator".
-* _KittTurboBoost_ se transforma en _require_ "kitt_turbo_boost".
+* `EstimationCalculator` se transforma en `require "estimation_calculator"`.
+* `KittTurboBoost` se transforma en `require` "kitt_turbo_boost"`.
 
 Si la clase o módulo está anidado. Rails inserta un underscore entre cada uno de los módulos contenidos y requiere un archivo en el conjunto de subdirectorios correspondiente. Los siguientes son algunos ejemplos:
 
-* MacGyver::SwissArmyKnife se transforma en "mac_gyver/swiss_army_knife".
-* Example::ReallyRatherDeeply::nested_class se transforma en _require_ "example/really_rather_deeply/nested_class", y si no está cargado, Rails esperará encontrarlo en un archivo llamado "nested_class.rb" en algun directorio llamado really_rather_deeply, que está en un directorio example, los cuales pueden estar en alguna parte de las rutas de carga de Rails (por ejemplo, uno de los subdirectorios de _app_ o en un directorio _lib_ de plugin).
+* `MacGyver::SwissArmyKnife` se transforma en `"mac_gyver/swiss_army_knife"`.
+* `Example::ReallyRatherDeeply::nested_class` se transforma en `require_ "example/really_rather_deeply/nested_class"`, y si no está cargado, Rails esperará encontrarlo en un archivo llamado `"nested_class.rb"` en algun directorio llamado `really_rather_deeply`, que está en un directorio `example`, los cuales pueden estar en alguna parte de las rutas de carga de Rails (por ejemplo, uno de los subdirectorios de `app` o en un directorio `lib` de plugin).
 
-El asunto es que rara vez necesitará explicitar código de carga Ruby en sus aplicaciones Rails (usando _require_) si usted sigue la convención de nombres.
+El asunto es que rara vez necesitará explicitar código de carga Ruby en sus aplicaciones Rails (usando `require`) si usted sigue la convención de nombres.
 
 ###1.3.2 Carga ansiosa (Eager Load)
 
-Para acelerar el tiempo de booteo al iniciar el servidor Rails durante el desarrollo, el código no es cargado ansiosamente. Este comportamiento es gobernado por es seteo config.eager_load:
+Para acelerar el tiempo de booteo al iniciar el servidor Rails durante el desarrollo, el código ye no es cargado ansiosamente. Este comportamiento es gobernado por es seteo `config.eager_load`:
 ```
 # Do not eager load code on boot
 config.eager_load = false
 ```
 
-En su ambiente de producción, usted deseará setear esto a _true_, como la mayoría de sus aplicaciones en la memoria. Esto permite un incremento en el desempeño en servidores web que copian en escritura, como Unicorn.
+En su ambiente de producción, usted deseará setear esto a `true`, como la mayoría de sus aplicaciones en la memoria. Esto permite un incremento en el desempeño en servidores web que copian en escritura, como Unicorn.
 
 ###1.3.3 Reportes de Error
 
