@@ -481,12 +481,12 @@ Si usted analiza las rutas generadas cuidadosamente, notará que las partes anid
 
 ##3.8 Asuntos (concern) del enrutamiento
 
-Uno de los principios fundamentales que los desarrolladores de Rails siguen es "no se repita a si mismo" (DRY). A pesar de que este es el caso, el archivo _config/routes.rb_ puede ser propenso a tener repeticiones en la forma de rutas anidadas que son compartidas a través de múltiples recursos. Por ejemplo, asuma que en nuestro ejemplo recurrente que tanto las subastas como las ofertas pueden tener comentarios asociados.
+Uno de los principios fundamentales que los desarrolladores de Rails siguen es "no se repita a si mismo" (DRY). A pesar de que este es el caso, el archivo `config/routes.rb` puede ser propenso a tener repeticiones en la forma de rutas anidadas que son compartidas a través de múltiples recursos. Por ejemplo, asuma que en nuestro ejemplo recurrente que tanto las subastas como las ofertas pueden tener comentarios asociados.
 ```
 resources :auctions do
   resources :bids
   resources :comments
-  resources _image_attachments, only: :index
+  resources :image_attachments, only: :index
 end
 
 resources :bids do
@@ -494,7 +494,7 @@ resources :bids do
 end
 ```
 
-Para eliminar alguna duplicación de código y para ancapsular comportamientos compartidos a través de las rutas, Rails introduce el método de ruteo _concern_.
+Para eliminar alguna duplicación de código y para ancapsular comportamientos compartidos a través de las rutas, Rails introduce el método de ruteo `concern`.
 ```
 concern :commentable do
   resources :comments
@@ -505,7 +505,7 @@ concern :image_attachable do
 end
 ```
 
-Para agregar un asunto de enrutamiento a una ruta REST, hay que pasar el asunto a la opción _:concerns_.
+Para agregar un asunto de enrutamiento a una ruta REST, hay que pasar el asunto a la opción `:concerns`.
 ```
 resources :auctions, concerns: [:commentable, :image] do
   resources :bids
@@ -514,13 +514,13 @@ end
 resources :bids, concerns: :commentable
 ```
 
-La opcion _:concerns_ puede aceptar uno o más asuntos de ruteo.
+La opcion `:concerns` puede aceptar uno o más asuntos de ruteo.
 
 ##3.9 Personalización de rutas REST
 
 Las rutas REST de Rails le dan un buen paquete de rutas nombradas, mapeado a las útiles acciones comunes del controlador -el superconjunto CRUD que usted ya conoce- Algunas veces, sin embargo, usted desea personalizar cosas un poco más mientras aún toma ventaja de la convención de nombres de rutas REST y la aproximación tipo _tabla de multiplicar_ para mezclar rutas nombradas y métodos HTTP de requerimientos.
 
-Las técnicas para hacer esto son útiles cuando, por ejemplo, usted tiene más de una forma de ver un recurso que puede ser descrita como _showing_. Usted no puede (o no debiera poder) usar la acción _show_ misma para más de una de tales vistas. A cambio, usted necesita pensar en términos de diferentes perspectivas sobre un recurso y crear URLs para cada una.
+Las técnicas para hacer esto son útiles cuando, por ejemplo, usted tiene más de una forma de ver un recurso que puede ser descrita como `showing`. Usted no puede (o no debiera poder) usar la acción `show` misma para más de una de tales vistas. A cambio, usted necesita pensar en términos de diferentes perspectivas sobre un recurso y crear URLs para cada una.
 
 ###3.9.1 Rutas de Miembros adicionales
 
@@ -531,12 +531,12 @@ resources :auctions do
 end
 ```
 
-Nos gustaría tener una acción _retract_ que muestre un formulario (y tal vez hacer algo de screening para la retractabilidad). Hacer un _retract_ no es lo mismo que un _destroy_; es más como un portal a _destroy_. Es similar a _edit_, el cual sirve como portal para _update_. Siguiendo el paralelo con _edit/update_, deseamos una URL que luzca así
+Nos gustaría tener una acción `retract` que muestre un formulario (y tal vez hacer algo de screening para la retractabilidad). Hacer un `retract` no es lo mismo que un `destroy`; es más como un portal a `destroy`. Es similar a `edit`, el cual sirve como portal para `update`. Siguiendo el paralelo con `edit`/`update`, deseamos una URL que luzca así
 ```
 /auctions/3/bids/5/retract
 ```
 
-Y un método helper llamado retract_auction_bid_url. La forma en que usted logra esto es especificando una ruta de _member_ extra para _bids_, como en el listado 3.1.
+Y un método helper llamado `retract_auction_bid_url`. La forma en que usted logra esto es especificando una ruta de `member` extra para `bids`, como en el Listado 3.1.
 
 > Listado 3.1 Agregando la ruta de un miembro extra
 
@@ -555,14 +555,14 @@ Entonces usted puede agregar un link de retractación en su vista usando
 link_to "Retract", retract_bid_path(auction, bid)
 ```
 
-y la URL generada incluirá el modifcador _/retract_. Dicho esto, usted probablemente hará que este link traiga un formulario de retractación (y no gatillar el proceso de retractación mismo), La razón por la que digo esto es porque, de acuerdo a los principios de HTTP, el requerimiento GET no debería modificar el estado del servidor; para eso está el requerimiento POST.
+y la URL generada incluirá el modifcador `/retract`. Dicho esto, usted probablemente hará que este link traiga un formulario de retractación (y no gatillar el proceso de retractación mismo), La razón por la que digo esto es porque, de acuerdo a los principios de HTTP, el requerimiento GET no debería modificar el estado del servidor; para eso está el requerimiento POST.
 
-Así que cómo gatillará usted una retractacion actual? Basta con agregar una opción _:method_ a l link_to?
+Así que cómo gatillará usted una retractacion actual? Basta con agregar una opción `:method` al `link_to`?
 ```
 link_to "Retract", retract_bid_path(auction, bid), method: :post
 ```
 
-No exactamente. Recuerde que en el listado 3.1 definimos la ruta retract como una _get_, así que POST no será reconocido por el sistema de ruteo. La solución es definir un miembro extra con _post_, como este:
+No exactamente. Recuerde que en el listado 3.1 definimos la ruta retract como una `get`, así que POST no será reconocido por el sistema de ruteo. La solución es definir un miembro extra con `post`, como este:
 ```
 resources :auctions do
   resources :bids do
@@ -574,7 +574,7 @@ resources :auctions do
 end
 ```
 
-Si usted está manejando más de un verbo HTTP con una única acción, usted cambiar usando una declaración _match_ única y una opción _:via_, como esta:
+Si usted está manejando más de un verbo HTTP con una única acción, usted cambiar usando una declaración `match` única y una opción `:via`, como esta:
 ```
 resources :auctions do
   resources :bids do
@@ -585,7 +585,7 @@ resources :auctions do
 end
 ```
 
-Gracias a la flexibilidad del sistema de ruteo, podemos apretar incluso más usando _match_ con una opción _:on_ como
+Gracias a la flexibilidad del sistema de ruteo, podemos apretar incluso más usando `match` con una opción `:on` como
 ```
 resources :auctions do
   resources :bids do
@@ -617,7 +617,7 @@ resources :auctions do
 end
 ```
 
-Este ejemplo le dará un método terminate_auctions_path, el cual produce un mapeo de URL a la acción _terminate_ del controlador auctions. (Un ejemplo un poco bizarro, tal vez, pero la idea es que pueda habilitarlo a terminar todas las auctions de una vez).
+Este ejemplo le dará un método `terminate_auctions_path`, el cual produce un mapeo de URL a la acción `terminate` del controlador auctions. (Un ejemplo un poco bizarro, tal vez, pero la idea es que pueda habilitarlo a terminar todas las auctions de una vez).
 
 Entonces usted puede afinar el comportamiento del ruteo -incluso el comportamiento de ruteo REST- de su aplicación, así usted puede arreglar para los casos especiales y especializados mientras aún piensa en términos de recursos.
 
