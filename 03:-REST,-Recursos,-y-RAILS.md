@@ -215,17 +215,17 @@ El último ejemplo, el cual combinó la ruta nombrada singular con el método PA
 
 ###3.5.1 PATCH versus PUT
 
-Si usted viene de las versiones previas de Rails, usted estará maravillado de porque la acción update de una ruta REST esta mapeada al verbo HTTP PATCH en lugar de PUT. En el documento de estándar HTTP RFC 5789, se dice que un requerimiento PUT a un recurso dado se entiende como el reemplazo completo sobre el servidor de origen. Sin embargo, cuando actualizamos un recurso en Rails, rara vez, si es que alguna, usted reemplaza un recurso completo cuando realiza una update. Por ejemplo, cuando actualizamos un modelo Active Record, Rails setea el atributo updated_at de estampilla de tiempo, no el cliente que requiere.
+Si usted viene de las versiones previas de Rails, usted estará asombrado de de que la acción `update` de una ruta REST esta mapeada al verbo HTTP PATCH en lugar de PUT. En el documento de estándar HTTP RFC 5789, se dice que un requerimiento PUT a un recurso dado se entiende como el reemplazo completo sobre el servidor de origen. Sin embargo, cuando actualizamos un recurso en Rails, rara vez, si es que alguna, usted reemplaza un recurso completo cuando realiza una `update`. Por ejemplo, cuando actualizamos un modelo Active Record, Rails setea el atributo `updated_at` de estampilla de tiempo, no el cliente que requiere.
 
 Para seguir mejor la semántica HTTP, Rails usará el verbo HTTP PATCH para actualizaciones. PATCH permite actualizciones totales y parciales de un recurso y es más apropiada a cómo Rails actualiza recursos.
 
-Si usted está actualizando una aplicación Rails existente, el verbo HTTP PUT aún mapeará a la acción update en las rutas REST, pero recomendamos cambiarla por PATCH.
+Si usted está actualizando una aplicación Rails existente, el verbo HTTP PUT aún mapeará a la acción `update` en las rutas REST, pero recomendamos cambiarla por PATCH.
 
 ###3.5.2 Rutas REST singular y plural
 
 Como habrá notado, algunas rutas REST son singulares y otras plurales, la lógica es la siguiente:
 
-1. Las rutas para _show_, _new_, y _destroy_ son singulares porque ellas trabajan sóbre un recurso particular.
+1. Las rutas para `show`, `new`, y `destroy` son singulares porque ellas trabajan sobre un recurso particular.
 1. El resto de las rutas son plural. Ellas trabajan con colecciones de recursos relacionados.
 
 Las rutas REST singulares requieren un argumento porque ellas necesitan poder descifrar el id del miembro de la colección referenciado.
@@ -233,75 +233,75 @@ Las rutas REST singulares requieren un argumento porque ellas necesitan poder de
 item_url(item)  # show, update, or destroy, depending on HTTP verb
 ```
 
-Usted no tiene que llamar el método _id_ sobre _item_. Rails lo descifrará (llamando to_param sobre el objeto que se pasó).
+Usted no tiene que llamar el método `id` sobre `item`. Rails lo descifrará (llamando `to_param` sobre el objeto que se pasó).
 
-###3.5.3 Los pares especiales: `new/create` y `edit/update`
+###3.5.3 Los pares especiales: `new`/`create` y `edit`/`update`
 
-Como muestra la tabla 3.1, _new_ y _edit_ obedecen cierto tipo especial de convención de nombres REST. La razón de esto tiene que ver con _create_ u _update_ y en cómo se relacionan con ellos.
+Como muestra la Tabla 3.1, `new` y `edit` obedecen cierto tipo especial de convención de nombres REST. La razón de esto tiene que ver con `create` y `update` y en cómo se relacionan con ellos.
 
-Típicamente, las operaciones _create_ y _update_ involucran en envío de un formulario. Esto significa que ellas involucran realmente dos acciones, dos requerimientos, cada una:
+Típicamente, las operaciones `create` y `update` involucran en envío de un formulario. Esto significa que ellas involucran realmente dos acciones, dos requerimientos, cada una:
 
 1. La acción que resulta en el despliegue del formulario
 1. La acción que procesa el input del formulario cuando el formulario es enviado.
 
-La forma en que esto opera con el ruteo REST es que la acción _create_ esta íntimamente relacionado con la acción preliminar _new_, y _update_ relacionado con _edit_. Estas dos acciones, _new_ y _edit_, son realmente acciones asistentes: Todo lo que ellas supuestamente hacen es mostrar al usuario un formulario como parte del proceso de creación o actualización de un recurso.
+La forma en que esto opera con el ruteo REST es que la acción `create` esta íntimamente relacionado con la acción preliminar `new`, y `update` relacionado con `edit`. Estas dos acciones, `new` y `edit`, son realmente acciones asistentes: Todo lo que ellas supuestamente hacen es mostrar al usuario un formulario como parte del proceso de creación o actualización de un recurso.
 
 Calzar estos escenarios en dos partes dentro del panorama de recursos es un poco complicado. Un formulario para editar un recurso no es en si mismo, realmente un recurso. Es más como un pre-recurso. Un formulario para crear un nuevo recurso es un tipo de recurso si usted asume que siendo nuevo - es decir, inexistente- es algo que un recurso puede ser y aún ser recurso!
 
-Esta línea de razonamiento es demasiado filosófica para ser útil. La línea final, com ha sido implementada en Rails REST, es la siguiente: La acción _new_ es entendida como algo que le proporciona un nuevo, y único (no plural) recurso. Sin embargo, ya que el verbo lógico para esta transacción es GET, y hacer un GET de un único recurso es hablar también de la acción _show_, new_ necesita una ruta nombrada con su nombre.
+Esta línea de razonamiento es demasiado filosófica para ser útil. La línea final, como ha sido implementada en Rails REST, es la siguiente: La acción `new` es entendida como algo que le proporciona un nuevo, y único (no plural) recurso. Sin embargo, ya que el verbo lógico para esta transacción es GET, y hacer un GET de un único recurso es hablar también de la acción `show`, `new` necesita una ruta nombrada con su nombre.
 
 Esta es la razón por la que tenemos que usar
 ```
 link_to "Create a new item", new_item_path
 ```
 
-para hacer un link a la acción _items/new_.
+para hacer un link a la acción `items/new`.
 
-La acción _edit_ no debe entenderse como un recurso en pleno derecho, sino más bien un tipo de sabor _edición_ del recurso _show_. Así que este usa el mismo URL que _show_ pero con un tipo de modificador, en la forma de _/edit_, colgando del final, lo cual es consistente con la forma de URL para _new_:
+La acción `edit` no debe entenderse como un recurso en pleno derecho, sino más bien un tipo de sabor `edición` del recurso `show`. Así que este usa el mismo URL que `show` pero con un tipo de modificador, en la forma de `/edit`, colgando del final, lo cual es consistente con la forma de URL para `new`:
 ```
 /items/5/edit
 ```
 
-La ruta nombrada correspondiente es edit_item_url(@item). Como con _new_, la ruta nombrada para _edit_ cuenta con un poco más de información para difereciarla de la ruta REST existente empleada para _show_ que hace un GET de un recurso único.
+La ruta nombrada correspondiente es `edit_item_url(@item)`. Como con `new`, la ruta nombrada para `edit` cuenta con un poco más de información para diferenciarla de la ruta REST existente empleada para `show` que hace un GET de un recurso único.
 
 ###3.5.4 El engaño de PACTH y DELETE
 
-Recien vimos cómo Rails rutea los requerimientos PATCH y DELETE. Algunos clientes HTTP pueden usar estos verbos, pero los formularios en un browser de web no pueden ser enviados con algo que no sea un POST. Rails provee un hack que no hace otra cosa que estar pendiente de cuando eso sucede.
+Recién vimos cómo Rails rutea los requerimientos PATCH y DELETE. Algunos clientes HTTP pueden usar estos verbos, pero los formularios en un browser de web no pueden ser enviados con algo que no sea un POST. Rails provee un hack que no hace otra cosa que estar pendiente de cuando eso sucede.
 
-Un requerimiento PATCH o DELETE originados en un browser, en el contexto del REST en Rails, es realmente un requerimiento POST con un campo oculto llamado _method seteado a "patch" o "delete". La aplicación Rails procesa el requerimiento lo tomará y ruteará el requerimiento apropiadamente a la acción _update_ o _destroy_.
+Un requerimiento PATCH o DELETE originados en un browser, en el contexto del REST en Rails, es realmente un requerimiento POST con un campo oculto llamado `method` seteado a `"patch"` o `"delete"`. La aplicación Rails procesa el requerimiento lo tomará y ruteará el requerimiento apropiadamente a la acción `update` o `destroy`.
 
 Usted puede decir, entonces, que el soporte de REST en Rails está más allá de su tiempo. Los componentes REST usando HTTP deben entender todos los métodos de requerimientos. Ellos no lo hacen, por ello Rails fuerza el tema. Como desarrollador tratando de comprender cómo las rutas nombradas mapean a nombres de acciones, no necesita preocuparse acerca de esta pequeña trampa. Y esperamos que no sea necesario algún día.
 
 ###3.5.5 Limitando las rutas generadas
 
-Es posible agregar las opciones _:except_ y _:only_ al llamado de _resources_ con el propósito de limitar las rutas generadas.
+Es posible agregar las opciones `:except` y `:only` al llamado de `resources` con el propósito de limitar las rutas generadas.
 ```
 resources :clients, except: [:index]
 resources :clients, only: [:new, :create]
 ```
 
-## Rutas de recursos singulares
+##3.6 Rutas de recursos singulares
 
-Adicionalmente a _resources_, hay una forma singular (o _singleton) de ruteo de recursos: _resource_. Ésta es usada para para representar un recurso que sólo existe una vez en su contexto dado.
+Adicionalmente a `resources`, hay una forma singular (o _singleton_) de ruteo de recursos: `resource`. Ésta es usada para representar un recurso que sólo existe una vez en su contexto dado.
 
-Una ruta de recursos singleton en el nivel superior de las rutas puede ser apropiado cuando sólo hay un recurso de este tipo para toda la aplicación -quizá algo como un perfil por usuario.
+Una ruta de recursos _singleton_ en el nivel superior de las rutas puede ser apropiado cuando sólo hay un recurso de este tipo para toda la aplicación -quizá algo como un perfil por usuario.
 ```
 resource :profile
 ```
 
-Usted consigue casi todo el complemento de rutas de recursos - todos excepto la ruta de colecciónes (index). Note que el nombre del método _resource_, el argumento para el método, y todas las rutas generadas están en singular.
+Usted consigue casi todo el complemento de rutas de recursos - todos excepto la ruta de colecciónes (`index`). Note que el nombre del método `resource`, el argumento para el método, y todas las rutas generadas están en singular.
 ```
 $ rake routes
-         profile POST      /profile(.:format)         profiles#create
-new_profile GET         /profile/new(.:format) profiles#new
- edit_profile GET         /profile/edit(.:format)  profiles#edit
-                    GET        /profile(.:format)         profiles#show
-                    PATCH   /profile(.:format)         profiles#update
-                    PUT        /profile(.:format)         profiles#update
-                    DELETE /profile(.:format)         profiles#destroy
+     profile POST   /profile(.:format)         profiles#create
+ new_profile GET    /profile/new(.:format)     profiles#new
+edit_profile GET    /profile/edit(.:format)    profiles#edit
+             GET    /profile(.:format)         profiles#show
+             PATCH  /profile(.:format)         profiles#update
+             PUT    /profile(.:format)         profiles#update
+             DELETE /profile(.:format)         profiles#destroy
 ```
 
-Esto asume que usted está en el contexto donde tiene sentido hablar de _el perfil_ -el único- porque hay un usuario al cual el perfil pertenece. El alcance no es automático; usted tiene que autenticar el usuario y recuperar el perfil desde (y/o guardarlo) la base de datos explícitamente. No hay mágia real aquí ni lectura de mentes, sólo una técnica de ruteo adicional a su disposición si la necesita.
+Esto asume que usted está en el contexto donde tiene sentido hablar de _el perfil_ -el único- porque hay un usuario al cual el perfil pertenece. El alcance no es automático; usted tiene que autenticar el usuario y recuperar el perfil desde (y/o guardarlo) la base de datos explícitamente. No hay magia real aquí ni lectura de mentes, sólo una técnica de ruteo adicional a su disposición si la necesita.
 
 ##3.7 Recursos anidados
 
