@@ -802,13 +802,13 @@ En este ejemplo en particular (`DateFormatConstraints`), si un usuario errante o
 Un utilitario para listar rutas es incluido en todo proyecto Rails como una tarea rake estándar. Invoquelo tipeando `rake routes` en el directorio de su aplicación. Por ejemplo, aquí esta la salida para un archivo routes que contiene sólo una regla `resources :products` única:
 ```
 $ rake routes
-     products GET        /products(.:format)             products#index
-              POST     /products(.:format)             products#create
-  new_product GET        /products/new(.:format)     products#new
- edit_product GET        /products/:id/edit(.:format) products#edit
-      product GET        /products/:id(.:format)        products#show
-              PATCH   /products/:id(.:format)        products#update
-              PUT        /products/:id(.:format)        products#update
+     products GET    /products(.:format)            products#index
+              POST   /products(.:format)            products#create
+  new_product GET    /products/new(.:format)        products#new
+ edit_product GET    /products/:id/edit(.:format)   products#edit
+      product GET    /products/:id(.:format)        products#show
+              PATCH  /products/:id(.:format)        products#update
+              PUT    /products/:id(.:format)        products#update
               DELETE /products/:id(.:format)        products#destroy
 ```
 
