@@ -623,7 +623,7 @@ Entonces usted puede afinar el comportamiento del ruteo -incluso el comportamien
 
 ###3.9.3 Nombres de acción personalizados
 
-Ocasionalmente, usted puede desear desviarse de la convención de nombrado por defecto para las rutas REST de Rails, La opción _:path_names_ le permite especificar mapeos alternativos de nombres. El código ejemplo muestra cambios de las acciones _new_ y _edit_ a sus equivalentes en español.
+Ocasionalmente, usted puede desear desviarse de la convención de nombrado por defecto para las rutas REST de Rails, La opción `:path_names` le permite especificar mapeos alternativos de nombres. El código ejemplo muestra cambios de las acciones `new` y `edit` a sus equivalentes en español.
 ```
 resources :projects, path_names: { new: 'nuevo', edit: 'cambiar' }
 ```
@@ -631,19 +631,19 @@ resources :projects, path_names: { new: 'nuevo', edit: 'cambiar' }
 Las URLs cambian (pero los nombres de los métodos helpers generados no).
 ```
 GET    /projects/nuevo(.:format)         projects#new
-GET    /projects/:id/cambiar(.:format) projects#edit
+GET    /projects/:id/cambiar(.:format)   projects#edit
 ```
 
 ###3.9.4 Mapeando a un controlador diferente
 
-Usted puede usar la opción _:controller_ para mapear un recurso a un controlador diferente del que se usaría por defecto. Esta característica es ocasionalmente útil para hacer un alias a un nombre más natural.
+Usted puede usar la opción `:controller` para mapear un recurso a un controlador diferente del que se usaría por defecto. Esta característica es ocasionalmente útil para hacer un alias a un nombre más natural.
 ```
 resources :photos, controller: "images"
 ```
 
 ###3.9.5 Rutas para nuevos recursos
 
-El sistema de ruteo tiene una sintaxis ordenada para especificar rutas que sólo aplican a recursos nuevos -los que todavía no han sido guardados-. Usted declara rutas extras dentro de un block anidado _new_ como este:
+El sistema de ruteo tiene una sintaxis ordenada para especificar rutas que sólo aplican a recursos nuevos -los que todavía no han sido guardados-. Usted declara rutas extras dentro de un block anidado `new` como este:
 ```
 resources :reports do
   new do
@@ -657,7 +657,7 @@ Esta declaración resultará en la definición de la siguiente ruta:
 preview_new_report POST /reports/new/preview(.:format)  reports#preview
 ```
 
-Refierase a su nueva ruta dentro de una vista formulario alterando el -:url_ por defecto.
+Refierase a su nueva ruta dentro de una vista formulario alterando el `:url` por defecto.
 ```
 form_for(report, url: preview_new_report_path) do |f|
 ...
@@ -670,31 +670,31 @@ Refiriendose a miembros adicionales y acciones sobre la colección, David ha sid
 
 La última frase es clave. Agregar acciones extra corrompe la elegancia de su diseño de aplicaciones REST completamente, porque esto lo aleja de encontrar todos los recursos al asecho en su dominio.
 
-Tenga en mente que las aplicaciones reales son más complicadas que os códigos ejemplo en un libro de referencia, veamos que podría pasar si tenemos que modelos retractaciones usando recursos estrictamente. Más que dar seguimiento a la acción _retract_ sobre el _BidsController_, estariamos obligados a introducir un recurso retractación, asociado con bids, y escribir un RetractionController para manejarlo.
+Tenga en mente que las aplicaciones reales son más complicadas que los códigos ejemplo en un libro de referencia, veamos que podría pasar si tenemos que modelar _retractaciones_ usando recursos estrictamente. Más que dar seguimiento a la acción `retract` sobre el `BidsController`, estariamos obligados a introducir un recurso `retraction`, asociado con bids, y escribir un `RetractionController` para manejarlo.
 ```
 resources :bids do
   resources :retraction
 end
 ```
 
-El _RetractionController_ puede ahora estar a cargo de todo lo que hay que hacer con las actividad de retractación en lugar de tener esta funcionalidad mezclada dentro del _BidsController_. Y si usted lo piensa, algo tan pesado como la retractación de una oferta puede acumular algo de lógica. Algunos llaman a separarlos en sus propios controladores una apropiada separación de preocupaciones o incluso buena orientación al objeto.
+El `RetractionController` puede ahora estar a cargo de todo lo que hay que hacer con las actividad de retractación en lugar de tener esta funcionalidad mezclada dentro del `BidsController`. Y si usted lo piensa, algo tan pesado como la retractación de una oferta puede acumular algo de lógica. Algunos llaman a separarlos en sus propios controladores una apropiada separación de preocupaciones o incluso buena orientación al objeto.
 
 ##3.10 Recursos Controller-Only
 
 La palabra _recurso_ tiene sustancia, un sabor a sustantivo que que nos trae a la mente tablas de bases de datos y registros. Si embargo, un recurso REST no tiene que mapear directamente a un modelo Active Record. Los recursos son abstracciones de alto nivel de lo que está disponible a través de su aplicación web. Las operaciones de bases de datos son sólo una de las formas en que usted almacena y recupera la data que necesita para generar representaciones de recursos.
 
-Un recurso REST no necesariamente tiene que mapear directamente a un controlador, cualquiera de las dos -al menos en teoría. Usted puede, si lo desea proveer servicios REST cuyos identificadores públicos (URIs) no coincidan con ningún nombre de controlador.
+Un recurso REST no necesariamente tiene que mapear directamente a un controlador -al menos en teoría. Usted puede, si lo desea proveer servicios REST cuyos identificadores públicos (URIs) no coincidan con ningún nombre de controlador.
 
-Lo que todo esto se suma a es que puede ser que usted tenga ocasión de crear un conjunto de rutas de recursos -y un controlador que coincida- que no corresponda a ningún modelo en su aplicación. Na hay nada malo con el estack recurso/controller/model completo donde todo coincide por el nombre. Pero usted puede encontrar casos donde los recursos que usted está representando pueden ser encapsulados en un controlador pero no en un modelo.
+Todo esto se resume en que usted puede que tenga que crear un conjunto de rutas de recursos -y un controlador emparejado- que no corresponda a ningún modelo en su aplicación. No hay nada malo con el stack recurso/controller/model completo donde todo coincide por el nombre. Pero usted puede encontrar casos donde los recursos que usted está representando pueden ser encapsulados en un controlador pero no en un modelo.
 
-Un ejemplo en la aplicación de subastas es el controlador de sesiones. Asume un archivo _routes.rb_ que contiene este línea:
+Un ejemplo en la aplicación de subastas es el controlador de sesiones. Asume un archivo `routes.rb` que contiene este línea:
 ```
 resource :session
 ```
 
-Esta mapea el URL _/session_ al _sessionController_ como un recurso, aún no hay modelo _Session_. (está apropiadamente definido como recurso singleton porque para la perspectiva del usuario hay sólo una sesión).
+Esta mapea el URL `/session` al `sessionController` como un recurso único, aunque no hay modelo `Session`. (está apropiadamente definido como recurso singleton porque para la perspectiva del usuario hay sólo una sesión).
 
-Porque vamos al estilo REST para la autenticación? Si usted lo piensa, las sesiones de usuarios pueden ser creadas y eliminadas. La creación de una sesión toma lugar cuando un usuario se loguea; cuando el usuario sale, la sesión es destruida. La práctica REST de Rails de emparejar una vista y acción new con una acción create puede ser seguida! El formulario de login del usuario puede ser el formulario de crear una sesión, depositado en un archivo template como _session/new.html.haml_:
+Por qué vamos al estilo REST para la autenticación? Si usted lo piensa, las sesiones de usuarios pueden ser creadas y eliminadas. La creación de una sesión toma lugar cuando un usuario se loguea; cuando el usuario sale, la sesión es destruida. La práctica REST de Rails de emparejar una vista y acción new con una acción create puede ser seguida! El formulario de login del usuario puede ser el formulario de crear una sesión, depositado en un archivo template como `session/new.html.haml`:
 ```
 %h1 Log in
 = form_for :user, url: session_path do |f|
@@ -708,7 +708,7 @@ Porque vamos al estilo REST para la autenticación? Si usted lo piensa, las sesi
     = f.submit "Log in"
 ```
 
-Cuando el formulario es enviado, el input es manejado por el método _create_ del controlador de sesiones:
+Cuando el formulario es enviado, el input es manejado por el método `create` del controlador de sesiones:
 ```
 def create
   if user.try(:authorize, params[:user][:password])
@@ -726,14 +726,14 @@ def user
 end
 ```
 
-Nada es escrito para alguna base de datos en esta acción, pero es digno del nombre _create_ en virtud del hecho de que crea una sesión. Además, si usted ha decidido en algún punto que esta sesión quedará almacenada en una base de datos, usted ya tiene un nivel de manejo abstracto.
+Nada es escrito para alguna base de datos en esta acción, pero es digno del nombre `create` en virtud del hecho de que crea una sesión. Además, si usted ha decidido en algún punto que esta sesión quedará almacenada en una base de datos, usted ya tiene un nivel de manejo abstracto.
 
-Es rentable permanecer con la mente abierta, entonces, acerca de la posibilidad de CRUD como una filosofia de nombramiento de acciones y CRUD como la actual operaciones de bases de datos pueden ocurrir algunas veces independientemente la una de la otra y la posibilidad de que las facilidades de manejo de recursos en Rails puedan ser asociadas útilmente con un controlador que no corresponde a un modelo. Crear una sesión en el servidor o es una practica que cumple REST, ya que REST pide transferencias sin estado  (stateless) de representaciones de recursos. Pero es una buena ilustración de por qué y cómo usted puede hacer el diseño de decisiones envolviendo rutas y recursos que no implican el stack completo de la aplicación.
+Es rentable permanecer con la mente abierta, luego, acerca de la posibilidad de CRUD como una filosofía de nombramiento de acciones y CRUD como la actual operaciones de bases de datos pueden ocurrir algunas veces independientemente la una de la otra y la posibilidad de que las facilidades de manejo de recursos en Rails puedan ser asociadas útilmente con un controlador que no corresponde a un modelo. Crear una sesión en el servidor o es una practica que cumple REST, ya que REST pide transferencias sin estado  (stateless) de representaciones de recursos. Pero es una buena ilustración de por qué y cómo usted puede hacer el diseño de decisiones envolviendo rutas y recursos que no implican el stack completo de la aplicación.
 
-> Si las sesiones cumplen con REST o no depende del almacenamiento de la sesión. Lo que REST desautoriza no es la idea de estado de la aplicación en general sino la idea de estado del cliente almacenada en el servidor. REST demanda que sus requerimientos estén completos. Por ejemplo, poner un auction_id en un campo oculto de un formulario o en su ruta de acción está bien. Hay un estado en ese requerimiento que la acción edit desea par pasar a la acción update, y usted lo puso en la página para que el siguiente requerimiento que actualiza una oferta contenga todo lo que necesita. Esto cumple con REST.
-Ahora usar campos ocultos no es la única forma de hacer esto. Por ejemplo, no  hay problema en usar una cookie user_id para la autenticación. Por que? Porque una cookie es parte de un requerimiento. Por lo tanto, estoy muy seguro que las sesiones basadas en cookies son consideradas REST por el mismo principio. Ese tipo de almacenamiento hace sus requerimientos autocontenidos y completos.
+> Si las sesiones cumplen con REST o no depende del almacenamiento de la sesión. Lo que REST desautoriza no es la idea de estado de la aplicación en general sino la idea de estado del cliente almacenada en el servidor. REST demanda que sus requerimientos estén completos. Por ejemplo, poner un `auction_id` en un campo oculto de un formulario o en su ruta de acción está bien. Hay un estado en ese requerimiento que la acción `edit` desea pasar a la acción `update`, y usted lo puso en la página para que el siguiente requerimiento que actualiza una oferta contenga todo lo que necesita. Esto cumple con REST.
+Ahora usar campos ocultos no es la única forma de hacer esto. Por ejemplo, no  hay problema en usar una cookie `user_id` para la autenticación. Por que? Porque una cookie es parte de un requerimiento. Por lo tanto, estoy muy seguro que las sesiones basadas en cookies son consideradas REST por el mismo principio. Ese tipo de almacenamiento hace sus requerimientos autocontenidos y completos.
 
-Apegarse a los nombres de acciones tipo CRUD es, en general, una buena idea.  Así como usted va haciendo un montón de creaciones y destrucciones por todos lados, es fácil pensar en el logeo de un usuario como la creación de una sesión, que lo que se hace para llegar a una completamente nueva categoría semántica para él. Más que el nuevo concepto de _log in_ del usuario, sólo peinse en una nueva ocurrencia del viejo concepto de _la sesión fue creada_.
+Apegarse a los nombres de acciones tipo CRUD es, en general, una buena idea.  Así como usted va haciendo un montón de creaciones y destrucciones por todos lados, es fácil pensar en el logeo de un usuario como la creación de una sesión, que lo que se hace para llegar a una completamente nueva categoría semántica para él. Más que el nuevo concepto de _log in_ del usuario, sólo piense en una nueva ocurrencia del viejo concepto de _la sesión fue creada_.
 
 ##3.11 Diferentes representaciones de recursos
 
@@ -743,9 +743,9 @@ Como cliente o consumidor de servicios REST, usted no recupera realmente un recu
 
 ###3.11.1 El método `respond_to`
 
-La habilidad de retornar diferentes representaciones en las prácticas de Rails REST esta basada en el método `respond_to` en el controlador, el cual, como usted ha visto en los capítulos anteriores, le permite retornar diferentes respuestas dependiendo de lo que el cliente desea. Por otra parte, cuando usted crea rutas de recursos, usted automáticamente obtiene reconocimiento de URLs terminados con un punto más un parámetro _:format:.
+La habilidad de retornar diferentes representaciones en las prácticas de Rails REST esta basada en el método `respond_to` en el controlador, el cual, como usted ha visto en los capítulos anteriores, le permite retornar diferentes respuestas dependiendo de lo que el cliente desea. Por otra parte, cuando usted crea rutas de recursos, usted automáticamente obtiene reconocimiento de URLs terminados con un punto más un parámetro `:format`.
 
-Por ejemplo, asumiendo que usted tiene `resources :auctions` en su archivo de rutas y algo de lógica `respond_to` en el _ActionsController_ como lo siguiente:
+Por ejemplo, asumiendo que usted tiene `resources :auctions` en su archivo de rutas y algo de lógica `respond_to` en el `ActionsController` como lo siguiente:
 ```
 def index
   @auctions = Auction.all
@@ -756,9 +756,9 @@ def index
 end
 ```
 
-Esto le permite conectarse a este URL: _/auctions.xml_.
+Esto le permite conectarse a este URL: `/auctions.xml`.
 
-El ruteo de recursos se asegurará que la acción _index_ sea ejecutada. Este también reconocerá el _.xml_ al final de la ruta e interaccionará con `respond_to` de acuerdo a esto, retornando  la representación XML.
+El ruteo de recursos se asegurará que la acción `index` sea ejecutada. Este también reconocerá el `.xml` al final de la ruta e interaccionará con `respond_to` de acuerdo a esto, retornando  la representación XML.
 
 Hay también una forma más concisa de manejar esto ahora usando el método `respond_with`.
 ```
@@ -771,9 +771,9 @@ class AuctionsController < ApplicationController
 end
 ```
 
-Aquí le contamos a nuestro controlador que responda a HTML, XML y JSON de forma que cada acción retorne el contenido apropiado. Cuando ingresa el requerimiento, el respondedor intentará hacer lo siguiente dada una extensión _.json_ en la URL:
+Aquí le contamos a nuestro controlador que responda a HTML, XML y JSON de forma que cada acción retorne el contenido apropiado. Cuando ingresa el requerimiento, el respondedor intentará hacer lo siguiente dada una extensión `.json` en la URL:
 
-* Intentará renderear la vista asociada con la extensión _.json_
+* Intentará renderear la vista asociada con la extensión `.json`
 * Si la vista no existe, llamar a `to_json` sobre el objeto pasado a `respond_with`
 * Si el objeto no responde a `to_json`, llama a `to_format` sobre él
 
@@ -782,9 +782,9 @@ Para recursos anidados o con namespaces, simplemente simplemente pasa todos los 
 respond_with(@user, :managed, @client)
 ```
 
-Por supuesto, todo esto es reconocimiento de URL. Pero que pasa si usted desea generar una URL terminada en _.xml_?
+Por supuesto, todo esto es reconocimiento de URL. Pero que pasa si usted desea generar una URL terminada en `.xml`?
 
-###3.11.2 Rutas con conmbre formateado
+###3.11.2 Rutas con con nombre formateado
 
 Digamos que usted necesita un link a una representación XML de un recurso. Usted puede lograrlo pasándole un argumento extra  a la ruta nombrada REST:
 ```
@@ -796,19 +796,19 @@ Esto generará el siguiente HTML:
 <a href="/auctions/1.xml">XML version of this auction</a>
 ```
 
-Cuando se sigue, este link gatillará la cláusula XML del bloque `respond_to` en la acción _show_ del controlador de auctions. El XML resultante puede no parecerse mucho en el browser, pero la ruta nombrada está ahí si usted la desea.
+Cuando se sigue, este link gatillará la cláusula XML del bloque `respond_to` en la acción `show` del controlador de auctions. El XML resultante puede no parecerse mucho en el browser, pero la ruta nombrada está ahí si usted la desea.
 
 El circuito está ahora completo: Usted puede generar URLs que apuntan a un tipo específico de respuesta, y usted puede generar requerimientos para diferentes tipos usando `respond_to`. Dicho todo, el sistema de ruteo y las facilidades de ruteo de recursos construidas sobre él le dan un conjunto de herramientas poderoso y conciso para diferenciar entre requerimientos y de esta manera, ser capaz de servir diferentes representaciones.
 
 ##3.12 El conjunto de acciones Rails REST
 
-Las facilidades REST de Rails, finalmente se refieren a rutas nombradas y a las acciones de controlador a las cuales apuntan. Mientras más Rails REST, major conocerá cada una de las siete aaciones REST. Cómo ellas trabajan en diferentes controladores (y diferentes aplicaciones) es por supuesto algo diferente. Aún, tal vez porque hay un número finito de ellas y sus roles están muy bien delineados, cada una de las siete tiende a tener propiedades muy consistentes y una sensación característica para cada una.
+Las facilidades REST de Rails, finalmente se refieren a rutas nombradas y a las acciones de controlador a las cuales apuntan. Mientras más Rails REST, major conocerá cada una de las siete acciones REST. Cómo ellas trabajan en diferentes controladores (y diferentes aplicaciones) es por supuesto algo diferente. Aún, tal vez porque hay un número finito de ellas y sus roles están muy bien delineados, cada una de las siete tiende a tener propiedades muy consistentes y una sensación característica para cada una.
 
 Veremos cada una de las siete acciones con ejemplos y comentarios. Usted las volverá a encontrar, particularmente en el capítulo 4, "Trabajando con controladores", par aquí usted tendrá algo de historia de fondo y comenzará a hacer un sentido del uso característico de ellas y temas y opciones asociadas con ellas.
 
-### Index
+###3.12.1 Index
 
-Típicamente, una acción _index_ provee una representación de un recurso plural (o colección). Sin embargo, para ser claros, no todas las colecciones de recursos son mapeadas a la acción _index_. Su representación _index_ por defecto será usualmente genérica, aunque hay mucho que hacer con las necesidades específicas de su aplicación. Pero en general, las acción _index_ muestra al mundo la representación más neutral posible. Una acción _index_ muy básica luce así:
+Típicamente, una acción `index` provee una representación de un recurso plural (o colección). Sin embargo, para ser claros, no todas las colecciones de recursos son mapeadas a la acción `index`. Su representación `index` por defecto será usualmente genérica, aunque hay mucho que hacer con las necesidades específicas de su aplicación. Pero en general, las acción `index` muestra al mundo la representación más neutral posible. Una acción `index` muy básica luce así:
 ```
 class AuctionsController < ApplicationController
   def index
@@ -833,10 +833,10 @@ end
 resources :bids
 ```
 
-Ahora podemos organizar el controlador de bids en forma tal que su acceso está organizado por niveles, usando respuestas a acciones sólo donde es necesario y eliminando la ramificación condicional  de las acciones.
+Ahora podemos organizar el controlador de bids en forma tal que su acceso está organizado por niveles, usando respuestas a acciones sólo donde es necesario y eliminando la ramificación condicional de las acciones.
 ```
 class BidsController < ApplicationController
-  before_action :check_authorization, only: :manege
+  before_action :check_authorization, only: :manage
   def index
     @bids = Bid.all
   end
@@ -857,17 +857,17 @@ class BidsController < ApplicationController
 end
 ```
 
-Ahora hay una clara distinción entre _/bids_ y _/auctions/1/bids/manage_ y el rol que juegan en su aplicación.
+Ahora hay una clara distinción entre `/bids` y `/auctions/1/bids/manage` y el rol que juegan en su aplicación.
 
-En el lado de la ruta nombrada, ahora tenemos `bids_url` y `manage_auction_bids_url` Hemos preservado la cara pública sin estado del recurso _/bids_ y resguarda un comportamiento de estado tanto como se puede dentro de un recurso miembro discreto, _/auctions/1/bids/manage_. No se preocupe si esta forma de pensar no viene a usted naturalmente, es parte de la curva de aprendizaje REST.
+En el lado de la ruta nombrada, ahora tenemos `bids_url` y `manage_auction_bids_url` Hemos preservado la cara pública sin estado del recurso `/bids` y resguarda un comportamiento de estado tanto como se puede dentro de un recurso miembro discreto, `/auctions/1/bids/manage`. No se preocupe si esta forma de pensar no viene a usted naturalmente, es parte de la curva de aprendizaje REST.
 
-> Si son recursos verdaderamente diferentes, por que no  darles a cada uno su propio controlador? Seguramente habrá otras acciones que necesiten ser autorizadas y contextualizadas para el usuario actual.
+> Si son recursos verdaderamente diferentes, por que no darles a cada uno su propio controlador? Seguramente habrá otras acciones que necesiten ser autorizadas y contextualizadas para el usuario actual.
 
 ###3.12.2 Show
 
-La acción REST _show_ es un sabor singular de un recurso. Generalmente se traduce como una representación de la información de un objeto o un miembro de una colección. Al igual que _index_, _show_ es gatillado por un requerimiento GET.
+La acción REST `show` es un sabor singular de un recurso. Generalmente se traduce como una representación de la información de un objeto o un miembro de una colección. Al igual que `index`, `show` es gatillado por un requerimiento GET.
 
-Una acción _show_ típica -uno podria decir clásica- luce así:
+Una acción `show` típica -uno podria decir clásica- luce así:
 ```
 class AuctionController < ApplicationController
   def show
@@ -878,17 +878,17 @@ end
 
 Usted podría querer diferenciar entre perfiles públicamente disponibles, quizá basado en una ruta diferente, y el perfil del usuario actual, el cual puede incluir derechos de modificación y quizá diferente información.
 
-Como con la acción _index_, es bueno hacer su acción _show_ tan pública como sea posible y descargar las vistas administrativas y privilegiadas sobre diferentes controladores o diferentes acciones.
+Como con la acción `index`, es bueno hacer su acción `show` tan pública como sea posible y descargar las vistas administrativas y privilegiadas sobre diferentes controladores o diferentes acciones.
 
 ###3.12.3 Destroy
 
-Las acciones _destroy_ son buenas candidatas para salvaguardas administrativas, aunque por supuesto esto depende de qué esté usted destruyendo. Usted puede desear algo como esto para proteger una acción _destroy_:
+Las acciones `destroy` son buenas candidatas para salvaguardas administrativas, aunque por supuesto esto depende de qué esté usted destruyendo. Usted puede desear algo como esto para proteger una acción `destroy`:
 ```
 class ProductsController < ApplicationController
   before_action :admin_required, only: :destroy
 ```
 
-Una acción _destroy_ típica puede lucir así:
+Una acción `destroy` típica puede lucir así:
 ```
 def destroy
   product.destroy
@@ -905,22 +905,22 @@ Esta aproximación puede ser reflejada en una interface administrativa simple co
     %p= link_to "delete", product, method: :delete
 ```
 
-Este link delete aparece dependiendo de si el usuario actual es un administrador.
+Este link _"delete"_ aparece dependiendo de si el usuario actual es un administrador.
 
-La API de Rails UJS (unobtrusive JavaScript) simplifica enormemente el HTML emitido para una acción _destroy_, usando selectore CSS y vinculando JavaScript (en este caso) al link "delete". Ver Capítulo 19, "AJAX on Rails", para más información acerca de como trabaja esto.
+La API de Rails UJS (unobtrusive JavaScript) simplifica enormemente el HTML emitido para una acción `destroy`, usando selectores CSS y vinculando JavaScript (en este caso) al link "delete". Ver Capítulo 19, "AJAX on Rails", para más información acerca de como trabaja esto.
 
-El envío DELETE es peligroso. Rails necesita hacerlos de tal forma que sea difícil de gatillar accidentalmente -por jemplo, por un crawler o por el envío de un reuqerimiento de un _bot_ a su sitio. Así que cuando usted especifica un método DELETE, el JavaScript que envía un formulario es ligado a su link "delete" con un atributo `rel=nofollow` sobre el link. Ya que los _bots_ no envían formularios (y no deben seguir links marcados como "nofollow"), esto le da un nivel de protección a su código.
+El envío de `DELETE` es peligroso. Rails necesita hacerlos de tal forma que sea difícil de gatillarlos accidentalmente -por ejemplo, por un crawler o por el envío de un requerimiento de un _bot_ a su sitio. Así que cuando usted especifica un método DELETE, el JavaScript que envía un formulario es ligado a su link "delete" con un atributo `rel=nofollow` sobre el link. Ya que los _bots_ no envían formularios (y no deben seguir links marcados como "nofollow"), esto le da un nivel de protección a su código.
 
-### New y Create
+###3.12.4 New y Create
 
-Como usted ya ha visto, las acciones _new_ y _create_ van juntas en Rails REST. Un "nuevo recurso" es sólo una entidad que espera ser creada. De acuerdo a esto, la acción _new_ presenta un formulario y _create_ crea un nuevo registro, basado en el input del form.
+Como usted ya ha visto, las acciones `new` y `create` van juntas en Rails REST. Un "nuevo recurso" es sólo una entidad que espera ser creada. De acuerdo a esto, la acción `new` presenta un formulario y `create` crea un nuevo registro, basado en el input del formulario.
 
 Digamos que usted desea un usuario que esté habilitado para crear (es decir, dar inicio a) una subasta. Usted necesitará las siguientes acciones:
 
-1. Una acción _new_ la cual desplegará el formulario
-1. Una acción _create_ la cual creará un nuevo objeto _Auction_ basado en el input del formulario y procede a una vista (acción show) de la subasta.
+1. Una acción `new` la cual desplegará el formulario
+1. Una acción `create` la cual creará un nuevo objeto `Auction` basado en el input del formulario y procede a una vista (acción `show`) de la subasta.
 
-La acción _new_ no tiene que hacer mucho. De hecho, no tiene que hacer nada. Como toda acción vacía, puede incluso ser excluida. Rails averiguará cual vista renderear. Sinn embargo, su controlador necesita un método helper de auction, como el siguiente:
+La acción `new` no tiene que hacer mucho. De hecho, no tiene que hacer nada. Como toda acción vacía, puede incluso ser excluida. Rails averiguará cual vista renderear. Sin embargo, su controlador necesita un método helper de auction, como el siguiente:
 ```
 protected
 
@@ -932,7 +932,7 @@ helper_method :auction
 
 Si esta técnica es marciano para usted no se preocupe, la describiremos en detalle en la sección "Exposición decente" en el Capítulo 10, "Action View"
 
-Un template _new.html.haml_ simplista puede lucir como el listado 3.2.
+Un template `new.html.haml` simplista puede lucir como el listado 3.2.
 
 > Listado 3.2 Un formulario de nueva subasta
 
@@ -957,7 +957,7 @@ Un template _new.html.haml_ simplista puede lucir como el listado 3.2.
   = f.submit "Create"
 ```
 
-Una vez que la información es llenada por un usuario, es momento para el evento principal: la acción _create_. A diferencia de _new_, esta acción tiene algo que hacer.
+Una vez que la información es llenada por un usuario, es momento para el evento principal: la acción `create`. A diferencia de `new`, esta acción tiene algo que hacer.
 ```
 def create
   if auction.save
@@ -968,10 +968,10 @@ def create
 end
 ```
 
-### Edit y Update
+###3.12.5 Edit y Update
 
-Como _new_ y _create_, las acciones _edit_ y _update_ van juntas: _edit_ provee un formulario y _update_ procesa el input del formulario.
+Como `new` y `create`, las acciones `edit` y `update` van juntas: `edit` provee un formulario y `update` procesa el input del formulario.
 
-El formulario para editar un registro aparece similar al formulario para crear uno. (De hecho, usted puede poner mucho de él en un template partial y usarlo para ambos; lo que se deja como ejercicio)
+El formulario para editar un registro aparece similar al formulario para crear uno. (De hecho, usted puede poner mucho de él en un template parcial y usarlo para ambos; lo que se deja como ejercicio)
 
 El método `form_for` suficientemente inteligente para checkear si el objeto que usted le pasa ya existe o no. Si es así, entonces reconoce que usted esta editando y especifica un método PATCH sobre el formulario.
