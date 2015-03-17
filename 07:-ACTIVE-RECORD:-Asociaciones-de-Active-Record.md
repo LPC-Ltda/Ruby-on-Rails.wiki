@@ -71,7 +71,7 @@ Entonces abrir√© `db/migrate/20130330201532_add_user_foreign_keys.rb` y agregar√
 class AddUserForeignKeys < ActiveRecord::Migration
   def change
     add_column :tomesheets, :user_id, :integer
-    add_column :expense_reports, :user, :integer
+    add_column :expense_reports, :user_id, :integer
   end
 end
 ```
