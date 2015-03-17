@@ -499,7 +499,7 @@ En algunas situaciones, usted desearía agarrar uno o más componentes de una ru
 /items/list/base/books/fiction/dickens
 ```
 
-entonces usted necesita que la acción _items/list_ tenga acceso a los otros cuatro términos. Pero a veces puede haber sólo tres campos:
+entonces usted necesita que la acción `items/list` tenga acceso a los otros cuatro términos. Pero a veces puede haber sólo tres campos:
 ```
 /items/list/base/books/fiction
 ```
@@ -509,33 +509,28 @@ O puede haber cinco:
 /items/list/base/books/fiction/dickens/little_dorrit
 ```
 
-Así usted necesita una ruta que coincida (en este caso particular) con todo después de los componentes de la sección URI. Usted la define haciendo _globbing_ de la ruta con un asterisco.
+Así usted necesita una ruta que coincida (en este caso particular) con todo después de los componentes de la sección URI. Usted la define haciendo `globbing` de la ruta con un asterisco.
 ```
 get 'items/list/*specs', controller: 'items', action: 'list'
 ```
 
-Ahora la acción _items/list_ tendrá acceso a un número variable de campos URL delimitados por un slash, accequibles via _params[:specs]_:
+Ahora la acción `items/list` tendrá acceso a un número variable de campos URL delimitados por un slash, accequibles via `params[:specs]`:
 ```
 def list
   specs = params[:specs]  # e.g.,  "base/books/fiction/dickens"
 end
 ```
 
-_Globbing pares llave-valor_
-
-El globbing de rutas puede proveer las bases para un mecanismo general para pasar campos en consutas. Digamos que usted diseña un esquema que tiene la siguiente forma:
+>_Globbing pares llave-valor_: El globbing de rutas puede proveer las bases para un mecanismo general para pasar campos en consutas. Digamos que usted diseña un esquema que tiene la siguiente forma:
 ```
 http://localhost:3000/items/q/field1/value1/field2/value2/...
 ```
-
 Al hacer requerimientos en esta forma retornará una lista de todos los productos cuyos campos coincidan con los valores, basado en un conjunto de pares ilimitado en la URL.
-
-En otras palabras, _http://localhost:3000/items/q/year/1939/material/wood_ puede generar una lista de todos los ítem de madera construidos en 1939. La ruta que puede realizar esto es la siguiente:
+En otras palabras, `http://localhost:3000/items/q/year/1939/material/wood` puede generar una lista de todos los ítem de madera construidos en 1939. La ruta que puede realizar esto es la siguiente:
 ```
 get 'items/q/*specs', controller: "item", action: "query"
 ```
-
-Por supuesto, usted tiene que escribir una acción _query_ como esta para soportar la ruta:
+Por supuesto, usted tiene que escribir una acción `query` como esta para soportar la ruta:
 ```
 def query
   @items = Item.where(Hash[*params[:scpec].split("/")])
@@ -548,32 +543,32 @@ end
 
 Que es método dentro de los parentesis cuadrados en Hash? Convierte un arreglo unidimensional de pares llave/valor en un hash! Prueba adicional de que un conocimiento profundo de Ruby es un prerequisito para ser un experto desarrollador Rails.
 
-##Rutas nombradas
+##2.4 Rutas nombradas
 
 El tema de nombrar rutas casi merece un capítulo completo. De hecho, lo que usted aprenda aquí alimentará directamente la revisión del ruteo relacionado con REST en el capítulo 3, "REST, recursos, y Rails."
 
-La idea de nombrar un ruta es básicamente para hacerle la vida más fácil al programador. No hay efectos externos visibles en lo que a la aplicación se refiere. Cuando usted nombra una ruta, un nuevo método es definido para ser usado en sus controladores y vistas; este método es llamado name_url (donde name es el nombre que usted le dio a la ruta), y llamar al método, con los argumentos apropiados, resulta que la URL es generada para la ruta. Adicionalmente, un método llamado name_path también es creado; este método genera sólo la parte de la ruta del URL, sin el protocolo y componentes del host.
+La idea de nombrar un ruta es básicamente para hacerle la vida más fácil al programador. No hay efectos externos visibles en lo que a la aplicación se refiere. Cuando usted nombra una ruta, un nuevo método es definido para ser usado en sus controladores y vistas; este método es llamado `name_url` (donde name es el nombre que usted le dio a la ruta), y llamar al método, con los argumentos apropiados, resulta que la URL es generada para la ruta. Adicionalmente, un método llamado `name_path` también es creado; este método genera sólo la parte de la ruta del URL, sin el protocolo y componentes del host.
 
 ###2.4.1 Creando una ruta nombrada
 
-La forma en que usted nombra una ruta es usando el parámetro opcional _:as_:
+La forma en que usted nombra una ruta es usando el parámetro opcional `:as`:
 ```
 get 'help' => 'help#index', as: 'help'
 ```
 
-En este ejemplo, Rails generará métodos llamados help_url y help_path en los contextos del controlador y vistas, los cuales usted puede usar dondequiera que Rails espere un URL o componentes de un URL.
+En este ejemplo, Rails generará métodos llamados `help_url` y `help_path` en los contextos del controlador y vistas, los cuales usted puede usar dondequiera que Rails espere un URL o componentes de un URL.
 ```
 link_to "help", help_path
 ```
 
-Y por supuesto, las reglas usuales de reconocimiento y generación harán efecto. El string patrón consiste sólo en un componente string estático "help". De esta forma la ruta que usted verá en será la siguiente:
+Y por supuesto, las reglas usuales de reconocimiento y generación harán efecto. El string patrón consiste sólo en un componente string estático `"help"`. De esta forma la ruta que usted verá en será la siguiente:
 ```
 /help
 ```
 
-Cuando alguien vaya a este link, la acción _index_ del controlador _help_ será invocada.
+Cuando alguien vaya a este link, la acción `index` del controlador `help` será invocada.
 
-Usted puede probar las rutas nombradas directamente en la consola usando el objeto especial _app_.
+Usted puede probar las rutas nombradas directamente en la consola usando el objeto especial `app`.
 ```
 >> app.clients_path
 => "/clients"
@@ -584,35 +579,32 @@ Usted puede probar las rutas nombradas directamente en la consola usando el obje
 
 Las rutas nombradas le ahorran algo de esfuerzo cuando usted desea una URL generada. Una ruta nombrada se va directamente a la ruta que usted necesita, saltándose el proceso de buscar la coincidencia que necesitaría otra. Esto significa que usted no tiene que proveer tanta información como deberia de otra forma, pero usted aún debe proveer valores para cualquier segmento llave en el string patrón de la ruta que no pueda ser inferido.
 
-###`name_path` versus `name_url`
+###2.4.2 `name_path` versus `name_url`
 
-Cuando usted crea una ruta nombrada, usted está creando al menos dos métodos helpers de rutas. En el ejemplo anterior estos dos métodos son help_url and help_path. La diferencia es que el método _url genera un URL completo, incluyendo el protocolo y el dominio, mientras que el método _path genera sólo la parte de la ruta (algunas veces referidos como _ruta absoluta_ y _URL relativa_).
+Cuando usted crea una ruta nombrada, usted está creando al menos dos métodos helpers de rutas. En el ejemplo anterior estos dos métodos son `help_url` and `help_path`. La diferencia es que el método `_url` genera un URL completo, incluyendo el protocolo y el dominio, mientras que el método `_path` genera sólo la parte de la ruta (algunas veces referidos como _ruta absoluta_ y _URL relativa_).
 
-De acuerdo a las especificaciones de HTTP, los re-direccionamientos deben especificar una URI, la cual puede ser interpretada (por algunos) como una URL completamente calificada (http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html). Por lo tanto, si usted desea ser pedante al respecto, usted siempre usará la versión _url cuando use una ruta nombrada como argumento para redirect_to en el código de su controlador.
+De acuerdo a las especificaciones de HTTP, los re-direccionamientos deben especificar una URI, la cual puede ser interpretada (por algunos) como una URL completamente calificada (http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html). Por lo tanto, si usted desea ser pedante al respecto, usted siempre usará la versión `_url` cuando use una ruta nombrada como argumento para `redirect_to` en el código de su controlador.
 
-El método redirect_to trabaja perfectamente con URLs relativas generadaspor el helper _path, argumentar acerca del tema es un poco inutil. De hecho, aparte de redirecciones, enlaces permanentes, y un puñado de otros casos extremos, es la forma de Rails usar _path en lugar de _url. Esto produce un string más corto y el agente del usuario (browser u otro) estará habilitado para inferir la URL completamente calificada cuando necesite hacer eso, basado en el encabezado HTTP del requerimiento, un elemento base en el documento, o la URL del requerimiento.
+El método `redirect_to` trabaja perfectamente con URLs relativas generadaspor el helper `_path`, argumentar acerca del tema es un poco inutil. De hecho, aparte de redirecciones, enlaces permanentes, y un puñado de otros casos extremos, es la forma de Rails usar `_path` en lugar de `_url`. Esto produce un string más corto y el agente del usuario (browser u otro) estará habilitado para inferir la URL completamente calificada cuando necesite hacer eso, basado en el encabezado HTTP del requerimiento, un elemento base en el documento, o la URL del requerimiento.
 
-En la medida que lea este libro o examine otros códigos ejemplos, la principal cosa a recordar es que help_url y help_path hacen básicamente lo mismo. Tendemos a usar el estilo _url en discusiones generales acerca de técnicas de rutas nombradas y el estilo _path en ejemplos que ocurren dentro de los templates de vistas (por ejemplo, con link_to y form_for). Es más un estilo de escritura, basado en la teoría que la versión URL es más general y la versión path más especializada. En cualquier caso, es bueno acostumbrarse a ver ambas y a considerarlas íntimamente conectadas.
+En la medida que lea este libro o examine otros códigos ejemplos, la principal cosa a recordar es que `help_url` y `help_path` hacen básicamente lo mismo. Tendemos a usar el estilo `_url` en discusiones generales acerca de técnicas de rutas nombradas y el estilo `_path` en ejemplos que ocurren dentro de los templates de vistas (por ejemplo, con `link_to` y `form_for`). Es más un estilo de escritura, basado en la teoría que la versión URL es más general y la versión path más especializada. En cualquier caso, es bueno acostumbrarse a ver ambas y a considerarlas íntimamente conectadas.
 
-_Usando URLs literales_
-
-Usted puede, si desea, codificar sus rutas y URLs como argumentos string para link_to, redirect_to y sus amigos. Por ejemplo, en lugar de
+>_Usando URLs literales_: Usted puede, si desea, codificar sus rutas y URLs como argumentos string para `link_to`, `redirect_to` y sus amigos. Por ejemplo, en lugar de
 ```
 link_to "Help", controller: "main", action: "help"
 ```
-
 Usted puede escribir
 ```
 link_to "Help", "/main/help"
 ```
-
 Sin embargo, usar una ruta o URL literal se salta el sistema de ruteo. Si usted escribe URLs literales, tendrá que darle mantenimiento en el tiempo. Y en ese caso, espero que sea un experto en encontrarlas y reemplazarlas! Usted puede por supuesto usar las técnicas de interpolación de strings de Ruby para insertar valores, si esto es apropiado para lo que está haciendo, pero piense si no está reinventando la funcionalidad de Rails haciendo esto.
+>
 
-###Qué nombran sus rutas
+###2.4.3 Qué nombran sus rutas
 
 Como aprenderemos en el Capítulo 3, "REST, recursos, y Rails" la mejor forma de averiguar que nombres debemos usar para sus rutas es seguir la convención REST, la cual es puesta en Rails y simplifica mucho las cosas. De otra forma, usted necesita pensar de arriba a abajo; esto es, pensar acerca de que que desea escribir en el código de su aplicación y entonces crear las rutas que lo harán posible.
 
-Tomo por ejemplo, esta llamada a link_to:
+Tomo por ejemplo, esta llamada a `link_to`:
 ```
 link_to "Auction of #{item.name}",
   controller: "items",
@@ -625,21 +617,21 @@ El la regla de ruteo para coincidir con esta ruta es (una ruta genérica)
 get "item/:id" => "items#show"
 ```
 
-Seguro sería bueno acortar este código link_to. Después de todo, la regla de ruteo ya especifica el controlador y la acción. Esta es un buen candidato de una ruta nombrada para items:
+Seguro sería bueno acortar este código `link_to`. Después de todo, la regla de ruteo ya especifica el controlador y la acción. Esta es un buen candidato de una ruta nombrada para items:
 ```
 get "item/:id" => "items#show", as: "item"
 ```
 
-Mejoremos la situación al introducir item_path en la llamada a link_to:
+Mejoremos la situación al introducir `item_path` en la llamada a `link_to`:
 ```
 link_to "Auction of #{item.name} ", item_path(id: item.id)
 ```
 
 Dada la ruta el nombre es sólo un atajo; nos lleva directamente a la ruta, sin una larga búsqueda y sin tener que proveer una larga descripción de todo los parámetros codificados en la ruta.
 
-###Azúcar de argumento
+###2.4.4 Azúcar de argumento
 
-De hecho, podemos hacer los argumentos de item_path aún más cortos. Si usted necesita proveer un número id como argumento de una ruta nombrada, puede proveer sóo el número, sin la llave _:id_:
+De hecho, podemos hacer los argumentos de `item_path` aún más cortos. Si usted necesita proveer un número id como argumento de una ruta nombrada, puede proveer sólo el número, sin la llave `:id`:
 ```
 link_to "Auction of #{item.name} ", item_path(item.id)
 ```
@@ -664,13 +656,13 @@ y usted obtendrá algo como esto como su ruta (dependiendo de la cantidad exacta
 /auction/5/item/11
 ```
 
-Aquí, dejamos que Rails infiera los ids tanto del objeto auction como del objeto item, lo cual hace al llamar to_params sobre cualquier argumento no-hash que usted pase dentro del helper de ruta nombrada. En la medida que usted provea los argumentos en el orden en el cual sus ids ocurren en el string patrón de ruta, el valor correcto caerá dentro del lugar en la ruta generada.
+Aquí, dejamos que Rails infiera los ids tanto del objeto auction como del objeto item, lo cual hace al llamar `to_params` sobre cualquier argumento no-hash que usted pase dentro del helper de ruta nombrada. En la medida que usted provea los argumentos en el orden en el cual sus ids ocurren en el string patrón de ruta, el valor correcto caerá dentro del lugar en la ruta generada.
 
-###Un poco más de azúcar con su azúcar
+###2.4.5 Un poco más de azúcar con su azúcar?
 
-Además, no tiene que ser el valor de id que el generador de rutas inserta dentro de la URL. Como aludimos hace un momento, usted puede sobre-escribir ese valor al definir un método to_param en su modelo.
+Además, no tiene que ser el valor de id que el generador de rutas inserta dentro de la URL. Como aludimos hace un momento, usted puede sobre-escribir ese valor al definir un método `to_param` en su modelo.
 
-Digamos que usted desea que la descripción de un ítem aparezca en la URL para la subasta de ese ítem. En el archivo del modelo _item.rb_, usted debe sobre-escribir to_params; aquí, lo sobre-escribiremos para proveer una versión "unitaria" (sin puntuación y unida con guiones) de la descripción, cortesía del método _parametrize_ agregado a los strings en Active Support.
+Digamos que usted desea que la descripción de un ítem aparezca en la URL para la subasta de ese ítem. En el archivo del modelo `item.rb`, usted debe sobre-escribir `to_params`; aquí, lo sobre-escribiremos para proveer una versión "unitaria" (sin puntuación y unida con guiones) de la descripción, cortesía del método `parametrize` agregado a los strings en Active Support.
 ```
 def to_param
   description.parametrize
@@ -682,25 +674,25 @@ Subsecuentemente, la llamada al método item_path(auction, item) producirá algo
 /auction/3/item/cello-bow
 ```
 
-Por supuesto, si usted pone cosas como "cello-bow" en el campo de la ruta llamado _:id_, necesitará hacer provisiones para obtener el objeto nuevamente.  Las aplicaciones de blog usan esta técnica para crear fichas (slugs) para usar en links permanentes más que tener una columna de la base de datos separada para almacenar la versión unitaria del título que sirve como parte de la ruta. De esta forma es posible hacer algo como esto:
+Por supuesto, si usted pone cosas como "cello-bow" en el campo de la ruta llamado `:id`, necesitará hacer provisiones para obtener el objeto nuevamente.  Las aplicaciones de blog usan esta técnica para crear fichas (slugs) para usar en links permanentes más que tener una columna de la base de datos separada para almacenar la versión unitaria del título que sirve como parte de la ruta. De esta forma es posible hacer algo como esto:
 ```
 Item.where(munged_description: params[:id].first!
 ```
 
-para desenterrar el ítem correcto. (Y sí, usted puede llamar algo diferente a _:id_ en la ruta para hacerlo más claro!)
+para desenterrar el ítem correcto. (Y sí, usted puede llamar algo diferente a `:id` en la ruta para hacerlo más claro!)
 
 > Por qué usted no usa un id numérico en sus URLs? Primero, sus competidores pueden ver cuantas subastas ha creado. Los ids numéricos consecutivos también le permiten a las personas escribir arañas automatizadas para robar su contenido. Esta es una ventana a su base de datos. Y finalmente, las palabras en las URLs se ven mejor. (Google "German Tank problem" para aprender cómo el número serial en los tanques alemanes ayudó a los aliados a ganar la Segunda Guerra Mundial.)
 
-##El alcance de las reglas de ruteo
+##2.5 El alcance de las reglas de ruteo
 
-Rails le da una variedad de formas para agrupar concísamente rutas de ruteo relacionadas. Ellas están todas basadas en el uso del método _scope_ y sus abreviaciones. Por ejemplo, digamos que usted desea definir las siguientes rutas para subastas:
+Rails le da una variedad de formas para agrupar concísamente rutas de ruteo relacionadas. Ellas están todas basadas en el uso del método `scope` y sus abreviaciones. Por ejemplo, digamos que usted desea definir las siguientes rutas para subastas:
 ```
 get 'auctions/new' => 'auctions#new'
 get 'auctions/edit/:id' => 'auctions#edit'
 post 'auctions/pause/:id' => 'auctions#pause'
 ```
 
-Usted puede aplicar DRY a su archivo _routes.rb_ usando el método _scope_:
+Usted puede aplicar DRY a su archivo `routes.rb` usando el método `scope`:
 ```
 scope controller: :auctions do
   get 'auctions/new' => :new
@@ -709,7 +701,7 @@ scope controller: :auctions do
 end
 ```
 
-Luego usted puede aplicar DRY nuevamente agregando el argumento _:path_ a _scope_:
+Luego usted puede aplicar DRY nuevamente agregando el argumento `:path` a `scope`:
 ```
 scope path: '/auctions', controller: :auctions do
   get 'new' => :new
@@ -720,26 +712,26 @@ end
 
 ###2.5.1 Controller
 
-El método _scope_ acepta una opción _:controller_ (o puede interpretar un símbolo como su primer argumento que asume un controlador). De esta forma, las siguientes dos definiciones de scope son idénticas:
+El método `scope` acepta una opción `:controller` (o puede interpretar un símbolo como su primer argumento que asume un controlador). De esta forma, las siguientes dos definiciones de scope son idénticas:
 ```
 scope controller: :auctions do
 scope :actions do
 ```
 
-Para hacer lo que pasa aún más obvio, usted puede usar el método _controller_ en lugar de _scope_, en lo que escencialmente azúcar sintáctica:
+Para hacer lo que pasa aún más obvio, usted puede usar el método `controller` en lugar de `scope`, en lo que escencialmente azúcar sintáctica:
 ```
 controller :auctions do
 ```
 
 ###2.5.2 Prefijo de Ruta
 
-El método _scope_ acepta una opción _:path_ ( o se puede interpretar un string como primer parámetro representando un prefijo de ruta). De esta forma, las siguientes dos definiciones scope son idénticas:
+El método `scope` acepta una opción `:path` ( o se puede interpretar un string como primer parámetro representando un prefijo de ruta). De esta forma, las siguientes dos definiciones scope son idénticas:
 ```
 scope path: '/auctions' do
 scope '/auctions' do
 ```
 
-Nuevo en Rails 4 es la habilidad de pasar la opción símbolos a la opción _:path_ en lugar de strings, la declaración de scope
+Nuevo en Rails 4 es la habilidad de pasar la opción símbolos a la opción `:path` en lugar de strings, la declaración de scope
 ```
 scope :auctions, :arvchived do
 ```
@@ -748,18 +740,18 @@ alcanzará todas las rutas anidadas bajo la ruta "/auctions/archived".
 
 ###2.5.3 Prefijo de nombre
 
-El método _scope_ también acepta una opción _:as_ que afecta la forma en que el método URL de la ruta nombrada es generado. La ruta
+El método `scope` también acepta una opción `:as` que afecta la forma en que el método URL de la ruta nombrada es generado. La ruta
 ```
 scope :auctions, as: 'admin' do
   get 'new' => :new as: 'new_auction'
 end
 ```
 
-Generará un helper URL de ruta nombrada llamado admin_new_auction_url.
+Generará un helper URL de ruta nombrada llamado `admin_new_auction_url`.
 
-###Namespaces
+###2.5.4 Namespaces
 
-Las URLs pueden ser agrupadas usando el método _namespace_ el cual enrolla modulo, prefijo de nombre, y seteo de prefijo de ruta dentro de una declaración. La implementación del método _namespace_ convierte su primer argumento en un string, lo cual es la razón en algunos códigos de ejemplos usted verá que toma un símbolo.
+Las URLs pueden ser agrupadas usando el método `namespace` el cual enrolla modulo, prefijo de nombre, y seteo de prefijo de ruta dentro de una declaración. La implementación del método `namespace` convierte su primer argumento en un string, lo cual es la razón en algunos códigos de ejemplos usted verá que toma un símbolo.
 ```
 namespace :auctions, :controller => :auctions do
   get 'new' => :new
@@ -768,9 +760,9 @@ namespace :auctions, :controller => :auctions do
 end
 ```
 
-###Agrupación de restricciones
+###2.5.5 Agrupación de restricciones
 
-Si usted se encuentra a si mismo repitiendo restricciones de segmentos llave similares en rutas relacionadas, usted agruparlas usando la opción _:constraints_ del método _scope_:
+Si usted se encuentra a si mismo repitiendo restricciones de segmentos llave similares en rutas relacionadas, usted agruparlas usando la opción `:constraints` del método `scope`:
 ```
 scope controller: :auctions, constraints: {:id => /\d+/} do
   get 'edit/;id' => :edit
@@ -778,7 +770,7 @@ scope controller: :auctions, constraints: {:id => /\d+/} do
 end
 ```
 
-Es probable que sólo un subconjunto de reglas en un scope dado necesite restricciones aplicadas a ellos. De hecho, el ruteo se romperá si usted aplica una restricción a una regla que no toma el segmento llave especificado. Ya que usted está anidando, usted probablemente deseará usar el método _constraints_:
+Es probable que sólo un subconjunto de reglas en un scope dado necesite restricciones aplicadas a ellos. De hecho, el ruteo se romperá si usted aplica una restricción a una regla que no toma el segmento llave especificado. Ya que usted está anidando, usted probablemente deseará usar el método `constraints`:
 ```
 scope path: '/auctions', controller: :auctions do
   get 'new' => :new
@@ -789,12 +781,11 @@ scope path: '/auctions', controller: :auctions do
 end
 ```
 
-Para permitir la reutilización modular, usted puede proveer el método con un objeto que tenga el método _matches?_.
+Para permitir la reutilización modular, usted puede proveer el método con un objeto que tenga el método `matches?`.
 ```
 class DateFormatConstraints
   def self.matches?(request)
     request.params[:date] =~ /\A\d{4}-\d\d\z/   # YYYY-MM-DD
-  end
   end
 end
 
@@ -804,33 +795,33 @@ constraints(DateFormatConstraints) do
 end
 ```
 
-En este ejemplo en particular (DateFormatConstraints), si un usuario errante o malicioso ingresa un parámetro fecha maliciosamente formateado vía la URL, Rails puede responder con un 404 status en lugar de levantar una excepción.
+En este ejemplo en particular (`DateFormatConstraints`), si un usuario errante o malicioso ingresa un parámetro fecha maliciosamente formateado vía la URL, Rails puede responder con un 404 status en lugar de levantar una excepción.
 
-## Listando rutas
+##2.6 Listando rutas
 
 Un utilitario para listar rutas es incluido en todo proyecto Rails como una tarea rake estándar. Invoquelo tipeando `rake routes` en el directorio de su aplicación. Por ejemplo, aquí esta la salida para un archivo routes que contiene sólo una regla `resources :products` única:
 ```
 $ rake routes
-       products GET        /products(.:format)             products#index
-                      POST     /products(.:format)             products#create
-new_product GET        /products/new(.:format)     products#new
+     products GET        /products(.:format)             products#index
+              POST     /products(.:format)             products#create
+  new_product GET        /products/new(.:format)     products#new
  edit_product GET        /products/:id/edit(.:format) products#edit
-         product GET        /products/:id(.:format)        products#show
-                      PATCH   /products/:id(.:format)        products#update
-                      PUT        /products/:id(.:format)        products#update
-                      DELETE /products/:id(.:format)        products#destroy
+      product GET        /products/:id(.:format)        products#show
+              PATCH   /products/:id(.:format)        products#update
+              PUT        /products/:id(.:format)        products#update
+              DELETE /products/:id(.:format)        products#destroy
 ```
 
 La salida es una tabla con cuatro columnas. Las dos primeras columnas son opcionales y contienen el nombre de la ruta y la restricción del método HTTP, si es que es provista. La tercera columna contiene el string de mapeo de URL. Finalmente, la cuarta columna indica el controlador y el método de acción que la ruta mapea más las restricciones que han sido definidas sobre esos segmentos llave de la ruta (si los hay).
 
-Note que la tarea routes chequea una variable de ambiente CONTROLLER opcional
+Note que la tarea routes chequea una variable de ambiente `CONTROLLER` opcional
 ```
 rake routes CONTROLLER=products
 ```
 
-listará sólo las rutas relacionadas a _ProductsController.
+listará sólo las rutas relacionadas a  `ProductsController`.
 
-> Mientras tenga un servidor arriba y corriendo sobre el ambiente desarrollo, usted puede visitar _rails/info/routes_ para obtener una completa lista de las rutas de su aplicación Rails.
+> Mientras tenga un servidor arriba y corriendo sobre el ambiente desarrollo, usted puede visitar `rails/info/routes` para obtener una completa lista de las rutas de su aplicación Rails.
 
 
 
