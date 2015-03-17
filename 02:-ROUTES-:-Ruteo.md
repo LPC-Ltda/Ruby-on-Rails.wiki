@@ -229,7 +229,7 @@ class ProductsController < ApplicationController
 end
 ```
 
-###Segmentos llave opcionales
+###2.2.6 Segmentos llave opcionales
 
 Rails 3 introdujo una sintaxis para definir partes opcionales del patrón de URL. La forma más fácil de ilustrar esta sintaxis es mirando el _legacy default controller route_, encontrada en la versión previa de Rails en la parte baja del archivo _config/routes.rb_:
 ```
@@ -372,20 +372,20 @@ ActionView::MissingTemplate (Missing template products/show,
   :handlers=>[:erb, :builder, :raw, :ruby, :jbuilder, :coffee]}.)
 ```
 
-###Rutas como Estante de criterios de valoración (Rack endpoints)
+###2.2.9 Rutas como Rack Endpoints (Rack endpoints)
 
-Usted verá el uso de la opción _:to_ a través de este capítulo. Lo más interesante de _:to_ es que su valor es aquello a lo que nos referimos como un _Rack endpoints_. Para ilustrar considere el siguiente ejemplo simple:
+Usted verá el uso de la opción `:to` en rutas a través de este capítulo. Lo más interesante de `:to` es que su valor es aquello a lo que nos referimos como un _Rack endpoints_. Para ilustrar considere el siguiente ejemplo simple:
 ```
 get "/hello", to: proc { |env| [200, {}, ["Hello world"]] }
 ```
 
-El router está muy poco vinculado a los controladores! La sintaxis abreviada ("items#show") confía en el método _action_ de las clases del controlador para retornar un Rack endpoint que ejecuta la acción requerida.
+El router está muy poco vinculado a los controladores! La sintaxis abreviada (`"items#show"`) confía en el método `action` de las clases del controlador para retornar un Rack endpoint que ejecuta la acción requerida.
 ```
 >> ItemsController.action(:show)
 => #<Proc:0x01e96cd0...>
 ```
 
-La habilidad de despachar una aplicación basada en estantes (Rack-based), como las creadas con Sinatra (http://sinatrarb.com), pueden ser realizados usando el método _mount_. El método _mount_ acepta una opción _:at_, que especifica la ruta que a la aplicación Rack-based mapeará.
+La habilidad de despachar una aplicación basada en estantes (Rack-based), como las creadas con Sinatra (http://sinatrarb.com), pueden ser realizados usando el método `mount`. El método `mount` acepta una opción `:at`, que especifica la ruta a la que la aplicación Rack-based mapeará.
 ```
 class HelloApp < Sinatra::Base
   get "/" do
@@ -405,9 +405,9 @@ mount HelloApp => '/hello'
 
 ###2.2.10 Encabezado Accept
 
-Usted puede también gatillar una ramificación de respond_to seteando un encabezado _Accept_ en el requerimiento. Cuando usted hace esto, no hay necesidad de agregar las parte _.:format_ de la URL. (Sin embargo, note que afuera en el mundo real es difícil hacer eta técnica para trabajar confiablemente debido a las inconsistencias cliente/browser de HTTP).
+Usted puede también gatillar una ramificación de `respond_to` seteando un encabezado `Accept` en el requerimiento. Cuando usted hace esto, no hay necesidad de agregar las parte `.:format` de la URL. (Sin embargo, note que afuera en el mundo real es difícil hacer esta técnica para trabajar confiablemente debido a las inconsistencias cliente/browser de HTTP).
 
-Aquí un ejemplo _curl_ que no especifica un formato _.json_ pero que setea un encabezado _Accept_ a _application/json_:
+Aquí un ejemplo `curl` que no especifica un formato `.json` pero que setea un encabezado `Accept` a `application/json`:
 ```
 $ curl -i -H "Accept: application/json" http://localhost:3000/products/show/1
 HTTP/1.1 200 OK
@@ -426,47 +426,41 @@ El resultado es exactamente el mismo que en el ejemplo previo.
 
 ###2.2.11 Restricciones de segmentos llave
 
-Algunas veces usted desea no sólo reconocer una ruta sino reconocerla en un nivel más fino que simplemente saber que componentes o campos tiene. Usted puede hacer esto a través del uso de la opción _:constraint_ (y expresiones regulares posiblemente).
+Algunas veces usted desea no sólo reconocer una ruta sino reconocerla en un nivel más fino que simplemente saber que componentes o campos tiene. Usted puede hacer esto a través del uso de la opción `:constraint` (y expresiones regulares posiblemente).
 
-Por ejemplo, usted puede rutear todos los requerimientos _show_ como errores de acción si su campo _id_ es no numérico. Usted hará esto creando dos rutas, una para manejar ids numéricos y una ruta para caer (fall-through) que maneje el resto:
+Por ejemplo, usted puede rutear todos los requerimientos `show` como errores de acción si su campo `id` es no numérico. Usted hará esto creando dos rutas, una para manejar ids numéricos y una ruta para caer (fall-through) que maneje el resto:
 ```
 get ':controller/show/:id' => :show, constraint: {:id => /\d+/}
 get ':controller/show/:id' => :show_error
 ```
 
-_Anclaje Implicito_
-
-El ejemplo de restricción que hemos estado usando,
+>_Anclaje Implicito_: El ejemplo de restricción que hemos estado usando,
 ```
 constraints: {:id => /\d+/}
 ```
-
 Parece que pudiera coincidir con "foo32bar". No lo hace porque Rails ancla implicitamente a ambos finales. De hecho, a partir de este escrito, agregar anclajes explicitos \A y \z causa que una excepción sea levantada.
-
-Aparentemente es muy común setear restricciones sobre el parámetro _:id_ que Rails acortó nuestros ejemplos previos para simplificar.
+Aparentemente es muy común setear restricciones sobre el parámetro `:id` que Rails acortó nuestros ejemplos previos para simplificar.
 ```
 get ':controller/show/:id' => :show, id: /\d+/
 get ':controller/show/:id' => :show_error
 ``` 
-
 Las expresiones regulares en las rutas pueden ser útiles, especialmente cuando usted tiene rutas que difieren de otras sólo con respecto a los patrones de sus componentes. Pero ellas no son un sustituto completo para el chequeo de integridad de datos, Usted probablemente aún desea estar seguro que los valores con los que está tratando son usables y apropiados para el dominio de su aplicación.
-
-De el ejemplo, usted puede concluir que el chequeo de _:constraints_ aplica a los elementos del hash _params_. Sin embargo, usted puede chequear también una caja de sorpresas de otros atributos del requerimiento que retornan un string, como _:sobdomain_ y _:referred_. Métodos de coincidencia de _requests_ que retornan valores numéricos o booleanos no estan soportados y pueden levantar excepciones cripticas durante la resolución de la ruta.
+De el ejemplo, usted puede concluir que el chequeo de `:constraints` aplica a los elementos del hash `params`. Sin embargo, usted puede chequear también una caja de sorpresas de otros atributos del requerimiento que retornan un string, como `:sobdomain` y `:referred`. Métodos de coincidencia de `requests` que retornan valores numéricos o booleanos no estan soportados y pueden levantar excepciones cripticas durante la resolución de la ruta.
 ```
 # only allow users admin subdomain to do old-school routing
 get ':controller/:action/:id' => :show, constraints: {subdomain: 'admin'}
 ```
-
-Si por alguna razón usted necesita un chequeo más poderoso de restricciones, usted tiene completo acceso al objeto _:request_ pasando un bloque o cualquier otro objeto que responda a _call_ como el valor de _:constraints_ como el siguiente:
+Si por alguna razón usted necesita un chequeo más poderoso de restricciones, usted tiene completo acceso al objeto `:request` pasando un bloque o cualquier otro objeto que responda a  `call` como el valor de `:constraints` como el siguiente:
 ```
 # protect records with id under 100
 get 'records/:id' => "records#protected",
   constraints: proc { |req| req.params[:id].to_i < 100 }
 ```
+>
 
-###La ruta Root
+###2.2.12 La ruta Root
 
-Cerca de la línea 8 del archivo _config/routes.rb_ (Listado 2.1), usted verá lo siguiente:
+Cerca de la línea 8 del archivo `config/routes.rb` (Listado 2.1), usted verá lo siguiente:
 ```
 # You can have the root of your site routed with "root":
 # root 'welcome#index'
@@ -477,9 +471,9 @@ Lo que estamos viendo aquí es la ruta raíz (root) -esto es, una regla que espe
 http://example.com  # Note the lack of "/anything" at the end!
 ```
 
-La ruta root dice, "no deso valores, no necesita nada, ya sé que controlador y acción voy a gatillar!"
+La ruta root dice, "no deseo valores, no necesito nada, ya sé que controlador y acción voy a gatillar!"
 
-En un archivo _routes.rb_ recien generado, la ruta root está comentada, ya que no hay una valor universal o por defecto para ella. Usted debe decidir que hace esta "sin URL" para cada aplicación que escribe.
+En un archivo `routes.rb` recien generado, la ruta root está comentada, ya que no hay una valor universal o por defecto para ella. Usted debe decidir que hace esta "sin URL" para cada aplicación que escribe.
 
 Aqui hay algunos ejemplo de reglas de rutas vacías muy comúnes:
 ```
@@ -492,13 +486,13 @@ root "user_sessions#new"
 
 Definir la ruta vacía le da a las persons algo que ver cuando se conectan a su sitio sólo con el nombre del dominio. Usted puede estar maravillado porque ve algo cuando una aplicación Rails recien creada tiene su ruta root comentada.
 
-La respuesta es que si la ruta root no está definida, por defecto, Rails ruteará al controlador interno Rails::WelcomeController y rendereará una página de bienvenida a cambio.
+La respuesta es que si la ruta root no está definida, por defecto, Rails ruteará al controlador interno `Rails::WelcomeController` y rendereará una página de bienvenida a cambio.
 
-En la versión previa de Rails, esto se realizaba al incluir un archivo _index.html_ en el directorio _public_ de una aplicación recién generada. Cualquier contenido estático en la jerarquía del directorio _public_ que coincida con el esquema de URL que ocurrió en la aplicación resulta en el contenido estático servido en lugar de gatillar una regla de rutas. En realidad el servidor web servira el contenido sin considerar a Rails para nada.
+En la versión previa de Rails, esto se realizaba al incluir un archivo `index.html` en el directorio _public_ de una aplicación recién generada. Cualquier contenido estático en la jerarquía del directorio _public_ que coincida con el esquema de URL que ocurrió en la aplicación resulta en el contenido estático servido en lugar de gatillar una regla de rutas. En realidad el servidor web servira el contenido sin considerar a Rails para nada.
 
-> _Nota acerca del orden de rutas_. Las rutas son cosultadas, para reconocer y generar, en el orden en que son definidas en _routes.rb_. La busqueda termina cuando se encuentra la primera coincidencia, lo que significa que debe preocuparse por los falsos positivos.
+> _Nota acerca del orden de rutas_. Las rutas son cosultadas, para reconocer y generar, en el orden en que son definidas en `routes.rb`. La busqueda termina cuando se encuentra la primera coincidencia, lo que significa que debe preocuparse por los falsos positivos.
 
-## Globbing rutas
+##2.3 Globbing rutas
 
 En algunas situaciones, usted desearía agarrar uno o más componentes de una ruta sin tener que reconocer cada uno en parámetros posicionales específicos. Por ejemplo, su URL puede reflejar una estructura de directorios. Si alguien se conecta a:
 ```
