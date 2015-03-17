@@ -305,46 +305,46 @@ Esto asume que usted está en el contexto donde tiene sentido hablar de _el perf
 
 ##3.7 Recursos anidados
 
-Digamos que usted desea realizar operaciones sobre las ofertas: create, edit, etc. Usted sabe que cada oferta esta asociada con una subasta particular. Esto significa que donde quiera que usted haga algo a una oferta, usted estará realmente haciendo algo un par subasta/oferta -o, visto de otra forma, un nido subasta/oferta. Las ofertas están en la base de una estructura jerárquica descendente que siempre pasa a través de una subasta.
+Digamos que usted desea realizar operaciones sobre las ofertas: `create`, `edit`, etc. Usted sabe que cada oferta esta asociada con una subasta particular. Esto significa que donde quiera que usted haga algo a una oferta, usted estará realmente haciendo algo un par subasta/oferta -o, visto de otra forma, un nido subasta/oferta. Las ofertas están en la base de una estructura jerárquica descendente que siempre pasa a través de una subasta.
 
 A lo usted apunta para esto es a una URL que luzca así
 ```
 /auctions/3/bids/5
 ```
 
-Que hace dependerá de el verbo HTTP que lo acompañe, por supuesto. Pero la semántica de la URL es el recurso que puede ser identificado como bid 5, que pertenece a la auction 3.
+Lo que hace dependerá de el verbo HTTP que lo acompañe, por supuesto. Pero la semántica de la URL es el recurso que puede ser identificado como el bid (oferta) 5, que pertenece a la auction (subasta) 3.
 
-Por que no sólo _bids/5_ y nos saltamos la auction? Por un par de razones. Primero, la URL es más informativa -más larga, es verdad, pero larga en el sentido de contarle algo acerca del recurso. Segundo, gracias a la forma en que las rutas REST fueron implementadas en Rails, este tipo de URL le da acceso inmediato al id de auction via _params[:auction_id].
+Por que no sólo `bids/5` y nos saltamos la `auction`? Por un par de razones. Primero, la URL es más informativa -más larga, es verdad, pero larga en el sentido de contarle algo acerca del recurso. Segundo, gracias a la forma en que las rutas REST fueron implementadas en Rails, este tipo de URL le da acceso inmediato al `id` de `auction` via `params[:auction_id]`.
 
-Para crear rutas de recursos anidadas, ponga esto en su _routes.rb_:
+Para crear rutas de recursos anidadas, ponga esto en su `routes.rb`:
 ```
 resources :auctions do
   resources :bids
 end
 ```
 
-Lo que esto le cuenta al mapeador de rutas es que usted desea rutas REST para los recursos auction -esto es, usted desea auctions_url, edit_auction_url, y todo el resto de ellas. Usted también necesita rutas REST para bids: auction_bids_url, new_auction_bid_url, etc.
+Lo que esto le cuenta al mapeador de rutas es que usted desea rutas REST para los recursos `auction` -esto es, usted desea `auctions_url`, `edit_auction_url`, y todo el resto de ellas. Usted también necesita rutas REST para `bids`: `auction_bids_url`, `new_auction_bid_url`, etc.
 
-Sin embargo, el comando de recurso anidado lo lleva a hacer una promesa. Usted está prometiendo que donde quiera que use una ruta nombrada de una oferta, usted proveerá un recurso auction en el cual pueda ser anidada. En el código de su aplicación, esto se traduce en un argumento en el método de ruta nombrado:
+Sin embargo, el comando de recurso anidado lo lleva a hacer una promesa. Usted está prometiendo que donde quiera que use una ruta nombrada de una oferta, usted proveerá un recurso `auction` en el cual pueda ser anidada. En el código de su aplicación, esto se traduce en un argumento en el método de ruta nombrado:
 ```
 link_to "See all bids", auction_bids_path(auction)
 ```
 
-Cuando usted hace esta llamada, usted habilita al sistema de ruteo a agregar la parte _/auctions/3_ antes de la parte _/birds_. Y en el extremo receptor -en este caso, en la acción _bids/index_, la cual es donde la URL apunta -usted encontrará el _id_ de _auction_ en _params[:auction_id]_. (Esta es una ruta REST plural, usando GET. Ver tabla 3.1)
+Cuando usted hace esta llamada, usted habilita al sistema de ruteo a agregar la parte `/auctions/3` antes de la parte `/birds`. Y en el extremo receptor -en este caso, en la acción `bids/index`, la cual es donde la URL apunta -usted encontrará el `id` de `auction` en `params[:auction_id]`. (Esta es una ruta REST plural, usando GET. Ver tabla 3.1)
 
-Usted puede anidar con cualquier profundidad. Cada nivel de anidado agrega uno al número de argumentos que debe entregar a las rutas anidadas. Esto significa que para una ruta singular (show, edit, destroy), usted necesita al menos dos argumentos:
+Usted puede anidar con cualquier profundidad. Cada nivel de anidado agrega uno al número de argumentos que debe entregar a las rutas anidadas. Esto significa que para una ruta singular (`show`, `edit`, `destroy`), usted necesita al menos dos argumentos:
 ```
 link_to "Delete this bid", auction_bid_path(auction, bid), method: :delete
 ```
 
-Esto habilitará al sistema de ruteo para obtener la información que necesita (escencialmente _auction.id_ y _bid.id_) con el fin de generar la ruta.
+Esto habilitará al sistema de ruteo para obtener la información que necesita (escencialmente `auction.id` y `bid.id`) con el fin de generar la ruta.
 
-Alternativamente, en lugar de especificar la ruta a ser usada en un helper de vista, como link_to, usted puede simplemente pasar el objeto.
+Alternativamente, en lugar de especificar la ruta a ser usada en un helper de vista, como `link_to`, usted puede simplemente pasar el objeto.
 ```
 link_to "Delete this bid", [auction, bid], method: :delete
 ```
 
-Debido a que el objeto en este ejemplo es un _Array_. Rails infierre que la ruta está anidada. Y basado en el orden y nombres de las clases de los objetos en el _Array_. Rails usara el path auction_bid_path detrás de la escena.
+Debido a que el objeto en este ejemplo es un `Array`. Rails infierre que la ruta está anidada. Y basado en el orden y nombres de las clases de los objetos en el `Array`. Rails usara el path `auction_bid_path` detrás de la escena.
 
 ###3.7.1 Mapeo de controladores REST
 
@@ -357,15 +357,15 @@ resources :auctions do
 end
 ```
 
-Hay dos controladores que entran en juego: el _AuctionsController_ y el _BidsController_.
+Hay dos controladores que entran en juego: el `AuctionsController` y el `BidsController`.
 
-###Consideraciones
+###3.7.2 Consideraciones
 
 Vale la pena anidar? Para rutas únicas, una ruta anidada usualmente no le cuenta nada que usted no pudiera averiguar de otra forma. Después de todo una oferta pertenece a una subasta.
 
-Esto significa que usted puede acceder a _bid.auction_id_ tan fácil como a _params[:id]_, asumiendo que usted ya tiene un objeto bid.
+Esto significa que usted puede acceder a `bid.auction_id` tan fácil como a `params[:id]`, asumiendo que usted ya tiene un objeto bid.
 
-Además, el objeto bid no depende del anidado. Usted tendrá params[:id] seteado en 5, y usted puede extraer ese registro directamente de la base de datos. Usted no necesita saber a que subasta pertenece.
+Además, el objeto bid no depende del anidado. Usted tendrá `params[:id]` seteado en 5, y usted puede extraer ese registro directamente de la base de datos. Usted no necesita saber a que subasta pertenece.
 ```
 Bid.find(params[:id])
 ```
@@ -413,12 +413,12 @@ resources :comments
 
 Note que cada recurso (excepto auctions) es definido dos veces: una en la cima y otra en su contexto. La razón? Cuando se trata del alcance padre-hijo, usted necesito sólo dos niveles para trabajar con él. Las URLs resultantes son más cortas y es más fácil trabajar con los métodos helpers.
 ```
-auctions_path                # /auctions
-auctions_path(1)            # /auctions/1
-auction_bids_path(1)     # /auctions/1/bids
-bid_path(2)                    # /bids/2
+auctions_path         # /auctions
+auctions_path(1)      # /auctions/1
+auction_bids_path(1)  # /auctions/1/bids
+bid_path(2)           # /bids/2
 bid_comments_path(3)  # /bids/3/comments
-comment_path(4)          # /comments/4
+comment_path(4)       # /comments/4
 ```
 
 Personalmente no sigo las indicaciones de Jamis todo el tiempo en mis proyectos. Pero he notado algo acerca de limitar la profundidad de sus recursos anidados: ayudan a la mantención en el largo plazo.
@@ -427,9 +427,9 @@ Personalmente no sigo las indicaciones de Jamis todo el tiempo en mis proyectos.
 
 ###3.7.4 Rutas superficiales
 
-Como en Rails 2.3, las rutas de recursos aceptan una opción _:shallow_ que ayuda a acortar las URLs donde es posible. El objetivo es dejar fuera los segmentos de URL de las colecciones padres donde no se necesiten. EL resultado final es que  las únicas rutas anidadas generadas son para las acciones _:index_, _:create_ y _:new_. El resto son puestas en sus propios contextos de URL superficiales.
+Como en Rails 2.3, las rutas de recursos aceptan una opción `:shallow` que ayuda a acortar las URLs donde es posible. El objetivo es dejar fuera los segmentos de URL de las colecciones padres donde no se necesiten. El resultado final es que  las únicas rutas anidadas generadas son para las acciones `:index`, `:create` y `:new`. El resto son puestas en sus propios contextos de URL superficiales.
 
-Es más fácil ilustrar que explicar, así que definamos un conjunto anidado de recursos y setiemos _:shallow_ a _true_:
+Es más fácil ilustrar que explicar, así que definamos un conjunto anidado de recursos y setiemos `:shallow` a `true`:
 ```
 resources :auctions, shallow: true do
   resources :bids do
@@ -451,30 +451,30 @@ end
 
 Las rutas resultantes son las siguientes:
 ```
-bid_comments        GET          /bids/:bid_id/comments(.:format)
-                               POST        /bids/:bid_id/comments(.:format)
-new_bid_comment GET          /bids/:bid_id/comments/new(.:format)
-        edit_comment GET          /comments/:id/edit(.:format)
-                comment GET          /comments/:id(.:format)
-                                PATCH     /comments/:id(.:format)
-                                PUT          /comments/:id(.:format)
-                                DELETE   /comments/:id(.:format)
-           auction_bids GET         /auctions/:auction_id/bids(.:format)
-                                POST       /auctions/:auction_id/bids(.:format)
-    new_auction_bid GET          /auctions/:auction_id/bids/new(.:format)
-                  edit_bid GET          /bids/:id/edit(.:format)
-                          bid GET          /bids/:id(.:format)
-                                PATCH     /bids/:id(.:format)
-                                PUT          /bids/:id(.:format)
-                                DELETE   /bids/:id(.:format)
-                 auctions GET          /auctions(.:format)
-                               POST        /auctions(.:format)
-          new_auction GET          /auctions/new(.:format)
-           edit_auction GET          /auctions/:id/edit(.:format)
-                   auction GET          /auctions/:id(.:format)
-                                PATCH     /auctions/:id(.:format)
-                                PUT          /auctions/:id(.:format)
-                                DELETE   /auctions/:id(.:format)
+   bid_comments GET      /bids/:bid_id/comments(.:format)
+                POST     /bids/:bid_id/comments(.:format)
+new_bid_comment GET      /bids/:bid_id/comments/new(.:format)
+   edit_comment GET      /comments/:id/edit(.:format)
+        comment GET      /comments/:id(.:format)
+                PATCH    /comments/:id(.:format)
+                PUT      /comments/:id(.:format)
+                DELETE   /comments/:id(.:format)
+   auction_bids GET      /auctions/:auction_id/bids(.:format)
+                POST     /auctions/:auction_id/bids(.:format)
+new_auction_bid GET      /auctions/:auction_id/bids/new(.:format)
+       edit_bid GET      /bids/:id/edit(.:format)
+            bid GET      /bids/:id(.:format)
+                PATCH    /bids/:id(.:format)
+                PUT      /bids/:id(.:format)
+                DELETE   /bids/:id(.:format)
+       auctions GET      /auctions(.:format)
+                POST     /auctions(.:format)
+    new_auction GET      /auctions/new(.:format)
+   edit_auction GET      /auctions/:id/edit(.:format)
+        auction GET      /auctions/:id(.:format)
+                PATCH    /auctions/:id(.:format)
+                PUT      /auctions/:id(.:format)
+                DELETE   /auctions/:id(.:format)
 ```
 
 Si usted analiza las rutas generadas cuidadosamente, notará que las partes anidadas de la URL son incluidas sólo cuando son necesarias para determinar que data desplegar.
