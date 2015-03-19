@@ -537,7 +537,7 @@ Los argumentos opcionales son `:only` o `:except` y esperan un array de nombres 
 
 El ciclo de vida de una aplicación Rails esta dividida en requerimientos. Renderear un template, ya sea el por defecto o uno alternativo -o, para el caso, renderear un partial, algún texto o cualquier cosa- es el paso final en el manejo de un requerimiento. Redireccionar, sin embargo significa terminar el requerimiento actual e iniciar uno nuevo.
 
-Miremos de nuevo el ejemplo del método de manejo del formulario _create_:
+Miremos de nuevo el ejemplo del método de manejo del formulario `create`:
 ```
 def create
   if @event.save
@@ -548,15 +548,17 @@ def create
   end
 ```
 
-Si la operación _save_ tiene éxito, almacenamos un mensaje en la hash _flash_ y `rediredt_to` a una acción completamente nueva. En este caso es la acción _index_. La lógica aquí es que si el nuevo registro _Event_ fue guardado, la siguiente regla de negocio es llevar al usuario al la vista del nivel superior.
+Si la operación _save_ tiene éxito, almacenamos un mensaje en la hash `flash` y `rediredt_to` a una acción completamente nueva. En este caso es la acción `index`. La lógica aquí es que si el nuevo registro `Event` fue guardado, la siguiente regla de negocio es llevar al usuario al la vista del nivel superior.
 
 La razón principal para redireccionar en lugar de sólo renderear un template después de crear o editar un recurso (realmente una acción POST) tiene que ver con el comportamiento de recarga del browser. Si usted no redireccionó, se le puede pedir al usuario volver a enviar el formulario si presiona el botón back o recargar.
 
-> Por que redireccionar es la opción correcta? Cuando usa el método Rails `redirect_to`, usted le cuenta al agente del usuario (es decir, el browser) que realice un nuevo requerimiento para una URL diferente. Esa respuesta puede significar diferentes cosas, y es el porque el HTTP moderno tiene cuatro diferentes códigos de estado para la redirección. El antiguo HTTP tenía dos códigos: 301, también conocido como _Moved Permanently_, y 302 o _Moved Temporarily_.
-Un redireccionamiento permanente significa que el agente del usuario debe olvidar la antigua URL y usar la nueva de ahora en adelante, actualizando cualquier referencia que pudiera tener (por ejemplo, un bookmarko, en el caso de Google, su base de datos de búsqueda). Un redireccionamiento temporal fue un asunto de _solo una vez_. La URL original aún es válida, pero para este requerimiento particular, el agente del usuario debe obtener un nuevo recurso desde la URL de redireccionamiento.
-Pero hay un problema, si el requerimiento original ha sido un POST, que método debe ser usado para el requerimiento de redirección? Para redireccionamientos permanentes, fue seguro asumir que el requerimeinto _new_ debía ser un GET. ya que este fue el caso en todos los escenario de uso. Pero los redireccionamiento temporales son usados tanto para redireccionar a una vista de un recurso que ha sido modificada en el requerimiento POST original (el cual sucede es el más común patrón de uso) y también para redireccionar el requerimiento POST original completo a una nueva URL que se encargará de él.
+>
+Por que redireccionar es la opción correcta? Cuando usa el método Rails `redirect_to`, usted le cuenta al agente del usuario (es decir, el browser) que realice un nuevo requerimiento para una URL diferente. Esa respuesta puede significar diferentes cosas, y es el porque el HTTP moderno tiene cuatro diferentes códigos de estado para la redirección. El antiguo HTTP tenía dos códigos: 301, también conocido como _Moved Permanently_, y 302 o _Moved Temporarily_.
+Un redireccionamiento permanente significa que el agente del usuario debe olvidar la antigua URL y usar la nueva de ahora en adelante, actualizando cualquier referencia que pudiera tener (por ejemplo, un bookmark o, en el caso de Google, su base de datos de búsqueda). Un redireccionamiento temporal fue un asunto de _solo una vez_. La URL original aún es válida, pero para este requerimiento particular, el agente del usuario debe obtener un nuevo recurso desde la URL de redireccionamiento.
+Pero hay un problema, si el requerimiento original ha sido un POST, que método debe ser usado para el requerimiento de redirección? Para redireccionamientos permanentes, fue seguro asumir que el requerimeinto nuevo debía ser un GET. ya que este fue el caso en todos los escenario de uso. Pero los redireccionamiento temporales son usados tanto para redireccionar a una vista de un recurso que ha sido modificada en el requerimiento POST original (el cual sucede es el más común patrón de uso) y también para redireccionar el requerimiento POST original completo a una nueva URL que se encargará de él.
 HTTP 1.1 resuelve este problema con la introducción de dos nuevos códigos de estado: 303, que significa _See Older_, y 307: que significa _Temporary Redirect_. Una redirección 303 le contaría al agente de usuario que realice un requerimiento GET, sin importar que fue el verbo original, mientras que un 307 siempre usará el mismo método usado en el requerimiento original. En estos días, muchos browsers manejan redirecciones 302 en la misma forma que las 303 -con un requerimiento GET, el cual es el argumento usado por el equipo del núcleo de Rails para usar 302 en `redirect_to`. Un estado 303 sería la mejor alternativa, porque no deja espacio para interpretaciones (o confusión), pero supongo que nadie lo ha encontrado suficientemente molesto como para un parche.
-Si usted alguna vez necesita una redirección 307 -digamos, para seguir procesando un requerimeinto POST en una acción diferente- usted puede siempre lograr su redireccionamiento personalizado asignando una ruta a _response.header["Location"] y entonces renderear con `render status: 307`.
+Si usted alguna vez necesita una redirección 307 -digamos, para seguir procesando un requerimeinto POST en una acción diferente- usted puede siempre lograr su redireccionamiento personalizado asignando una ruta a `response.header["Location"]` y entonces renderear con `render status: 307`.
+>
 
 ###4.5.1 El método `redirect_to`
 
@@ -565,7 +567,7 @@ El método `redirect_to` tiene dos parámetros:
 redirect_to(target, response_status = {})
 ```
 
-El parámetro _target_ toma una de muchas formas.
+El parámetro `target` toma una de muchas formas.
 
 **Hash* La URL será generada al llamar a `url_for` con el argumento provisto.
 ```
@@ -589,7 +591,7 @@ redirect_to "/"
 redirect_to articles_path
 ```
 
-**:back** Volver a la página que emitió el requerimiento. Útil para formularios que son emitidos desde múltiples lugares. Abreviación para `redirect_to(request.env["HTTP_REFERRER"]). Cuando usamos `redirect_to :back`, si no hay un referido seteado (referrer), un _RedirectBackError_ puede ser levantado. Usted puede especificar un comportamiento para la caída para este caso rescatando el _RedirectBackError_.
+**:back** Volver a la página que emitió el requerimiento. Útil para formularios que son emitidos desde múltiples lugares. Abreviación para `redirect_to(request.env["HTTP_REFERRER"]). Cuando usamos `redirect_to :back`, si no hay un referido seteado (referrer), un `RedirectBackError` puede ser levantado. Usted puede especificar un comportamiento para la caída para este caso rescatando el `RedirectBackError`.
 
 La redirección pasa como un encabezado "302 Moved" a menos que otra cosa se especifique. El parámetro `response_status` toma un hash de argumentos. El código puede ser especificado por un nombre o número, como en los siguientes ejemplos:
 ```
@@ -599,7 +601,7 @@ redirect_to post_url(@post), status: 301
 redirect_to :atom, status: 302
 ```
 
-También es posible asignarle un mensaje flash como parte de la redirección. Hay dos accesos especiales para los nombres flash comúnmente usados _alert_ y _notice_, así como un cubo _flash_ de propósito general.
+También es posible asignarle un mensaje flash como parte de la redirección. Hay dos accesos especiales para los nombres flash comúnmente usados `alert` y `notice`, así como un cubo `flash` de propósito general.
 ```
 redirect_to post_url(@post), alert: "Watch it, mester!"
 redirect_to post_url(@post), status: found, notice: "Pay attention to the road"
@@ -607,7 +609,7 @@ redirect_to post_url(@post), status: 301, flash: {updated_post_id: @post.id}
 redirect_to :atom, alert: "Something serious happened."
 ``` 
 
-Nuevo en Rails 4 es la habilidad de registrar sus propios tipos flash usando el nuevo _ActionController::Flash.add_flash_types_ método estilo macro.
+Nuevo en Rails 4 es la habilidad de registrar sus propios tipos flash usando el nuevo método estilo macro `ActionController::Flash.add_flash_types`.
 ```
 class ApplicationController
   ...
@@ -615,12 +617,12 @@ class ApplicationController
 end
 ```
 
-Cuando un tipo de flash es registrado, un acceso similar a  _alert_ y _notice_ se hace disponible para ser usado con `redirect_to`.
+Cuando un tipo de flash es registrado, un acceso similar a  `alert` y `notice` se hace disponible para ser usado con `redirect_to`.
 ```
 redirect_to post_url(@post), error: "Something went really wrong!"
 ```
 
-> Recuerde que las instrucciones redirect y render no detienen máginamente la ejecución de su método de acción del controlador. Para prevenir un _DoubleRenderError_, considere llamar explícitamente _return_ después de `redirect_to` o `render` así como sigue:
+> Recuerde que las instrucciones redirect y render no detienen máginamente la ejecución de su método de acción del controlador. Para prevenir un `DoubleRenderError`, considere llamar explícitamente `return` después de `redirect_to` o `render` así como sigue:
 ```
 def show
   @user = User.find(params[:id])
@@ -636,15 +638,15 @@ Cuando un template de vista es rendereado, éste generalmente hace uso de la dat
 
 La forma en que Rails implementa la entrega de data desde el controlador a la vista es a través de variables de instancia. Tipicamente, una acción del controlador inicializa una o más variables de instancia. Esas variables de instancia pueden ser entonces ser usadas por la vista.
 
-Hay un poco de ironía (y posiblemente confusión para los principiantes) en la elección de variables de instancia para compartir data entre controladores y vistas. La razón principal para que las variables de instancia existen es para que objetos (como _controller_, _String_, etc) puedan aferrarse a la data que no comparten con otros objetos. Cuando la acción de su controlador es ejecutada, todo ocurre en el contexto de un objeto controlador -una instancia de digamos, _DemoController_ o _EventController. El _Contexto_ incluye el hecho que cada variable de instancia en el código pertenece a la instancia controlador.
+Hay un poco de ironía (y posiblemente confusión para los principiantes) en la elección de variables de instancia para compartir data entre controladores y vistas. La razón principal para que las variables de instancia existen es para que objetos (ya sea objetos `Controller`, objetos `String`, etc) puedan asir la data que no comparten con otros objetos. Cuando la acción de su controlador es ejecutada, todo ocurre en el contexto de un objeto controlador -una instancia de digamos, `DemoController` o `EventController`. El _Contexto_ incluye el hecho que cada variable de instancia en el código pertenece a la instancia controlador.
 
-Cuando un template de vista es rendereado, el contexto es el de un objeto diferente, una instancia de _ActionView::Base_. Esta instancia tiene sus propias variables de instancia y no tiene acceso a las del objeto controlador.
+Cuando un template de vista es rendereado, el contexto es el de un objeto diferente, una instancia de `ActionView::Base`. Esta instancia tiene sus propias variables de instancia y no tiene acceso a las del objeto controlador.
 
 Así las variables de instancia, en virtud de esto, son la peor opción  para la forma en que dos objetos compartan data. Sin embargo es posible hacer que esto pase -o hacer que aparentemente pase. Lo que Rails hace es iterar a través de las variables de objeto del controlador y, para cada una, crear una variable de instancia para el objeto vista de con el mismo nombre y conteniendo la misma data. Este tipo de labor intensa para el framework: Es como copiar la lista del almacén a mano. Pero el resultado final es que las cosas son más fáciles para usted, el programador. Si usted es un purista de Ruby, puede hacer una pequeña mueca de dolor al pensar en variables de instancia sirviendo para conectar objetos más que para separarlos. Por otro lado, ser un purista de Ruby también incluye comprender el hecho que usted puede hacer muchas diferentes cosas en Ruby -tales como copiar variables de instancia en una iteración. Así no hay nada anti-Ruby en ello. Y provee una conexión sin costura, desde la perspectiva del programador, entre el controlador y el template que está rendereando.
 
-> Yo soy un viejo irritable, y molesto con, Rails está mal, mal, mal. Usar variables de instancia para compartir data con las vistas apesta. Si usted desea ver cómo mi librería "Decent Exposure" ayuda a eliminar esta horrible práctica, salte hasta la sección "Decent Exposure" en Capítulo 10, "Action View".
+> Yo soy un viejo irritable y molesto, Rails está mal, mal, mal. Usar variables de instancia para compartir data con las vistas apesta. Si usted desea ver cómo mi librería "Decent Exposure" ayuda a eliminar esta horrible práctica, salte hasta la sección "Decent Exposure" en Capítulo 10, "Action View".
 
-##4.7 Llamadas de vuelta de acciones (Action Callbacks)
+##4.7 Callbacks de acción
 
 Las callback de acciones permiten que el controlador ejecute código de pre y post proceso compartido para sus acciones. Estos callbacks pueden ser usados para hacer autenticación, caching, o auditar antes de que la acción destinada se realice. Las declaraciones de callbacks son métodos de clase estilo macros -esto es, ellas aparecen en la cima de su método controlador, dentro del contexto de la clase, antes de la definición de métodos. También eliminamos los paréntesis en torno a los argumentos del método, para enfatizar su naturaleza declarativa, como este:
 ```
