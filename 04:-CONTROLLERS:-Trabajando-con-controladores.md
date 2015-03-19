@@ -392,14 +392,14 @@ JSON (http://www.json.org/) es un subconjunto pequeño de JavaScript seleccionad
 render json: @record
 ```
 
-En la medida que el parámetro responde a to_json, Rails lo llamará por usted, lo cual significa que usted no tendrá que llamarlo en los objetos Active Record.
+En la medida que el parámetro responde a `to_json`, Rails lo llamará por usted, lo cual significa que usted no tendrá que llamarlo en los objetos Active Record.
 
 Cualquier opción adicional pasada a `render :json` será también incluida en la invocación a `to_json`.
 ```
 render json: @projects, include: :tasks
 ```
 
-Adicionalmente, si usted está haciendo JSONP (JSON con padding), usted puede proporcionar el nombre de la función de respuesta a ser invocada en el browser cuando tenga su respuesta. Sólo agregue una opción _:callback_ con el nombre de una método JavaScript válido.
+Adicionalmente, si usted está haciendo JSONP (JSON con padding), usted puede proporcionar el nombre de la función de respuesta a ser invocada en el browser cuando tenga su respuesta. Sólo agregue una opción `:callback` con el nombre de un método JavaScript válido.
 ```
 render json: @record, callback: 'updateRecordsDisplay'
 ```
@@ -425,33 +425,33 @@ En raras ocasiones usted no necesita renderear nada. (Para eliminar un bug en Sa
 head :unauthorized
 ```
 
-El método _head_ le permite retornar una respuesta sin contenido y un código de estado específico. Usted puede obtener el mismo resultado que el código previo  llamando a `render nothing: true` y explícitamente proveer un estado.
+El método `head` le permite retornar una respuesta sin contenido y un código de estado específico. Usted puede obtener el mismo resultado que el código previo  llamando a `render nothing: true` y explícitamente proveer un estado.
 ```
 render nothing: true, status: 401
 ```
 
-El método _head_ también acepta un hash de opciones que es interpretado como nombres del encabezado y valores que deben ser incluidos con la respuesta. Para ilustrar, considere el siguiente ejemplo que retorna una respuesta vacía con un estado de 201 y también setea el encabezado _Location_:
+El método `head` también acepta un hash de opciones que es interpretado como nombres del encabezado y valores que deben ser incluidos con la respuesta. Para ilustrar, considere el siguiente ejemplo que retorna una respuesta vacía con un estado de 201 y también setea el encabezado `Location`:
 ```
 head :created, location: auction_path(@auction)
 ```
 
 ###4.3.10 Opciones de rendereo
 
-La mayoría de las llamadas al método _render_ aceptan opciones adicionales. Aquí están en orden alfabético.
+La mayoría de las llamadas al método `render` aceptan opciones adicionales. Aquí están en orden alfabético.
 
 **4.3.10.1 `:content_type`**
 
-Todo el contenido que vuela en la red esta asociado con un tipo MIME. (http://en.wikipedia.org/wiki/MIME). Por ejemplo, el contenido HTML es etiquetado con un tipo de contenido _text/html_. Sin embargo, hay ocasiones donde usted desea enviar al cliente algo diferente a HTML. Rails no valida el formato del identificador MIME que usted pasa a la opción `:content_type`, así que asegúrese de que es valida.
+Todo el contenido que vuela en la red esta asociado con un tipo MIME. (http://en.wikipedia.org/wiki/MIME). Por ejemplo, el contenido HTML es etiquetado con un tipo de contenido `text/html`. Sin embargo, hay ocasiones donde usted desea enviar al cliente algo diferente a HTML. Rails no valida el formato del identificador MIME que usted pasa a la opción `:content_type`, así que asegúrese de que sea valido.
 
 **4.3.10.2 `:layout`**
 
-Por defecto, Rails tiene convenciones que resguardan el tamplate de apariencia que elige para envolver su respuesta, y esas convenciones son cubiertas en detalle en el capítulo 10, "Action View". La opción _:layout_ le permite especificar si usted desea que el template de layout sea rendereado al pasar un valor booleano o, el nombre de un template de layout, si usted desea desviarse del comportamiento por defecto.
+Por defecto, Rails tiene convenciones con serpecto al tamplate de apariencia que elige para envolver su respuesta, y esas convenciones son cubiertas en detalle en el capítulo 10, "Action View". La opción `:layout` le permite especificar si usted desea que el template de layout sea rendereado al pasar un valor booleano o, el nombre de un template de layout, si usted desea desviarse del comportamiento por defecto.
 ```
 render layout: false    # disable layout template
 render layout: 'login'   # a template app/views/layout es asumido
 ```
 
-**4.3.0.3 `:status`
+**4.3.10.3 `:status`
 
 El protocolo HTTP incluye muchos códigos de estado estándar (http://www.w3.org/Protocols/rfc2616/rfc2616.sec10.html) que indican una variedad de condiciones en la respuesta a un requerimiento de cliente. Rails utilizará el estado apropiado para la mayoría de los casos comunes, como un `200 OK` para requerimientos exitosos.
 
@@ -470,26 +470,28 @@ Un nuevo recurso ha sido creado y su ubicación puede ser encontrada en el encab
 **307 Temporary Redirect**
 
 El recurso requerido reside temporalmente bajo una URI diferente.
-Ocasionalmente, usted necesita re-direccionar temporalmente el usuario  a una acción diferente, quizá mientras algún proceso largo está ocurriendo o mientras la cuenta de un dueño de recurso particular es suspendida.
-Este código de estado particular dicta que un encabezado de respuesta HTTP llamado _Locatin_ contiene la URI del recurso al que se redirecciona el cliente. Ya que el método _render_ no toma un hash de campos de respuesta de encabezado, usted tiene que setearlos manualmente antes de invocar el _render_. Afortunadamente, el hash _response_ esta al alcance de los métodos del controlador, como en el siguiente ejemplo:
+
+Ocasionalmente, usted necesita re-direccionar temporalmente el usuario  a una acción diferente, quizá mientras algún proceso largo está ocurriendo o mientras la cuenta de un dueño de recurso particular esta suspendida.
+Este código de estado particular dicta que un encabezado de respuesta HTTP llamado _Location_ contiene la URI del recurso al que se redirecciona el cliente. Ya que el método `render` no toma un hash de campos de respuesta de encabezado, usted tiene que setearlos manualmente antes de invocar el `render`. Afortunadamente, el hash `response` esta al alcance de los métodos del controlador, como en el siguiente ejemplo:
 ```
 def paid_resource
   if current_user.account_expired?
     response.headers['Location'] = account_url(current_user)
     render text: "Account expired"
+    status: 307
   end
 end
 ```
 
 **401 Unanthorized**
 
-Algunas veces un usuario no provee credenciales para ver un recurso restringido o autenticación, y/o la autorización puede fallar. Asumiendo que usted puede estar usando un esquemas de autenticación básico o Digest HTTP, cuando esto sucede usted debe probablemente retornar un_401_.
+Algunas veces un usuario no provee credenciales para ver un recurso restringido o autenticación, y/o la autorización puede fallar. Asumiendo que usted puede estar usando un esquemas de autenticación básico o Digest HTTP, cuando esto sucede usted debe probablemente retornar un `401`.
 
 **403 Forbbiden** El servidor comprende el requerimiento pero esta reusando cumplirlo.
 
 A mí me gusta usar el 403 en conjunto con un mensaje corto `render :text`en situaciones donde el cliente requerido un recurso que no está normalmente disponible vía la interface de la aplicación web.
 En otras palabras, el requerimiento parece ocurrir por medios artificiales. Un humano o un robot, por razones inocentes o culpables (eso no importa), está tratando de engañar al servidor para hacer algo que se supone no debe hacer.
-Por ejemplo, mi aplicación Rails actual es pública y es visitada por el GoogleBot a diario. Probablemente debido a un bug existente en algún punto, la URL _/favorites_ es indexada. Desafortunadamente, _/favorites_ se supone que sólo debe estar disponible para usuarios logeados. Sin embargo, una vez que Google conoce una URL, volverá en el futuro. Esta es la forma en que le digo que se detenga:
+Por ejemplo, mi aplicación Rails actual es pública y es visitada por el GoogleBot a diario. Probablemente debido a un bug existente en algún punto, la URL `/favorites` es indexada. Desafortunadamente, `/favorites` se supone que sólo debe estar disponible para usuarios logeados. Sin embargo, una vez que Google conoce una URL, volverá en el futuro. Esta es la forma en que le digo que se detenga:
 ```
 def index
   return render nothing: true
@@ -500,9 +502,9 @@ end
 
 **404 Not Found** El servidor no puede encontrar el recurso requerido
 
-Usted puede elegir usar 404 cuando un recurso de in id especifico no existe en su base de datos (Ya sea debido a que es un id inválido o debido a que el recurso fue borrado).
+Usted puede elegir usar `404` cuando un recurso de un id especifico no existe en su base de datos (Ya sea debido a que es un id inválido o debido a que el recurso fue borrado).
 Por ejemplo, GET /people/2349594934896107 no existe en su base de datos, qué desplegaremos? Renderearemos una vista show con un mensaje flash que dice que ninguna persona con ese id existe? No en nuestro mundo REST. Un 404 será mejor.
-Más aún, si estamos usando algo como _paranoia_ y sabemos que el recurso existía en el pasado,podemos responder con `410 Gone`.
+Más aún, si estamos usando algo como `paranoia` y sabemos que el recurso existía en el pasado,podemos responder con `410 Gone`.
 
 **500 Internal Server Error**
 
@@ -522,16 +524,16 @@ class EventController < ActionController::Base
 end
 ```
 
-El método _layout_ puede aceptar Strings, Symbol o booleanos, con un hash de argumentos despues.
+El método `layout` puede aceptar Strings, Symbol o booleanos, con un hash de argumentos después.
 
 **String** Determina el nombre de template a usar.
 **Symbol** Llama el método con este nombre, el cual se espera retorne un string con el nombre del template.
 **true** Levanta un error de argumento
 **false* No usa un layout
 
-Los argumentos opcionales son _:only_ o _:except_ y esperan un array de nombres de acciones a las cuales deben aplicar o no aplicar el layout que se especifica.
+Los argumentos opcionales son `:only` o `:except` y esperan un array de nombres de acciones a las cuales deben aplicar o no aplicar el layout que se especifica.
 
-## Redirección
+##4.5 Redirección
 
 El ciclo de vida de una aplicación Rails esta dividida en requerimientos. Renderear un template, ya sea el por defecto o uno alternativo -o, para el caso, renderear un partial, algún texto o cualquier cosa- es el paso final en el manejo de un requerimiento. Redireccionar, sin embargo significa terminar el requerimiento actual e iniciar uno nuevo.
 
