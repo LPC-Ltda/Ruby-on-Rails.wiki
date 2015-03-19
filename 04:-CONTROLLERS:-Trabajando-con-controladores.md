@@ -648,7 +648,7 @@ Así las variables de instancia, en virtud de esto, son la peor opción  para la
 
 ##4.7 Callbacks de acción
 
-Las callback de acciones permiten que el controlador ejecute código de pre y post proceso compartido para sus acciones. Estos callbacks pueden ser usados para hacer autenticación, caching, o auditar antes de que la acción destinada se realice. Las declaraciones de callbacks son métodos de clase estilo macros -esto es, ellas aparecen en la cima de su método controlador, dentro del contexto de la clase, antes de la definición de métodos. También eliminamos los paréntesis en torno a los argumentos del método, para enfatizar su naturaleza declarativa, como este:
+Las callback de acciones permiten que el controlador ejecute código compartido de pre y post proceso para sus acciones. Estos callbacks pueden ser usados para hacer autenticación, caching, o auditar antes de que la acción destinada se realice. Las declaraciones de callbacks son métodos de clase estilo macros -esto es, ellas aparecen en la cima de su método controlador, dentro del contexto de la clase, antes de la definición de métodos. También eliminamos los paréntesis en torno a los argumentos del método, para enfatizar su naturaleza declarativa, como este:
 ```
 before_action :require_authentication
 ```
@@ -665,15 +665,15 @@ before_action :audit
 before_action :compress
 ```
 
-Usted puede hacer que su método callback de acciones sea _protected_ o _private_; de otra forma, ella será llamable como acción pública en su controlador (vía la ruta por defecto).
+Usted debe hacer que su método callback de acciones sea `protected` o `private`; de otra forma, ella será llamable como acción pública en su controlador (vía la ruta por defecto).
 
-> Adicionalmente a _protected_ y _private_, uno puede declarar que un método nunca debiera ser enviado con alguna intención revelada (?) `hide_action`
+> Adicionalmente a `protected}  y `private`, uno puede declarar que un método nunca debiera ser enviado con alguna intención revelada (?) `hide_action`
 
-Importante, los callbacks de acciones tiene acceso a _request_, _response_ y todas las variables de instancia seteadas por otros callbacks en la cadena o por la acción (en el caso del callback _after_) Los callback de acciones pueden setear variables de instancias para ser usadas por la acción requerida y frecuentemente hacen eso también.
+Importante, los callbacks de acciones tiene acceso a `request`, `response` y todas las variables de instancia seteadas por otros callbacks en la cadena o por la acción (en el caso del callback `after`) Los callback de acciones pueden setear variables de instancias para ser usadas por la acción requerida y frecuentemente hacen eso también.
 
 ###4.7.1 Herecia de los callbacks de acciones
 
-La jerarquía de la herencia del controlador comparte los callbacks de acciones hacia abajo. Su aplicación Rails promedio tienen un _ApplicationController_ desde el cual todos los otros controladores heredan, así que si usted desea agregar callbacks de acciones que estén siempre corriendo, sin importar que, este es el lugar para hacerlo también.
+La jerarquía de la herencia del controlador comparte los callbacks de acciones hacia abajo. Su aplicación Rails promedio tienen un `ApplicationController` desde el cual todos los otros controladores heredan, así que si usted desea agregar callbacks de acciones que estén siempre corriendo, sin importar que, este es el lugar para hacerlo también.
 ```
 class ApplicationController < ActionController::Base
   after_action :compress
@@ -705,11 +705,11 @@ class VaultController < BankController
 end
 ```
 
-Cualquier acción realizada sobre _BankController_ (o cualquiera de sus subclases) causará que el método _audit_ sea llamado antes de que la acción requerida sea ejecutada. Sobre el _VaultController_, primero es llamado el método _audit_, seguido por verify_credentials.  Porque ese es el orden en que los callbacks han sido especificados. (Los callbacks son ejecutados en el contexto de clase donde ellos son declarados, y el _BankController_ tiene que ser cargado antes que _VaultController_, ya que es su clase padre.) Si ocurre que el método _audit_ llama a _render_ o a `redirect_to` por alguna razón, `verify_credentials` y la acción requerida no serán llamadas nunca. Esto es llamado detener la cadena de callbacks de acciones.
+Cualquier acción realizada sobre `BankController` (o cualquiera de sus subclases) causará que el método `audit` sea llamado antes de que la acción requerida sea ejecutada. Sobre el `VaultController`, primero es llamado el método `audit`, seguido por `verify_credentials`.  Porque ese es el orden en que los callbacks han sido especificados. (Los callbacks son ejecutados en el contexto de clase donde ellos son declarados, y el `BankController` tiene que ser cargado antes que `VaultController`, ya que es su clase padre.) Si ocurre que el método `audit` llama a `render` o a `redirect_to` por alguna razón, `verify_credentials` y la acción requerida no serán llamadas nunca. Esto es llamado detener la cadena de callbacks de acciones.
 
 ###4.7.2 Tipos de callback de acciones
 
-Un callback de acción puede tomar una de tres formas: referencia del método (symbol), clase externa, o block. La primera es por lejos la más común y trabaja referenciando un método protegido en alguna parte de la jerarquía de herencia del controlador. En el ejemplo del Listado 4.1, tanto _BankController_ como _VaultController_ usan esta forma.
+Un callback de acción puede tomar una de tres formas: referencia del método (symbol), clase externa, o block. La primera es por lejos la más común y trabaja referenciando un método protegido en alguna parte de la jerarquía de herencia del controlador. En el ejemplo del Listado 4.1, tanto `BankController` como `VaultController` usan esta forma.
 
 **4.7.2.1 Clase de callback de acciones**
 
@@ -742,7 +742,7 @@ class WeblogController < ActionController::Base
 end
 ```
 
-El block es ejecutado en el contexto de la instancia del controlador, usando ] `instance_eval`. Esto significa que el bloque tiene acceso tanto al objeto requerimeinto como al objeto response completos con los métodos convenientes para params, sessiones, template y asignaciones.
+El block es ejecutado en el contexto de la instancia del controlador, usando `instance_eval`. Esto significa que el bloque tiene acceso tanto al objeto requerimiento como al objeto response completos con los métodos convenientes para params, sessiones, template y asignaciones.
 
 ###4.7.3 Ordenamiento de la cadena de callbacks de acciones
 
@@ -754,23 +754,23 @@ Al usar `before_action` y `after_action`  agregamos los callbacks especificados 
 class ShoppingController < ActionController::Base
   before_action :verify_open_shop
 
-class ChackoutController < ShoppingController
+class CheckoutController < ShoppingController
   prepend_before_action :ensure_items_in_cart, :ensure_items_in_stock
 ```
 
-La cadena de acciones callback para el _CheckoutController_ es ahora `:ensure_items_in_cart`, `:ensure_items_in_stock`, `:verify_open_shop`. Asi si alguno de los callbacks _ensure_ detiene la ejecución, nunca tendremos que asomarnos para ver si la tienda está abierta.
+La cadena de acciones callback para el `CheckoutController` es ahora `:ensure_items_in_cart`, `:ensure_items_in_stock`, `:verify_open_shop`. Asi si alguno de los callbacks `ensure` detiene la ejecución, nunca tendremos que asomarnos para ver si la tienda está abierta.
 
 Usted puede puede pasar múltiples argumentos de callbacks de acciones para cada tipo así como también un block. Si un block es dado, este es tratado como el último argumento.
 
 ###4.7.4 Callbacks de accion Around
 
-Los callbacks de acción around envuelven una acción, ejecutando código tanto antes como después de la acción que ellos envuelven. Ellos pueden ser declarados como referencias de métodos, blocks, u objetos con un método de clase _around_.
+Los callbacks de acción around envuelven una acción, ejecutando código tanto antes como después de la acción que ellos envuelven. Ellos pueden ser declarados como referencias de métodos, blocks, u objetos con un método de clase `around`.
 
-Para usar un método como un `around_action`, pase un símbolo que nombre el método Ruby. Use _yield_ dentro del método para ejecutar la acción.
+Para usar un método como un `around_action`, pase un símbolo que nombre el método Ruby. Use `yield` dentro del método para ejecutar la acción.
 
 Por ejemplo, El Listado 4.4 tiene un callback around que hace logs de excepciones (no es que usted necesite hacer esto, es sólo un ejemplo).
 
-> Listado 4.4 Un callback around_action para hacer Log de excepciones
+> Listado 4.4 Un callback `around_action` para hacer Log de excepciones
 
 ```
 around_action :catch_exceptions
@@ -785,7 +785,7 @@ rescue => exception
 end
 ```
 
-Para usar un block como un `around_action`, pase un block tomando como _args_ tanto al controller como los parámetros de la acción. Usted no puede llamar _yield_ desde blocks en Ruby, así que invoque explicitamente _call_ en el parámetro de la acción.
+Para usar un block como un `around_action`, pase un block tomando como `args` tanto al controller como los parámetros de la acción. Usted no puede llamar `yield` desde blocks en Ruby, así que invoque explicitamente `call` en el parámetro de la acción.
 
 ```
 around_action do |controller, action|
@@ -795,7 +795,7 @@ around_action do |controller, action|
 end
 ```
 
-Para usar un objeto callback de accion con `around_action`, pase un objeto respondiendo a _:around_. Con un método callback de acción, realice un yield del block de esta forma:
+Para usar un objeto callback de accion con `around_action`, pase un objeto respondiendo a `:around`. Con un método callback de acción, realice un yield del block de esta forma:
 ```
 class BenchmarkingActionCallback
   def self.around(controller)
@@ -806,7 +806,7 @@ end
 
 ###4.7.5 Saltarse la cadena de callbacks de acciones
 
-Al declarar una callback de acción sobre la clase base convenientemente se aplica a sus subclases, pero algunas veces una subclase puede saltarse algunas de las callback de acción de una superclase:
+Al declarar un callback de acción sobre la clase base convenientemente se aplica a sus subclases, pero algunas veces una subclase puede saltarse algunas de las callback de acción de una superclase:
 ```
 class ApplicationController < ActionController::Base
   before_action :authenticate
@@ -824,7 +824,7 @@ end
 
 ###4.7.6 Condiciones de los callbacks de acciones
 
-Los callbacks de acciones pueden ser limitados a acciones específicas declarando las acciones a incluir o excluir, usando las opciones _:only_ o _:except_. Ambas opciones aceptan acciones únicas (como `only: :index`) o arreglos de acciones (`except: [:foo, :bar]`).
+Los callbacks de acciones pueden ser limitados a acciones específicas declarando las acciones a incluir o excluir, usando las opciones `:only` o `:except`. Ambas opciones aceptan acciones únicas (como `only: :index`) o arreglos de acciones (`except: [:foo, :bar]`).
 ```
 class Journal < ActionController::Base
   before_action :authorize, only: [:edit, :delete]
@@ -854,9 +854,9 @@ Rails tiene soporte empaquetado para hacer streaming de contenido binario hacia 
 
 ###4.8.1 `ActionController::Live
 
-En Rails 4 se está introduciendo el módulo _ActionController::Live_, un controlador mixin que habilita a las acciones del controlador a hacer stream al vuelo de data generada para el cliente.
+En Rails 4 se está introduciendo el módulo `ActionController::Live`, un controlador mixin que habilita a las acciones del controlador a hacer stream al vuelo de data generada para el cliente.
 
-El mixin _ActionController::Live_ agrega un objeto interface tipo I/O llamado _stream_ al objeto _response_. Al usar _stream_, uno puede llamar _write_ para hacer inmediatamente un stream de data para el cliente y _close_ para cerrar el stream. El objeto _response_ es equivalente al que usted esperaría en el contexto de un controlador y puede ser usado para controlar varias cosas en la respuesta HTTP, tal como el encabezado _Content-Type_.
+El mixin `ActionController::Live` agrega un objeto interface tipo I/O llamado `stream` al objeto `response`. Al usar `stream`, uno puede llamar `write` para hacer inmediatamente un stream de data para el cliente y `close` para cerrar el stream. El objeto `response` es equivalente al que usted esperaría en el contexto de un controlador y puede ser usado para controlar varias cosas en la respuesta HTTP, tal como el encabezado `Content-Type`.
 
 El siguiente ejemplo muestra como uno puede stream una gran cantidad de data generada al vuelo hacia el browser:
 ```
@@ -876,8 +876,8 @@ end
 
 Cuando use live streaming, hay un par de cosas que tomar en consideración:
 
-* Todas las acciones ejecutadas desde _ActionController::Live_ habilitan controladores y corren un thread separado. Esto significa que el código de la acción del controlador debe ser threadsafe (segura para el usa de threads).
-* Un servidor web Ruby concurrente, como _puma_ (http://puma.io/), es requerido para tomar ventaja del _live streaming_.
+* Todas las acciones ejecutadas desde `ActionController::Live` habilitan controladores y corren un thread separado. Esto significa que el código de la acción del controlador debe ser threadsafe (segura para el uso de threads).
+* Un servidor web Ruby concurrente, como `puma` (http://puma.io/), es requerido para tomar ventaja del `live streaming`.
 * Los encabezados deben ser agregados a la respuesta antes de que cualquier cosa sea escrita al cliente.
 * Los streams deben ser cerrados una vez terminan, de otra forma un socket puede permanecer abierto de forma indefinida.
 
@@ -889,7 +889,7 @@ Por defecto, cuando una vista es rendereada en Rails, primero renderea el templa
 
 Introducido en la versión 3.1, Rails agrega soporte para entregar streams de vistas al cliente. Esto permite que las vistas sean rendereadas en la medida que sean procesadas, incluso sólo correr consultas Active Record contextualizadas cuando ellas son necesitadas. Para lograr esto, invierte el orden en que las vistas son rendereadas. El layout es rendereado primero al cliente y luego cada parte del template es procesado.
 
-Para habilitar el streaming de vistas, pase la opción _stream_ al método _render_.
+Para habilitar el streaming de vistas, pase la opción `stream` al método `render`.
 ```
 class EventController < ActionController::Base
   def index
@@ -901,9 +901,9 @@ end
 
 Esta aproximación puede ser sólo usada para renderear templates. Para renderear otro tipo de data, como JSON, mire la sección "ActionController::Live" en este capítulo.
 
-Rails también soporta el envío de buffers y archivos con dos métodos en el modulo _ActionController::Streaming_: `send_data` y `send_file`.
+Rails también soporta el envío de buffers y archivos con dos métodos en el modulo `ActionController::Streaming`: `send_data` y `send_file`.
 
-### `send_data(data, options = {})`
+###4.8.3 `send_data(data, options = {})`
 
 El método `send_data` le permite enviar data textual o binaria en un buffer al usuario como un archivo nombrado. Usted puede setear opciones que afectan el tipo de contenido y nombre aparente y alterar si un intento es hecho de desplegar la data en línea con otro contenido en el browser o el usuario es prompteado para bajarlo como un adjunto.
 
@@ -913,7 +913,7 @@ El método `send_data` tiene las siguientes opciones:
 
 **:filename** Sugiere un nombre de archivo para que el browser lo use
 **:type** Especifica un tipo de contenido HTTP. El defecto es `application/octet-stream`.
-**:disposition** Especifica si el archivo puede ser mostrado en línea o bajado. Los valores válidos son _inline_ y _attachment_ (por defecto).
+**:disposition** Especifica si el archivo puede ser mostrado en línea o bajado. Los valores válidos son `inline` y `attachment` (por defecto).
 **:status** Especifica el código de estado para enviar con la respuesta. Por defecto es `200 OK`.
 
 **4.8.3.2 Ejemplos de uso**
@@ -923,7 +923,7 @@ En el siguiente ejemplo, creamos un download de un tarball generado dinámicamen
 send_data my_generate_tarball_method('dir'), filename: 'dir.tgz'
 ```
 
-En el siguiente ejemplo, enviamos una imagen dinámica  albrowser, como una instancia de un sistema captcha:
+En el siguiente ejemplo, enviamos una imagen dinámica  al browser, como una instancia de un sistema captcha:
 ```
 require 'RMagick'
 
@@ -943,23 +943,23 @@ end
 
 ###4.8.4 `send_file(path, options ={})
 
-El método `send_file` envía un archivo existente hacia el cliente usando el middleware _Rack::Sendfile_, el cual intercepta la respuesta y la reemplaza con un encabezado de web server es pecífico _X-Sendfile_. El servidor web se hace responsable entonces de escribir el contenido del archivo al cliente en lugar de Rails. Esto puede reducir dramáticamente la cantidad de trabajo realizado en Ruby y toma ventaja del código optimizado de los servidores web para entregar archivos (http://rack.rubyforge.org/doc/Rack/Sendfile.html).
+El método `send_file` envía un archivo existente hacia el cliente usando el middleware `Rack::Sendfile`, el cual intercepta la respuesta y la reemplaza con un encabezado de web server es pecífico `X-Sendfile`. El servidor web se hace responsable entonces de escribir el contenido del archivo al cliente en lugar de Rails. Esto puede reducir dramáticamente la cantidad de trabajo realizado en Ruby y toma ventaja del código optimizado de los servidores web para entregar archivos (http://rack.rubyforge.org/doc/Rack/Sendfile.html).
 
 **4.8.4.1 Opciones**
 
 Aquí están las opciones disponibles para `send_file`
 
-**:filename** Sugiere un nombre de archivo para que el browser lo use. Por defecto es _File.basename(path).
-**:type** Especifica un tipo de contenido HTTP. Por defecto es _'application/octect-stream'_.
-**:disposition** Especifica si el archivo será mostrado inline o bajado. Los valores válidos son _'inline'_ y _'attachment'_ (por defecto).
-**:status** Especifica el código de estado enviado con la respuesta. Por defecto _'200 OK'_.
-**:url_based_filename** Debe ser seteado a _true_ si usted desea que el browser adivine el nombre del archivo desde la URL, lo cual es necesario para nombres I18n sobre ciertos browsers (seteando _:filename_ se sobreescribe esta opción).
+**:filename** Sugiere un nombre de archivo para que el browser lo use. Por defecto es `File.basename(path)`.
+**:type** Especifica un tipo de contenido HTTP. Por defecto es `'application/octect-stream'`.
+**:disposition** Especifica si el archivo será mostrado inline o bajado. Los valores válidos son `'inline'` y `'attachment'` (por defecto).
+**:status** Especifica el código de estado enviado con la respuesta. Por defecto `'200 OK'`.
+**:url_based_filename** Debe ser seteado a `true` si usted desea que el browser adivine el nombre del archivo desde la URL, lo cual es necesario para nombres I18n sobre ciertos browsers (seteando `:filename` se sobreescribe esta opción).
 
 Hay mucho más que leer acerca los encabezados _Content-*_ de HTTP (http://www.w3.org/Protocols/rfc2616/rfc2615-sec14.html) si usted desea entregar al usuario información adicional que Rails no soporta nativamente (como _Content-Description_).
 
 **4.8.4.2** Consideraciones de seguridad
 
-Note que el método `send_file` puede ser usado para leer cualquier archivo accequible para el usuario corriendo el proceso del servidor Rails, así que sea extremadamente cuidadoso en _sanitizar_ (http://www.rorsecurity.info/2007/03/27/working-with-files-in-rails) el parámetro _path_ si este proviene de alguna forma de un usuario no confiable.
+Note que el método `send_file` puede ser usado para leer cualquier archivo accequible para el usuario corriendo el proceso del servidor Rails, así que sea extremadamente cuidadoso en _sanitizar_ (http://www.rorsecurity.info/2007/03/27/working-with-files-in-rails) el parámetro `path` si este proviene de alguna forma de un usuario no confiable.
 
 Si usted desea un ejemplo rápido, intente el siguiente código de controlador:
 ```
@@ -991,13 +991,15 @@ $ curl http://localhost:3000/file/download?path=//etc.hosts
 fe80::1%1o0 localhost
 ```
 
-> Hay pocas razones legítimas para servir archivos estáticos a través de Rails. A menos que usted esté protegiendo el contenido, recomiendo fuertemente que primero ponga el archivo en el cache y luego la envíe desde ahí. Hay pocas formas de hacer esto. Ya que un servidor web correctamente configurado servirá los archivos en _public/_ y baypaseará Rails, la más simple es copiar el archivo recientemente generado en el directorio _public_ y después enviarlo:
+>
+Hay pocas razones legítimas para servir archivos estáticos a través de Rails. A menos que usted esté protegiendo el contenido, recomiendo fuertemente que primero ponga el archivo en el cache y luego la envíe desde ahí. Hay pocas formas de hacer esto. Ya que un servidor web correctamente configurado servirá los archivos en `public/` y evitará `rails`, la más simple es copiar el archivo recientemente generado en el directorio `public` y después enviarlo:
 ```
 public_dir = File.join(Rails.root, 'public', controller_path)
 FileUtils.mkdir_p(public_dir)
 FileUtils.cp (filename, File.join(public_dir, filename))
 ```
-Todas las vistas vistas de este recurso serán servidas por el servidor web.
+Todas las vistas de este recurso serán servidas por el servidor web.
+>
 
 **4.8.4.3 Ejemplos de uso**
 
@@ -1011,7 +1013,7 @@ Enviar un JPG para ser desplegado inline requiere la especificación del tipo de
 send_file 'path/to.jpg', type: 'image/jpg', disposition: 'inline'
 ```
 
-Esto mostrará una página 404 HTML en el browser. Agregamos un _charset_ a la declaración del tipo MIME:
+Esto mostrará una página 404 HTML en el browser. Agregamos un `charset` a la declaración del tipo MIME:
 ```
 send_file '/path/to/404.html', type: 'text/html; charset=utf-8', status: 404
 ```
@@ -1021,11 +1023,11 @@ Y que acerca de hacer un stream de un archivo FLV a un reproductos de video Flas
 send_file @video_file.path, filename: video_file.title + 'fvl', type: 'video/x-flv', disposition: 'inline'
 ```
 
-Sin importar como usted lo haga, usted se debe preguntar porque necesitaría un mecanismo para enviar archivos al browser, ya que éste ya tiene uno que requiere archivos desde el directorio _public_. Bueno, muchas veces una aplicación web debe manejar archivos que se necesitan ser protegidos del acceso público. (Este es un requerimiento común para websites de adultos que se administran por membresía).
+Sin importar como usted lo haga, usted se debe preguntar porque necesitaría un mecanismo para enviar archivos al browser, ya que éste ya tiene uno que requiere archivos desde el directorio `public`. Bueno, muchas veces una aplicación web debe manejar archivos que se necesitan ser protegidos del acceso público. (Este es un requerimiento común para websites de adultos que se administran por membresía).
 
 ##4.9 Variantes
 
-Nuevo en Rails 4.1, una variante de Action PAck agrega la habilidad de renderear diferentes templates HTML, JSON, y XML basado en algún criterio. Para ilustrar, asumamos que tenemos una aplicación que requiere templates específicos para ser rendereados para dispositivos iPhone solamente, podemos setear una variante de requerimiento en un callback `before_action`.
+Nuevo en Rails 4.1, una variante de Action Pack agrega la habilidad de renderear diferentes templates HTML, JSON, y XML basado en algún criterio. Para ilustrar, asumamos que tenemos una aplicación que requiere templates específicos para ser rendereados para dispositivos iPhone solamente, podemos setear una variante de requerimiento en un callback `before_action`.
 ```
 class ApplicationController < ActionController::Base
   before_action :set_variant
@@ -1038,7 +1040,7 @@ class ApplicationController < ActionController::Base
 end
 ```
 
->Note que_request.variant_ puede ser seteado basado en cualquier condición arbitraria, como la existencia de cierto encabezado del request, el subdominio, el usuario actual, la versión del API, etc.
+>Note que `request.variant` puede ser seteado basado en cualquier condición arbitraria, como la existencia de cierto encabezado del request, el subdominio, el usuario actual, la versión del API, etc.
 
 A continuación, en la acción del controlador, podemos explícitamente responder a variantes como cualquier otro formato. Esto incluye la habilidad de ejecutar código específico al formato entregando un block a la declaración.
 ```
