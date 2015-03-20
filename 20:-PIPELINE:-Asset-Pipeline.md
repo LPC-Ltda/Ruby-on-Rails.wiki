@@ -20,3 +20,39 @@ Incidentalmente, la administración de assets automatizada no es un concepto nue
 
 ##20.2 Lista de deseos
 
+Cuáles características de una solución de administración de assets nos será más útil en la construcción de una aplicación Rails?
+
+Para principiantes, podría ser _organizar_ los archivos de assets dentro de un árbol de directorios sensible en lugar de directorios "cajón de basura" llenados desordenadamente.
+
+Podemos desear también _comprimir_ todos nuestros assets para que puedan ser servidos más rápido a los browser de web y consumir menos ancho de banda.
+
+Podemos también _consolidar_ múltiples archivos fuentes del mismo tipo (JavaScript o CSS) dentro de archivos únicos, reduciendo el número de requerimeintos HTTP hechos por el browser y mejorar significativamente los tiempos de carga de páginas.
+
+Por otro lado, comprimir y consolidar todos estos archivos fuentes pueden hacer del el _debugging_ durante el desarrollo una pesadilla, así que nuestra lista de deseos debe incluir la habilidad de apagar estas características excepto para ambientes de producción.
+
+Que más? Para acelerar los tiempos de carga de las páginas aún más, podemos "precontraer" nuestros archivos de assets con el _máximo de compresión posible_, para que nuestro servidor web no desperdicie ciclos de CPU comprimiendo el mismo archivo repetidamente con cada requerimiento.
+
+También podemos desear incluir características _cache-busting_, que nos den la habilidad de forzar la expiración de assets viciados desde todas las capas de cache (HTTP proxies, browsers, etc.) cuando contengan cambios.
+
+Además, podemos desear la habilidad de _compilar_ lenguajes transparentemente tales como CoffeeScript para assets JavaScript y Sass y Less para stylesheets CSS.
+
+Todas las características destacadas en la lista de deseos y más son parte del Asset Pipeline, haciendo este aspecto de la programación Rails más valiosa que en las versiones anteriores.
+
+##20.3 El cuadro grande
+
+Podríamos intentar describir como funciona el Asset Pipeline completo en el alto nivel ahora, pero esto podría requerir muchas referencias a cosas que aún no hemos explicado. Por lo tanto vamos a construir nuestro conocimiento de abajo hacia arriba. Tenga en mente el objetivo general: concatenar y servir archivos asset y "bundles" compuestos de múltiples archivos, los cuales pueden posiblemente ser pre y post procesados o compilados desde diferentes formatos.
+
+Ahora sumergámonos dentro.
+
+##20.4 Organización: Donde va a parar todo?
+
+Los asset Pipeline continúan con la tradición de Rails de separar directorios para imágenes, stylesheets y scripts pero agrega una dimensión adicional a la organización. Hay ahora tres ubicaciones donde usted almacena assets en su directorio de proyecto. Estas son `app/assets`, `lib/assets` y `vendor/assets`.
+
+Este pequeño cambio ya nos da una mejor forma de organizar los archivos de proyecto. Los archivos específicos del proyecto actual van en `app/assets`, las librerías externas dentro de `vendor/assets` y los assets para sus propias librerías van dentro de `lib/assets`.
+
+>Usted puede aún poner archivos dentro del directorio `public` y Rails los servirá igual que entes sin proceso.
+
+Usted ya no necesita copiar los assets estáticos bundleados con sus gemas dentro de su directorio de proyecto. El asset Pipeline los encontrará automáticamente y los hará disponibles para su aplicación (más acerca de esto después).
+
+##20.5 Archivos Manifiesto
+
