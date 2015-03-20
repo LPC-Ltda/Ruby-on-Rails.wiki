@@ -224,9 +224,124 @@ Naturalmente, para que este schema completo funcione, los preprocesadores y/o co
     <td>asciidoctor (>= 0.1.0)</td>
   </tr>
   <tr>
-    <td>Asciidoctor</td>
-    <td>.ad, .adoc, .asciidoc</td>
-    <td>asciidoctor (>= 0.1.0)</td>
+    <td>ERb</td>
+    <td>.erb, .rhtml</td>
+    <td>none (inlcuded ruby stdlib)</td>
+  </tr>
+  <tr>
+    <td>Interpolated String</td>
+    <td>.str</td>
+    <td>none (included ruby core)</td>
+  </tr>
+  <tr>
+    <td>Erubis</td>
+    <td>.erb, .rhtml, .erubis</td>
+    <td>erubis</td>
+  </tr>
+  <tr>
+    <td>Haml</td>
+    <td>.haml</td>
+    <td>haml</td>
+  </tr>
+  <tr>
+    <td>Sass</td>
+    <td>.sass</td>
+    <td>haml (< 3.1) or sass (>= 3.1)</td>
+  </tr>
+  <tr>
+    <td>Scss</td>
+    <td>.scss</td>
+    <td>haml (< 3.1) or sass (>= 3.1)</td>
+  </tr>
+  <tr>
+    <td>Less CSS</td>
+    <td>.builder</td>
+    <td>builder</td>
+  </tr>
+  <tr>
+    <td>Liquid</td>
+    <td>.liquid</td>
+    <td>liquid</td>
+  </tr>
+  <tr>
+    <td>RDiscount</td>
+    <td>.markdown, .mkd, .md</td>
+    <td>rdiscount</td>
+  </tr>
+  <tr>
+    <td>Redcarpet</td>
+    <td>.markdown, .mkd, .md</td>
+    <td>redcarpet</td>
+  </tr>
+  <tr>
+    <td>BlueCloth</td>
+    <td>.markdown, .mkd, .md</td>
+    <td>bluecloth</td>
+  </tr>
+  <tr>
+    <td>Kramdown</td>
+    <td>.markdown, .mkd, .md</td>
+    <td>kramdown</td>
+  </tr>
+  <tr>
+    <td>Maruku</td>
+    <td>.markdown, .mkd, .md</td>
+    <td>maruku</td>
+  </tr>
+  <tr>
+    <td>RedCloth</td>
+    <td>.textile</td>
+    <td>redcloth</td>
+  </tr>
+  <tr>
+    <td>RDoc</td>
+    <td>.rdoc</td>
+    <td>rdoc</td>
+  </tr>
+  <tr>
+    <td>Radius</td>
+    <td>.radius</td>
+    <td>radius</td>
+  </tr>
+  <tr>
+    <td>Markaby</td>
+    <td>.mab</td>
+    <td>markaby</td>
+  </tr>
+  <tr>
+    <td>Nokogiri</td>
+    <td>.nokogiri</td>
+    <td>nokogiri</td>
+  </tr>
+  <tr>
+    <td>CoffeeScript</td>
+    <td>.coffee</td>
+    <td>coffee-script (+ javascript)</td>
+  </tr>
+  <tr>
+    <td>Creole (wiki markup)</td>
+    <td>.wiki, .creole</td>
+    <td>creole</td>
+  </tr>
+  <tr>
+    <td>WikiCloth (wiki markup)</td>
+    <td>.wiki, .mediawiki, .mw</td>
+    <td>wikicloth</td>
+  </tr>
+  <tr>
+    <td>Yajl</td>
+    <td>.yajl</td>
+    <td>yajl-ruby</td>
+  </tr>
+  <tr>
+    <td>CSV</td>
+    <td>.rcsv</td>
+    <td>none (Ruby >= 1.9), fastercsv (Ruby < 1.9)</td>
   </tr>
 </tbody>
 </table>
+
+>_Nota_: algunas pocas extensiones reconocidas por Tilt tienen dependencias sobre gemas que no vienen automáticamente con Rails.
+
+##20.6 Manejadores de formato personalizados
+
