@@ -56,3 +56,64 @@ Usted ya no necesita copiar los assets estáticos bundleados con sus gemas dentr
 
 ##20.5 Archivos Manifiesto
 
+La estructura de organización no sólo involucra nuevos directorios. Si usted mira dentro del directorio `app/assets` de una aplicación Rails recién generada, notará un par de archivos con directivas include en ellos: `app/assets/javascripts/application.js` y `app/assets/stylesheets/application.css`. Ambos son llamados archivos manifiesto de assets, y ellos especifican instrucciones de donde los procesadores del pipeline pueden encontrar cada assets y en que orden cargarlos. Los archivos cargados son concatenados dentro de un único archivo "bundled" nombrado después del manifiesto.
+
+Miremos el `application.js`:
+```ruby
+// This is a manifest file that'll be compiled into application.js,
+// which will include all the following files.
+//
+// Any JavaScrip/Coffee file within this directory, lib/assets/javascripts,
+// vendor/assets/javascript, or app/assets/javascripts of plugins,
+// if any, can be referenced here using a relative path.
+//
+// It's not advisable to add code directly here, but if you do, it'll
+// appear at the bottom of the compiled file.
+//
+// WARNING: THE FIRST BLANK LINE MARK THE END OF WHAT'S TO BE PROCESSED;
+// ANY BLANK LINE SHOULD GO AFTER THE REQUIRES BELOW.
+//
+//= require jquery
+//= require jquery_ujs
+//= require turbolinks
+//= require_tree .
+```
+
+Aquí está el archivo `application.css`:
+```
+/*
+ * This is a manifest file that'll be compiled into application.css,
+ * which will include all the files listed below.
+ *
+ * Any CSS and SCSS files within this directory, lib/assets/stylesheets,
+ * vendor/assets/stylesheets, or app/assets/stylesheets of plugins,
+ * if any, can be referenced here using a relative path.
+ *
+ * You're to add application-wide styles to this file and they'll
+ * appear at the top of the compiled file, but it's generally better
+ * to create a new file per style scope.
+ *
+ *= require_self
+ *= require_tree .
+ */
+```
+
+Un manifiesto es sólo un archivo JavaScript o CSS con un bloque comentado al comienzo del archivo que incluye instrucciones especiales en él que especifican otros archivos del mismo formato para concatenar en el orden exacto. Muchos formatos de comentarios son soportados:
+```
+// This is a single-line comment (JavaScript, SCSS):
+//= require foo
+
+/* This is a multiline comment (CSS, SCSS, JavaScript):
+ *= require foo
+ */
+
+# This is a single-line comment, too (CoffeScript):
+#= require foo
+```
+
+>Note el signo igual el comienzo de las líneas. Si usted se lo salta, la directiva no funciona.
+
+Haga tantos archivos manifiesto como necesite. Por ejemplo, los manifiestos `admin.css` y `admin.js` pueden contener los archivos JS y CSS que son usados para la sección admin de una aplicación.
+
+###20.5.1 Directivas del manifiesto
+
