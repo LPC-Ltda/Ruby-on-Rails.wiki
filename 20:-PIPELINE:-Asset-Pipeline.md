@@ -180,3 +180,53 @@ Este archivo Ruby es cargado cuando usted incluye esta gema en su aplicación; c
 
 ###20.5.4 Archivos indexados
 
+Los archivos indexados hacen la inclusión de "bundles" de archivos fácil. Si, por ejemplo, su librería Foobar tiene un directorio `lib/assets/foobar` con un archivo index.js dentro, Rails reconocerá este archivo como un manifiesto y le permitirá incluir el bundle completo con una única directiva:
+```
+//= require 'foobar'
+```
+
+Como con su proyecto Rails, los archivos manifiesto pueden encapsular todos los archivos de assets de la gema y asegura la carga en el orden apropiado sin ningun esfuerzo adicional de su parte.
+
+###20.5.5 Manejadores de formatos
+
+El Asset Pipeline no es llamado un pipeline por nada. Los archivos fuentes entran en él con un fin, ser procesados y compilados (si es necesario), concatenados y comprimidos, y luego salen por el otro lado del pipeline como bundles. Hay múltiples estaciones que el archivo fuente atraviesa mientras va por el pipeline.
+
+Hay muchos manejadores de formatos disponibles con Rails, la mayoría disponibles como gemas de terceros. Algunos de ellos son compiladores, como CoffeeScript, que compilan un formato en otro, Otros son pre-procesadores más simples como el engine "Interpolated String", el cual realiza la sustitución Ruby -por ejemplo, #{...}- sin importar el formato subyacente del archivo, así puede procesar un archivo CoffeeScript antes que sea compilado en JavaScript.
+
+Antes de continuar con los manejadores individuales, discutiremos el schema de nombrado de archivos, porque las extensiones de archivo usadas sobre un asset determina que manejador es invocado.
+
+Los archivos Asset que se intentan compilar/prepsocesar pueden tener más de una extensión concatenada una después de la otra.
+
+Cuando pedimos servir `products` en un manifiesto, ya sea explícitamente o como parte de una directiva require compuesta, el Asset Pipeline construye la salida procesando iterativamente el archivo desde un formato al siguiente. Esto comienza con el proceso de la extensión de más a la derecha y continua hasta que el formato de extensión de más a la izquierda es requerido.
+
+Por ejemplo, separemos el proceso de un archivo fuente de asset llamado `products.css.sass.erb.str`.
+
+El pipeline pasará primero este archivo por el engine Interpolated String y luego el engine de template ERb , después de lo cual el archivo es tratado como un archivo Sass. Los archivos Sass son compilados a un CSS normal, el cual es en su turno servido al browser como el resultado final (estamos ignorando el postproceso por el momento).
+
+En caso de que no sea obvio, el orden en el cual usted especifica la extensión del archivo es importante. Si usted nombra al archivo `foo.css.erb.sass`, el primer procesador en tomar el archivo será el compilador Sass, el que se caerá cuando encuentre los tags ERb.
+
+Naturalmente, para que este schema completo funcione, los preprocesadores y/o compiladores deben estar disponibles para todos los formatos relevantes. Una amplia andanada de poder de proproceso es provista para Rails por una gema llamada Tilt, una interface genérica a múltiples motores de template Ruby (https;//github.com/rtomayko/tilt).
+
+>Tabla 20.1 Engines de template soportados por Tilt
+
+<table>
+<thead>
+  <tr>
+    <th>Engine</th>
+    <th>File Extensions</th>
+    <th>Required libraries</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>Asciidoctor</td>
+    <td>.ad, .adoc, .asciidoc</td>
+    <td>asciidoctor (>= 0.1.0)</td>
+  </tr>
+  <tr>
+    <td>Asciidoctor</td>
+    <td>.ad, .adoc, .asciidoc</td>
+    <td>asciidoctor (>= 0.1.0)</td>
+  </tr>
+</tbody>
+</table>
