@@ -17,3 +17,5 @@
 [09: ACTIVE RECORD: Active Record Avanzado](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/09:-ACTIVE-RECORD:-Active-Record-Avanzado)
 
 [10: ACTION VIEW: Action View](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/10:-ACTION-VIEW:-Action-View)
+
+[20: PIPELINE: Asset Pipeline](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/20:-PIPELINE:-Asset-Pipeline)
