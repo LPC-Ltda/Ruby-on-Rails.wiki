@@ -12,3 +12,11 @@ Hay otros inconvenientes también. Por ejemplo, si usted busca cargar el archivo
 
 ##20.1 Asset Pipeline
 
+El mayor objetivo del asset pipeline es simplificar la administración de assets estáticos. -incluso trivial. En este capítulo, discutimos la organización de assets y cómo pueden ser empaquetados dentro de las pulcras dependencias de gemas externas, preprocesadores y compresores de assets disponibles, helpers que nos asisten con el Asset Pipeline y más.
+
+Incidentalmente, la administración de assets automatizada no es un concepto nuevo. Este ha existido desde antes de la era Rails, y los plugins para agregar esta funcionalidad crítica a Rails comenzaron a aparecer hace algunos años atrás. El más exitoso es Sprockets, escrito inicialmente por Sam Stephenson de 37Signal y el famoso equipo del núcleo de Rails. Sprockets fue eventualmente incorporado dentro de Rails mismo y es el núcleo de la implementación del Asset Pipeline de Rails.
+
+>En Rails 4, el AssetPipeline completo fue extraido en una gema separada "sprockets rails" y puede ser removido del Gemfile de su aplicación para deshabilitarlo.
+
+##20.2 Lista de deseos
+
