@@ -137,3 +137,46 @@ Si por rasones de dependencia usted necesita asegurarse de cierto orden, sólo h
 
 ###20.5.2 Ruta de búsqueda
 
+Cuando usted require un asset desde un archivo de manifiesto, Rails lo busca en todos los directorios de su ruta de búsqueda. Usted no necesita especificar la extensión del archivo. El procesador asume que usted está buscando archivos que coinciden con el tipo de archivo manifiesto.
+
+>
+La ruta de búsqueda puede ser accesada a través de la variable de configuración de Rails `config.assets.paths`. la cual es sólo un arreglo de nombres de directorios que sirven como rutas de búsquedas. Al modificarlo usted puede agregar su propia ruta a la lista.
+```
+config.assets.paths << Rails.root.join("app", "flash", "assets")
+```
+>
+
+La ruta de búsqueda incluye todos los directorios que están _directamente_ bajo las ubicaciones de assets `app/assets`, `lib/assets` y `vendor/assets` por defecto. lo cual significa que usted que usted puede simplemente agregar otros directorios para nuevos tipos de assets al crearlos debajo de cualquiera de las ubicaciones de assets estádar -por ejemplo. `app/assets/fonts`.
+
+Los archivos en subdirectoios pueden ser accesados usando una ruta relativa:
+```
+// This will load the app/assets/javascripts/library/foo,js.
+//= require 'library/foo'
+```
+
+Los directorios son atravesados en el orden en que aparecen en la ruta de búsqueda. El primer archivo con el nombre requerido "gana".
+
+Note que todos los directorios en la ruta de búsqueda son "iguales" y pueden almacenar archivos de cualquier formato. Esto significa que usted puede poner sus archivos JavaScript en `app/assets/stylesheets` y los CSS en `app/assets/javascripts` y Rails funcionará igual. Pero sus colegas desarrolladores se detendrán a hablar con usted.
+
+###20.5.3 Assets Gemificados
+
+Como mencionamos previamente, las gemas pueden contener assets, y hay gemas que existen con el único propósito de empaquetar archivos assets para el Asset Pipeline.
+
+Para hacer que los assets de una gema estén disponibles para la aplicación, la gema tiene que definir un "engine" -que es, una clase que hereda de `Rails::Engine`. Una vez "required" agregará los directorios `app/assets`, `lib/assets` y `vendor/asstes` de la gema a la ruta de búsqueda.
+
+Veamos un ejemplo desde jquery-rails. Usted puede encontrar su "engine" en el archivo `lib/jquery/ui/rails/engine.rb` del código fuente de la gema:
+```
+module Jquery
+  module Ui
+    module Rails
+      class Engine < ::Rails::Engine
+      end
+    end
+  end
+end
+```
+
+Este archivo Ruby es cargado cuando usted incluye esta gema en su aplicación; como resultado, todos los subdirectorios del directorio `vendor/assets` de la gema son agregados a la ruta de búsqeuda.
+
+###20.5.4 Archivos indexados
+
