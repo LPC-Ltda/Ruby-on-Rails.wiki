@@ -117,3 +117,23 @@ Haga tantos archivos manifiesto como necesite. Por ejemplo, los manifiestos `adm
 
 ###20.5.1 Directivas del manifiesto
 
+Hay muchas directivas de manifiestos disponibles:
+
+**require** La más básica, concatena el contenido del archivo referenciado que usted especifica dentro del bundle final de asset empaquetados. Sólo lo hace una vez, incluso si el nombre del archivo aparece muchas veces en el manifiesto, ya sea directamente o como parte de `require_tree` (discutido después).
+
+**inlcude** Es como `require` con la excepción de que inserta el archivo nuevamente si aparece en el manifiesto más de una vez.
+
+**require_self** Inserta el contenido del archivo mismo (después de las directivas). Esto es frecuentemente usado cuando usted quiere estar seguro que el código JavaScrip de un manifiesto viene antes de cualquier otro código que es cargado con `require_tree`. Vemos un ejemplo de esto en el `application.css` por defecto.
+
+**require_directory** Carga todos los archivos del mismo formato en el directorio especificado en un orden alfabético. Se salta los archivos que ya han sido cargados.
+
+**require_tree** Es como `require_directory` excepto que esta carga recursivamente todos los archivos en los subdirectorios también. Se salta los archivos que ya han sido cargados también.
+
+**depend_on** Declara una dependencia sobre un archivo sin realmente cargarlo dentro del bundle. Esto puede ser útil para forzar a Rails a compilar el bundle de assets en cache en respuesta al cambio de esos archivos, incluso si no está concatenado dentro del bundle directamente.
+
+Las directivas son procesadas en el orden en que son leídas en el archivo, pero cuando usted usa `require_tree`, no hay garantías del orden en el cual los archivos serán incluídos.
+
+Si por rasones de dependencia usted necesita asegurarse de cierto orden, sólo haga el require de los archivos explícitamente.
+
+###20.5.2 Ruta de búsqueda
+
