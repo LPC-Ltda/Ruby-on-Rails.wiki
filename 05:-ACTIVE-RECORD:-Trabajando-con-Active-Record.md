@@ -174,7 +174,7 @@ Alternativamente, ambos ejemplos pueden ser escritos en las formas cortas de lee
 ```
 class Specification < ActiveRecord::Base
   def tolerance
-    self[:toerance] || 'n/s'
+    self[:tolerance] || 'n/s'
   end
 end
 
@@ -189,16 +189,16 @@ end
 
 Una de las características de Active Record más cool es la habilidad de marcar una columna del tipo text como serializada. Cualquier objeto (con más precisión, grafo de objetos) que se asigna a ese atributo será almacenado en la base de datos como YAML, formato de serialización nativa de Ruby
 
-> Las columnas de texto usualmente tienen un máximo de 64K, y si sus atributos serializados exceden la restricción de tamaño, usted correrá dentro de un montón de errores. Por otro lado, si sus atributos serializados son tan grandes, usted deseará repensar lo que está haciendo. Al menos moverlos a una tabla separada y utilizar un tipo de columna más grande si el servidor lo permite.
+> Las columnas de texto usualmente tienen un máximo de 64K, y si sus atributos serializados exceden la restricción de tamaño, usted correrá dentro de un montón de errores. Por otro lado, si sus atributos serializados son tan grandes, usted deseará repensar lo que está haciendo. Al menos moverlos a una tabla separada o utilizar un tipo de columna más grande si el servidor lo permite.
 
-Una de las primeras cosas que los nuevos desarrolladores de Rails hacen cuando descubren las declaraciones `serilaize` es usarlas para almacenar un hash de objetos arbitrarios relacionados con las preferencias del usuario. Por qué molestarse con la complejidad de una tabla de preferencias separada si usted puede denormalizar esa data dentro de la tabla de usuarios a cambio?
+Una de las primeras cosas que los nuevos desarrolladores de Rails hacen cuando descubren las declaraciones `serialize` es usarlas para almacenar un hash de objetos arbitrarios relacionados con las preferencias del usuario. Por qué molestarse con la complejidad de una tabla de preferencias separada si usted puede denormalizar esa data dentro de la tabla de usuarios a cambio?
 ```
 class User < ActiveRecord::Base
   serialize :preferences, Hash
 end
 ```
 
-El segundo parámetro opcional (usado en este ejemplo) toma una clase que limita el tipo de objeto que puede ser almacenado. El objeto serializado debe ser de esa clase al recuperarlo, o será levantada una _SerializationTypeMismatch_.
+El segundo parámetro opcional (usado en este ejemplo) toma una clase que limita el tipo de objeto que puede ser almacenado. El objeto serializado debe ser de esa clase al recuperarlo, o será levantada una `SerializationTypeMismatch`.
 
 La API no nos da una forma simple de setear un valor por defecto. Esto es lamentable, porque sería bueno ser capaz de asumir que nuestros atributos de prefecencias está ya inicializados cuando deseamos usarlos.
 ```
@@ -220,7 +220,7 @@ def preferences
 end
 ```
 
-Yo prefiero este método sobre el otro, usando un callback `after_initialize`, porque este incurre en un pequeño golpe al desempeño cuando el atributo de preferencias es realmente usado y no al momento de hacer una cada instancia del objeto _User_ en su sistema.
+Yo prefiero este método sobre el alternativo, usando un callback `after_initialize`, porque este incurre en un pequeño golpe al desempeño sólo cuando el atributo de preferencias es realmente usado y no al momento de hacer cada instancia del objeto `User` en su sistema.
 
 ###5.3.3 `ActiveRecord::Store`
 
@@ -235,7 +235,7 @@ Un beneficio agregado de usar `store` es que su atributo serializado asignado es
 
 Es posible agregar una opción `:accessors` a la declaración `store`, la cual declara accesos de lectura/escritura en su modelo Active Record.
 ```
-store _preferences, accessors: [:inline_help]
+store :preferences, accessors: [:inline_help]
 ```
 
 Escribir un método accesor store creará un par llave/valor dentro del atributo hash serializado, como se muestra en el siguiente ejemplo:
@@ -249,18 +249,18 @@ Escribir un método accesor store creará un par llave/valor dentro del atributo
 => {"inline_help"=>false}
 ```
 
-Alternatívamente, usted puede usar la declaración `store_accessor` para declarar accesos de lectura/escritura para atributos serializados.
+Alternatívamente, usted puede usar la declaración `store_accessor` para declarar accesors de lectura/escritura para atributos serializados.
 ```
 store_accessor :inline_help
 ```
 
-## CRUD: Create, Read, Update, y Delete
+##5.4 CRUD: Create, Read, Update, y Delete
 
-Las cuatro operaciones estándar de un sistema de bases de datos que se combinan para formar el acrónimo popular CRUD. Esto suena a algo negativo, porque es un sinónimo de _basura_ o _acumulación indeseada_, la palabra _crud_ en ingles tiene una connotación negativa. Sin embargo en los círculos de Rails, el uso de la palabra CRUD es benigno. De hecho, en capítulos anteriores, diseñar su aplicación para que funcione primariamente como operaciones CRUD que cumplen REST es considerado una buena práctica!
+Las cuatro operaciones estándar de un sistema de bases de datos que se combinan para formar el acrónimo popular CRUD. Esto suena a algo negativo, porque es un sinónimo de _basura_ o _acumulación indeseada_, la palabra _crud_ en ingles tiene una connotación negativa. Sin embargo en los círculos de Rails, el uso de la palabra CRUD es benigna. De hecho, en capítulos anteriores, diseñar su aplicación para que funcione primariamente como operaciones CRUD que cumplen REST es considerado una buena práctica!
 
 ###5.4.1 Creando nuevas instancias Active Record
 
-La forma más directa de crear una nueva instancia de un modelo Active Record es usando un constructor regular de Ruby: el método de clase `new`. Los nuevos objetos pueden ser instanciados ya sea vacios (al omitir parámetros) o preseteados con atributos pero no grabados aún. Sólo pase un hash cuyos campos llaves coincidan con los nombres de las columnas de la tabla. En ambas instancias, las llaves de atributos válidos están determinados por los nombres de columnas de la tabla asociada -Por lo tanto usted no puede tener atributos que no sean parte de las columnas de la tabla.
+La forma más directa de crear una nueva instancia de un modelo Active Record es usando un constructor regular de Ruby: el método de clase `new`. Los nuevos objetos pueden ser instanciados ya sea vacíos (al omitir parámetros) o preseteados con atributos pero no grabados aún. Sólo pase un hash cuyos campos llaves coincidan con los nombres de las columnas de la tabla. En ambas instancias, las llaves de atributos válidos están determinados por los nombres de columnas de la tabla asociada -Por lo tanto usted no puede tener atributos que no sean parte de las columnas de la tabla.
 
 Usted puede descubrir si un objeto Active Record está grabado mirando el valor de su id o, usando los métodos `new_record?` y `persisted?`:
 ```
@@ -281,7 +281,7 @@ Los constructores de Active Record toman un bloque opcional, el cual puede ser u
 => #<Client id:1, name: "Nile River Co.", code: "NRC">
 ```
 
-Active Record tiene un método de clase práctico `create` que crea una nueva instancia, la hace persistente en la base de datos, y retorna en una operación:
+Active Record tiene un método de clase práctico `create` que crea una nueva instancia, la hace persistente en la base de datos, y retorna todo en una sola operación:
 ```
 >> c = Client.create(name: "Nile River, Co.", code: "NRC")
 => #<Client id: 1, name: "Nile River, Co.", code: "NRC" ...>
@@ -289,15 +289,16 @@ Active Record tiene un método de clase práctico `create` que crea una nueva in
 
 El método `create` toma un bloque opcional igual que el método `new`.
 
-### Leyendo objetos Active Record
+###5.4.2 Leyendo objetos Active Record
 
-Encontrar un objeto existente por su llave primaria es muy simple y es probablemente una de las primeras cosas que todos aprendimos acerca de Rails cuando comenzamos con el framework. Sólo invoque `find` con la clave de la instancia específica que usted desea recuperar. Recuerde que si no se encuentra una instancia una excepción _RecordNotFound_ es leventada.
+Encontrar un objeto existente por su llave primaria es muy simple y es probablemente una de las primeras cosas que todos aprendimos acerca de Rails cuando comenzamos con el framework. Sólo invoque `find` con la clave de la instancia específica que usted desea recuperar. Recuerde que si no se encuentra una instancia una excepción `RecordNotFound` es levantada.
 ```
 >> first_project = Project.find(1)
 => #<Project id: 1 ...>
 >> boom_clients = Client.find(99)
 ActiveRecord::RecordNotFound: Couldn't find Client with ID-99
->> #<ActiveRecord::Relation [#<Client id: 1, name: "Paper Jam Printers"],
+>> all_clients = Client.all
+=> #<ActiveRecord::Relation [#<Client id: 1, name: "Paper Jam Printers"],
     code: "PJP" ...>, #<Client id: 2, name: "Goodness Steaks",
     code: "GOOD_STEAKS" ...>]>
 >> first_client = Client.first
@@ -313,7 +314,7 @@ Por conveniencia, `first`, `last` y `all` existen para aliviar el uso del métod
     created_at: "2010-01-12 03:34:41", updated_at: "2010-01-12 03:34:41">
 ```
 
-Finalmente, el método `find` tambén  comprende arreglos de ids y levanta una excepción _RecordNotFound_ si no puede encontrar todos los ids específicados:
+Finalmente, el método `find` también  comprende arreglos de ids y levanta una excepción `RecordNotFound` si no puede encontrar todos los ids específicados:
 ```
 >> Product.find([1, 2])
 ActiveRecord::RecordNotFound: Couldn't find all Products with IDs (1, 2)
@@ -330,7 +331,7 @@ Después de que usted ha recuperado una instancia del modelo desde la base de da
 => "PJP"
 ```
 
-El método privado `read_attribute` de Active Record. cubierto brevemente en una sección anterior, es útil conocerlo y viene bien cuando deseamos sobre-escribir un accesor de atributo por defecto. Para ilustrar, estando aún en la consola Rails,  sigo adelante y reabro la clase _Client_ y sobre-escribo el accesor `name` para retornar el valor desde la base de datos, sólo revertido.
+El método privado `read_attribute` de Active Record. cubierto brevemente en una sección anterior, es útil conocerlo y viene bien cuando deseamos sobre-escribir un accesor de atributo por defecto. Para ilustrar, estando aún en la consola Rails,  sigo adelante y reabro la clase `Client` y sobre-escribo el accesor `name` para retornar el valor desde la base de datos, sólo revertido.
 ```
 >>class Client < ActiveRecord::Base
 >>  def name
@@ -342,7 +343,7 @@ El método privado `read_attribute` de Active Record. cubierto brevemente en una
 => "sretnirP maJ repaP"
 ```
 
-Esperemos que no sea dolorosamente obvio mostrar por que usted necesita `read_atribute` en este escenario. La recursión es una perra si no es esperada:
+Por suerte que no es también dolorosamente obvio mostrar por que usted necesita `read_atribute` en este escenario. La recursión es una perra si no es esperada:
 ```
 >> class Client < ActiveRecord::Base
 >>   def name
@@ -367,7 +368,7 @@ class Project < ActiveRecord::Base
 end
 ```
 
-El ejamplo precedente ilustra una forma de hacer una validación básica, ya que chequea que el valor no sea blanco antes de permitir la asignación. Sin embargo, como verá en el capítulo 8, "Validaciones", hay mejores formas de hacerlo.
+El ejemplo precedente ilustra una forma de hacer una validación básica, ya que chequea que el valor no sea blanco antes de permitir la asignación. Sin embargo, como verá en el capítulo 8, "Validaciones", hay mejores formas de hacerlo.
 
 **5.4.3.1 Notación hash**
 
