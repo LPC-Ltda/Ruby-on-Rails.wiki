@@ -30,7 +30,7 @@ Las invocaciones estilo macro son usualmente ubicadas en la cima del archivos, y
 
 ###5.2.1 Declaración de relaciones
 
-Por ejemplo, mire la clase _Client_ con algunas relaciones declaradas. Hablaremos de las asociaciones en extenso en el capítulo 7, "Asociaciones Active Record", pero lo único que quiero ilustrar es a que me refiero con "estilo macro".
+Por ejemplo, mire la clase `Client` con algunas relaciones declaradas. Hablaremos de las asociaciones en extenso en el capítulo 7, "Asociaciones Active Record", pero lo único que quiero ilustrar es a que me refiero con "estilo macro".
 ```
 class Client < ActiveRecord::Base
   has_many :billing_codes
@@ -39,9 +39,9 @@ class Client < ActiveRecord::Base
 end
 ```
 
-Como resultado de estas tres declaraciones `has_many`, la clase _Client_ gana al menos tres nuevos atributos -objetos proxy que le permiten manipular las colecciones asociadas interactivamente.
+Como resultado de estas tres declaraciones `has_many`, la clase `Client` gana al menos tres nuevos atributos -objetos proxy que le permiten manipular las colecciones asociadas interactivamente.
 
-Aún recuerdo la primera vez que me senté con amigo mio experimentado programador Java para enseñarle algo de Ruby on Rails. Después de minutos de profunda confusión, una ampolleta de luz casi visible apareció sobre su cabeza proclamo, "Oh, ellos son métodos!"
+Aún recuerdo la primera vez que me senté con amigo un mio experimentado programador Java para enseñarle algo de Ruby on Rails. Después de minutos de profunda confusión, una ampolleta de luz casi visible apareció sobre su cabeza proclamo, "Oh, ellos son métodos!"
 
 De hecho, son las antiguas llamadas regulares a métodos en el contexto de un objeto de clase. Dejamos los paréntesis fuera para enfatizar la intención declarativa. Es un tema de estilo, solo no me gustan con el paréntesis puesto en su lugar, como en el siguiente pedazo de código.
 ```
@@ -52,17 +52,17 @@ class Client < ActiveRecord::Base
 end
 ```
 
-Cuando el intérprete Ruby carga _client.rb_, ejecuta estos métodos `has_many`, los cuales, una vez más, son definidos como métodos de la clase de Active Recors _Base_. Ellos son ejecutados en el contexto de la clase _Client_, agregando atributos que son subsecuentemente disponibles en el contexto en las instancias de _Client_. Este es un modelo de programación que es potencialmente extraño para principiantes pero rápidamente se vuelve la segunda naturaleza del programador Rails.
+Cuando el intérprete Ruby carga `client.rb`, ejecuta estos métodos `has_many`, los cuales, una vez más, son definidos como métodos de la clase `Base` de Active Recors. Ellos son ejecutados en el contexto de la clase `Client`, agregando atributos que estan subsecuentemente disponibles en el contexto en las instancias de `Client`. Este es un modelo de programación que es potencialmente extraño para principiantes pero rápidamente se vuelve la segunda naturaleza del programador Rails.
 
 ###5.2.2 Convención sobre configuración
 
 Convención sobre configuración es uno de los principios guía de Ruby on Rails. Si seguimos las convenciones de Rails, muy poca configuración explícita es necesaria, lo cual contrasta con las resmas de configuración que es requerida para hacer incluso aplicaciones simples en otras tecnologías.
 
-Esto no es que una nueva aplicación bootstrapeada venga con una configuración por defecto en su lugar ya, reflejando las convenciones que serán usadas. Es que las convenciones están respaldadas en el marco, realmente codificadas dentro de su comportamiento, y usted necesita sobre escribir el comportamiento por defecto cuando aplique.
+Esto no es que una nueva aplicación bootstrapeada venga con una configuración por defecto en su lugar ya, reflejando las convenciones que serán usadas. Es que las convenciones están respaldadas dentro del framework, realmente codificadas dentro de su comportamiento, y usted necesita sobre escribir el comportamiento por defecto con configuraciones explícitas sólo cuando aplique.
 
-Vale la pena mencionar que la mayoría de las configuraciones ocurren en cercana proximidad a lo que usted ha configurado. Usted verá las declaraciones de asociaciones, validaciones, y callbacks en la cima de la mayoria de los modelos Active Record.
+Vale la pena mencionar que la mayoría de las configuraciones ocurren en cercana proximidad a lo que usted ha configurado. Usted verá las declaraciones de asociaciones, validaciones, y callbacks en la cima de la mayoría de los modelos Active Record.
 
-Sospecho que la primera configuración explícita (sobre la convención) con la que muchos de nosotros debemos lidear en Active Record es el mapeo entre el nombre de la clase y la tabla de la base de datos, ya que por defecto Rails asume que el nombre de la base de datos es simplemente la forma en plural del nombre de la clase.
+Sospecho que el primer ejemplo de configuración explícita (sobre la convención) con la que muchos de nosotros debemos lidear en Active Record es el mapeo entre el nombre de la clase y la tabla de la base de datos, ya que por defecto Rails asume que el nombre de la base de datos es simplemente la forma en plural del nombre de la clase.
 
 ###5.2.3 Seteando nombres manualmente
 
@@ -74,46 +74,46 @@ class Client < ActiveRecord::Base
 end
 ```
 
-Es sólo un par de líneas extras por modelo, pero en una aplicación grande esto agrega una complejidad innecesaria, así que no lo haga si realmente no tiene que.
+Es sólo un par de líneas extras por modelo, pero en una aplicación grande esto agrega una complejidad innecesaria, así que no lo haga si realmente no lo necesita.
 
-Cuando usted usted no tiene la libertad de dictar las guías para asignar nombres para el esquema de su base de datos, por ejemplo cuando un grupo de DBA separado controla todos los esquemas de bases de datos, entonces usted probablemente no tendrá opción. Pero si usted tiene flexibilidad, usted debería sólo seguir las convenciones Rails. Ellas pueden no ser lo que usted solía hacer, pero seguirlas le ahorrará tiempo y dolores de cabeza.
+Cuando usted no tiene la libertad de dictar las pautas para asignar nombres para el esquema de su base de datos, por ejemplo cuando un grupo de DBA separado controla todos los esquemas de bases de datos, entonces usted probablemente no tendrá opción. Pero si usted tiene flexibilidad, debería sólo seguir las convenciones Rails. Ellas pueden no ser lo que usted solía hacer, pero seguirlas le ahorrará tiempo y dolores de cabeza.
 
 ###5.2.4 Esquemas de nombres heredados
 
-Si usted está trabajando con esquemas heredados, usted estará tentado de setear automáticamente `table_name` por todos lados, lo necesite o no. Antes de acostumbrarse a hacer esto, aprenda las opciones adicionales disponibles que pueden ser mas DRY y harán su vida más fácil.
+Si usted está trabajando con esquemas heredados, estará tentado de setear `table_name` automáticamente por todos lados, lo necesite o no. Antes de acostumbrarse a hacer esto, aprenda las opciones adicionales disponibles que pueden ser mas DRY y harán su vida más fácil.
 
-Asumimos que usted necesita apagar la pluralización de todas las tablas; usted puede setear el siguiente atributo en su _config/application.rb_.
+Asumamos que usted necesita apagar la pluralización de todas las tablas; usted puede setear el siguiente atributo en su `config/application.rb`.
 ```
 config.active_record.pluralize_table_names = false
 ```
 
-hay varios otros útiles atributos de _ActiveRecord::Base_, provistos para configurar Rails para trabajar con esquemas de nombres heredados.
+hay varios otros útiles atributos de `ActiveRecord::Base`, provistos para configurar Rails para trabajar con esquemas de nombres heredados.
 
 **5.2.4.1 `primary_key_prefix_type`**
 
-Accesos para el prefijo que se antepondrá a cada nombre de columna de llave primaria. Si `:table_name` es especificado, Active Record buscará _tableid_ en lugar de _id_ como la columna primaria. Si `:table_name_with_underscore` es especificado, Active Record buscará por `table_id` en lugar de `id`.
+Accesors para el tipo de prefijo que se antepondrá a cada nombre de columna de llave primaria. Si `:table_name` es especificado, Active Record buscará `tableid` en lugar de `id` como la columna primaria. Si `:table_name_with_underscore` es especificado, Active Record buscará `table_id` en lugar de `id`.
 
 **5.2.4.2 `table_name_prefix`**
 
-Algunos departamentos prefijan los nombres de tablas con el nombre de la base de datos. Setee este atributo para eliminar la inclusión de prefijos en los nombres de sus clases modelo.
+Algunos departamentos prefijan los nombres de tablas con el nombre de la base de datos. Setee este atributo para eliminar la necesidad de incluir prefijos en los nombres de todas sus clases modelo.
 
 **5.2.4.3 `table_name_suffix`
 
 Similar al prefijo pero agrega un final común a todas los nombres de tablas.
 
-## Definiendo atributos
+##5.3 Definiendo atributos
 
-La lista de atributos asociados con una clase modelo de Active Record no está codificada explícitamente. En tiempo de ejecución, el modelo Active Record examina el esquema de la base de datos diréctamente desde el servidor. Agregar, remover y cambiar atributos y sus tipos es realizado por la manipulación de bases de datos misma vía migraciones de Active Record.
+La lista de atributos asociados con una clase modelo de Active Record no está codificada explícitamente. En tiempo de ejecución, el modelo Active Record examina el esquema de la base de datos diréctamente desde el servidor. El agregar, remover y cambiar atributos y sus tipos es realizado por la manipulación de bases de datos misma vía migraciones de Active Record.
 
-La implicación práctica del patrón de Active Record es que usted tiene que definir su estrcutura de tabla de base de datos y asegurarse de existen en la base de datos antes de trabajar en la persistencia de sus modelos. Algunas personar pueden tener complicaciones con esta filosofía de diseño, especialmente si ellos vienen de una preparación de diseño top-down.
+La implicancia práctica del patrón de Active Record es que usted tiene que definir su estructura de tabla de base de datos y asegurarse de existen en la base de datos antes de trabajar en la persistencia de sus modelos. Algunas personar pueden tener complicaciones con esta filosofía de diseño, especialmente si ellos vienen de una preparación de diseño top-down.
 
-El camino de Rails es indudablemente tener clases de modelos que mapean cercanamente su esquema de base de datos. Por otro lado, recuerde que usted puede tener modelos que son clases Ruby simples y no heredan de _ActiveRecord::Base_. Entre otras cosas, es común usar clases de modelos Ruby (No Active Record) para encapsular data y lógica para el nivel de vista.
+El camino de Rails es indudablemente tener clases de modelos que se relacionan cercanamente su schema de base de datos. Por otro lado, recuerde que usted puede tener modelos que son clases Ruby simples y no heredan de `ActiveRecord::Base`. Entre otras cosas, es común usar clases de modelos Ruby (No Active Record) para encapsular data y lógica para el nivel de vista.
 
 ###5.3.1 Valores de atributos por defecto
 
 Las migraciones le permiten definir valores de atributos por defecto al pasar una opción `:default` al método `column`, pero la mayor parte del tiempo usted deseará setear los valores de los atributos por defecto en el nivel de modelo, no a nivel de la base de datos. Los valores por defecto son parte de su dominio lógico y deben ser puestos junto al resto del dominio lógico de su aplicación en el nivel del modelo.
 
-Un ejemplo común es el caso cuando su modelo debe retornar el string "n/a" en lugar de un `nil` o string vacío para un atributo que o ha sido llenado aún. Parece suficientemente simple y es una buena forma de aprender cómo los atributos existen en tiempo de ejecución.
+Un ejemplo común es el caso cuando su modelo debe retornar el string "n/a" en lugar de un `nil` o string vacío para un atributo que no ha sido llenado aún. Parece suficientemente simple y es una buena forma de aprender cómo los atributos existen en tiempo de ejecución.
 
 Para comenzar, vamos a preparara una spec rápido que describe el comportamiento deseado.
 ```
@@ -125,9 +125,9 @@ describe TimesheetEntry do
 end
 ```
 
-Corrimos este spec y falla, como esperamos. Active Record no nos provee con ningún método a nivel de clase para definir valores por defecto para modelos declarativamente. Así que parece que tendremos que crear un descriptor de acceso atributo explícito que proporciona un valor por defecto.
+Corrimos este spec y falla. Active Record no nos provee con ningún método a nivel de clase para definir valores por defecto para modelos declarativamente. Así que parece que tendremos que crear un accesor de atributo explícito que proporcione un valor por defecto.
 
-Normalmente, los accesos a atributos son manejados mágicamente por el interior de Active Record, pero en este caso sobre escribiremos la magia  con un getter explícito. Todo lo que necesitamos hacer es definir un método con el mismo nombre que el atributo y usar el operador Ruby ||, el cual cortocircuitará si `@category` no es nil.
+Normalmente, los accesor a atributos son manejados mágicamente por el interior de Active Record, pero en este caso sobre escribiremos la magia  con un getter explícito. Todo lo que necesitamos hacer es definir un método con el mismo nombre que el atributo y usar el operador Ruby ||, el cual cortocircuitará si `@category` no es nil.
 ```
 class TimesheetEntry < ActionRecord::Base
   def category
@@ -150,9 +150,9 @@ describe TimesheetEntry do
   end
 end
 ```
- Uh-oh. El primer spec falla. Parece que nuestro string por defeto "n/a" esta siendo retornado sin importar que. Esto significa que `@category` no está siendo seteado. Podríamos saber siquiera si esta siendo seteado o no? Este es un detalle de implementación de Active Record o no?
+Uh-oh. El primer spec falla. Parece que nuestro string por defeto "n/a" esta siendo retornado sin importar que. Esto significa que `@category` no está siendo seteado. Podríamos saber siquiera si esta siendo seteado o no? Este es un detalle de implementación de Active Record o no?
 
-El hecho de que Rails no use variables de instancia como `@category` para almacenar los atributos del modelo es de hecho un detalle de implementación. Pero las instancias de modelos tienen un par de métodos -`write_attribute` y `read_attribute`- convenietemente provistos por Active Record con el propósito de sobre escribir los accesos por defecto, lo cual es exactamente lo que hemos tratado de hacer. Reparemos nuestra clase _TimesheetEntry_.
+El hecho de que Rails no use variables de instancia como `@category` para almacenar los atributos del modelo es de hecho un detalle de implementación. Pero las instancias de modelos tienen un par de métodos -`write_attribute` y `read_attribute`- convenietemente provistos por Active Record con el propósito de sobre escribir los accesors por defecto, lo cual es exactamente lo que hemos tratado de hacer. Reparemos nuestra clase `TimesheetEntry`.
 ```
 class TimesheetEntry < ActiveRecord::Base
   def category
