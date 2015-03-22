@@ -2,7 +2,7 @@
 
 Es un hecho de la vida que los esquemas de las bases de datos de sus aplicaciones puede evolucionar en el curso del desarrollo. Tablas son agregadas, nombres de columnas cambiados, cosas son botadas -usted tiene la imagen.Sin estrictas convenciones y disciplina de proceso para que los desarrolladores de aplicaciones las sigan, mantener el esquema de base de datos al mismo ritmo adecuado que se codifica la aplicación es tradicionalmente un trabajo muy molesto.
 
-Las migraciones son la forma de Rails de ayudarlo a evolucionar el esquema de base de datos de su aplicación (tambien conocido como DDL) sin tener que caer en re-crear la base de datos cada vez que hace un cambio. Lo cual significa que usted no pierde su data de desarrollo. Esto puede o no ser muy importante pero es usualmente muy conveniente. Los únicos cambios hechos cuando usted ejecuta una migración son aquellos necesarios para mover el esquema desde una versión a otra, si este movimiento es hacia adelante o hacia atrás en el tiempo.
+Las migraciones son la forma de Rails de ayudarlo a evolucionar el esquema de base de datos de su aplicación (también conocido como DDL) sin tener que caer en re-crear la base de datos cada vez que hace un cambio. Lo cual significa que usted no pierde su data de desarrollo. Esto puede o no ser muy importante pero es usualmente muy conveniente. Los únicos cambios hechos cuando usted ejecuta una migración son aquellos necesarios para mover el esquema desde una versión a otra, ya sea hacia adelante o hacia atrás en el tiempo.
 
 Por supuesto, estar habilitado para evolucionar su esquema sin tener que re-crear su base de datos y la carga/re-carga de data es un orden de magnitud más importante una vez que usted está en producción.
 
@@ -10,12 +10,12 @@ Por supuesto, estar habilitado para evolucionar su esquema sin tener que re-crea
 
 Rails provee un generador para crear migraciones.
 ```
-$ rails generate megration
+$ rails generate migration
 Usage:
 rails generate migration NAME [field[:type][:index] field[:type][:index]] [options]
 ```
 
-Como mínimo usted debe proporcionar un nombre descriptivo para la migración en CamelCase (o texto con undercore), y el generador hace el resto. Otros generadores, como los de modelos o scaffolding, también crean scripts de migraciones para usted, a menos que usted especifique la opción `--skip-migration`.
+Como mínimo usted debe proporcionar un nombre descriptivo para la migración en CamelCase (o texto con undercore ya que ambos funcionan), y el generador hace el resto. Otros generadores, como los de modelos o scaffolding, también crean scripts de migraciones para usted, a menos que usted especifique la opción `--skip-migration`.
 
 La parte descriptiva del nombre de la migración depende de usted, pero la mayoría de los desarrolladores Rails que conozco tratan que coincida con la operación del esquema (en los casos simples) o al menos alude lo que ocurre dentro (en los casos más complejos).
 
@@ -23,18 +23,16 @@ Note que si usted cambia el nombre de la clase de su migración a algo que no no
 
 ###6.1.1 Secuenciando migraciones
 
-Con anterioridad a Rails 2.1, las migraciones eran secuenciadas vía un esquema simple numerado metido dentro del nombre del archivo migración y automáticamente manejada por el generador de migraciones. Cada migración recibió un número secuencial. Hubo muchas inconveniencias inherentes es esa aproximación, especialmente en ambientes de equipo donde dos desarrolladores pueden chuequear una migración con el mismo número de secuencia. Afortunadamente estos temas han sido eliminados por el uso de timestamps para secuenciar migraciones.
+Con anterioridad a Rails 2.1, las migraciones eran secuenciadas vía un esquema simple numerado metido dentro del nombre del archivo migración y automáticamente manejada por el generador de migraciones. Cada migración recibió un número secuencial. Hubo muchos inconvenientes inherentes a esa aproximación, especialmente en ambientes de equipo donde dos desarrolladores pueden chuequear una migración con el mismo número de secuencia. Afortunadamente estos temas han sido eliminados por el uso de timestamps para secuenciar migraciones.
 
 Las migraciones que ya han sido corridas son listadas en una tabla de base de datos especial que Rails mantiene. Su nombre es `schema_migrations` y sólo tiene una columna:
 ```
 mysql> desc schema_migrations;
-FIeld version
-Type varchar(255)
-Null NO
-Key PRI
-Default NULL
-Extra
-
++----------+----------------+---------+---------+----------+--------+
+| Field    | Type           | Null    | Key     | Default  | Extra  |
++----------+----------------+---------+---------+----------+--------+
+| version  | varchar(255)   | NO      | PRI     | NULL     |        |
++----------+----------------+---------+---------+----------+--------+
 1 row in set (0.00 sec)
 ```
 
@@ -57,7 +55,7 @@ class CreateClients < ActiveRecord::Migration
 end
 ```
 
-Como usted puede ver en el ejemplo, la directiva migración ocurre dentro de la instancia de la definición del método `change`. Si vamos a la línea de comandos en nuestro directorio de proyecto y tipea `rake db:migrate`, la tabla `clients` será creada. Rails nos da una salida informativa durante el proceso de migración para que podamos ver que está pasando:
+Como usted puede ver en el ejemplo, la directiva migración ocurre dentro de la instancia de la definición del método `change`. Si vamos a la línea de comandos en nuestro directorio de proyecto y tipeamos `rake db:migrate`, la tabla `clients` será creada. Rails nos da una salida informativa durante el proceso de migración para que podamos ver que está pasando:
 ```
 $ rake db:migrate
 == CreateClients: migrating ================================
@@ -90,7 +88,7 @@ end
 
 ###6.1.4 Migraciones irreversibles
 
-Algunas migraciones son destructivas en una forma que no puede ser reversada. Las migraciones como esta pueden levantar una excepción _ActiveRecord::IrreversibleMigration_ en su bloque reversible `down`. Por ejemplo, que pasa si alguno de su equipo comete un error tonto y define la columna teléfono de su tabla clients como un entero? Usted puede cambiar la columna a un string y la data será migrada claramente, pero ir de string a entero? no se puede.
+Algunas migraciones son destructivas en una forma que no puede ser reversada. Las migraciones como esta pueden levantar una excepción `ActiveRecord::IrreversibleMigration` en su bloque reversible `down`. Por ejemplo, que pasa si alguno de su equipo comete un error tonto y define la columna teléfono de su tabla clients como un entero? Usted puede cambiar la columna a un string y la data será migrada claramente, pero ir de string a entero? no se puede.
 ```
 def change
   reversible do |dir|
