@@ -106,9 +106,9 @@ end
 
 El método `create_table` necesita al menos un nombre para la tabla y un block que contenga la definición de columnas. Por que especificamos con símbolos en lugar de strings? Ambos trabajan pero los símbolos requieren menos trabajo.
 
-El método `create_table` asume algo grande pero bastante usualmente verdadero, que deseamos una llave numérica (entero) auto-incrementable. Esta es la razón por la cual usted no la ve declarada en la lista de columnas. Si este supuesto esta equivocado es momento de pasarle algunas opciones a `create_table` en un hash.
+El método `create_table` asume algo importante pero usualmente verdadero, que deseamos una llave numérica (entero) auto-incrementable. Esta es la razón por la cual usted no la ve declarada en la lista de columnas. Si este supuesto esta equivocado es momento de pasarle algunas opciones a `create_table` en un hash.
 
-Por ejemplo, como ustede define una simple tabla join consistente de dos columnas llaves foráneas y que no necesita su llave primaria? Sólo pase al método `create_table` una opción `:id` seteada a `false` -booleano, no símbolo! Esto evitará que la migración auto-genere ya una clave primaria:
+Por ejemplo, como define usted una simple tabla join consistente de dos columnas llaves foráneas y que no necesita su llave primaria? Sólo pase al método `create_table` una opción `:id` seteada a `false` -booleano, no símbolo! Esto evitará que la migración auto-genere ya una clave primaria:
 ```
 create_table :ingredients_recipes, id: false do |t|
   t.column :ingredient_id, :integer
@@ -128,13 +128,13 @@ create_table :clients, id: :clients_id do |t|
 end
 ```
 
-La opción `force: true` le cuenta a la migración que se realice y que bote la tabla definida si es que existe. Tenga cuidado con esta, ya que producirá (posiblemente indeseada) pérdida de data cuando corre en producción. Según yo conozco, la opción `:force` es mayormente útil para asegurarse que la migración ponga la base de datos en un estado conocido, pero esto no es una práctica diaria.
+La opción `force: true` le cuenta a la migración que se realice y que bote la tabla definida si es que existe. Tenga cuidado con esta, ya que producirá la (posiblemente indeseada) pérdida de data cuando corre en producción. Según yo conozco, la opción `:force` es mayormente útil para asegurarse que la migración ponga la base de datos en un estado conocido, pero esto no es una práctica diaria.
 
 La opción `:options` le permite agregar instrucciones personalizadas a la instruccion SQL CREATE y es útil para agregar comandos específicos de la base de datos para su migración. Dependiendo de la base de datos que usted está usando, usted estará habilitado para especificar cosas tales como set de caracteres, collation, comentarios, min/max de tamaños, y muchas otras propiedades usando esta opción.
 
 La opción `temporary: true` especifica la creación de una tabla temporal que sólo existirá durante la conexión actual a la base de datos. En otras palabras, sólo existe durante la migración. En escenarios avanzados, esta opción puede ser útil para la migración de grandes conjuntos de data desde una tabla a otra, pero no es comúnmente usada.
 
->Un hecho poco conocido es que usted puede remover antiguos archivos de migración (mientras mantiene los nuevos) para mantener el directorio `db/migrate` de un tamaño manejable. Usted puede mover las migraciones antiguas al directorio `db/archived_migrations` o algo como eso. Una vez que usted haya recortado el tamaño de si directorio de migraciones, use la tarea `rake db:reset` para re-crear su base de datos desde `db/schema.rb` y cargar las seeds dentro de su ambiente actual.
+>Un hecho poco conocido es que usted puede remover antiguos archivos de migración (mientras mantiene los nuevos) para mantener el directorio `db/migrate` de un tamaño manejable. Usted puede mover las migraciones antiguas al directorio `db/archived_migrations` o algo como eso. Una vez que usted haya recortado el tamaño de su directorio de migraciones, use la tarea `rake db:reset` para re-crear su base de datos desde `db/schema.rb` y cargar las seeds dentro de su ambiente actual.
 
 ###6.1.6 `change_table(table_name, &block)`
 
@@ -262,7 +262,7 @@ t.remove_references(:commentable, polimorphic: true)
 
 **6.1.8.9 `remove_timestamps`**
 
-Aquí un método que usted nunca usará a menos que olvide agregar un timestamp en el block `create_table` y haga esto en una migración posterior. Este remueve las columnas timestamps (`created_at` y `updated_at`) de la tabla.
+Aquí un método que usted nunca usará a menos que olvide agregar un timestamp en el block `create_table` y lo haga en una migración posterior. Este remueve las columnas timestamps (`created_at` y `updated_at`) de la tabla.
 
 **6.1.8.10 `rename(column_name, new_column_name)`**
 
@@ -282,7 +282,7 @@ El método `revert` puede también aceptar un bloque de directivas para reversar
 
 **6.1.8.12 `timestamps`**
 
-Agrega las columnas timestamps mantenidos por Active Record (`created_at` y `updated_at`) a la tabla.
+Agrega las columnas timestamps mantenidas por Active Record (`created_at` y `updated_at`) a la tabla.
 ```
 t.timestamps
 ```
@@ -414,7 +414,7 @@ Una completa discusión acerca de cómo elegir el tipo de datos correcto que su 
 </tbody>
 </table>
 
-Cada clase adaptador de conexión tiene un hash `native_database_types`, el cual describe el mapeo descrito en la tabla 6.1. Si usted necesita mirar el mapeo para una base de datos no listada en la Tabla 6.1, usted puede abrir el código de adaptador de Ruby y buscar el hash `native_database_types`, como el siguiente dentro de la clase _PostgreSQLAdapter_ dentro  del archivo `postgresql_adapter.rb`:
+Cada clase adaptador de conexión tiene un hash `native_database_types`, el cual describe el mapeo descrito en la tabla 6.1. Si usted necesita mirar el mapeo para una base de datos no listada en la Tabla 6.1, usted puede abrir el código de adaptador de Ruby y buscar el hash `native_database_types`, como el siguiente dentro de la clase `PostgreSQLAdapter` dentro  del archivo `postgresql_adapter.rb`:
 ```
 NATIVE_DATABASE_TYPES = {
   primary_key: "serial primary key",
@@ -456,7 +456,7 @@ Para muchos tipos de columnas, sólo especificar el tipo no es información sufi
 default: value
 ```
 
-Esto setea un valor por defecto para ser usado como el valor inicial de la columna para una nueva fila. Usted nunca necesitará setear explícitamente el valor por defecto a `null`. Sólo no utilice esta opción para tener un valor por defecto `null`. Es bueno notar que MySQL 5.x ignora los valores por defecto para columnas bunary y text.
+Esto setea un valor por defecto para ser usado como el valor inicial de la columna para una nueva fila. Usted nunca necesitará setear explícitamente el valor por defecto a `null`. Sólo no utilice esta opción para tener un valor por defecto `null`. Es bueno notar que MySQL 5.x ignora los valores por defecto para columnas binary y text.
 ```
 limit: size
 ```
@@ -480,30 +480,38 @@ Precisión es en número total de dígitos de un número.
 scale: number
 ```
 
-Escale es el número de dígitos a la derecha del punto decimal. Por ejemplo el número 123.45 tiene una precisión de 5 y una escala de 2. Lógicamente la escala no puede sera mayor que la precisión.
+Scale es el número de dígitos a la derecha del punto decimal. Por ejemplo el número 123.45 tiene una precisión de 5 y una escala de 2. Lógicamente la escala no puede sera mayor que la precisión.
 
-> Tipos decimales tienen una seria oportunidad de pérdida de data durante las migraciones de data de producción entre diferentes tipos de bases de datos. Por jemplo, la precisión por defecto entre Oracle y SQL Server puede causar que el proceso de migración trunque y cambie el valor de su data numérica. Es siempre una buena idea especificar detalles de precisión para su data.
+> Los tipos decimales tienen una seria oportunidad de pérdida de data durante las migraciones de data de producción entre diferentes tipos de bases de datos. Por jemplo, la precisión por defecto entre Oracle y SQL Server puede causar que el proceso de migración trunque y cambie el valor de su data numérica. Es siempre una buena idea especificar detalles de precisión para su data.
 
 **6.1.9.4 trampas de tipos de columnas**
 
 La elección del tipo de columna no es simple y depende tanto de la base de datos como de los requerimientos de su aplicación.
 
 **:binay** dependiendo de su particular escenario de uso, almacenar data binaria en la base de datos puede causar enormes problemas de desempeño. Active Record no excluye generalmente ninguna columna cuando carga objetos desde una base de datos, y poner enormes atributos binarios en modelos comúnmente usados incrementará la carga sobre su servidor de bases de datos significativamente. Si usted debe poner contenido binario en una clase comúnmente usada, tome ventaja del método `:select` para sólo traer las columnas que usted necesita.
+
 **:boolean** La forma en que los valores booleanos son almacenados varía de base de datos en base de datos. Algunas usan los valores enteros 1 y 0 para representar verdadero y falso, respectivamente. Otras usan caracteres tales como T y F. Rails maneja en mapeo entre el `true` y `false` de Ruby muy bien, así que usted no necesita preocuparse acerca del esquema subyacente por usted mismo. Setear atributos directamente  a los valores de la base de datos como 1 o F puede funcionar pero es considerado un antipatrón.
+
 **:datetime** y **:timestamp** La clase Ruby que Rails mapea a las columnas `datetime` y `timestamp` es `Time`. En un ambiente de 32_bits, `Time` no funciona para fechas anteriores a 1902. La clase Ruby `DateTime` funciona con fechas anteriores a 1902, y Rails retrocede a usarlo si es necesario. No usa `DateTime` por razones de desempeño. Bajo la cubierta, `Time` es implementado en C y es muy rápido, mientras que `DateTime` está escrito en Ruby puro y es comparativamente más lento.
+
 **:time** Es muy raro que usted desee usar un tipo de data `:time` -quiza si usted está modelando un reloj alarma. Rails leerá el contenido de la base de datos como valores hora, minuto y segundo dentro del objeto Time con valores dummy para el año, mes y día.
+
 **:decimal** Las antiguas versiones de Rails (anteriores a la 1.2) no soportaban el tipo `:decimal` de precisión fija, y como resultado muchas aplicaciones incorrectamente usaban tipos de datos `:float`. Los tipos de datos de punto flotante son por naturaleza imprecisos, por lo que es importante elegir `:decimal` en lugar de `:float` para muchas aplicaciones relacionadas con negocios.
 
->Si usted está usando un float para almacenar valores que necesitan ser precisos, como dinero, usted es un jackass. Los cálculos de punto flotante son hechos en binario más bien que en decimal, errores de redondeo abundan en lugares donde usted no lo espera.
+>
+Si usted está usando un float para almacenar valores que necesitan ser precisos, como dinero, usted es un jackass. Los cálculos de punto flotante son hechos en binario más bien que en decimal, errores de redondeo abundan en lugares donde usted no lo espera.
 ```
 >> 0.1+0.2 == 0.3
 => false
 >> BigDecimal('0.1') + BigDecimal('0.2') == BigDecimal('0.3')
 => true
 ```
+>
 
 **:float** No use float para almacenar valores de dinero, o más precisamente, cualquier tipo de data que necesita precisión fija. Ya que los números de punto flotante son más bien aproximaciones, una simple representación de un número como un float esta probablemente OK. Sin embargo, una vez que usted comienza haciendo operaciones matemáticas o comparación de valores float, es ridículamente fácil introducir bugs difíciles de diagnosticar en su aplicación.
+
 **:integer** y **:string** No hay muchas trampas que se me ocurre cuando se trata de números enteros y strings. Ellos son los bloques de construcción básicos de su aplicación, y muchos desarrolladore de Rails dejan de especificar el tamaño, lo cual resulta en un máximo por defecto de 11 digitos y 255 caracteres, respectivamente. Usted debe tener en mente que no obtendrá un error si trata de almacenar valores que exceden el máximo tamaño definido para la columna de la base de datos, su string será simplemente truncado. Use validaciones para estar seguro que la data ingresada por el usuario no excede el máximo tamaño permitido.
+
 **:text** Hay reportes de campos text que disminuyen el desempeño de las consultas en algunas bases de datos -suficiente para tener en consideración en aplicaciones que necesitan escalar a altas cargas. Si usted debe usar una columna text en una aplicación de performance crítica, póngala en una tabla separada.
 
 **6.1.9.5 Tipos de data personalizados**
@@ -521,7 +529,7 @@ El timestampeo automático puede ser apagado globalmente setando la siguiente va
 ActiveRecord::Base.record_timestamps = false
 ```
 
-El código anterior apaga los timestamps para todos los modelos, pero `record_timestamps` es heredable, así que usted puede hacerl caso a caso al setar `self.record_timestamps` a falso en la cima de un modelo específico.
+El código anterior apaga los timestamps para todos los modelos, pero `record_timestamps` es heredable, así que usted puede hacerlo caso a caso al setar `self.record_timestamps` a falso en la cima de un modelo específico.
 
 ###6.1.10 Declaración de columnas en la línea de comandos
 
@@ -530,7 +538,7 @@ Usted puede proporcionar pares nombre/tipo en la línea de comandos cuando usted
 $ rails generate migration AddTitleBodyToPosts title:string body:text published:boolean
 ```
 
-Esto creará al _AddTitleBodyToPosts_ en `db/migrate/20130316164654_add_title_body_to_posts.rb` con esto en la migración `change`:
+Esto creará al AddTitleBodyToPosts en `db/migrate/20130316164654_add_title_body_to_posts.rb` con esto en la migración `change`:
 ```
 def change
   add_column :posts, :title, :string
@@ -539,7 +547,7 @@ def change
 end
 ```
 
-## Migración de data
+##6.2 Migración de data
 
 Hasta el momento sólo hemos discutido el uso de archivos de migración para modificar el esquema de su base de datos. Inevitablemente, iremos a situaciones donde usted también necesita realizar migración de datos, en conjunción con un cambio de esquema o no.
 
