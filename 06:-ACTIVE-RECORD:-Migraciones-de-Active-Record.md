@@ -572,7 +572,7 @@ class CombineNumberInPhones < ActiveRecord::Migration
   end
 ```
 
-La alternativa naive usando SQL en el ejemplo previo tendrá más líneas de código y será mucho más lenta.
+La alternativa naive a usar SQL en el ejemplo previo tendrá más líneas de código y será mucho más lenta.
 ```
 Phone.find_each do |p|
   p.number = p.area_code + p.prefix + p.suffix
@@ -585,7 +585,7 @@ En este caso particular, usted puede usar el método de Active Record `update_al
 Phone.update_all("set number = concat(area_code, prefix, suffix)")
 ```
 
-Sin embargo, usted puede generar problemas en la medida que su esquema evoluciona; como se describe en la sección siguiente, usted deseo declarar un modelo `Phone` independiente en el archivo de migración mismo. Esto es por que yo recomiendo pegarse al SQL puro donde sea posible.
+Sin embargo, usted puede generar problemas en la medida que su esquema evoluciona; como se describe en la sección siguiente, usted quiso declarar un modelo `Phone` independiente en el archivo de migración mismo. Esto es por que yo recomiendo pegarse al SQL puro donde sea posible.
 
 ###6.2.2 Modelos de migración
 
@@ -617,7 +617,7 @@ Por que no usa sólo sus clases de modelo de su aplicación en el script de migr
 
 > Note que Active Record pone en cache la información de las columnas en el primer requerimiento a la base de datos, así que si usted desea realizar una migración de data inmediatamente después de la migración, usted caerá en una situación donde las nuevas columnas aún no han sido cargadas. Este es el caso donde usando `reset_column_information` puede ser útil. Simplemente llame este método de clase sobre su modelo y todo será vuelto a cargar en el siguiente requerimiento.
 
-## `schema.rb`
+##6.3 `schema.rb`
 
 El archivo `schema.rb` es generado cada vez que usted migra y refleja el último estado de su esquema de base de datos. Usted no debe nunca editar el archivo `db/schema.rb` manualmente ya que este archivo es auto.generado desde el estado actual de la base de datos. En lugar de editar este archivo, por favor use la característica migraciones de Active Record para incrementalmente modificar su base de datos, y _entonces_ regenerar esta definición de schema.
 
@@ -656,7 +656,7 @@ client = Client.create!(name: 'Workbeast', ...
 ```
 
 > Yo uso típicamente el archivo `seed.rb` para data que es escencialmente para _todos_ los ambientes incluido producción.
-Para datos tontos que puede ser sólo usada en desarrollo o en la puesta ne escena. Yo prefiero crear tareas rake personalizadas bajo el directorio `lib/task` -por jemplo, `lib/task/load_dev_data.rake`. Esto ayuda a mantener `seed.rb` limpio y libre de condiciones innecesarias, como `unless Rails.env.production?`.
+Para datos tontos que puede ser sólo usada en desarrollo o en la puesta en escena. Yo prefiero crear tareas rake personalizadas bajo el directorio `lib/task` -por jemplo, `lib/task/load_dev_data.rake`. Esto ayuda a mantener `seed.rb` limpio y libre de condiciones innecesarias, como `unless Rails.env.production?`.
 
 ##6.5 Tareas rake relacionadas con la base de datos
 
@@ -668,7 +668,7 @@ Crea la base de datos definida en `config/database.yml` para el `Rails.env` actu
 
 **6.5.0.2 `db:drop` y `db:drop:all`**
 
-Deja la base de datos del actual `RAILS_ENV`. Si el ambiente actual es development, deja tanto la base de datos local de development como la test. (o deja todas las bases de datos definidas en `config/database.yml` en el caso de ejecutar `db:drop:all`.
+Drops (bota) la base de datos del actual `RAILS_ENV`. Si el ambiente actual es development, "bota" tanto la base de datos local de development como la test. (o bota todas las bases de datos definidas en `config/database.yml` en el caso de ejecutar `db:drop:all`.
 
 **6.5.0.3 `db:forward` y `db:rollback`**
 
@@ -755,7 +755,7 @@ database: timesheet_development
      up       20130219005505     Create users
      up       20130219005637     Create timesheets
      up       20130220001021     Add user id to timesheets
-  down     20130220022039     Create events
+     down     20130220022039     Create events
 ```
 
 **6.5.1.1 `db:reset` y `db:setup`**
