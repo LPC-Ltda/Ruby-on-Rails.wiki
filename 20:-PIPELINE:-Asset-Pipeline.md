@@ -370,3 +370,34 @@ ActionView::Template.register_template_handler :rabl, ActionView::Template::Hand
 
 ##20.7 Post-proceso
 
+Adicionalmente a pre-procesar distintos formatos a javascript y stylesheets, el Asset Pipeline puede tambíen post-procesar el resultado. Por defecto tenemos disponibles compresores para ambos formatos en el post-proceso.
+
+###20.7.1 Stylesheets
+
+Por defecto las stylesheets son comprimidas usando el compresor YUI (http://yui.github.io/yuicompressor/css.html), el cual es el único compresor de stylesheets de alto nivel disponible para Rails.
+
+Usted puede controlarlo al cambiar la opción de configuración `config.assets.css_compressor` la cual está seteada a `yui` por defecto.
+
+Cuando use Sass en un proyecto Rails, puede setear el compresor CSS para usar el estándar de compresión sass con la opción `config.assets.css_compressor = :sass`.
+
+###20.7.2 JavaScripts
+
+Hay muchas opciones de compresión JavaScript disponibles: `:closure`, `uglifier`, y `yui` provistas por las gemas `closure-compiler`, `uglifier` y `yui-compresor` respectivamente.
+
+`:uglifier` es la opción por defecto, pero usted puede controlarlo al cambiar la opción de configuración `config.assets.js_compressor`.
+
+###20.7.3 Compresores personalizados
+
+Usted puede usar un post-procesador personalizado definiendo una clase con un método `compress` que acepte un string y asignandole una interface de él a una de las opciones de configuración previas, asi:
+```
+class MyProcessor
+  def compress(string)
+    # do something
+  end
+end
+
+config.assets.css_compressor = MyProcessor.new
+```
+
+##20.8 Helpers
+
