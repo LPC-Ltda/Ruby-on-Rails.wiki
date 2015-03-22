@@ -380,11 +380,11 @@ Otra forma de acceder a los atributos es usando el operador `[attribute_name]`, 
 => "Paper Jam Printers"
 ```
 
->_String versus Symbol_. Muchos métodos Rails aceptan parámetros símbolos y strings indiferentemente, y esto puede ser muy confuso. Cual es más correcto? La regla general es use símbolos cuando se trata del nombre de algo y strings cuando sea un valor. Usted usará símbolos cuando se trata de llaves de opciones o hashes.
+>_String versus Symbol_. Muchos métodos Rails aceptan parámetros símbolos y strings indiferentemente, y esto puede ser muy confuso. Cual es más correcto? La regla general es: use símbolos cuando se trata del nombre de algo y strings cuando sea un valor. Usted usará símbolos cuando se trata de llaves de opciones o hashes.
 
 **5.4.3.2 El método `attributes`**
 
-Hay también un método àttributes` que retorna un hash con cada atributo y sus valores correspondientes como el retornado por `read_attribute`. Si usted usa su propios métodos de lectura y escritura personalizados, es importante recordar que `attributes` no usa lectores de atributos personalizados cuando accesa sus valores, pero `attributes=` (lo cual le permite hacer asignaciones masivas) invoca escritores de atributos personalizados.
+Hay también un método `attributes` que retorna un hash con cada atributo y sus valores correspondientes como el retornado por `read_attribute`. Si usted usa su propios métodos de lectura y escritura personalizados, es importante recordar que `attributes` no usa lectores de atributos personalizados cuando accesa sus valores, pero `attributes=` (lo cual le permite hacer asignaciones masivas) invoca escritores de atributos personalizados.
 ```
 >> first_client.attributes
 => {"name"=>"Paper Jam Printers", "code"=>"PJP", "id"=>1}
@@ -402,17 +402,17 @@ Siendo capaz de agarrar un hash de todos los atributos de una sola vez cuando us
 
 Para hacer cambios a los atributos de un objeto Active Record en masa, es posible pasar un hash al escritor `attributes`.
 
-###5.4.4 Accesando y manipulando atributos antes de sean ancasillados
+###5.4.4 Accesando y manipulando atributos antes de sean convertidos en un tipo de datos
 
-Los adaptadores de conección de Active Record -clases que implementan el comportamiento específico de la base de datos- obtienen sus resultados como string, y Rails se ocupa de convertirlos a otros tipos de datos si es necesario basado en el tipo de la columna de la base de datos. Por ejemplo, lo tipos enteros son casteados a instancias de la clase de Ruby _Fixnum_, y así...
+Los adaptadores de conexión de Active Record -clases que implementan el comportamiento específico de la base de datos- obtienen sus resultados como string, y Rails se ocupa de convertirlos a otros tipos de datos si es necesario basado en el tipo de la columna de la base de datos. Por ejemplo, los tipos enteros son casteados a instancias de la clase de Ruby `Fixnum`, y así...
 
 Incluso si usted está trabajando con una nueva instancia de un objeto Active Record y ha pasado en el constructor valores como string, ellos serán casteados a sus tipos propios cuando usted trate de acceder a estos valores como atributos.
 
 Algunas veces usted deseará leer (o manipular) el dato de atributo puro sin que el cast de tipo ocurra primero, y esto puede ser hecho usando el accesor `attribute_before_type_cast` que es automáticamente creado en su modelo.
 
-Por ejemplo, considere la necesidad de tratar con strings de tipo de cambio tipados para su usuario final. A menos que usted esté encapsulando valores de tipo de cambio en un clase tipo de cambio (muy recomendado, por lo demás), usted necesita tratar con ese maldito signo dollar y las comas.
+Por ejemplo, considere la necesidad de tratar con strings de tipo de cambio tipados para su usuario final. A menos que usted esté encapsulando valores de tipo de cambio en un clase tipo de cambio (muy recomendado, por lo demás), usted necesita tratar con ese maldito signo dolar y las comas.
 
-Asumiendo que nuestro modelo _Timesheet_ tiene un atributo tasa definido del tipo `:decimal`, el siguiente código le sacará los caracteres raros antes del cast de tipos para una operación segura.
+Asumiendo que nuestro modelo `Timesheet` tiene un atributo tasa definido del tipo `:decimal`, el siguiente código le sacará los caracteres raros antes del cast de tipos para una operación segura.
 ```
 class Timesheet < ActiveRecord_Base
   before_validation :fix_rate
@@ -425,7 +425,7 @@ end
 
 ###5.4.5 Volviendo a cargar (Reloading)
 
-El método `reload` hace una consulta a la base de datos y resetea los atributos de un objeto Active Record. El argumento opcional options es pasado para encontrar cuando recargar para que usted lo pueda hacer, por ejemplo, `record.reload(lock: true)` para recargar el mismo registro con un lock de fila exclusivo. (Ver la sección "Lockeo de base de datos" después en este capítulo).
+El método `reload` hace una consulta a la base de datos y resetea los atributos de un objeto Active Record. El argumento opcional options es pasado para encontrar cuando recargar, así usted puede hacer, por ejemplo, `record.reload(lock: true)` para recargar el mismo registro con un lock de fila exclusivo. (Ver la sección "Lockeo de base de datos" después en este capítulo).
 
 ###5.4.6 Clonación
 
@@ -441,7 +441,7 @@ El método de clase `find_by_sql` toma una consulta select de SQL y retorna un a
         code: "GOOD_STEAKS" ...>]
 ```
 
-No podemos enfatizar esto lo suficiente: Usted debe cuidar usar `find_by_sql` sólo cuando realmente lo necesite! Primero, reduce la portabilidad de bases de datos. Cuando usted usa las operaciones de búsqueda normales de Active Record, Rails toma el cuidado de manejar las diferencias entre las bases de datos subyacentes por usted.
+No podemos enfatizar esto lo suficiente: Usted debe usar `find_by_sql` sólo cuando realmente lo necesite! Primero, reduce la portabilidad de bases de datos. Cuando usted usa las operaciones de búsqueda normales de Active Record, Rails toma el cuidado de manejar las diferencias entre las bases de datos subyacentes por usted.
 
 Note que Active Record ya tiene mucha funcionalidad empaquetada para abstraer las instrucciones SELECT -funcionalidad que no vale la pena volver a inventar. Hay muchos casos en los cuales pareciera que usted debe usar `find_by_sql` pero realmente no es necesario. Un caso común es cuando hacemos una consulta LIKE:
 ```
@@ -451,24 +451,24 @@ Note que Active Record ya tiene mucha funcionalidad empaquetada para abstraer la
 
 Y resulta que usted puede poner fácilmente una clausula LIKE dentro de una opción de condiciones:
 ```
->> params = "A"
+>> param = "A"
 >> Client.where("code like ?", "#{param}%")
 => [#<Client id: 1, name: "Amazon, Inc" ...>]
 ```
 
-> Previniendo ataques de inyección de SQL. Bajo la cubierta, Rails _sanitiza_ su código permitiendo que usted parametrice su consulta. La sanitización previene ataques de inyección de SQL (http://guides.rubyonrails.org/security.html#sql-injection). Active Record ejecuta su SQL usando el método `connection.select_all`, iterando sobre el arreglo de hashes resultante e invocando su método `initialize` de Active Record para cada _fila_ en el conjunto de resultados.
+>
+Previniendo ataques de inyección de SQL. Bajo la cubierta, Rails _sanitiza_ su código permitiendo que usted parametrice su consulta. La sanitización previene ataques de inyección de SQL (http://guides.rubyonrails.org/security.html#sql-injection). Active Record ejecuta su SQL usando el método `connection.select_all`, iterando sobre el arreglo de hashes resultante e invocando su método `initialize` de Active Record para cada _fila_ en el conjunto de resultados.
 Como se vería el ejemplo de esta sección sin parametrizar?
 ```
 >> Client.where("code like '#{params[:code]}%'")
-=> [#<Client id: 1, name: "Amazon, Inc" ...>]
+=> [#<Client id: 1, name: "Amazon, Inc" ...>] # NOOOOOOOOO
 ```
-
 Note la ausencia del signo de interrogación como un placeholder de una variable. Siempre recuerde que interpolar valores provistos por el usuario dentro de un fragmento SQL de cualquier tipo es siempre muy inseguro! Sólo imagine que puede pasar a su proyecto si un usuario malicioso llama una búsqueda insegura con `params[:code]` seteado a lo siguiente:
 ```
 "Amazon'; DELETE FROM users;'
 ```
-
 Este ejemplo particular puede fallar en su propio experimento. Lo retornado es muy específico al tipo de base de datos/driver que usted está usando. Algunos drivers de bases de datos populares pueden incluso tener características para ayudarlo a prevenir inyección de SQL. Yo pienso que es mejor estar seguro a lamentar.
+>
 
 El método `count_by_sql` funciona en una forma similar a `find_by_sql`.
 ```
@@ -480,7 +480,7 @@ Una vez más, usted debe tener una razón especial para usarlo en lugar de las o
 
 ###5.4.8 El Cache de consulta
 
-Por defecto, Rails intenta optimizar el desempeño encendiendo un cache de consultas simple. Este es un hash almacenado sobre el thread actual -uno pra cada conección base de datos activa. (La mayoría de los procesos Rails tendrán sólo uno).
+Por defecto, Rails intenta optimizar el desempeño encendiendo un cache de consultas simple. Este es un hash almacenado sobre el thread actual -uno pra cada conexión base de datos activa. (La mayoría de los procesos Rails tendrán sólo uno).
 
 Donde quiera que un `find` ocurre (o cualquier otro tipo de operación select) y el cache de consultas esté activo, el conjunto resultado correspondiente es almacenado en un hash con el SQL que fue usado para consultar por ellos como una llave. Si la misma instrucción SQL es usada nuevamente en otra operación, el resultado en cache es usado para generar un nuevo conjunto de objetos del modelo en lugar de volver a preguntar a la base de datos nuevamente.
 
@@ -516,7 +516,7 @@ CACHE (0.0ms) SELECT * FROM places WHERE (places.id = 15749)
 CACHE (0.1ms) SELECT * FROM places WHERE (places.id = 15749)
 ```
 
-**5.4.8.2 Envió al cache de consultas en cntroladores**
+**5.4.8.2 Envió al cache de consultas en controladores**
 
 Por razones de desempeño, el cache de consultas de Active Record está encendido por defecto para el procesamiento de acciones del controlador.
 
@@ -526,11 +526,11 @@ El caché de consulta Active Record se mantiene deliberadamente muy simple. Ya q
 
 Por ejemplo, "select foo from bar where id=1" y "select foo from bar where id = 1 limit 1" son consideradas diferentes consultas y utilizarán diferentes entradas en el cache.
 
-### Actualizar
+###5.4.9 Actualizar
 
 La forma más simple de manipular valores de atributos es simplemente tratar su objeto Active Record como un viejo objeto Ruby plano, lo cual significa, vía asignación directa usando `myprop=(some_value)`.
 
-Hay un número de otras formas diferentes de actualizar un objeto Active Record, como se ilustra en esta sección. Primero, miremos como usar el método de clase `update` de _ActiveRecord::Base_:
+Hay un número de otras formas diferentes de actualizar un objeto Active Record, como se ilustra en esta sección. Primero, miremos como usar el método de clase `update` de `ActiveRecord::Base`:
 ```
 class ProjectController < ApplicationController
   def update
@@ -544,7 +544,7 @@ class ProjectController < ApplicationController
   end
 ```
 
-La primera forma de `update` tomo un id numérico único y un hash de valores de atributos, mientras que una segunda forma toma una lista de ids y una lista de valores y es útil en escenarios donde el envío de un formulario desde una página web con múltiples filas modificables está siendo procesado.
+La primera forma de `update` tomó un id numérico único y un hash de valores de atributos, mientras que una segunda forma toma una lista de ids y una lista de valores y es útil en escenarios donde el envío de un formulario desde una página web con múltiples filas modificables está siendo procesado.
 
 El método de clase `update` invoca la validación primero y no guarda el registro si la validación falla. Sin embargo, retorna el objeto sin importar si la validación pasa o no. Esto significa que si usted desea conocer si la validación pasó o no, necesita dar seguimiento a la llamada `update` con una llamada a `valid?`.
 ```
@@ -574,7 +574,7 @@ class ProjectController < ApplicationController
 end
 ```
 
-Y por supuesto, si usted ha realizado algo de programación básica de Rails, reconocerá este patrón, ya que es usado en el código generado scaffolding. El método `update` toma un hash de valores de atributos y retorna verdadero o falso, dependiendo de si grabó exitosamente o no, lo cual depende de si pasó la validación o no.
+Y por supuesto, si usted ha realizado algo de programación básica de Rails, reconocerá este patrón, ya que es usado en el código scaffolding generado. El método `update` toma un hash de valores de atributos y retorna verdadero o falso, dependiendo de si grabó exitosamente o no, lo cual depende de si pasó la validación o no.
 
 ###5.4.10 Actualizando por condición
 
@@ -628,7 +628,7 @@ El método `update_attribute` actualiza un atributo único y guarda el registro,
 Active Record también provee un método de instancia `update_column`, el cual acepta un par llave/valor simple. Aunque similar a `update_attribute`, el método `update_column` no sólo se salta el chequeo de validaciones sino que además no corre callbacks y se salta golpear el timestamp `updated_at`.
 Introducido en Rails 4, el método `update_columns` trabaja exáctamente igual a `update_column`, pero en lugar de aceptar un par llave/valor único como un parámetro, acepta un hash de atributos.
 
->Si usted tiene asociaciones en el modelo, Active Record automáticamente crea los métodos convenientes para la asignación masiva. En otras palabras, un modelo _Project_ que `has_many :users` expondrá un atributo de escritura `user_ids`, el cual será usado para su método `update`. Esta es una ventaja si usted está actualizando asociaciones con cajas de chequeo, porque usted sólo nombra las cajas de chequeo `project[user_ids][]` y Rails manejará la mágia. En algunos casos, permitir al usuario setear asociaciones de esta forma puede ser un riesgo de seguridad.
+>Si usted tiene asociaciones en el modelo, Active Record automáticamente crea los métodos convenientes para la asignación masiva. En otras palabras, un modelo `Project` que `has_many :users` expondrá un atributo de escritura `user_ids`, el cual será usado para su método `update`. Esta es una ventaja si usted está actualizando asociaciones con cajas de chequeo, porque usted sólo nombra las cajas de chequeo `project[user_ids][]` y Rails manejará la magia. En algunos casos, permitir al usuario setear asociaciones de esta forma puede ser un riesgo de seguridad.
 
 ###5.4.13 Actualizadores de conveniencia
 
@@ -638,7 +638,7 @@ Rails provee un número de métodos de actualización de conveniencia en la form
 
 Hay ciertos casos donde actualizar un campo hora para indicar que el registro se ha visto es lo único que usted requiere, y Active Record provee un método conveniente para hacerlo en la forma de `touch`. Esto es especialmente útil para la auto-expiración del cache, lo cual es cubierto en el Capitulo 17, "Cache y desempeño".
 
-Usando este método sin argumentos actualiza el campo timestamp `updated_at` a la hora actual sin gatillar ningun callback ni validación. Si un atributo timestamp es entregado, actualizará ese atributo a la hora actual junto con `updated_at`.
+Usar este método sin argumentos actualiza el campo timestamp `updated_at` a la hora actual sin gatillar ningún callback ni validación. Si un atributo timestamp es entregado, actualizará ese atributo a la hora actual junto con `updated_at`.
 ```
 >> user = User.first
 >> user.touch # => sets updated_at to now.
@@ -707,7 +707,7 @@ RuntimeError: can't modify frozen Hash
 
 Note que llamar `save` sobre un objeto destruido fallará silenciosamente. Si usted necesita chequear si un objeto ha sido destruido, usted puede usar el método `destroyed?`.
 
-El método `destroy` también tiene un método bang complementario, `destroy!`. Al llamar a `destroy!` sobre un objeto que no puede ser destruido resultará en el levantamiento de una excepción _ActiveRecord::RecordNotDestroyed_.
+El método `destroy` también tiene un método bang complementario, `destroy!`. Al llamar a `destroy!` sobre un objeto que no puede ser destruido resultará en el levantamiento de una excepción `ActiveRecord::RecordNotDestroyed`.
 
 Usted puede llamar a `destroy` y `delete` como métodos de clase, pasando el id(s) a delete. Ambas variantes aceptan tanto un parámetro único como un arreglo de ids:
 ```
@@ -715,13 +715,13 @@ Timesheet.delete(1)
 Timesheet.destroy([2, 3])
 ```
 
-El nombrado puede parecer inconsistente, pero no lo es. El método `delete` usa SQL directamente y no carga ninguna instancia (así que es más rápido). El metodo `destroy` carga la instancia del objeto Active Record y entonces llama a `destroy` como un método de instancia. La diferencia semántica son sutiles pero entran en juego cuando usted ha asignado callbacks `before_destroy` o tiene asociaciones de dependencia -objetos hijos que deben ser borrados automáticamente junto a su objeto padre.
+Los nombres pueden parecer inconsistentes, pero no lo es. El método `delete` usa SQL directamente y no carga ninguna instancia (así que es más rápido). El metodo `destroy` carga la instancia del objeto Active Record y entonces llama a `destroy` como un método de instancia. La diferencia semántica son sutiles pero entran en juego cuando usted ha asignado callbacks `before_destroy` o tiene asociaciones de dependencia -objetos hijos que deben ser borrados automáticamente junto a su objeto padre.
 
 ##5.5 Lockeo de base de datos
 
 _Lockeo_ es un término para las técnicas que previenen que usuarios concurrentes de una aplicación sobre-escriban el trabajo del otro. Active Record normalmente no usa ningún tipo de lockeo de base de datos cuando carga filas de la data de un modelo desde una base de datos. Si una aplicación Rails dada tendrá sólo un usuario actualizando data al mismo tiempo, entonces usted no debe preocuparse por esto.
 
-Sin embargo, cuando más de un usuario puede estar accesando y actualizando al mismo tiempo data simultáneamente, entonces es vitalmente importante para usted como desarrollador pensar en la concurrencia. Preguntese a si mismo que tipo de colisiones o condiciones de carrera pueden ocurrir si dos usuarios tratan de actualizar un modelo dado al mismo tiempo?
+Sin embargo, cuando más de un usuario puede estar accesando y actualizando al mismo tiempo data simultáneamente, entonces es de vital importancia para usted como desarrollador pensar en la concurrencia. Pregúntese a si mismo que tipo de colisiones o condiciones de carrera pueden ocurrir si dos usuarios tratan de actualizar un modelo dado al mismo tiempo?
 
 Hay un número de aproximaciones para tratar la concurrencia en las aplicaciones de bases de datos, dos de las cuales están soportadas nativamente por Active Record: lockeo optimista y pesimista. Existen otras aproximaciones, como lockear las tablas de bases de datos completas. Cada aproximación tiene fortalezas y debilidades, por lo que es probable que una aplicación use una combinación de aproximaciones para máxima confiabilidad.
 
@@ -742,7 +742,7 @@ class AddLockVersionToTimesheet < ActiveRecord::Migration
 end
 ```
 
-Simplemente agregar esa columna `lock_version` cambia el comportamiento de Active Record. Ahora si el mismo registro es cargado como dos instancias del modelo y grabadas diferentes, la primera instancia ganará la actualización, y la segunda podría causar que se levante una excepción _ActiveRecord::StaleObjectError_.
+Simplemente agregar esa columna `lock_version` cambia el comportamiento de Active Record. Ahora si el mismo registro es cargado como dos instancias del modelo y grabadas diferentes, la primera instancia ganará la actualización, y la segunda podría causar que se levante una excepción `ActiveRecord::StaleObjectError`.
 
 Podemos ilustrar el comportamiento del lockeo optimista con un spec simple:
 ```
@@ -760,7 +760,7 @@ describe Timesheet do
 end
 ```
 
-El spec pasa, porque al llamar `save` sobre la segunda instancia levanta la excepción _ActiveRecord::StaleObjectError_. Note que el método `save` (sin un bang) retorna false y no levanta una excepción si el save falla debido a una validación, pero otros problemas -como el lockeo en este caso- pueden en efecto causar el levantamiento de una excepción.
+El spec pasa, porque al llamar `save` sobre la segunda instancia levanta la excepción `ActiveRecord::StaleObjectError`. Note que el método `save` (sin un bang) retorna false y no levanta una excepción si el save falla debido a una validación, pero otros problemas -como el lockeo en este caso- pueden en efecto causar el levantamiento de una excepción.
 
 Para usar una columna de la base de datos llamada distinto a `lock_version`, cambie el seteo usando `locking_column`. Para hacer el cambio globalmente, agregue la siguiente línea a su archivo `config/application.rb`:
 ```
@@ -776,7 +776,7 @@ end
 
 **5.5.1.2 Manejando `StaleObjectError`**
 
-Ahora por supuesto, después de agregar el lockeo optimista, usted no deseará sólo dejarlo en eso, o que el usuario final que pierde en la colisión simplemente vea una pantalla de error. Usted debe tratar de manejar el _StaleObjectError_ con tanta gracia como le sea posible.
+Ahora por supuesto, después de agregar el lockeo optimista, usted no deseará sólo dejarlo en eso, o que el usuario final que pierde en la colisión simplemente vea una pantalla de error. Usted debe tratar de manejar el `StaleObjectError` con tanta gracia como le sea posible.
 
 Dependiendo de la criticidad de la data que está siendo actualizada, usted deseará invertir tiempo en diseñar una solución amigable para el usuario que de alguna forma preserve los cambios que el perdedor intentó hacer. Como mínimo, si la data para la actualización es fácil de volver a construir, hágale saber al usuario que su actualización falló con un código del controlador que luzca algo como lo siguiente:
 ```
@@ -790,7 +790,7 @@ rescue ActiveRecord::StaleObjectError
 end
 ```
 
-Hay ciertas ventajas del lockeo optimista. No requiere ninguna característica especial en la base de datos, y es muy fácil de implementar. Como usted vio en el ejemplo, muy poco código es necesario para manejar el _StaleObjectError_.
+Hay ciertas ventajas del lockeo optimista. No requiere ninguna característica especial en la base de datos, y es muy fácil de implementar. Como usted vio en el ejemplo, muy poco código es necesario para manejar el `StaleObjectError`.
 
 La principal desventaja del lockeo optimista es que las operaciones update son un poco lentas porque la versión del lock debe ser chequeado y esto tiene el potencial para una mala experiencia de usuario, ya que los usuarios no saben de la falla hasta que potencialmente pierden data.
 
@@ -809,23 +809,23 @@ end
 
 Es también posible llamar `lock!` sobre una instancia de modelo existente, la cual simplemente llama a `reload(lock: true) bajo la cubierta. Usted no deseará hacer esto en una instancia con cambios de atributos ya que esto podría causar que se perdieran al volver a cargar. Si usted decide que no desea lockear más, puede pasar `false` al método `lock!`.
 
-El lockeo pesimista toma lugar en el nivel de la base de datos. La instrucción SELECT generada por Active Record tendrá una clausula FOR UPDATE (o similar) agregada a él, causando que todas las otras conecciones serán lockeadas de acceso a las filas retornadas por la instrucción select. El lock es liberado una vez que se hace un commit de la transacción. Teóricamente hay situaciones donde el lock no será liberado hasta que la conección sea terminada o ocurra el time out.
+El lockeo pesimista toma lugar en el nivel de la base de datos. La instrucción SELECT generada por Active Record tendrá una clausula FOR UPDATE (o similar) agregada a él, causando que todas las otras conecciones serán lockeadas de acceso a las filas retornadas por la instrucción select. El lock es liberado una vez que se hace un commit de la transacción. Teóricamente hay situaciones donde el lock no será liberado hasta que la conexión sea terminada o ocurra el time out.
 
 ###5.5.3 Consideraciones
 
-Las aplicaciones web escalan mejor con lockeo optimista, el cual, como hemos discutido no utiliza ningún lockeo a nivel de base de datos. Sin embargo, usted tiene que agregar lógica de aplicación para manejar los casos de falla. El lockeo pesismista es un poco más simple de implementar pero puede conducir a situaciones donde un proceso Rails este esperando que otro libere el lock de la base de datos -esto es, espeando sin serv ir ningun otro requerimiento entrante. Recuerde que los procesos Rails son típicamente de thread único.
+Las aplicaciones web escalan mejor con lockeo optimista, el cual, como hemos discutido no utiliza ningún lockeo a nivel de base de datos. Sin embargo, usted tiene que agregar lógica de aplicación para manejar los casos de falla. El lockeo pesismista es un poco más simple de implementar pero puede conducir a situaciones donde un proceso Rails este esperando que otro libere el lock de la base de datos -esto es, espeando sin servir ningun otro requerimiento entrante. Recuerde que los procesos Rails son típicamente de thread único.
 
-En mi opinión, el lockeo pesimista no es muy peligroso como lo es en otras plataformas, ya que en Rails no siempre hara persistente transacciones de bases de datos a través de más de un requerimiento HTTP. De hecho, es imposible hacer esto en una arquitectura que no comparte nada. (Si usted está corriendo Rails con JRuby y haciendo cosas locas como almacenar instancias de objetos Active Record en el espacio de una sesión compartida, todas las apuestas estan en contra).
+En mi opinión, el lockeo pesimista no es muy peligroso como lo es en otras plataformas, ya que en Rails no siempre hara persistente transacciones de bases de datos a través de más de un requerimiento HTTP. De hecho, es imposible hacer esto en una arquitectura que no comparte nada. (Si usted está corriendo Rails con JRuby y haciendo cosas locas como almacenar instancias de objetos Active Record en el espacio de una sesión compartida, todas las apuestas están en contra).
 
 Una situación para ser cauteloso será una donde usted tenga muchos usuarios compitiendo para acceder a un registro particular que tomo tiempo actualizar. Para mejores resultados, haga pequeña su transacción lockeada pesimista y asegúrese que se ejecuta rápidamente.
 
 ##5.6 Cláusulas where
 
-En la mención anterior al método `find` de Active Record en el capítulo, no vimos la riqueza de opciones disponibles adicionales de métodos para encontrar una llave primaria, el `first`, `last` y `all`. Cada método discutido aquí retorna un _ActiveRecord::Relation_ -un objeto encadenable que es perezosamente evaluado contra la base de datos sólo cuando los registros actuales lo necesitan.
+En la mención anterior al método `find` de Active Record en el capítulo, no vimos la riqueza de opciones disponibles adicionales a los métodos para encontrar una llave primaria, el `first`, `last` y `all`. Cada método discutido aquí retorna un `ActiveRecord::Relation` -un objeto encadenable que es perezosamente evaluado contra la base de datos sólo cuando los registros actuales lo necesitan.
 
 ###5.6.1 `where(*conditions)`
 
-Es muy común necesitar filtrar un conjunto resultado de una operación find (sólo un SELECT de SQL bajo la cubierta) agregando condiciones (a la cláusula WHERE). Active Record le da un número de formas de hacer sólo eso con el método `where`.
+Es muy común necesitar filtrar un conjunto resultado de una operación find (sólo un SELECT de SQL bajo la cubierta) agregando condiciones (a la cláusula WHERE). Active Record le da un número de formas de hacer justo eso con el método `where`.
 
 El parámetro condiciones puede ser especificado como un string o un hash. Los parámetros son inmediatamente sanitizados para evitar un ataque de inyección de SQL.
 
@@ -839,30 +839,31 @@ La notación hash es suficientemente inteligente para crear una cláusula IN si 
 Product.where(sku: [9400,9500,9900])
 ```
 
-La forma simple string puede ser usada para instrucciones que no involucran data originada fuera de su aplicación. Es más útil para hacer comparaciónes LIKE, así como mayor que/menor que y para el uso de funciones SQL no disponibles en Active Record. Si usted elige usar el estilo string, los argumentos adicionales para el metodo `where` son tratados como variables  de la consulta para insertar dentro de la cláusula where.
+La forma simple string puede ser usada para instrucciones que no involucran data originada fuera de su aplicación. Es más útil para hacer comparaciones LIKE, así como mayor que/menor que y para el uso de funciones SQL no disponibles en Active Record. Si usted elige usar el estilo string, los argumentos adicionales para el metodo `where` son tratados como variables  de la consulta para insertar dentro de la cláusula where.
 ```
 Product.where('description like ? and color = ?', "%#{terms}%", color)
 Product.where('sku in (?)', selected_skus)
 ```
 
->`where.not`. La consulta de Active Record interfacea la mayoría de las partes abstractas de SQL desde el desarrollador. Sin embargo, hay una condición que siempre siempre requiere usar una condición string pura en una cláusula where, específicamente una condición NOT con <> O !=, dependiendo de la base de datos. Partiendo con Rails 4, el método de consulta `not` ha sido agregado para rectificar esto.
+>
+`where.not`. La consulta de Active Record interfacea la mayoría de las partes abstractas de SQL desde el desarrollador. Sin embargo, hay una condición que siempre requiere usar una condición string pura en una cláusula where, específicamente una condición NOT con <> O !=, dependiendo de la base de datos. Partiendo con Rails 4, el método de consulta `not` ha sido agregado para rectificar esto.
 Para usar el nuevo método de consulta, debe ser encadenado a la cláusula `where` sin argumentos:
 ```
 Article.where.not(title: 'Rails 3')
 # >> SELECT "articles".* FROM "articles"
         WHERE ("articles"."title" != 'Rails 3')
 ```
-
 El método de consulta `not` puede también aceptar un arreglo para asegurarse que múltiples valores no estén en el campo:
 ```
 Article.where.not(title: ['Rails 3', 'Rails 5'])
 # >> SELECT "articles".* FROM "articles"
         WHERE ("articles"."title" NOT IN ('Rails 3', 'Rails 5'))
 ```
+>
 
 **5.6.1.1 Variables bind**
 
-Cuando usamos parámetros múltiples en la condición, esto puede ser difícil de leer exactamente que se supone que los cuatro a cinco signos de interrogación se supone representan. En esos casos, usted puede reordenar para variables bind nombradas a cambio. Eso se hizo al reemplazar los signos de interrogación con símbolos y proporcionando un hash con valores para los símbolos coincidentes como segundo parámetro.
+Cuando usamos parámetros múltiples en la condición, puede ser difícil de comprender que se supone que los cuatro a cinco signos de interrogación representan exáctamente. En esos casos, usted puede cambiarlos por variables bind nombradas. Eso se hace al reemplazar los signos de interrogación con símbolos y proporcionando un hash con valores para los símbolos coincidentes como segundo parámetro.
 ```
 Product.where("name = :name AND sku = :sku AND created_at > :date",
                           name: "Space Toilet", sku: 80800, date: '2009-01-01')
@@ -877,14 +878,14 @@ En otras palabras, cuando usted está usando ´placeholders nombrados (versus ca
 
 Condiciones hash simples como esta con muy comunes y útiles, pero ellas pueden sólo generar condiciones basadas en la igualdad con el operador SQL `AND`.
 ```
-User.ehere(login: login, password: password).first
+User.where(login: login, password: password).first
 ```
 
 Si usted desea una lógica distinta a AND, usted tendrá que usar una de las otras formas disponibles.
 
 **5.6.1.2 Condiciones booleanas**
 
-Es particularmente importante tener cuidado en la especificación de condiciones que incluyan valores booleanos. Las bases de datos tienen diferentes formas de representar valores booleanos en las columnas. Algunas tienen tipos de datos booleanos nativos, y otras usan un carácter único, frecuentemente _1_ y _0 o, _T_ y _F_ (incluso _Y_ y _N_). Rails maneja transparentemente los temas de conversión de dato si usted pasa un objeto booleano Ruby como su parámetro:
+Es particularmente importante tener cuidado en las especificaciones de condiciones que incluyan valores booleanos. Las bases de datos tienen diferentes formas de representar valores booleanos en las columnas. Algunas tienen tipos de datos booleanos nativos, y otras usan un carácter único, frecuentemente `1` y `0` o, `T` y `F` (incluso `Y` y `N`). Rails maneja transparentemente los temas de conversión de datos si usted pasa un objeto booleano Ruby como su parámetro:
 ```
 Timesheet.where('submitted = ?', true)
 ```
@@ -938,7 +939,7 @@ Timesheet.order('NEWID()')  # uses random uuids to sort
 Timesheet.order('dbms_random.value').first
 ```
 
-Recuerde que ordenar grandes bases de datos aleatoriamente es sabido que funciona terriblemente en la máyoría de las bases de datos, particularmente MySQL.
+Recuerde que ordenar grandes bases de datos aleatoriamente es sabido que funciona terriblemente mal en la máyoría de las bases de datos, particularmente MySQL.
 
 > Una forma inteligente, de buen desempeño y portable de obtener un registro aleatorio es generar un desplazamiento aleatorio en Ruby.
 ```
@@ -1022,7 +1023,7 @@ scope = Model.all.extending(Pagination)
 scope.page(params[:page]
 ```
 
-### `group(*args)`
+###5.6.8 `group(*args)`
 
 Especifica una cláusula SQL GROUP BY para agregar a la consulta generada por Active Record. Generalmente usted deseará combinar `:group` con la selección `:select`, ya que el SQL válido requiere que todas las columnas selccionadas en un SELECT agrupado sean funciones o columnas agregadas.
 ```
@@ -1046,17 +1047,17 @@ Si usted necesita realizar una consulta agrupada con una cláusula SQL HAVING, u
 
 ###5.6.10 `includes(*associations)`
 
-Active Record tiene la habilidad de eliminar "N+1" consultas dejándole especificar que asociaciones cargar para comer usando el método `include` o opción en sus buscadores. Active Record cargará esta relaciones con el mínimo número de consultas posible.
+Active Record tiene la habilidad de eliminar "N+1" consultas dejándole especificar que asociaciones "cargar ansiosamente" usando el método `include` u opción en sus buscadores. Active Record cargará esta relaciones con el mínimo número de consultas posible.
 
-Para cargar-ansioso asociaciones de primer grado, entrege el `include` con un arreglo de nombres de asociaciones. Cuando las accese, no volverá a ocurrir un golpe a la base de datos para cargar cada una.
+Para "cargar ansiosamente" asociaciones de primer grado, provea al `include` un arreglo de nombres de asociaciones. Cuando las accese, no volverá a ocurrir un golpe a la base de datos para cargar cada una.
 ```
 >> users = User.where(login: "mack").includes(:billable_weeks)
 => [#<User login: "mack">]
->> users.first.billable_week.each { |week| puts week }
+>> users.first.billable_weeks.each { |week| puts week }
 => #<Week start_date: "2008-05-01 00:00:00">
 ```
 
-Para asociaciones de segundo grado, entregue un hash con un arreglo como llave para la llave del hash.
+Para asociaciones de segundo grado, entregue un hash con un arreglo como valor para la llave del hash.
 ```
 >> clients = Client.includes(users: [:avatar])
 => [#<Client id: 1, name: "Hashrocket">]
@@ -1079,7 +1080,7 @@ Similarmente a `includes`, usted puede usar `eager_load` o `preload` con la mism
 
 ###5.6.11 `joins`
 
-El método `join` puede ser útil cuando usted está agrupando y agregando data desde otras tablas pero usted no desea cargar los objetos asociados.
+El método `join` puede ser útil cuando usted está agrupando y agregando data desde otras tablas pero no desea cargar los objetos asociados.
 ```
 Buyer.select('buyers.id, count(carts.id) as cart_count').
     joins('left join carts on carts.buyer_id = buyers.id').
@@ -1090,7 +1091,7 @@ Sin embargo, el uso más común del método `join` es permitirle obtener ansiosa
 
 ###5.6.12 `none`
 
-Siendo introducido en Rails 4 es _ActiveRecord::QueryMethods.none_, un relación encadenable que causa que una consulta retorne cero registros. El método consulta retorna _ActiveRecord::NullRelation_, la cual es una implementación de patrón de objeto nulo. Esto es usado en instancias donde usted tiene un método que retorna una relación, pero hay una condición en la cual usted no desea que la base de datos sea consultada. Todas las subsecuentes condiciones encadenadas trabajarán sin tema, eliminando la necesidad de chequear si el objeto con el que usted está trabajando es una relación.
+Siendo introducido en Rails 4 es `ActiveRecord::QueryMethods.none`, un relación encadenable que causa que una consulta retorne cero registros. El método consulta retorna `ActiveRecord::NullRelation`, la cual es una implementación de patrón de objeto nulo. Esto es usado en instancias donde usted tiene un método que retorna una relación, pero hay una condición en la cual usted no desea que la base de datos sea consultada. Todas las subsecuentes condiciones encadenadas trabajarán sin tema, eliminando la necesidad de chequear si el objeto con el que usted está trabajando es una relación.
 ```
 def visible
   case role
@@ -1119,7 +1120,7 @@ ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 
 ### `references`
 
-El método de consulta `references` es usado para indicar que una asociación está referenciada por un string SQL y por lo tanto debe ser joineada sobre el ser cargado separadamente. A partir de Rails 4.1 agregar una condición string de una referencia incluida resultará en que una excepción será levantada.
+El método de consulta `references` es usado para indicar que una asociación es referenciada por un string SQL y por lo tanto debe ser joineada en lugar de ser cargada separadamente. A partir de Rails 4.1 agregar una condición string de una referencia incluida resultará en que una excepción será levantada.
 
 Aquí un ejemplo que selecciona todos los Equipos que tienen un miembro llamado Tyrion:
 ```
@@ -1223,11 +1224,11 @@ Para los casos en los cuales usted desee generar SQL personalizado a través de 
 
 Usted puede consultar la documentación de Arel directamente y cómo construir consultas personalizadas usando su DSL. (https://github.com/rails/arel/)
 
-##5.7 Conección a múltiples bases de datos en diferentes modelos
+##5.7 Conexión a múltiples bases de datos en diferentes modelos
 
-Las conecciones son creadas vía _ActiveRecord::Base.establish_connection_ y recuperadas por _ActiveRecord::Base.connection_. Todas las clases heredadas de _ActiveRecord::Base_ usarán esta conección. Que pasa si usted quiere que alguno de sus modelos use una conexión diferente? Usted puede agregar conecciónes de una clase específica.
+Las conexiones son creadas vía `ActiveRecord::Base.establish_connection` y recuperadas por `ActiveRecord::Base.connection`. Todas las clases heredadas de `ActiveRecord::Base` usarán esta conexión. Que pasa si usted quiere que alguno de sus modelos use una conexión diferente? Usted puede agregar conexiónes de una clase específica.
 
-Por ejemplo, digamos que usted necesita acceder a data que reside en una base de datos legado diferente a la base de datos que usted usa para el resto de su aplicación Rails. Crearemos una nueva clase base que pueda ser usada por modelos que accesan la base de datos legada. Comenzando por agregar los detalles de la base de datos adicional bajo su propia llave en `database.yml`. Luego llamar a `establish_connection` para hacer _LegacyProjectBase_ y todas sus subclases usan la conexión alternativa a cambio.
+Por ejemplo, digamos que usted necesita acceder a data que reside en una base de datos heredada diferente a la base de datos que usted usa para el resto de su aplicación Rails. Crearemos una nueva clase base que pueda ser usada por modelos que accesan la base de datos heredada. Comenzando por agregar los detalles de la base de datos adicional bajo su propia clave en `database.yml`. Luego llamar a `establish_connection` para hacer que `LegacyProjectBase` y todas sus subclases usen la conexión alternativa.
 ```
 class LegacyProjectBase < ActiveRecord::Base
   establish_connection :legacy_database
@@ -1236,9 +1237,10 @@ class LegacyProjectBase < ActiveRecord::Base
 end
 ```
 
-Incidentalmente, para hacer que este ejemplo trabaje con subclases, usted debe especificar `self.abstract_class = true` en el contexto de la clase. De otra forma, Rails considera que las subclases de _LegacyProject_ usarán herencia de tabla única (STI), lo cual discutiremos en extenso en el Capítulo 9 "Active Record Avanzado".
+Incidentalmente, para hacer que este ejemplo trabaje con subclases, usted debe especificar `self.abstract_class = true` en el contexto de la clase. De otra forma, Rails considera que las subclases de `LegacyProject` usarán herencia de tabla única (STI), lo cual discutiremos en extenso en el Capítulo 9 "Active Record Avanzado".
 
-> Usted puede fácilemente apuntar su clase base a diferentes bases de datos dependiendo del ambiente de Rails:
+>
+Usted puede fácilmente apuntar su clase base a diferentes bases de datos dependiendo del ambiente de Rails:
 ```
 class LagacyProjectBase < ActiveRecord::Base
   establish_connection "legacy_#{Rails.env}"
@@ -1247,8 +1249,9 @@ class LagacyProjectBase < ActiveRecord::Base
 end
 ``` 
 Entonces sólo agregue múltiples entradas a `database.yml` para hacer coincidir los distintos nombres de conexión -en el caso de nuestro ejemplo, `legacy_development`, `legacy_test`, etc.
+>
 
-El método `establish_connection` toma una llave string (o símbolo)  apuntando a la configuración ya definida en `database.yml` Alternativamente, usted puede pasarle un hash de opciones literales, aunque es desordenado poner este tipo data de configuración justo dentro de su archivo modelo en lugar de en `database.yml`.
+El método `establish_connection` toma una llave string (o símbolo)  apuntando a la configuración ya definida en `database.yml` Alternativamente, usted puede pasarle un hash de opciones literales, aunque es desordenado poner este tipo data de configuración dentro de su archivo modelo en lugar de en `database.yml`.
 ```
 class TempProject < ActiveRecord::Base
   establish_connection adapter: 'sqlite3', database: ':memory:'
@@ -1256,18 +1259,18 @@ class TempProject < ActiveRecord::Base
 end
 ```
 
-Rails pone las conexiones a las base de datos en un pool de conexiones dentro de la instancia de la clase ActiveRecord::Base. El pool de conexiones es simplemente un objeto _Hash_  indexado por la clase Active Record. Durante la ejecución, cuando se necesita una conexión, el método `retrieve_conecction` caminará hacia arriba en la jerarquia de clases hasta que una conección coincidente sea encontrada.
+Rails pone las conexiones a las base de datos en un pool de conexiones dentro de la instancia de la clase ActiveRecord::Base. El pool de conexiones es simplemente un objeto `Hash`  indexado por la clase Active Record. Durante la ejecución, cuando se necesita una conexión, el método `retrieve_connection` caminará hacia arriba en la jerarquia de clases hasta que una conexión coincidente sea encontrada.
 
-##5.8 Usando la conección a base de datos directamente
+##5.8 Usando la conexión a base de datos directamente
 
-Es posible usar la conexión a la base de datos subyacente de Active Record directamente, y algunas veces es útil hacerlo desde scripts personalizados y para pruebas one-off o ad hoc. Acceder a la conexión vía el atributo `connection` de cualquier clase Active Record. Si todos sus modelos usan la misma conexión, entonces use el atributo connection de _ActiveRecord::Base_.
+Es posible usar la conexión a la base de datos subyacente de Active Record directamente, y algunas veces es útil hacerlo desde scripts personalizados y para pruebas one-off o ad hoc. Acceder a la conexión vía el atributo `connection` de cualquier clase Active Record. Si todos sus modelos usan la misma conexión, entonces use el atributo connection de `ActiveRecord::Base`.
 ```
 ActiveRecord::Base
 
 ActiveRecord::Base.connection.execute("show tables").values
 ```
 
-La operación más básica que usted puede hacer con una conexión es simlemente `execute` una instrucción SQL desde el módulo _DatabaseStatements_. Por ejemplo, El Listado 5.1 muestra un método que ejecuta un archivo SQL instrucción por instrucción.
+La operación más básica que usted puede hacer con una conexión es simplemente que `execute` una instrucción SQL desde el módulo `DatabaseStatements`. Por ejemplo, El Listado 5.1 muestra un método que ejecuta un archivo SQL instrucción por instrucción.
 
 >Listado 5.1 Ejecuta un archivo SQL línea a línea usando la conexión de Active Record
 
@@ -1285,9 +1288,9 @@ end
 
 ###5.8.1 El módulo `DatabaseStatements`
 
-El módulo _ActiveRecord::ConnectionAdapters::DatabaseStatements_ mezcla un número de métodos útiles dentro del objeto connection que hacen posible trabajar con la base de datos directamente en lugar de usar los modelos de Active Record. Hemos obviado a propósito algunos de estos métodos porque son usados internamente por Rails para construir instrucciones SQL dinámicamente, y pienso que no tienen mucha aplicación para desarrolladores.
+El módulo `ActiveRecord::ConnectionAdapters::DatabaseStatements` mezcla un número de métodos útiles dentro del objeto connection que hacen posible trabajar con la base de datos directamente en lugar de usar los modelos de Active Record. Hemos obviado a propósito algunos de estos métodos porque son usados internamente por Rails para construir instrucciones SQL dinámicamente, y pienso que no tienen mucha aplicación para desarrolladores.
 
-Para facilitar la lecture en los siguientes ejemplos `select_`, asuma que el objeto connection ha sido asignado a `conn`:
+Para facilitar la lectura en los siguientes ejemplos `select_`, asuma que el objeto connection ha sido asignado a `conn`:
 ```
 conn = ActiveRecord::Base.connection
 ```
@@ -1306,7 +1309,7 @@ Ejecuta una instrucción SQL DELETE provista y retorna el número de filas afect
 
 **5.8.1.4 `execute(sql_statement)`**
 
-Ejecuta una instrucción SQL provista en el contexto de esta conección. Este método es abstracto en el módulo _DatabaseStatements_ u es sobre-escrito por implementaciones de adaptadores de bases de datos específicos. De esta forma el tipo resultado es un conjunto de objetos resultado correspondiente al adaptador en uso.
+Ejecuta una instrucción SQL provista en el contexto de esta conexión. Este método es abstracto en el módulo `DatabaseStatements` y es sobre-escrito por implementaciones de adaptadores de bases de datos específicos. De esta forma el tipo resultado es un conjunto de objetos resultado correspondiente al adaptador en uso.
 
 **5.8.1.5 `insert(sql_statement)`**
 
@@ -1357,11 +1360,11 @@ Mahnaz Md", "Preferred Personnel Solutions", "Throughbred Carpets"]
 
 **5.8.1.12 `update(sql_statement)`**
 
-Ejecuta la instrucción update provista y retorna el número de filas afectadas.
+Ejecuta la instrucción update provista y retorna el número de filas afectadas. Trabaja exactamente como `delete`
 
 ###5.8.2 Otros métodos de conexión
 
-La lista completa de métodos disponibles para `connection` que retornan una instancia del adaptador de base de datos subyacente es enorme. La mayoría de las implemetaciones de adaptadores Rails definen  propias versiones personalizadas de estos métodos. Esto hace sentido, ya que todas las bases de datos tienen pequeñas variaciones en el cómo ellas manejan SQL y grandes variaciones en el cómo manejan los comandos extendidos, como por ejemplo obtener metadata.
+La lista completa de métodos disponibles para `connection` que retornan una instancia del adaptador de base de datos subyacente es enorme. La mayoría de las implemetaciones de adaptadores Rails definen propias versiones personalizadas de estos métodos. Esto hace sentido, ya que todas las bases de datos tienen pequeñas variaciones en el cómo ellas manejan SQL y grandes variaciones en el cómo manejan los comandos extendidos, como por ejemplo obtener metadata.
 
 Una ojeada a `abstract_adapter.rb` nos muestra las implementaciones de métodos por defecto:
 ```
@@ -1388,7 +1391,7 @@ end
 ...
 ```
 
-En la siguiente lista de descripción de métodos y códigos ejemplo, Acceso la conexión de nuestra aplicación de muestra `time_and_expenses` en la consola Rails, y nuevamente, tengo la `connection` a la variable local llamada `conn` por conveniencia.
+En la siguiente lista de descripción de métodos y códigos ejemplo, Accesaré la conexión de nuestra aplicación de muestra `time_and_expenses` en la consola Rails, y nuevamente, asignaré `connection` a la variable local llamada `conn`.
 
 **5.8.2.1 `active?`**
 
@@ -1408,11 +1411,11 @@ Cierra la conexión activa o cierra y abre una nueva en su lugar, respectivament
 
 **5.8.2.4 `raw_connection`**
 
-Provee acceso a la conexión de base de datos subyacente. Útil para cuando usted necesita ejecutar una instrucción propietaria o usted está usando características del driver de base de datos Ruby que no están necesariamente expuestas en Active Record. (Al tratar de llegar a un ejemplo de código de este método, que era capaz de estrellar la consola de Rails con facilidad. No hay muchas formas de chequear errores por excepciones que pueda levantar mientras trabaja con `raw_connection`.)
+Provee acceso a la conexión de base de datos subyacente. Útil para cuando usted necesita ejecutar una instrucción propietaria o usted está usando características del driver de base de datos Ruby que no están necesariamente expuestas en Active Record. (Al tratar de llegar a un ejemplo de código de este método, yo fui capaz de estrellar la consola de Rails con facilidad. No hay muchas formas de chequear errores por excepciones que pueda levantar mientras trabaja con `raw_connection`.)
 
 **5.8.2.5 `supports_count_distinct?`**
 
-Indica si el adaptador soporta el uso de DISTINCTcon COUNT en una instrucción SQL. Este es true para todos los adaptadores excepto SQLite, el cual requiere trabajo adicional cuando hace operaciones como cálculo.
+Indica si el adaptador soporta el uso de DISTINCT con COUNT en una instrucción SQL. Este es true para todos los adaptadores excepto SQLite, el cual requiere trabajo adicional cuando hace operaciones como cálculo.
 
 **5.8.2.6 `supports_migrations?`**
 
@@ -1441,8 +1444,8 @@ Le cuenta a Rails si usar `Time.local` (usando `:local`) o `Time.utc` (usando `:
 
 **5.9.0.2 `ActiveRecord::Base.schema_format`**
 
-Especifica el formato a utilizar cuando se vacía el schema de base de datos con ciertas tareas rake por defecto. Use la opción `:sql` para tener el schema vaciado como instrucciones SQL potencialemente específicas de base de datos. Sólo tenga cuidado de las incompatibilidades si usted está tratando de usar la opción `:sql` con diferentes bases de datos paradevelopment y testing. La opción por defecto es `:Ruby`. lo cual vacía el schema como un archivo _ActiveRecord::Schema_ que puede ser cargado dentro de cualquier base de datos que soporta migraciones.
+Especifica el formato a utilizar cuando se vacía el schema de base de datos con ciertas tareas rake por defecto. Use la opción `:sql` para tener el schema vaciado como instrucciones SQL potencialemente específicas de base de datos. Sólo tenga cuidado de las incompatibilidades si usted está tratando de usar la opción `:sql` con diferentes bases de datos para development y testing. La opción por defecto es `:Ruby`. lo cual vacía el schema como un archivo `ActiveRecord::Schema` que puede ser cargado dentro de cualquier base de datos que soporta migraciones.
 
 **5.9.0.3 `ActiveRecord::Base.store_full_sti_class`**
 
-Especifica si Active Record almacenará lso nombres de constantes completos incluyendo namespace cuando use herencia de tabla única (STI), cubierto en el Capítulo 9, "Active Record Avanzado".
+Especifica si Active Record almacenará los nombres de constantes completos incluyendo namespace cuando use herencia de tabla única (STI), cubierto en el Capítulo 9, "Active Record Avanzado".
