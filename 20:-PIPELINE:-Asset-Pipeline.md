@@ -345,3 +345,28 @@ Naturalmente, para que este schema completo funcione, los preprocesadores y/o co
 
 ##20.6 Manejadores de formato personalizados
 
+Aunque Tilt provee un buen número de formatos, usted puede necesitar implementar el suyo propio. Las clases manejadoras de templates tienen una interface simple. Ellas definen un atributo de clase llamado `default_handler` que contiene el tipo MIME del contenido deseado y un método de clase con la firma `call(template)` que recibe el contenido del template y retorna el resultado procesado.
+
+Por ejemplo, aquí está la clase handler para la gema Rabl (https://github.com/nesquena/rabl), usada para generar JSON usando templates.
+```
+module ActionView
+  module Template::Handlers
+    class Rabl
+      class_attribute :default_format
+      self.default_format = Mime::JSON
+
+      def self.call(template)
+        # omitted for clarity
+      end
+    end
+  end
+end
+```
+
+Note que por convención, los handlers de templates son definidos en el módulo `ActionView::Template::Handlers`. Una vez que su código personalizado está disponible para su aplicación el la carpeta `lib` o como una gema, registrela usando el método `register_template_handler`, entregándole la extensión que debe hacer coincidir y la clase handler:
+```
+ActionView::Template.register_template_handler :rabl, ActionView::Template::Handlers::Rabl
+```
+
+##20.7 Post-proceso
+
