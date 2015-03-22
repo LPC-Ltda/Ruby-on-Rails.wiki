@@ -434,3 +434,25 @@ El Asset Pipeline ejecuta el código a través del proceso ERb primero e intepol
 
 ###20.8.3 Helpers de rutas Asset SASS empaquetados
 
+Similarmente, en una stylesheet SASS llamada `layout.css.scss.erb` usted podría tener el siguiente código, pero no puede por razones que explicaremos mementáneamente:
+```
+header {
+  background-image: url("<%= asset_path "header-photo-vert.jpg");
+}
+```
+
+Reutilizando un patrón familiar, `image-url("rails.png")` se transforma en `url(/assets/rails.png) e `image-path("rails.png") se transforma en "(assets/rails.png". La forma más genérica puede ser usada también pero la ruta del asset y la clase deben ser especificados: `asset-url("rails.png", image)` se transforma en `url(/assets/rails.png)` y `asset-path("rails.png", image)` se transforma en `/assets/rails.png`
+
+###20.8.4 URIs de data
+
+Usted puede fácilmente embuir la fuente de una imagen directamente dentro de un archivo CSS usando el esquema URL (http://tools.ietf.org/html/rtc2397) con el método `asset_data_uri` así:
+```
+icon {
+  background: url(<%= asset_data_uri 'icon.png' &>)
+}
+```
+
+Distintos tipos de contenido pueden ser enlineados usando URL de data, aunque una explicación de cada uno está fuera del alcance de este libro. En general, usted desea mantener el tamaño de su data enlineada pequeño para no hacer explotaar el tamaño de su archivo CSS.
+
+##20.9 Toma de huellas dactilares (Fingerprinting)
+
