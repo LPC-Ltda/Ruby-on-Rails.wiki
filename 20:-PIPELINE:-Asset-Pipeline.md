@@ -401,3 +401,36 @@ config.assets.css_compressor = MyProcessor.new
 
 ##20.8 Helpers
 
+Para linkear assets dentro de sus templates Rails, usted usa los mismos viejos helpers de siempre: `javascript_include_tag` y `stylesheet_link_tag`. Llame a estos helpers en el `<head>` de su template layout, pasándoles el nombre de su archivo manifiesto.
+```
+<%= stylesheet_link_tag "application" %>
+<%= javascript_include_tag "application" %>
+```
+
+Una de las mayores frustraciones de la curve de aprendizaje de Asset Pipeline es averiguar que usted no necesita linkear explicitamente a todos los archivos asset en su template layout nunca más. A menos que usted rompa grandes porciones de assets para diferentes partes de su app (más comunmente, para secciones admin), usted sólo necesitará una para el archivo `application.js` y otra para el archivo `application.css`. Si usted trata de incluir o linkear explícitamente assets que están empaquetados (bundled), su aplicación trabajará en modo desarrollo donde es posible servir assets dinámicamente. Sin embargo, no en producción donde los assets deben ser pre-compilados. Los assets empaquetados simplemente no existen.
+
+Usted sabrá que que está corriendo hacia este problema cuando obtenga el siguiente error:
+```
+ActionView::Template::Error (Foo.js isn't precompiled)
+```
+
+Para reparar este problema, asegúrese de que `foo.js` es requerido en uno de sus archivos manifiestos, y nos deshacemos de la llamada a javascript_include_tag "foo".
+
+Por defecto, Rails sólo busca precompilar los assets llamados "application". Si usted tiene una buena razón para dividirlo en paquetes de assets adicionales, como para la sección admin de su aplicación, cuéntele al pipeline que precompile esos paquetes al agregarle los nombres de los archivos de manifiestos al arreglo `config.assets.precompile` en `config/application.rb`
+```
+config.assets.precompile += %w(admin.js optional.js)
+```
+
+Note que la encarnación más enloquecedora de este problema ocurre con las antiguas gemas pluins de Rails que fueron escritas antes de la llagada de Asset Pipeline y que contiene requerimientos explícitos a sus dependencias de assets. Afortunadamente, en la medida que las gemas son actualizadas, este problema es cada vez menos común de lo que lo fue en los tiempos de Rails 3.x.
+
+###20.8.1 Imágenes
+
+Los helpers `asset_path` y `asset_url` pueden ser usados si usted necesita generar la URL de un asset. Pero usted necesita asegurarse que incluyó la extensión de de archivo `.erb` en la posición de más a la derecha. Poe ejemplo, considerando el siguiente fragmento de JavaScript tomado de un archivo llamado `transitions.js.erb`:
+```
+this.loadImage('<%= asset_path "noise.jpg" %>');
+```
+
+El Asset Pipeline ejecuta el código a través del proceso ERb primero e intepola en la ruta correcta al archivo JPG deseado.
+
+###20.8.3 Helpers de rutas Asset SASS empaquetados
+
