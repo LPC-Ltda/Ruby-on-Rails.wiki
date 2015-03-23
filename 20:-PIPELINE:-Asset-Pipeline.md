@@ -485,3 +485,59 @@ Lucirá así en producción:
 
 ##20.10 Sirviendo los archivos
 
+Para tomar ventaja completa de la toma de huellas de assets provista por el Asset Pipeline, usted debe configurar su servidor web para setear encabezados sobre sus assets precompilados a una fecha de expiración en el futuro lejano. Con los encabezados del cache en su lugar, un cliente sólo puede requerir un asset una vez hasta que el nombre de archivo es cambiado o cuando el cache ha expirado.
+
+Aquí un ejemplo para Apache:
+```
+# The expires* directives require the Apache module `mod_expires` to be enabled
+<Location /assets/>
+  # Use of ETag is discouraged when Last-Modified is present.
+  Header unset ETag
+  FileETag None
+  # RFC says only cache for one year.
+  ExpiresActive On
+  ExpiresDefault "access plus 1 year"
+</Location>
+```
+
+Y aquí una para Nginx:
+```
+location ~ ^/assets/ {
+  expires ly;
+  add_header Cache-Control public;
+  add_header Last-Modified "";
+  add_header ETag "";
+  break;
+}
+```
+
+La característica de toma de huella es controlada por el seteo de Rails `config.assets.digest`. Por defecto esta es sólo seteada en el ambiente "production".
+
+Note que el Asset Pipeline siempre hace copias de los archivos asset que no tienen toma de huellas disponibles en el mismo directorio `/assets`.
+
+Mientras usted está pensando en el cómo sus archivos assets están siendo servidos, vale la pena invetigar la posibilidad de mejorar seriamente el desempeño de la app al tener a su servidor sirviendo archivos assets directamente en lugar de involucrando el stack de Rails. Apache y Nginx soportan esta opción en alto nivel, y usted la habilita encendiendo la opción correcta en `production.rb`:
+```
+# config.action_dispatch.x_sendfile_header = "X-Sendfile" # for Apache
+# config.action_dispatch.x_sendfile_header = 'X-Accel-Redirect' # for nginx
+```
+
+###20.10.1 Compresión GZip
+
+Cuando el Asset Pipeline precompila un archivo, genera una versión gzipped completamente comprimida también. Luego, junto a `/assets/applications.css`, está también `/assets/application.css.gz`. El beneficio de hacerlo durante el proceso de precompilación y no al vuelo (lo cual es soportado por defecto por la mayoría de las configuraciones de servidores cuerdas) es que sólo ocurre una vez, permitiéndole el uso del máximo nivel de compresión para minimizar el tamaño del archivo.
+
+Se necesita alguna configuración del lado del servidor web para servir estos archivos comprimidos.
+
+Para Nginx usted sólo necesita agregar `gzip_static on; a la configuración:
+```
+location ~ ^/assets/ {
+  expires ly;
+  add_header Cache-Control public;
+  add_header Last-Modified "";
+  add_header ETag "";
+  gzip_static on;
+  break;
+}
+```
+
+##20.11 Tareas rake
+
