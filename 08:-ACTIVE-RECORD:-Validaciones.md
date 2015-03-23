@@ -173,7 +173,7 @@ end
 
 **8.2.8.2 Opciones de mensaje de error**
 
-Rails le da la habilidad de generar un mensaje de error detallado para `validates_length_of` vía las opciones `:too_long`, `:too_short` y `wrong_length`. Use %{count} en su mensaje de erros personalizado como un placeholder para el número correspondiente a la restricción.
+Rails le da la habilidad de generar un mensaje de error detallado para `validates_length_of` vía las opciones `:too_long`, `:too_short` y `wrong_length`. Use %{count} en su mensaje de error personalizado como un placeholder para el número correspondiente a la restricción.
 ```
 class Account < ActiveRecord::Base
   validates_length_of :account_number, is: 16, wrong_length: "Should be %{count} charecters long"
@@ -359,7 +359,7 @@ Aquí un pequeño ejemplo desde una de mis aplicaciones que tiene validaciones r
 >> u = User.new
 => #<User ...>
 >> u.save!
-ActiveRecord::RecordInvalid: Validation failed: Name can't be blenk,
+ActiveRecord::RecordInvalid: Validation failed: Name can't be blank,
 password confirmation can't be blank, Password is too short (nimimum
 is 5 characters), Email can't be blank, Email address format is bad
 ```
@@ -372,7 +372,7 @@ Las siguientes opciones aplican a todos los métodos de validación.
 
 En algunos casos, usted sólo necesita gatillar una validación si el valor está presente -en otras palabras, el atributo es opcional. Hay dos opciones que proveen esta funcionalidad.
 
-La opción `:allow_blank` salta la validación si el valor en blank de acuerdo al método `blank?`. Similarmente, la opción `:allow_nil` salta la validación si el valor del atributo es `nil`; sólo chequea `nil`, los strings vacíos no estan considerados nil -son considerados blank.
+La opción `:allow_blank` salta la validación si el valor es blank de acuerdo al método `blank?`. Similarmente, la opción `:allow_nil` salta la validación si el valor del atributo es `nil`; sólo chequea `nil`, los strings vacíos no estan considerados nil -son considerados blank.
 
 ###8.3.2 `:if` y `:unless`
 
@@ -496,7 +496,7 @@ class ReportsController < ApplicationController
 
   # POST /reports/1/publish
   def publish
-    if report.valid? : publish
+    if report.valid? :publish
       redirect_to report, notice: "Report published"
     else
       flash.now.alert = "Can't publish unnamed reports!"
