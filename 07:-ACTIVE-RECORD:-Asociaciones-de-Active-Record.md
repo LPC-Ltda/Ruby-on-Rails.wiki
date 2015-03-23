@@ -886,7 +886,7 @@ Saca los objetos duplicados desde la colección. Algunas veces es útil en conju
 
 ##7.5 Relaciones muchos a muchos
 
-Asociar objetos persistentes vía una tabla join puede ser uno de los aspectos engañosos del mapeo relacional de objetos para implementar correctamente un framework. Rails tiene un par de técnicas que le permiten representar relaciones muchos a muchos en su modelo. Comenzaremos con con la vieja y simple `has_and_belongs_to_many` y luego cubriremos la nueva `has_many _through`.
+Asociar objetos persistentes vía una tabla join puede ser uno de los aspectos engañosos del mapeo relacional de objetos para implementar correctamente un framework. Rails tiene un par de técnicas que le permiten representar relaciones muchos a muchos en su modelo. Comenzaremos con la vieja y simple `has_and_belongs_to_many` y luego cubriremos la nueva `has_many :through`.
 
 ###7.5.1 `has_and_belongs_to_many`
 
@@ -987,11 +987,11 @@ Por supuesto, la nueva versión falla, ya que no hemos agregado el nuevo comport
 
 **7.5.1.3 Columnas extra sobre tablas join `has_and_belongs_to_many`**
 
-Rails no tiene problema con agregar tantas columnas extras como desee a la tabla join `habtm`. Los atributos extra serán leidos y agregados sobre los objetos modelos accesados vía la asociación `habtm`. Sin ambargo, hablando desde la experiencia, las grandes molestias con las que tiene que tratar en el código de su aplicación hacen poco atractiva esta ruta.
+Rails no tiene problema con agregar tantas columnas extras como desee a la tabla join `habtm`. Los atributos extra serán leídos y agregados sobre los objetos modelos accesados vía la asociación `habtm`. Sin ambargo, hablando desde la experiencia, las grandes molestias con las que tiene que tratar en el código de su aplicación hacen poco atractiva esta ruta.
 
 Qué tipo de molestias? Primero, los registros retornados desde las tablas join con atributos adicionales serán marcados como readonly, porque no es posible grabar cambios para esos atributos adicionales.
 
-Usted debe también considerar que la forma en que Rails construye estas columnas extra de la tabla join disponible puede causar problemas en otras partes de su código. Tener atributos extra apareciendo magicamente sobre un objeto es cool, paro que pasa cuando usted intenta acceder a esas propiedades extra sobre un objetos que no ha sido obtenido vía la asociación `hsbtm`? Kabbom! Alistese para algunos ejercicios desconcertantes de debugging.
+Usted debe también considerar que la forma en que Rails construye estas columnas extra de la tabla join disponible puede causar problemas en otras partes de su código. Tener atributos extra apareciendo mágicamente sobre un objeto es cool, paro que pasa cuando usted intenta acceder a esas propiedades extra sobre un objetos que no ha sido obtenido vía la asociación `hsbtm`? Kabbom! Alistese para algunos ejercicios desconcertantes de debugging.
 
 Los métodos de un proxy `habtm` actúan tal como lo hacen los de una relación `has_many`. Similarmente, `habtm` comparte opciones con `has_many`; sólo su opción `:join_table` es única. Esta le permite personalizar el nombre de la tabla join.
 
@@ -999,15 +999,15 @@ Resumiendo, `habtm` es una forma simple de establecer una relación muchos a muc
 
 **7.5.1.4 "Modelos join reales" y `habtm`**
 
-La documentación de Rails aconseja a los lectores que "es fuertemente recomendado que haga un upgrade de cualquier asociación `habtm` con atributos a un modelo join real". El uso de `habtm`, la cual fue una de las características originales en Rails, cayó en desgracia una vez que la habilidad de crear modelos join reales fue introducida via las asociaciones `has_many :through`.
+La documentación de Rails aconseja a los lectores que "es fuertemente recomendado que haga un upgrade de cualquier asociación `habtm` con atributos a un modelo join real". El uso de `habtm`, la cual fue una de las características originales en Rails, cayó en desgracia una vez que la habilidad de crear modelos join reales fue introducida vía las asociaciones `has_many :through`.
 
 En realidad, `habtm` no será removida de Rails por un par de razones sensibles. Primera que nada, un abundante legado de aplicaciones Rails lo necesitan. Segundo, `habtm` provee una forma de hacer join de clases sin una llave primaria definida en la tabla join, lo cual es ocasionalmente útil. Pero la mayor parte del tiempo usted deseará modelar relaciones muchos a muchos con `has_many :through`.
 
 ###7.5.2 `has_many :through`
 
-El muy conocido tipo Rails Josh Susser es considerado el experto en asociaciones Active Record -incluso su blog se llama `has_many :through`. Su descripción de la asociación `:through` escrita cuando la característica fue originalmente introducida en Rails 1.1 es muy consisa y bien escrita como yo no puedo esperar hacerlo mejor aquí está:
+Un tipo muy conocido en Rails, Josh Susser, es considerado el experto en asociaciones Active Record -incluso su blog se llama `has_many :through`. Su descripción de la asociación `:through` escrita cuando la característica fue originalmente introducida en Rails 1.1 es muy concisa y bien escrita como yo no puedo esperar hacerlo mejor aquí está:
 
->La asociación `has_many :through` le permite especificar una relación uno a muchos indirectamente vía una tabla join intermediaria. De hecho, usted puede especificar más de una de tales relaciones vía la misma tabla, lo cual efectivamente reemplaza a `has_and_belongs_to_many`. La mayor ventaja es que la tabla join contiene modelo de pleno derecho de objetos completa con claves primarias y datos auxiliares. No más `push_with_attributes`; modelos join sólo funcionan en la misma forma que lo hacen todos sus otros modelos Active Record. (http://blog.hasmanythrough.com/2006/2/28/association-goodness).
+>La asociación `has_many :through` le permite especificar una relación uno a muchos indirectamente vía una tabla join intermediaria. De hecho, usted puede especificar más de una de tales relaciones vía la misma tabla, lo cual efectivamente reemplaza a `has_and_belongs_to_many`. La mayor ventaja es que la tabla join contiene objetos de modelo en pleno derecho completos con claves primarias y datos auxiliares. No más `push_with_attributes`; los modelos join sólo funcionan en la misma forma que lo hacen todos sus otros modelos Active Record. (http://blog.hasmanythrough.com/2006/2/28/association-goodness).
 
 **7.5.2.1 Modelos join**
 
@@ -1019,7 +1019,7 @@ class Client < ActiveRecord::Base
 end
 ```
 
-La clase `BilleableWeek` ya fue estaba en nuestra aplicación ejemplo y  está lista para ser usada como un modelo join:
+La clase `BilleableWeek` ya fue estaba en nuestra aplicación ejemplo y está lista para ser usada como un modelo join:
 ```
 class BilleableWeek < ActiveRecord::Base
   belongs_to :client
@@ -1058,7 +1058,7 @@ end
 
 En aras de la claridad en capítulos posteriores, me referiré a este uso de `has_many :through` como agregación.
 
->Yo uso mucho `has_many :through`! ha casi reemplazado el viejo `has_and_belongs_to_many` porque le permite unir (join) modelos para hacer upgrade a objetos completos. Esto es como cuando usted está recién conociendo a alguien y ella comienza a hablarle de la relación (o eventualmente matrimonio). Este es un ejemplo de asociación siendo a algo más importante que el objeto individual en cada lado.
+>Yo uso mucho `has_many :through`! ha casi reemplazado el viejo `has_and_belongs_to_many` porque le permite unir (join) modelos para hacer upgrade a objetos completos. Esto es como cuando usted está recién conociendo a alguien y ella comienza a hablarle de la relación (o eventualmente matrimonio). Este es un ejemplo de asociación que se promueve como algo más importante que el objeto individual en cada lado.
 
 **7.5.2.2 Consideraciones de uso y ejemplos**
 
@@ -1082,14 +1082,14 @@ El principal beneficio de `has_many :through` es que Active Record cuida de mane
 
 El objeto `BillableWeek` que fue creado está apropiadamente asociado tanto con cliente y con el `Timesheet`. Desafortunadamente, hay un montón de otros atributos (por ejemplo `start_date` y la columna horas) que no fueron llenados.
 
-Una posible solución es usar `create` en la asociación `billable_weeks` en lugar de e incluir el nuevo objeto `Timesheet` como una de las propiedades proporcionadas.
+Una posible solución es usar `create` en la asociación `billable_weeks` en lugar de incluir el nuevo objeto `Timesheet` como una de las propiedades proporcionadas.
 ```
 >> bw = c.billable_weeks.create(start_date: Time.now, timesheet: Timesheet.new)
 ```
 
 **7.5.2.3 Asociaciones agregadas**
 
-Cuando usted esta usando `has_many :through` para agregar multiples asociaciones hijas, hay más limitaciones significativas -esencialmente, usted puede consultar a corazón de su contenido usando `find` y sus amigos, pero usted no puede agregar o crear registros nuevos a través de ellos.
+Cuando usted esta usando `has_many :through` para agregar múltiples asociaciones hijas, hay más limitaciones significativas -esencialmente, usted puede consultar a corazón de su contenido usando `find` y sus amigos, pero usted no puede agregar o crear registros nuevos a través de ellos.
 
 Por ejemplo, agreguemos una asociación `billable_weeks` a nuestro clase ejemplo `User`:
 ```
@@ -1141,9 +1141,9 @@ Ahí va usted. Ya que `BillableWeek` sólo pertenece a un timesheet y no a user,
 
 **7.5.2.4 Modelos join y validaciones**
 
-Cuando usted está agregando una asociación no agregada `has_many :through` con `<<`, Active Record siempre creará un nuevo modelo join, incluso si uno ya existe para los dos registros que esta siendo unidos (join). Usted puede agregar restricciones `validate_uniqueness_of` sobre el modelo join para mantener uniones (joins) duplicadas desde lo ocurrido.
+Cuando usted está agregando una asociación no agregada `has_many :through` con `<<`, Active Record siempre creará un nuevo modelo join, incluso si uno ya existe para los dos registros que esta siendo unidos (join). Usted puede agregar restricciones `validate_uniqueness_of` sobre el modelo join para para capturar las uniones (joins) duplicadas que ocurran.
 
-Esto es lo cómo una restricción puede lucir sobre nuestro modelo join `BillableWeek`.
+Así es cómo una restricción puede lucir sobre nuestro modelo join `BillableWeek`.
 ```
 validates_uniqueness_of :client_id, scope: :timesheet_id
 ```
