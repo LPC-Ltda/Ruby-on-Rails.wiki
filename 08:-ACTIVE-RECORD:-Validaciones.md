@@ -1,6 +1,6 @@
->He comprado esta máquina maravillosa - un ordenador. Ahora soy más bien una autoridad en dioses, así que identifiqué la máquina - me parece ser un dios del Antiguo Testamento con un montón de reglas y sin piedad. -Joseph Campbell
+>He comprado esta máquina maravillosa - un ordenador. Ahora soy algo así como una autoridad en dioses, así que identifiqué la máquina - me parece ser un dios del Antiguo Testamento con un montón de reglas y sin piedad. -Joseph Campbell
 
-El API de validaciones de Active Model, junto con su funcionalidad suplementaria en Active Record, le permite definir declarativamente estados válidos para sus objetos de modelos. Los métodos de validación enganchan dentro del ciclo de vida de un objeto de modelo Active Record y está habilitado para inspeccionar el objeto para determinar si ciertos atributos estan seteados, tienen valores en un determinado rango, o pasan cualquier otro obstáculo que usted especifique.
+El API de validaciones de Active Model, junto con su funcionalidad suplementaria en Active Record, le permite definir declarativamente estados válidos para sus objetos de modelos. Los métodos de validación enganchan dentro del ciclo de vida de un objeto de modelo Active Record y está habilitado para inspeccionar el objeto para determinar si ciertos atributos están seteados, tienen valores en un determinado rango, o pasan cualquier otro obstáculo que usted especifique.
 
 En este capítulo, describiremos los métodos de validación disponibles y cómo usarlos efectivamente. También exploraremos cómo estos métodos de validación interactúan con sus atributos del modelo y cómo el sistema de mensajes de error empaquetados pueden ser usados efectivamente en la interface de usuario de la aplicación para proveer feedback descriptivo.
 
@@ -46,7 +46,7 @@ end
 
 Usted puede usar estas validaciones con o sin una columna booleana en la tabla que respalda su modelo. Un atributo transiente será creado si es necesario. Elija almacenar el valor en una base de datos sólo si usted necesita dar seguimiento de si el usuario aceptó los términos para auditoria u otras razones. Eso sí, no aceptando el término evitaría creación del registro, pero es bueno saber lo que se admite.
 
-Cuando la validación `validates_acceptance_of` falla, un mensaje de error el almacenado en el obleto modelo "_attribute must be accepted_".
+Cuando la validación `validates_acceptance_of` falla, un mensaje de error el almacenado en el objeto modelo "_attribute must be accepted_".
 
 La opción `:accepted` permite de manera simple cambiar el valor que se considera aceptado. El valor por defecto es "1", lo cual coincide con el valor entregado por un checkbox generado usando los métodos helpers de Rails.
 ```
@@ -59,9 +59,9 @@ Si usted usa el ejemplo precedente en conjunto con el campo de texto conectado a
 
 ###8.2.3 `validates_asociated`
 
-Usado para asegurarse que _todos_ los objetos asociados son válidos al grabar. Trabaja con cualquier tipo de asociación y es específica de Active Recors (no para Active Model). Enfatizamos el _todos_ porque el comportamiento por defecto de las asociaciones `has_many` es asegurar la validez de los nuevos registros hijos al grabar.
+Usado para asegurarse que _todos_ los objetos asociados son válidos al grabar. Trabaja con cualquier tipo de asociación y es específica de Active Records (no para Active Model). Enfatizamos el _todos_ porque el comportamiento por defecto de las asociaciones `has_many` es asegurar la validez de los nuevos registros hijos al grabar.
 
->Sugerencia: usted probablemente no necesita esta validación particular hoy en día ya que las asociaciones `has_many` por defecto tienen `validate: true`. Adicionalmente, note que una de las implicancias es que setear `validate: true` sin cuidado en una asociación `belongs_to` puede causar plroblemas de loops infinitos.
+>Sugerencia: usted probablemente no necesita esta validación particular hoy en día ya que las asociaciones `has_many` por defecto tienen `validate: true`. Adicionalmente, note que una de las implicancias es que setear `validate: true` sin cuidado en una asociación `belongs_to` puede causar problemas de loops infinitos.
 
 Un `validates_associated` sobre `belongs_to` no fallará si la asociación es `nil`. Si usted necesita asegurarse de que la asociación está llena y válida, usted debe usar `validates_associated` en conjunto con `validates_presence_of`.
 
@@ -90,11 +90,11 @@ La interface de usuario usada para setear los valores del modelo `Account` neces
   = f.submit
 ```
 
-###8.2.5 `validate_each`
+###8.2.5 `validates_each`
 
-El método `validates_each` es una forma un poco más libre que sus compañeros en la familia de validaciones en el sentido que no tiene  una función de validación predefinida. A cambio, usted le entrega un arreglo de nombres de atributos para chequear y proporciona un block Ruby para ser usado en el chequeo de la validez de cada atributo. Note que los parámetros para la instancia del modelo _(record)_, el nombre del atributo es un símbolo, y el valor a chaquear es pasado como parámetro del block. La función block designa el objeto modelo como válido o no en la medida que agrega a su arreglo `errors` o no. El valor que retorna el block es ignorado.
+El método `validates_each` es una forma un poco más libre que sus compañeros en la familia de validaciones en el sentido que no tiene  una función de validación predefinida. A cambio, usted le entrega un arreglo de nombres de atributos para chequear y proporciona un block Ruby para ser usado en el chequeo de la validez de cada atributo. Note que los parámetros para la instancia del modelo _(record)_, el nombre del atributo como un símbolo, y el valor a chequear son pasados como parámetro del block. La función block designa el objeto modelo como válido o no en la medida que agrega a su arreglo `errors` o no. El valor que retorna el block es ignorado.
 
-Hay muchas sitiaciones donde este método es necesario, pero un ujemplo plausible es cuando interactuamos con servicios externos de validación. Usted puede envolver la validación externa en una fachada específica para su aplicación y entonces llamarla usando un block `validates_each`.
+NO hay muchas situaciones donde este método es necesario, pero un ejemplo plausible es cuando interactuamos con servicios externos para la validación. Usted puede envolver la validación externa en una fachada específica para su aplicación y entonces llamarla usando un block `validates_each`.
 ```
 class Invoice < ActiveRecord::Base
   validates_each :supplier_id, :purchase_order do |record, attr, value|
@@ -103,7 +103,7 @@ class Invoice < ActiveRecord::Base
 end
 ```
 
-###8.2.6 `validate_format_of`
+###8.2.6 `validates_format_of`
 
 Para usar `validates_format_of`, usted debe conocer como usar expresiones regulares de Ruby (http://rubular.com). Pase al método uno o más atributos para chequear y una expresión regular como la opción (requerida) `:with`. Un buen ejemplo, como se muestra en la documentación Rails, es chequear el formato de un email válido:
 ```
@@ -119,7 +119,6 @@ Las expresiones regulares son increíbles pero pueden ser muy complejas, particu
 ```
 validates_format_of :name, with: /\A((localhost)|#{DOMAIN}|#{NUMERIC_IP})#{PORT}\z/
 ```
-
 Esta expresión en más directa y fácil de comprender. Las constantes mismas no son fáciles de entender pero más simples de si ellas fueran enredadas juntas:
 ```
 PORT = /(([:]\d+)?)/
