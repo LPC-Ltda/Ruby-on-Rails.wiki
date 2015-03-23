@@ -757,9 +757,9 @@ Crea una colección de asociación vía otra asociación. Ver la sección en est
 
 En casos donde los registros hijos en la colección de la asociación pueden ser automaticamente grabados por Active Record, esta opción (verdadero por defecto) dicta si debe asegurarse de que sean válidos. Si usted desea chequear siempre la validez de los registros asociados cuando graba el registro padre, entonces use `validates_associated :association_names.
 
-###7.4.2 Scpes de `has_many`
+###7.4.2 Scopes de `has_many`
 
-La asociación `has_many` provee la habilidad de personalizar la consulta usada por la base de datos para obtener la colección de asociación. Esto es logrado al pasar un bloque alcance (scope) a la definición del método `has_many` usando cualquiera de los métodos de consulta Active Record estándar, como se cubrió en el Capítulo 5, "Trabajando con Active Record". En esta sección, cubriremos los métodos alcance (scope) más comunes usados con asociaciones `has_many`.
+La asociación `has_many` provee la habilidad de personalizar la consulta usada por la base de datos para obtener la colección de asociación. Esto es logrado al pasar un bloque scope a la definición del método `has_many` usando cualquiera de los métodos de consulta Active Record estándar, como se cubrió en el Capítulo 5, "Trabajando con Active Record". En esta sección, cubriremos los métodos scope más comunmente usados con asociaciones `has_many`.
 
 **7.4.2.1 `where(*conditions)`**
 
@@ -770,7 +770,7 @@ Usted puede aplicar condiciones extras a una asociación por una variedad de raz
 has_many :comments,
 ```
 
-Además, no hay ninguna regla que no se puede tener más de una asociación has_many exponiendo las mismas dos tablas relacionadas de maneras diferentes. Sólo recuerde que usted probablemente tendrá que especificar el nombre de clase también.
+Además, no hay ninguna regla que no se puede tener más de una asociación `has_many` exponiendo las mismas dos tablas relacionadas de maneras diferentes. Sólo recuerde que usted probablemente tendrá que especificar el nombre de clase también.
 ```
 has_many :pending_comments, -> { where(approved: true) },
 class_name: 'Comment'
@@ -778,7 +778,7 @@ class_name: 'Comment'
 
 **7.4.2.2 `extending(*extending_modules)`**
 
-Expecifica uno o más módulos con métodos que extienden el proxy de colección de asociación. Esto es usado como una alternativa para definir métodos adicionales en un block pasado al método `has_many` mismo. Esto es discutido en la sección "Extensión de Asociaciones" en este capítulo.
+Especifica uno o más módulos con métodos que extienden el proxy de colección de asociación. Esto es usado como una alternativa para definir métodos adicionales en un block pasado al método `has_many` mismo. Esto es discutido en la sección "Extensión de Asociaciones" en este capítulo.
 
 **7.4.2.3 `group(*args)`**
 
@@ -790,9 +790,9 @@ Debe ser usado en conjunción con el método de consulta `group` y agrega condic
 
 **7.4.2.5 `includes(*associations)`**
 
-Toma un arreglo de nombres de asociaciones de segundo orden (como un arreglo) que deben ser ansiosamente cargados cuando esta colección sea cargada. Con un uso juicioso del método de consulta `include` y una evaluación comparativa cuidadosa, usted puede algunas veces mejorar el desempeño de sus aplicaciones dramáticamente.
+Toma un arreglo de nombres de asociaciones de segundo orden (como un arreglo) que deben ser cargados ansiosamente cuando esta colección sea cargada. Con un uso juicioso del método de consulta `include` y una evaluación comparativa cuidadosa, usted puede algunas veces mejorar el desempeño de sus aplicaciones dramáticamente.
 
-Para ilustrar, analicemos cómo `includes` afecta el SQL generado mientras navegamos las relaciones. Usaremos la siguiente versión simplificada  de `Timesheet`, `BillableWeek` y `BillinCode`:
+Para ilustrar, analicemos cómo `includes` afecta el SQL generado mientras navegamos las relaciones. Usaremos la siguiente versión simplificada  de `Timesheet`, `BillableWeek` y `BillingCode`:
 ```
 class Timesheet < ActiveRecord::Base
   has_many :billeable_weeks
@@ -811,13 +811,13 @@ end
 
 Primero, necesito setear mi data de prueba, así creo una instancia `timesheet` y le agrego un par de billable weeks. Entonces, asigno un billable code a cada billable week, el cual resulta en un grafo de objeto (con cuatro objetos linkeados juntos vía asociaciones).
 
-A continuación hago una `collect` en línea elegante, la cual e da un arreglo de los billing codes asociados con el timesheet:
+A continuación hago un elegante `collect` de una línea, la cual le da un arreglo de los billing codes asociados con el timesheet:
 ```
 >> Timesheet.find(3).billeable_weeks.collect(&:code)
 => ["TRAVEL", "DEVELOPMENT"]
 ```
 
-Sin el método scope `includes` setear sobre la asociación `billeable_weeks` de `Timesheet`, esa operación me cuesta los siguientes cuatro golpes a la base de datos (copiados desde el `log/development.log` y embellecidos un poco):
+Sin el método scope `includes` seteado sobre la asociación `billeable_weeks` de `Timesheet`, esa operación me cuesta los siguientes cuatro golpes a la base de datos (copiados desde el `log/development.log` y embellecidos un poco):
 ```
 Timesheet Load (0.3ms) SELECT timesheets.* FROM timesheets WHERE (timesheets.id = 3) LIMIT 1
 BillableWeek Load (1.3ms) SELECT billable_weeks.* FROM billable_weeks WHERE (billable_weeks.timesheet_id = 3)
@@ -825,7 +825,7 @@ BillingCode Load (1.2ms) SELECT billing_codes.* FROM billing_codes WHERE (billin
 BillingCode Load (3.2ms) SELECT billing_codes.* FROM billing_codes WHERE (billing_codes.id = 8) LIMIT 1
 ```
 
-Esto muestra el problea "Selecciona N+1" que inadvertidamente plaga muchos sistemas. Cada vez que necesito un billeable week, esto me cuesta N instrucciones select para obtener sus registros asociados. Ahora le proveemos a la asociación `billable_weeks` un block scope usando `includes`, después de los cual la clase `Timesheet` luce de la siguiente forma:
+Esto muestra el problema "N+1 selects" que inadvertidamente plaga muchos sistemas. Cada vez que necesito un billeable week, esto me cuesta N instrucciones select para obtener sus registros asociados. Ahora le proveemos a la asociación `billable_weeks` un block scope usando `includes`, después de los cual la clase `Timesheet` luce de la siguiente forma:
 ```
 class Timesheet < ActiveRecord::Base
   has_many :billable_weeks, -> { includes(:billing_code) }
@@ -843,10 +843,9 @@ Pero mire lo diferente del SQL generado:
 Timesheet Load (0.4ms) SELECT timesheets.* FROM timesheets WHERE (timesheets.id = 3) LIMIT 1
 BillableWeek Load (0.6ms) SELECT billable_weeks.* FROM billable_weeks WHERE (billable_weeks.timesheet_id = 3)
 BillingCode Load (2.1ms) SELECT billing_codes.* FROM billing_codes WHERE (billing_codes.id = 7) LIMIT 1
-BillingCode Load (3.2ms) SELECT billing_codes.* FROM billing_codes WHERE (billing_codes.id IN (7,8))
 ```
 
-Active Record inteligentemente se deduce cuales registros `BillingCode` serán exactamente necesitados y los obtiene usando una consulta. Para conjuntos de datos grandes, la mejora del desempeño puede ser dramática.
+Active Record inteligentemente deduce cuales registros `BillingCode` serán exactamente necesitados y los obtiene usando una consulta. Para conjuntos de datos grandes, la mejora del desempeño puede ser dramática.
 
 Es fácil encontrar los temas de N+1 select sólo mirando el scroll del log mientras clickea las diferentes pantallas de su aplicación. (Por supuesto asegúrese de mirar datos realistas o el ejercicio será inútil). Las pantallas que pueden beneficiarse de la carga ansiosa pueden causar una ráfaga de instrucciones SELECT de una línea -una para cada registro en una asociación dada que esté siendo usada.
 
@@ -855,19 +854,19 @@ Si usted se siente particularmente atrevido (quizá masoquista es un mejor térm
 has_many :posts, -> { includes([:author, {comments: {author: :avatar}}]) }
 ```
 
-Este retazo de ejemplo agarrará no sólo todos los comentarios para un `Post` sino todos sus autores avatars también. Usted puede mezclar y hacer coincidir símbolos, arreglos y hashes en cualquier combinación para describir la asociación que usted desea cargar.
+Este retazo de ejemplo agarrará no sólo todos los comentarios para un `Post` sino todos sus autores y avatars también. Usted puede mezclar y hacer coincidir símbolos, arreglos y hashes en cualquier combinación para describir la asociación que usted desea cargar.
 
 El mayor problema potencial con los includes profundos es traer mucha data desde la base de datos. Usted puede siempre comenzar con la solución más simple que funcionará y luego usar la evaluación comparativa y análisis para averiguar si las optimizaciones como la carga ansiosa ayudan a mejorar su desempeño.
 
->Dejar que la gente aprenda a cargar ansiosamente arrastrándose por vidrios rotos, como nosotros lo hicimos. Esto crea caracter.
+>Dejemos que la gente aprenda a cargar ansiosamente arrastrándose por vidrios rotos, como nosotros lo hicimos. Esto crea carácter.
 
 **7.4.2.6 `limit(integer)`**
 
-Agregar una cláusula LIMIT al SQL generado por cargar esta asociación. Esta opción es potencialmente útil en la limitación de tamaño de las colecciones de asociaciones muy grandes. Use en conjunción con el método de consulta `order` para asegurarse que usted acaparando los registros más relevantes.
+Agrega una cláusula LIMIT al SQL generado por cargar esta asociación. Esta opción es potencialmente útil en la limitación de tamaño de las colecciones de asociaciones muy grandes. Use en conjunción con el método de consulta `order` para asegurarse que usted acaparando los registros más relevantes.
 
 **7.4.2.7 `offset(integer)`**
 
-Un entero que determina el desplazamiento desde donde las filas deben ser obtenidas cuando cargamos la colección de asociación. Asumo esto esta aquí más por completitud, ya que es difícil imaginar un caso de uso válido.
+Un entero que determina el desplazamiento desde donde las filas deben ser obtenidas cuando cargamos la colección de asociación. Asumo que esto esta aquí más por completitud, ya que es difícil imaginar un caso de uso válido.
 
 **7.4.2.8 `order(*clauses)`**
 
@@ -879,13 +878,13 @@ Setea todos los registros en una colección de asociación el modo readonly, lo 
 
 **7.4.2.10 `select(expression)`**
 
-Por defecto, esto es * como en SELECT * FROM pero puede ser cambiado por usted, por ejemplo, deseamos agregar una columna calculada adicional o columnas "piggyback" adicionales que serán mezcladas con los objetos asociados en la medida que sean cargados.
+Por defecto, esto es * como en SELECT * FROM pero puede ser cambiado por usted, por ejemplo, deseamos agregar una columna calculada adicional o columnas "piggyback" adicionales que serán joinneadas con los objetos asociados en la medida que sean cargados.
 
 **7.4.2.11 `distinct`**
 
-saca los objetos duplicados desde la colección. Algunas veces es útil en conjunto con `has_many :through`.
+Saca los objetos duplicados desde la colección. Algunas veces es útil en conjunto con `has_many :through`.
 
-## Relaciones muchos a muchos
+##7.5 Relaciones muchos a muchos
 
 Asociar objetos persistentes vía una tabla join puede ser uno de los aspectos engañosos del mapeo relacional de objetos para implementar correctamente un framework. Rails tiene un par de técnicas que le permiten representar relaciones muchos a muchos en su modelo. Comenzaremos con con la vieja y simple `has_and_belongs_to_many` y luego cubriremos la nueva `has_many _through`.
 
