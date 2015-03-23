@@ -541,3 +541,15 @@ location ~ ^/assets/ {
 
 ##20.11 Tareas rake
 
+En modo production, Rails asume que todos los manifiestos y archivos asset están precompilados en disco y disponibles para ser servidos por su servidor web fuera de la ubicación especificada en el seteo `config.assets.prefix`, el cual por defecto apunta a `public/asstes`. Los archivos Asset compilados no deben ser versionados en el control de fuentes, y el archivo `.gitignore` por defecto para Rails incluye una línea para `public/assets/*`.
+
+Como parte del despliegue de su aplicación en producción, llamará a la siguiente tarea rake pra crear versiones compiladas de sus assets directamente en el servidor:
+```
+$ RAILS_ENV=production bundle exec rake assets:precompile
+```
+
+Note que Heroku hace este automáticamente este paso para usted en tal forma que es compatible con su sistema de archivos readonly. Sin embargo, Heroku también previene a su aplicación Rails de ser inicializada como parte del precompilado de asset, y ciertas referencias a objetos o métodos no estarán disponibles, causando que el proceso de compilación falle. Para obtener estos errores, precompile assets sobre su máquina de desarrollo, notando cualquier error que se levante.
+
+También note que la precompilación local resultará en un manojo de archivos no buscados en su directorio `/public/assets` que será servido en lugar de los originales. Usted se romperá la cabeza preguntándose por qué los cambios en sus archivos JS y CSS no se reflejan en su browser. Si esto pasa, usted necesita borrar los assets compilados. Use la tarea rake `assets:clobber` para borrarlos.
+
+La guía oficial del Asset Pipeline (http://guides.rubyonrails.org/asset_pipeline.html#local-precompilation) se adentra en el detalle del uso de assets precompilados con el modo desarrollo o incluso seteando Rails para compilar assets al vuelo. Es raro que usted desee o necesite hacerlo.
