@@ -456,3 +456,32 @@ Distintos tipos de contenido pueden ser enlineados usando URL de data, aunque un
 
 ##20.9 Toma de huellas dactilares (Fingerprinting)
 
+En el pasado, Rails codificó y agregó una timestamp de archivo de assets para todas las rutas de assets, como este:
+```
+<link href="/assets/foo.css?1385926153" media="sceern" rel="stylesheet" />
+```
+
+Este esquema simple le permite setear una fecha de expiración del cache para el asset lejos en el futuro pero aun instantánemente invalidado para la actualización del archivo. El timestamp actualizado cambia la URL resultante, lo cual revienta el cache.
+
+Note que con el fin de que este esquema funcione correctamente, todos sus servidores de aplicaciones deben retornar el mismo timestamp. En otras palabras, ellos necesitan tener sus relojes sincronizados. Si uno de ellos se desvía de la sincronización, usted puede ver diferentes timestamps como aleatorios, y el cahe no funcionará apropiadamente.
+
+Otro problema con la antigua aproximación fue que agregaba los timestamps como un parámetro de consulta. No todas las implementaciones de cache tratan los parámetros de consulta como parte de su clave de cache, que lleva a aciertos de cache añejos o al no almacenamiento en cache en absoluto.
+
+Otro problema fue que con mucho métodos de despliegue, los timestamps pueden cambiar con cada despliegue. Esto nos lleva a invalidaciones de cache innecesarias después de cada despliegue.
+
+Los nuevos Asset Pipeline eliminan en esquema de timestamp y usan a toma de huellas de contenido a cambio. La toma de huellas hacen que el nombre del archivo dependa del contenido del archivo, así al nombre del archivo cambiará sólo cuando el contenido del archivo es cambiado.
+
+Vale la pena conocer que estas dos líneas
+```
+<%= javascript_include_tag "application" %>
+<%= stylesheet_link_tag "application" %>
+```
+
+Lucirá así en producción:
+```
+<script src="assets/application-908e25f4bf641868d8683022a5b62f54.js"></script>
+<link href="/assets/application-4dd5b109ee3439da54f5bdfd78a80473.css" media="screen" rel="stylesheet"></link>
+```
+
+##20.10 Sirviendo los archivos
+
