@@ -1,4 +1,4 @@
->Cada vez que usted puede cosificar algo, usted puede crear algo que encarna un concepto, le da poder para trabajar con ella con más fuerza. Esto es exáctamente lo que va a pasar con `has:many :trough`  -Josh Susser
+>Cada vez que usted puede cosificar algo, puede crear algo que encarna un concepto, le da poder para trabajar con más fuerza con ella. Esto es exáctamente lo que va a pasar con `has:many :through`  -Josh Susser
 
 Las asociaciones de Active Record le permiten expresar declarativamente relaciones entre clases modelo. El poder y legibilidad del API Asociaciones es una parte importante de lo que hace especial trabajar con Rails.
 
@@ -17,9 +17,9 @@ Sin embargo, la gente se puede confundir acerca del tipo de objeto por asociaci�
 => #<ActiveRecord::Association:CollectionProxy []>
 ```
 
-Esto está mintiendole, aunque muy inocentemente. Los métodos de asociación para asociaciones `has_many` son realmente instancias de `HasManyAssociation`.
+Esto está mintiéndole, aunque muy inocentemente. Los métodos de asociación para asociaciones `has_many` son realmente instancias de `HasManyAssociation`.
 
-El `CollectionProxy` actua como intermediario entre el objeto que posee la asociación y el objeto actual asociado. Los métodos que son desconocidos para el proxy son enviados al objeto objetivo mediante `method_missing`.
+El `CollectionProxy` actúa como intermediario entre el objeto que posee la asociación y el objeto actual asociado. Los métodos que son desconocidos para el proxy son enviados al objeto objetivo mediante `method_missing`.
 
 Afortunadamente no es el estilo de Ruby preocuparse por la clase actual de un objeto. Qué mensajes responde un objeto es mucho más significativo.
 
@@ -46,7 +46,7 @@ class ExpenseReport < ActiveRecord::Base
 end
 ```
 
-Cuando la declaración de relación es ejecutada, Rails usa algo de magia de metaprogramación para agregar código a sus modelos. En particular, objetos de colección de proxy son creados que le permiten manipular la relación fácilmente. Para mostrar, juege con estas relaciones en la consola. Primero crearemos un usuario.
+Cuando la declaración de relación es ejecutada, Rails usa algo de magia de metaprogramación para agregar código a sus modelos. En particular, objetos de colección de proxy son creados que le permiten manipular la relación fácilmente. Para mostrar, juegue con estas relaciones en la consola. Primero crearemos un usuario.
 ```
 >> obie = User.create login: 'obie', password: '1234', password_confirmation: '1234', email: obiefernandez@gmail.com'
 => #<User...>
@@ -87,12 +87,13 @@ $ rake db:migrate
 == AddUserForeignKeys: migrated (0.0018s) ==================
 ```
 
-La prematura optimización es la raíz del mal. Sin embargo, los desarrolladores más experimentados de Rails no les importa agregar índices de las llaves externas al momento de crearlas. En el caso de nuestro ejemplo de migración, usted agregaría las siguientes instrucciones:
+>
+_Asociación de índices para aumento de rendimiento_: La prematura optimización es la raíz del mal. Sin embargo, los desarrolladores más experimentados de Rails no les importa agregar índices de las llaves externas al momento de crearlas. En el caso de nuestro ejemplo de migración, usted agregaría las siguientes instrucciones:
 ```
 add_index :timesheets, :user_id
 add_index :expense_reports, :user_id
 ```
-La carga de su asociación (lo cual es más común que la creación de ítems), tendrá una carga grande en su desempeño.
+La carga de su asociación (lo cual es más común que la creación de ítems), tendrá una carga mejora en su desempeño.
 Ahora estaría habilitado para para agregar un nuevo timesheet en blanco a mi usuario y chequear `timesheets` para asegurarme que esté ahí.
 ```
 >> obie = User.find(1)
@@ -103,6 +104,7 @@ Ahora estaría habilitado para para agregar un nuevo timesheet en blanco a mi us
 => #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1 ...]>
 ```
 Note que el objeto `Timesheet` obtiene inmediatamente in `id`.
+>
 
 ###7.2.1 Agregar objetos asociados a una colección
 
@@ -112,9 +114,9 @@ Como puede deducir del ejemplo previo, al agregar un objeto a una colección `ha
 => #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1, user_id: 1 ...]>
 ```
 
-Ahí está, la llave externa, `user_id` fue automáticamente seteado por el método `<<`. Este toma uno o más objetos asociados para agregarlos a una colección, y ya que este aplana su lista de argumentos e inserta cada registro, `push` y `concat` se comportan idénticamente.
+Ahí está, la llave externa, `user_id` fue automáticamente seteado por el método `<<`. Este toma uno o más objetos asociados para agregarlos a una colección, y ya que aplana su lista de argumentos e inserta cada registro, `push` y `concat` se comportan idénticamente.
 
-En el ejemplo del timesheet en blanco, pudimos haber usado el método `create` sobre el proxy de asociación, y habría funcionado escencialmente de la misma forma:
+En el ejemplo del timesheet en blanco, pudimos haber usado el método `create` sobre el proxy de asociación, y habría funcionado esencialmente de la misma forma:
 ```
 >> obie.timesheets.create
 => #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1, user_id: 1 ...]>
@@ -124,7 +126,7 @@ Aunque a primera vista `<<` y `create` hacen la misma cosa, hay importantes dife
 
 ###7.2.2 Métodos de colecciones de asociación
 
-Las colecciones de asociación son básicamente un envoltorio elegante de un array de Ruby que tiene los métodos normales de un array. Alcances nombrados y todos los métodos de las clases _ActiveRecord::Base están también disponibes en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
+Las colecciones de asociación son básicamente un envoltorio elegante de un array de Ruby que tiene los métodos normales de un array. los scopes nombrados y todos los métodos de las clases `ActiveRecord::Base` están también disponibes en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
 ```
 user.timesheets.where(submited: true).order('updated_at desc')
 user.timesheets.late  # assuming a scope :late defined on the Timesheet class
@@ -136,7 +138,7 @@ Los siguientes métodos del `CollectionProxy` están disponibles a colecciones d
 
 Ambos métodos agregarán uno o muchos objetos asociados, dependiendo de si usted pasa un array o no. Ambos gatillan también los callbacks `:before_add` y `after_add` (cubierto en la sección "Opciones `has_many`").
 
-FInalmente, el comportamiento del valor retornado varía ampliamente. El método `create` retorna una nueva instancia creada, que es lo que usted espera dada su contraparte en _ActiveRecord::Base_. El método `<<` retorna el proxy de asociación, el cual permite encadenamiento y es también el comportamiento natural para un array de Ruby.
+Finalmente, el comportamiento del valor retornado varía ampliamente. El método `create` retorna una nueva instancia creada, que es lo que usted espera dada su contraparte en `ActiveRecord::Base`. El método `<<` retorna el proxy de asociación, el cual permite encadenamiento y es también el comportamiento natural para un array de Ruby.
 
 Sin embargo, `<<` retornará `false` y no el mismo si alguno de los registros agregados causa que la operación falle. Usted no debe depender de que valor de retorno `<<` sea una matriz con la que se puede seguir operando en una manera encadenada.
 
@@ -174,21 +176,21 @@ Asumiendo que las opciones `:counter_sql` o `:finder_sql` no son seteadas sobre 
 
 **7.2.2.8 `create(atributtes, &block)` y `create!(attributes, &block)`**
 
-Hacer una nueva instancia de un registro con su atributo de llave externa seteado al id del dueño, agregarlo a la colección de asociación y grabarlo, todo un una única llamada de método. La variante bang levanta un _Active::RecordInvalid_ si falla al guardar, mientras que la variante no bang retorna true o false, como usted puede esperar del comportamiento del método create en otros lugares.
+Hace una nueva instancia de un registro con su atributo de llave externa seteado al id del dueño, lo agrega a la colección de asociación y lo graba, todo un una única llamada de método. La variante bang levanta un `Active::RecordInvalid` si falla al guardar, mientras que la variante no bang retorna true o false, como usted puede esperar del comportamiento del método create en otros lugares.
 
-El registro propietario debe estar guardado al usar create; de otra forma, una excepción _ActiveRecord::RecordNotSaved_ es levantada.
+El registro propietario debe estar guardado al usar create; de otra forma, una excepción `ActiveRecord::RecordNotSaved` es levantada.
 ```
 >> User.new.timesheets.create
 ActiveRecord::RecordNotSaved: You cannot call create unless the parent is saved
 ```
 
-Si un bloque es pasado a `create` o `create!`, conseguirá producida la nueva instancia después de que los atributos pasados son asignados pero antes de grabar el registro en la base de datos.
+Si un bloque es pasado a `create` o `create!`, conseguirá producir la nueva instancia después de que los atributos pasados son asignados pero antes de grabar el registro en la base de datos.
 
 **7.2.2.9 `delete(*records)` y `delete_all`**
 
 Los métodos `delete` y `delete_all` son usados para cortar asociaciones específicas o todas ellas, respectivamente. Ambos métodos operan transaccionalmente.
 
-Al invocar `delete_all` se ejecuta un UPDATE de QSL que setea las llaves externas para todas los objetos asociados actualmente a nil, efectivamente desasociándolos de su padre.
+Al invocar `delete_all` se ejecuta un UPDATE de SQL que setea las llaves externas para todas los objetos asociados actualmente a nil, desasociándolos efectivamente de su padre.
 
 >Los nombres de los métodos `delete` y `delete_all` pueden ser engañosos. Por defecto, ellos no borran nada de la base de datos -ellos sólo cortan la asociación al limpiar el campo de llave externa del registro asociado. Este comportamiento esta relacionado a la opción `:dependent`, la cual por defecto esta en `:nullify`. Si la asociación es configurada con la opción `:dependent` seteada `:delete` o `:destroy`, entonces los registros asociados serán realmente borrados de la base de datos.
 
@@ -204,7 +206,7 @@ Simplemente llama a `size.zero?`.
 
 **7.2.2.12 `find(id)`**
 
-Encuentra un registro asociado por `id` -una operación muy común cuando se trata con recursos REST anidados. Levantará una excepción _ActiveRecord::RecordNotFound_ si el `id` o la `foreign_key` del registro dueño no es encontrada.
+Encuentra un registro asociado por `id` -una operación muy común cuando se trata con recursos REST anidados. Levantará una excepción `ActiveRecord::RecordNotFound` si el `id` o la `foreign_key` del registro dueño no es encontrada.
 
 **7.2.2.13 `first(*args)`**
 
@@ -226,7 +228,8 @@ Al pasar a `first` un argumento entero imita la semántica del `Array #first` de
 >> c = Client.first
 => #<Client id: 1, name: "Taigan", code: "TAIGAN", created_at: "2010-01-24
 03:18:58", updated_at: "2010-01-24 03:18:58">
->> c,billingCode id: 1, client_id: 1, code: "MIG", description: "Meetings">,
+>> c.billing_codes.first(2)
+=> [#<BillingCode id: 1, client_id: 1, code: "MIG", description: "Meetings">,
 #<BillingCode id: 2, client_id: 1, code: "DEV", description: "Development">]
 ```
 
@@ -234,7 +237,7 @@ Al pasar a `first` un argumento entero imita la semántica del `Array #first` de
 
 Envoltorio conveniente para `pluck(primary_key)`, cubierto en detalle en el Capítulo 9, "Active Record Avanzado".
 
-**7.2.2.15 `inlcude?(record)`**
+**7.2.2.15 `include?(record)`**
 
 Chequea mirando si el registro suministrado existe en la colección de asociación y si aún existe en la tabla de base de datos subyacente.
 
@@ -246,13 +249,13 @@ Retorna el último registro asociado. Refiérase a la descripción de `first` an
 
 Retorna el tamaño de la colección cargándola y llamando `size` sobre el array.
 
-**7,2,2,18 `maximun(column_name, options = {})`**
+**7,2,2,18 `maximum(column_name, options = {})`**
 
-Envoltorio conveniente para `calculate(:maximun, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+Envoltorio conveniente para `calculate(:maximum, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
 
-**7.2.2.19 `minimun(column_name, options = {})`**
+**7.2.2.19 `minimum(column_name, options = {})`**
 
-Envoltorio conveniente para `calculate(:minimun, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+Envoltorio conveniente para `calculate(:minimum, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
 
 **7.2.2.20 `new(attributes, &block)`**
 
@@ -278,7 +281,7 @@ El método `select` le permite especificar uno o más atributos para ser selecci
       #<Timesheet id: 2, submitted: true>]
 ```
 
-Tenga en mente que sólo los atributos especificados serán poblados en el objeto resultante! Por ejemplo, continuando con el primer ejemplo,  tratando de acceder a `updated_at` sobre cualquiera de los resultados timesheets retornados resultará en que una excepción _ActionModel::MissingAttributeError_ será levantada.
+Tenga en mente que sólo los atributos especificados serán poblados en el objeto resultante! Por ejemplo, continuando con el primer ejemplo,  tratando de acceder a `updated_at` sobre cualquiera de los resultados timesheets retornados resultará en que una excepción `ActionModel::MissingAttributeError` será levantada.
 ```
 >> timesheets = user.timesheets.select(:submitted).first
 => #<Timesheet id: nil, submitted: false>
@@ -306,15 +309,15 @@ Envoltorio conveniente para `calculate(:sum, ...)` cubierto en detalle en el Cap
 
 Itera sobre la colección objetivo y llena un array con los valores únicos presentes. Tenga en mente que la igualdad de objetos Active Record está determinada por la identidad, lo cual significa que el valor del attributo `id` es el mismo para ambos objetos comparados.
 
->No cree asociaciones que tengan el mismo nombre como métodos de instancias de _ActiveRecord::Base_. Ya que la asociación agrega un modelo con ese nombre a su modelo, esto puede sobre-escribir el método heredado y rompres cosas. Por ejemplo, `attributes` y `connection` son realmente malas opciones para nombres de asociaciones.
+>No cree asociaciones que tengan el mismo nombre como métodos de instancias de `ActiveRecord::Base`. Ya que la asociación agrega un modelo con ese nombre a su modelo, esto puede sobre-escribir el método heredado y romprer cosas. Por ejemplo, `attributes` y `connection` son realmente malas opciones para nombres de asociaciones.
 
 ##7.3 La asociación `belong_to`
 
-El método de clase `belong_to` expresa una relación desde un objeto Active Record a un objeto asociado único para lo cual tiene un atributo llave externa. El truco para recordar si una clase "belong_to" otra es considerar cual tiene una column llave externa en su tabla de base de datos.
+El método de clase `belong_to` expresa una relación desde un objeto Active Record a un objeto asociado único para lo cual tiene un atributo llave externa. El truco para recordar si una clase "belong_to" a otra, es considerar cual tiene una columna llave externa en su tabla de base de datos.
 
 Asignar un objeto a una asociación "belong_to" seteará su atributo llave externa al id del objeto propietario pero no grabará el objeto a la base de datos automáticamente, somo en el siguiente ejemplo:
 ```
->> timesheets = Timesheet.create
+>> timesheet = Timesheet.create
 => #<Timesheet id: 1409, user_id: nil ...>
 >> timesheets.user = obie
 => #<User id: 1, login: "obie" ...>
@@ -342,11 +345,11 @@ En la siguiente captura de mi consola, miro un timesheet y veo el `object_id` de
 => 70279549419740
 ```
 
-###7.3.2 Construyendo y creando objetos relacionados vías la asociación
+###7.3.2 Construyendo y creando objetos relacionados a través de la asociación
 
 Durante la metaprogramación del método `belong_to`, también se agregan métodos factory para la creación de nuevas instancias de la clase relacionada y se le adjuntan vía la llave exterior automáticamente.
 
-El método `build_association` no graba el nuevo objeto, pero el método `create_association` sí lo hace. Ambos métodos toman un hash opcional de parámetros de atributos con el cual inicializan el objeto de la nueva instancia. Ambos son escencialmente métodos convenientemente de una línea, lo cual yo no encuentro particularmente útil. Simplemente no suele tener sentido para crear instancias en esa dirección!
+El método `build_association` no graba el nuevo objeto, pero el método `create_association` sí lo hace. Ambos métodos toman un hash opcional de parámetros de atributos con el cual inicializan el objeto de la nueva instancia. Ambos son esencialmente métodos convenientemente de una línea, lo cual yo no encuentro particularmente útil. Simplemente no suele tener sentido crear instancias en esa dirección!
 
 Para ejemplificar, mostraré simplemente el código para construir un `Client` desde un `BillingCode` ninguna de las cuales pasará en un código real porque no hace sentido hacerlo así.
 ```
@@ -375,7 +378,7 @@ Indica si grabar automáticamente el registro padre donde quiera que este regist
 
 **7.3.3.2 `:class_name`**
 
-Asume por un momento que buscamos establecer otra relación `belong_to` desde la clase `Timesheet` a `User`, esta vez modela la relación desde el aprobador del Timesheet. Usted puede partir agregando una columna `approver_id` a la tabla `timesheets` y una columna `authorized_approver` a la tabla `users` vía migración. Entonces usted puede agregar una segunda declaración `belong_to` a la clase `Timesheet`:
+Asuma por un momento que buscamos establecer otra relación `belong_to` desde la clase `Timesheet` a `User`, esta vez modela la relación desde el aprobador del Timesheet. Usted puede partir agregando una columna `approver_id` a la tabla `timesheets` y una columna `authorized_approver` a la tabla `users` vía migración. Entonces usted puede agregar una segunda declaración `belong_to` a la clase `Timesheet`:
 ```
 class Timesheet < ActiveRecord::Base
   belong_to :approver
@@ -397,11 +400,11 @@ counter_cache: true
 counter_cache: :number_of_chindren
 ```
 
-Si un porcentaje significativo de su colección de asociaciones estará vacío en un momento dado, usted puede optimizar el desempeño al costo de algo de almacenaje de base de datos por el uso de contadores de cache libremente. La razón es que cuando al atributo contador de cache está en cero, Rails no tratará de consultar la base de datos por los registros asociados!
+Si un porcentaje significativo de su colección de asociaciones estará vacío en un momento dado, usted puede optimizar el desempeño del costo de algo de almacenaje de base de datos por el uso de contadores de cache libremente. La razón es que cuando al atributo contador de cache está en cero, Rails no tratará de consultar la base de datos por los registros asociados!
 
->El valor de la columna contador cache debe ser seteada a cero por defecto en la base de datos! De otra forma, el cache del contador no funcionará del todo. Esto es porque la forma en que Rails implementa el comportamiento del cache del contador es agregando  un simple callback que va directamente a la base de datos con un comando UPDATE e incrementa el valor del contador. Si usted no es cuidadoso y negligente para setear el valor por defecto a cero para la columna cache del contador en la base de datos o se equivoca en escribir el nombre de la columna, el cache del contador aún parecerá trabajar. Hay un método mágico sobre todas las clases con asociación `has_many` llamado `collection_count`, justo como un cache contador. Este retornará un contador basado en valor correcto sobre el objeto en memoria, incluso si usted no tiene una opción de cache de contador seteada o el valor de la columna cache contador es null!
+>El valor de la columna contador cache debe ser seteada a cero por defecto en la base de datos! De otra forma, el cache del contador no funcionará del todo. Esto es porque la forma en que Rails implementa el comportamiento del cache del contador es agregando un simple callback que va directamente a la base de datos con un comando UPDATE e incrementa el valor del contador. Si usted no es cuidadoso y negligente para setear el valor por defecto a cero para la columna cache del contador en la base de datos o se equivoca en escribir el nombre de la columna, el cache del contador aún parecerá trabajar. Hay un método mágico sobre todas las clases con asociación `has_many` llamado `collection_count`, justo como un cache contador. Este retornará un contador basado en valor correcto sobre el objeto en memoria, incluso si usted no tiene una opción de cache de contador seteada o el valor de la columna cache contador es null!
 
-En el caso que un cache de contador es alterado por el lado de la base de datos, usted puede contarle a Active Record que resetee un potencial valor añejo al contador correcto via el método de clase `reset_counters`. Sus parámetros son el id del objeto y una lista de nombres de asociación.
+En el caso que un cache de contador es alterado por el lado de la base de datos, usted puede contarle a Active Record que resetee un potencial valor añejo al contador correcto vía el método de clase `reset_counters`. Sus parámetros son el id del objeto y una lista de nombres de asociación.
 ```
 Timesheet.reset_counters(5, :weeks)
 ```
@@ -410,7 +413,7 @@ Timesheet.reset_counters(5, :weeks)
 
 Especifica una regla en que el registro dueño asociado debe ser destruido o sólo borrado desde la base de datos, dependiendo del valor de la opción. Cuando es gatillado, `:destroy` llamará los callbacks de los dependientes, mientras que `:delete` no lo hará.
 
-El uso de esta opción puede hacer sentido par `has_one`/`belong_to`. Sin embargo, es muy probable que usted  desee este comportamiento en una relación `has_many`/`belong_to`; simplemente no parece tener sentido codificar cosas de esta forma. Adicionalmente, si el registro dueño tiene su opción `:dependent` seteada sobre la asociación `has_many` correspondiente, entonces destruir un registro asociado tendrá el efecto en cadena de destruir todos sus hermanos.
+El uso de esta opción puede hacer sentido para `has_one`/`belong_to`. Sin embargo, es poco probable que usted  desee este comportamiento en una relación `has_many`/`belong_to`; simplemente no parece tener sentido codificar cosas de esta forma. Adicionalmente, si el registro dueño tiene su opción `:dependent` seteada sobre la asociación `has_many` correspondiente, entonces destruir un registro asociado tendrá el efecto en cadena de destruir todos sus hermanos.
 
 **7.3.3.5 `foreign_key: column_name`**
 
@@ -429,11 +432,11 @@ Esto es cubierto en detalle en la sección "inverse_of: name_of_belongs_to_assoc
 
 **7.3.3.7 `polymorphic: true`**
 
-Use la opción `:polymorphic` para especificar que un objeto esta relacionado con su asociación en una forma polimorfica, la cual es la forma Rails de decir que el tipo de su objeto relacionado esta almacenado en la base de datos junto a su llave externa. Al hacer una relación `belongs_to` polimórfica, usted abstrae la asociación para que cualquier otro modelo en el sistema pueda llenarla.
+Use la opción `:polymorphic` para especificar que un objeto esta relacionado con su asociación en una forma polimorfica, la cual es la forma Rails de decir que el tipo de su objeto relacionado está almacenado en la base de datos junto a su llave externa. Al hacer una relación `belongs_to` polimórfica, usted abstrae la asociación para que cualquier otro modelo en el sistema pueda llenarla.
 
-Las asociaciones polomórficas le permiten comerciar alguna medida de la integridad relacional por la conveniencia de implementar relaciones hijas que son vueltas a usar a través de su aplicación. Los ejemplos comunes son fotos adjuntas, notas de comentarios, líneas de ítems, etc.
+Las asociaciones polimórficas le permiten comerciar alguna medida de la integridad relacional por la conveniencia de implementar relaciones hijas que son vueltas a usar a través de su aplicación. Los ejemplos comunes son fotos adjuntas, notas de comentarios, líneas de ítems, etc.
 
-Ilustraremos escribiendo una clase `Comment` que se adjunta a sus temas polimórficamente. La asociaremos tanto a los expense reports como a los Timesheets. El Listado 7.1 tiene la información del esquema y el código de la migración, seguido del código para las clases involucradas. Note que la columna `:subject_type`, la cual almacena el nombre de la clase de la clase asociada.
+Ilustraremos escribiendo una clase `Comment` que se adjunta a sus temas polimórficamente. La asociaremos tanto a los expense reports como a los Timesheets. El Listado 7.1 tiene la información del esquema y el código de la migración, seguido del código para las clases involucradas. Note la columna `:subject_type`, la cual almacena el nombre de la clase de la clase asociada.
 
 >Listado 7.1 Clase Comment usando relación `belongs_to` polimórfica
 
@@ -470,7 +473,7 @@ Como usted puede ver en las clases `ExpenseReport` y `Timesheet` del Listado 7.1
 
 Usted no debiera necesitar nunca usar esta opción, excepto quizá con esquemas de base de datos extraños heredados. Le permite especificar una columna subrrogante sobre el registro propietario para como objetivo de la clave externa en lugar de la llave primaria usual.
 
-**7.3.3.8 `touch: true` o `column_name`**
+**7.3.3.9 `touch: true` o `column_name`**
 
 "Toca" el timestamp `updated_at` del registro padre o una columna timestamp específicada por `column_name`, si es proporcionada. Útil para poner en cache esquemas donde los timestamps son usados para invalidar contenido de vistas en cache. La opción `column_name` es particularmente útil aquí si usted desea hacer un cache de fragmento fino de la vista del registro padre.
 
@@ -493,13 +496,13 @@ class Timesheet < ActiveRecord::Base
 
 **7.3.3.10 `validate: true`**
 
-Por defecto es `false` en las asociaciones `belong_to`, contrario al seteo de su contraparte `has_many`. Le cuenta a Active Record que valide el registro padre, pero sólo en sircunstancias donde pueda normalmente grabar el registro padre, como cuando el registro en nuevo y guardar es requerido con el fin de obtener el valor de una llave externa.
+Por defecto es `false` en las asociaciones `belong_to`, contrario al seteo de su contraparte `has_many`. Le cuenta a Active Record que valide el registro padre, pero sólo en circunstancias donde pueda normalmente grabar el registro padre, como cuando el registro es nuevo y un guardar es requerido con el fin de obtener el valor de una llave externa.
 
 > Use `validates_associated` si usted desea validación de asociaciones fuera del grabado automático.
 
-###7.3.4 Alcance de `belong_to`
+###7.3.4 Scopes de `belong_to`
 
-A veces surge la necesidad de tener una relación que debe reunir una serie de condiciones para que ésta sea válida. Para facilitar esto, Rails nos permite proporcionar cadena de criterios de búsqueda, o un _scope_, a una definición de relación como un segundo bloque argumento opcional. El scope de Active Record es cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+A veces surge la necesidad de tener una relación deba reunir una serie de condiciones para que ésta sea válida. Para facilitar esto, Rails nos permite proporcionar una cadena de criterios de búsqueda, o un _scope_, a una definición de relación como un segundo bloque de argumento opcional. El scope de Active Record es cubierto en detalle en el Capítulo 9, "Active Record avanzado".
 
 **7.3.4.1 `where(*conditions)`**
 
@@ -510,7 +513,7 @@ class Timesheet < ActiveRecord::Base
 end
 ```
 
-Ahora bien, para la asignación de un usuario al campo `approver` para trabajar, ese usuario debe estar autoriado. Seguiré adelante y agregaré un spec que indica la intención de mi código y lo muestra en acción. Pongo mi atención en `spec/models/timesheet_spec.rb`.
+Ahora bien, para la asignación de un usuario al campo `approver` para funcionar, ese usuario debe estar autorizado. Seguiré adelante y agregaré un spec que indica la intención de mi código y lo muestra en acción. Pongo mi atención en `spec/models/timesheet_spec.rb`.
 ```
 require 'spec_helper'
 
@@ -526,7 +529,7 @@ describe Timesheet do
 end
 ```
 
-Este es un buen comenzo, pero también deseo asegurarme que algo pase para prevenir al sistema de la asignación de un usuario no autorizado al campo `approver`, así que agrego otro spec:
+Este es un buen comienzo, pero también deseo asegurarme que algo pase para prevenir al sistema de la asignación de un usuario no autorizado al campo `approver`, así que agrego otro spec:
 ```
 it 'cannot be associated with  nonauthorized user' do
   timesheet.approver = User.create(approver: false)
@@ -534,14 +537,14 @@ it 'cannot be associated with  nonauthorized user' do
 end
 ```
 
-Tengo algunas suspicacias acerca de la validez de este spec, aunque, como yo medianamente espero, realmente no funciona en la forma que yo deseo trabaje:
+Tengo algunas suspicacias acerca de la validez de este spec, aunque, como yo medianamente espero, realmente no funciona en la forma que yo deseo:
 ```
 1) Timesheet#approver cannot be associated with a nonauthorized user
         Failure/Error: expect(timesheet.approver).to_not be
             expected #<User id: 1, approver: false ...> to evaluate to false
 ```
 
-El problema es que Active Record (para bien o para mal -probablemente para mal) me permite hacer una asignación inválida. La opción `scope` sólo aplica durante la consulta para obtener la asociación de vuelta desde la base de datos. Tendré algo más de trabajo si quiero lograr el comportamiento deseado, pero voy a seguir adelante y mostraré al cabo la conducta real de Rails reparando mi specs. Lo haré pasando `true` al argumento opcional `force_reload` del método `approver`, lo cual le cuenta que debe volver a cargar su objeto objetivo:
+El problema es que Active Record (para bien o para mal -probablemente para mal) me permite hacer una asignación inválida. La opción `scope` sólo aplica durante la consulta para obtener la asociación de vuelta desde la base de datos. Tendré algo más de trabajo si quiero lograr el comportamiento deseado, pero voy a seguir adelante y mostraré al cabo la conducta real de Rails reparando mis specs. Lo haré pasando `true` al argumento opcional `force_reload` del método `approver`, lo cual le cuenta que debe volver a cargar su objeto objetivo:
 ```
 describe Timesheet do
   it 'may have a user associated as an approver' do
@@ -558,26 +561,26 @@ describe Timesheet do
 end
 ```
 
-Estas dos spects pasan, pero note que grabé el `timesheet` ya que sólo asignarle el valor no graba el registro. Entonces, como mencioné, tomé ventaja del parámetro `force_reload` para hacer que Rails vuelva a cargar `approver` desde la base de datos y no sólo me de la misma instancia que originalmente le asigné.
+Estas dos specs pasan, pero note que grabé el `timesheet` ya que sólo asignarle el valor no graba el registro. Entonces, como mencioné, tomé ventaja del parámetro `force_reload` para hacer que Rails vuelva a cargar `approver` desde la base de datos y no sólo me de la misma instancia que originalmente le asigné.
 
-La lección a aprender es que proveer un `scope` a una ralación nunca afecta la asignación de los objetos asociados, sólo el cómo se leen ellos de vuelta de la base de datos. Reforzar la regla que un aprobador de timesheet debe estar autorizado, usted necesitó agregar un callback `before_save` a la clase `Timesheet` misma. Los callbacks son cubiertos en detalle al comienzo del Capitulo 9, "Active Record avanzado".
+La lección a aprender es que proveer un `scope` a una ralación nunca afecta la asignación de los objetos asociados, sólo el cómo se leen ellos de vuelta de la base de datos. Para reforzar la regla que un aprobador de timesheet debe estar autorizado, usted necesitó agregar un callback `before_save` a la clase `Timesheet` misma. Los callbacks son cubiertos en detalle al comienzo del Capitulo 9, "Active Record avanzado".
 
-**7.3.4.2 `inlcudes`**
+**7.3.4.2 `includes`**
 
 En las versiones previas de Rails, la definición de relaciones tenía una opción `:include` que tomaría una lista de nombres de asociación de segundo orden (sobre el registro dueño) esto puede ser cargado ansiosamente cuando el objeto actual fue cargado. A partir de Rails 4, la forma de hacer esto es simplemente entregar un método de consulta `includes` al argumento scope de una relación.
 ```
 belong_to :post, -> { includes(:author) }
 ```
 
-En general, esta técnica es usada para llamar N+1 operaciones select hasta N más el número de asociaciones que son incluida. Es raro que se use esta técnica por el lado `belong_to` más que por el lado `has_many`.
+En general, esta técnica es usada para bajar N+1 operaciones select hasta N más el número de asociaciones que son incluida. Es raro que se use esta técnica por el lado `belong_to` más que por el lado `has_many`.
 
-Si es necesario, debido a las condiciones u órdenes que hacen referencia a tablas distintas a la principal, una instrucción SELECT con el necesario LEFT OUTER JOINS será construida la vuelo para que toda la data necesaria para construir el grafo del objeto completo sea consultada en una gran consulta a la base de datos.
+Si es necesario, debido a las condiciones u órdenes que hacen referencia a tablas distintas a la principal, una instrucción SELECT con el necesario LEFT OUTER JOINS será construida al vuelo para que toda la data necesaria para construir el grafo del objeto completo sea consultada en una gran consulta a la base de datos.
 
-Con el uso juicioso de la utilización del scope de relación para incluir asociaciones de segundo orden y una cuidadosa evaluación comparativa, principalmente por la eliminación de N+1 consultas.  Por otro lado, traer mucha data desde la base de datos e instanciar grandes árboles de objetos puede ser muy costoso, así que usar un scope `inlcudes` no es una "bala plateda". COmo dicen, su kilometraje puede variar.
+Con el uso juicioso de la utilización del scope de relación para incluir asociaciones de segundo orden y una cuidadosa evaluación comparativa, usted puede algunas veces mejorar el desempeño de su aplicación dramáticamente, principalmente por la eliminación de N+1 consultas.  Por otro lado, traer mucha data desde la base de datos e instanciar grandes árboles de objetos puede ser muy costoso, así que usar un scope `inlcudes` no es una "bala plateda". Como dicen, su kilometraje puede variar.
 
 **7.3.4.3 `select`**
 
-Reemplaza la cláusula SQL select que es normalmente generada cuando se carga esta asociación, la cual usualmente toma la forma `table_name.*`. Esto e sólo flexibilidad adicional que normalmente nunca es necesaria.
+Reemplaza la cláusula SQL select que es normalmente generada cuando se carga esta asociación, la cual usualmente toma la forma `table_name.*`. Esto es sólo flexibilidad adicional que normalmente nunca es necesaria.
 
 **7.3.4.4 `readonly`**
 
@@ -599,7 +602,7 @@ ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 
 Tal como suena, la asociación `has_many` le permite definir una relación en la cual un modelo tiene muchos otros modelos que le pertenecen. La sola legibilidad de constructos de código cómo `has_many` es la mayor razón para que la gente se enamore de Rails.
 
-El método de clase `has_many` es frecuentemente usado sin opciones adicionales. Si Rails puede adivinar el tipo de clase en la relación a partir del nombre de la asociación, no se necesita configuración adicional. Este pedazo de código le parecerá favmiliar:
+El método de clase `has_many` es frecuentemente usado sin opciones adicionales. Si Rails puede adivinar el tipo de clase en la relación a partir del nombre de la asociación, no se necesita configuración adicional. Este pedazo de código le parecerá familiar:
 ```
 class User < ActiveRecord::Base
   has_many :timesheets
@@ -614,29 +617,29 @@ A pesar de la facilidad de uso de `has_many` hay una sorprendente cantidad de po
 
 **7.4.1.1 `after_add: callback`**
 
-Llamado después de que un registro es agregado a la colección vía el método `<<`. Esto es no es gatillado por el método `create` de la colección, así que consideraciones de cuidado son necesarias cuando confiamos en las asociaciones de callbacks. Un callbck lambda puede ser llamado directamente versus un simbolo, el cual correlaciona a un método sobre el propio registro que toma el recién creado hijo como un parámetro. Es también posible pasar un arreglo de lambda o símbolos.
+Se llama después de que un registro es agregado a la colección vía el método `<<`. No es gatillado por el método `create` de la colección, así que es necesaria una consideración cuidadosa cuando descansamos en los callbacks de asociaciones. Un callback lambda puede ser llamado directamente versus un símbolo, el cual correlaciona a un método sobre el registro propietario que toma el hijo recién creado como un parámetro. Es también posible pasar un arreglo de lambda o símbolos.
 
-Agregue opciones callback de métodos a `has_many` pasando un arreglo de uno o más símbolos correspondientes a nombres de método u objetos `Proc`. Ver Listado 7.2 en la opción `:before_add` por un ejemplo.
+Agregue opciones de métodos callback a `has_many` pasando un arreglo de uno o más símbolos correspondientes a nombres de método u objetos `Proc`. Ver Listado 7.2 en la opción `:before_add` por un ejemplo.
 
 **7.4.1.2 `after_remove: callback`**
 
-Llamada después de que un registro ha sido removido desde la colección con el método `delete`. Un callback lambda será llamado directamente versus un símbolo, el cual se correlaciona con un método del propio registro que toma al hijo recién creado como parámetro. También es posible pasar un arreglo de lambdas o símbolos. Ver listado 7.2 en la opción `before_add` por un ejemplo.
+Llamado después de que un registro ha sido removido desde la colección con el método `delete`. Un callback lambda será llamado directamente versus un símbolo, el cual correlaciona a un método del registro padre que toma al hijo recién creado como parámetro. También es posible pasar un arreglo de lambdas o símbolos. Ver listado 7.2 en la opción `before_add` por un ejemplo.
 
 **7.4.1.3 `as: association_name` **
 
-Especifica la asociación polimorfica `belong_to` para usar en la clase relacionada (Ver Capítulo 9 "Active Record Avanzado" para más acerca las relaciones polimórficas).
+Especifica la asociación polimórfica `belong_to` para usar en la clase relacionada (Ver Capítulo 9 "Active Record Avanzado" para más acerca las relaciones polimórficas).
 
 **7.4.1.4 `autosave: true`**
 
-Indica si graba automáticamente _todos los registros modificados_  en una colección asociada cuando el padre es grabado. Por defecto es `false`, pero note que el comportamiento normal de Active Record es grabar los regitros de nuevas asociaciones automáticamente cuando el padre es grabado.
+Indica si graba automáticamente _todos los registros modificados_  en una colección asociada cuando el padre es grabado. Por defecto es `false`, pero note que el comportamiento normal de Active Record es grabar los registros de nuevas asociaciones automáticamente cuando el padre es grabado.
 
 **7.4.1.5 `before_add: callback`**
 
 Gatillado cuando el registro es agregado a la colección vía el método `<<`. (Recurde que `concat` y `push` son alias de `<<`).
 
-Un callback lambda puede ser llamado directamente versus un símbolo, el cual correlaciona a un método sobre el propio registro que puede tomar el hijo recién creado como parámetro. Es también posible pasar un arreglo de lambda o símbolos.
+Un callback lambda puede ser llamado directamente versus un símbolo, el cual correlaciona a un método sobre el registro padre que toma el hijo recién creado como parámetro. Es también posible pasar un arreglo de lambda o símbolos.
 
-Levantar una excepción en el callback puede detener que el objet sea agregado a la colección (básicamente porque el callback es gatillado justo después del chequeo de tipo no coincidente y no hay cláusula de rescate que se encuentre dentro del `<<`).
+Levantar una excepción en el callback evitará que el objeto sea agregado a la colección (básicamente porque el callback es gatillado justo después del chequeo de tipo no coincidente y no hay cláusula de rescate que se encuentre dentro del `<<`).
 
 > Listasdo 7.2 Un ejemplo simple del uso del callback `before_add`
 
@@ -654,6 +657,13 @@ end
 
 Por supuesto, esto habría sido mucho más corto de codificar usando un `Proc` ya que es una única línea. El parámetro `owner` es el objeto con la asociación. El parámetro `record` es el objeto que ha sido agregado.
 ```
+has_many :unchangeable_posts, 
+                  class_name: "Post",
+                  before_add: -> (owner, record) { raise "can't do it!" }
+```
+
+Aquí está una vez más con un lambda, el cual no chequea el bloque de parámetros:
+```
 has_many :unchangable_posts,
                   class_name: "Post",
                   before_add: lambda { raise "You can't add a post" }
@@ -661,7 +671,7 @@ has_many :unchangable_posts,
 
 **7.4.1.6 `before_remove: callback`**
 
-Llamado antes de que un registro es removido desde una colección con el método `delete`. Ver `before_add` para más información. Así como con `:before_add`, levantar una exepción detiene una operación de remoción.
+Llamado antes de que un registro sea removido desde una colección con el método `delete`. Ver `before_add` para más información. Así como con `:before_add`, levantar una excepción detiene una operación de remoción.
 ```
 class User < ActiveRecord::Base
   has_many :timesheets,
@@ -681,7 +691,7 @@ Note que este es un ejemplo un tanto artificial, porque viola mi sentido de buen
 
 **7.4.1.7 `:class_name`**
 
-La opción `class_name` es común a todas las asociaciones. Esta le permite especificar, como un string, el nombre de la clase de la asociación y si es necesario cuando el nombre de la clase no puede ser inferido desde el nombre mismo de la asociación.
+La opción `:class_name` es común a todas las asociaciones. Esta le permite especificar, como un string, el nombre de la clase de la asociación y es necesario cuando el nombre de la clase no puede ser inferido desde el nombre mismo de la asociación.
 ```
 has_many :draft_timesheets, -> { where(submitted: false) },
 class_name: 'Timesheet'
@@ -689,7 +699,7 @@ class_name: 'Timesheet'
 
 **7.4.1.8 `dependent: :delete_all`**
 
-Todos los objetos asociados son borrados de un sólo golpe usando un único comando SQL. Nota: Mientras esta opción es mucho más rápida que `:destroy`, no gatilla ninguna callback de destroy en los objetos asociados - usted puede usar esta opción muy cuidadosamente. Esto debe ser usado sólo en asociaciones que dependan solamente del objeto padre.
+Todos los objetos asociados son borrados de un sólo golpe usando un único comando SQL. Nota: Mientras esta opción es mucho más rápida que `:destroy`, no gatilla ningun callback de destroy en los objetos asociados - usted debe usar esta opción muy cuidadosamente. Esto debe ser usado sólo en asociaciones que dependan solamente del objeto padre.
 
 **7.4.1.9 `dependent: :destroy`**
 
@@ -701,30 +711,30 @@ El comportamiento por defecto cuando se elimina un registro con asociación `has
 
 **7.4.1.11 `dependent: :restrict_with_exception`**
 
-Si los objetos asociados están presentes cuando el registro padre es detruido, Rails levanta una excepción _ActiveRecord::DeleteRestrictionError_.
+Si los objetos asociados están presentes cuando el registro padre es destruido, Rails levanta una excepción `ActiveRecord::DeleteRestrictionError`.
 
 **7.4.1.12 `dependent: :restrict_with_error`**
 
-Un error es agregado al registro padre si cualquier objeto asociado esta presente, retrocediendo el borrado desde la base de datos.
+Un error es agregado al registro padre si cualquier objeto asociado esta presente, volviendo atrás el borrado desde la base de datos.
 
 **7.4.1.13 `foreign_key: column_name`**
 
-Sobre-escribe el nombre de la llave externa basada en la covención que sería usada normalmente en las instrucciones SQL que carga la asociación. Normalmente esta sería el el nombre de clase propio con un `_id` agregado a él.
+Sobre-escribe el nombre de la llave externa basada en la convención que sería usada normalmente en las instrucciones SQL que carga la asociación. Normalmente esta sería el nombre de clase del registro dueño con un `_id` agregado a él.
 
 **7.4.1.14 `inverse_of: name_of_belong_to_association`**
 
-Declara explicitamente el nombre de la asociación inversa en una relación bi-direccional. Considerado una optimización, el uso de esta opción le permite a Rails retornar la misma instancia de un objeto sin importar de que lado de la relación ha sido accesado.
+Declara explícitamente el nombre de la asociación inversa en una relación bi-direccional. Considerado una optimización, el uso de esta opción le permite a Rails retornar la misma instancia de un objeto sin importar de que lado de la relación ha sido accesado.
 
 Considere lo siguiente, usando nuestro ejemplo recurrente _sin_ el uso de `inverse_of`.
 ```
 >> user = User.first
->> timesheet = user.timesheet.first
+>> timesheet = user.timesheets.first
 => <Timesheet id: 1, user_id 1...>
 >> timesheet.user.equal? user
 => false
 ```
 
-Si agregamos `:inverse_of` a la objeción de asociación sobre `User`, como
+Si agregamos `:inverse_of` a la objeción de asociación sobre `User`
 ```
 has_many :timesheets, inverse_of: :user
 ```
@@ -733,7 +743,7 @@ entonces `timesheet.user.equal? user` será `true`. Intente algo similar en algu
 
 **7.4.1.15 `primary_key: column:name`**
 
-Especifica una llave sustituta para usar en lugar de la llave primaria propia del registro, cuyo valor debe ser usado cuando se consulta llenar la colección de asociación.
+Especifica una llave sustituta para usar en lugar de la llave primaria propia del registro, cuyo valor debe ser usado cuando se consulta para llenar la colección de asociación.
 
 **7.4.1.16 `:source` y `:source_type`**
 
@@ -741,13 +751,13 @@ Usar exclusivamente como opción adicional para apoyar el uso de asociaciones `h
 
 **7.4.1.17 `through: association_name`**
 
-Crea una colección de asosiciación vía otra asociación. Ver la sección en este capítulo titulado "has_many :through" para más información.
+Crea una colección de asociación vía otra asociación. Ver la sección en este capítulo titulado "has_many :through" para más información.
 
 **7.4.1.18 `validate: false`**
 
-En casos donde los registros hijos en la colección de la asociación pueden ser automaticamente grabados por Active Record, esta opción (verdadero por defecto) dicta si debe asegurarse de que sean válidos. Si usted siempre desea chequear la validez de los registros asociados cuando graba el propio registro, entonces use `validates_associated :association_names.
+En casos donde los registros hijos en la colección de la asociación pueden ser automaticamente grabados por Active Record, esta opción (verdadero por defecto) dicta si debe asegurarse de que sean válidos. Si usted desea chequear siempre la validez de los registros asociados cuando graba el registro padre, entonces use `validates_associated :association_names.
 
-###7.4.2 Alcances `has_many` (scopes)
+###7.4.2 Scpes de `has_many`
 
 La asociación `has_many` provee la habilidad de personalizar la consulta usada por la base de datos para obtener la colección de asociación. Esto es logrado al pasar un bloque alcance (scope) a la definición del método `has_many` usando cualquiera de los métodos de consulta Active Record estándar, como se cubrió en el Capítulo 5, "Trabajando con Active Record". En esta sección, cubriremos los métodos alcance (scope) más comunes usados con asociaciones `has_many`.
 
