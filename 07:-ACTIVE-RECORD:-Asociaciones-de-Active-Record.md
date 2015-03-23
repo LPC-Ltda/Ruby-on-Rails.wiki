@@ -1229,7 +1229,7 @@ class Client < ActiveRecord::Base
 end
 ```
 
-Por supuesto, usted debe tener cuidado que llamar al método `contacts` puede resultar en al menos dos requerimientos a la base de datos y retornará un }`` `Array`, sin los métodos del proxy de asociación que usted puede esperar que tenga.
+Por supuesto, usted debe tener cuidado que llamar al método `contacts` puede resultar en al menos dos requerimientos a la base de datos y retornará un  `Array`, sin los métodos del proxy de asociación que usted puede esperar que tenga.
 
 ###7.5.4 Objetos de asociación única
 
@@ -1239,7 +1239,7 @@ El método scope `distinct` le cuenta a la asociación que debe incluir sólo ob
 [#<Timesheet id: 1 ...>, #<Timesheet id: 1...>]
 ```
 
-No es extraordinario que dos instancias de modelo distintas del mismo registro de la base de datos este en memoria al mismo tiempo -sólo no es usualmente deseable.
+No es extraordinario que dos instancias de modelo distintas del mismo registro de la base de datos estén en memoria al mismo tiempo -sólo no es usualmente deseable.
 ```
 class Client < ActiveRecord::Base
   has_many :timesheets, -> { distinct }, through: :billable_weeks
@@ -1318,7 +1318,7 @@ class User < ActiveRecord::Base
 end
 ```
 
-Tengo que especificar una `:class_name` para que Active Record conozca que tipo de objeto estamos asociando. (esto puede averiguarse basado en el nombre de la asociación `:latest_sheet`).
+Tengo que especificar una `:class_name` para que Active Record conozca que tipo de objeto estamos asociando. (esto no puede averiguarse basado en el nombre de la asociación `:latest_sheet`).
 
 Cuando agregamos una relación `has_one` a un modelo que ya tiene una `has_many` definida al mismo modelo relacionado, no es necesario agregar otro llamada al método `belongs_to` en el objeto objetivo sólo para la nueva `has_one`. Esto puede parecer un poco contraintuitivo al comienzo, pero si lo piensa, el mismo valor de la llave externa está siendo usado para leer la data desde la base de datos.
 
@@ -1359,7 +1359,7 @@ Aquí `manager` es especificado como un objetos person que tiene `type = 'manage
 
 **7.6.2.2 `order(*clauses)`**
 
-Le permite especificar un fragmento SQL que será usado para ordenar los resultados. Esto es especialmente útil con `has_one` cuando lo último de algo u otra cosa.
+Le permite especificar un fragmento SQL que será usado para ordenar los resultados. Esto es especialmente útil con `has_one` cuando se intenta asociar lo último de algo u otra cosa.
 ```
 class User < ActiveRecord::Base
   has_one :latest_timesheet, -> { order('created_at desc') }, class_name: 'Timesheet'
@@ -1382,7 +1382,7 @@ Asignando un objeto a una asociación `has_one` automáticamente graba ese objet
 
 ###7.7.2 Colecciones
 
-Agregar un objetos a las colecciones `has_many` y `has_and_belongs_to_many` automáticamente los graba, a menos que el objeto padre (el propietario de la coección) no esté aún grabado en la base de datos.
+Agregar un objetos a las colecciones `has_many` y `has_and_belongs_to_many` automáticamente los graba, a menos que el objeto padre (el propietario de la colección) no esté aún grabado en la base de datos.
 
 Si un objeto agregado a una colección (vía `<<` o un medio similar) falla al grabarse apropiadamente, entonces la operación de adición retornará `false`. Si usted desea que su código sea un poco más explícito o usted desea agregar un objeto a una colección sin grabarlo automáticamente, entonces usted puede usar el método `build` de las colecciones. Este es exactamente lo mismo que `create` excepto que no lo graba.
 
@@ -1390,14 +1390,14 @@ Los miembros de una colección son automáticamente grabados o actualizados cuan
 
 ###7.7.3 Borrado
 
-A las asociaciones que son seteadas con una opción `autosave: true` también se les otorga la habilidad de tener sus registros borrados cuando un registro inverso es grabado. Esto es para permitir que los registros de ambos lados de la asociación se conserven dentro de la misma transacción y es manajado a través del método `mark_for_destruction`. Considere nuestros modelos `User` y `Timesheet` nuevamente:
+A las asociaciones que son seteadas con una opción `autosave: true` también se les otorga la habilidad de tener sus registros borrados cuando un registro inverso es grabado. Esto es para permitir que los registros de ambos lados de la asociación se conserven dentro de la misma transacción y es manejado a través del método `mark_for_destruction`. Considere nuestros modelos `User` y `Timesheet` nuevamente:
 ```
 class User < ActiveRecord::Base
   has_many :timesheets, autosave: true
 end
 ```
 
-Si me gustaría haber un `Timesheet` destruido cuando se guarda el `User`, márquelo para su destrucción.
+Si quisiera tener un `Timesheet` destruido cuando se guarda el `User`, márquelo para su destrucción.
 ```
 user = User.where(name: "Durran")
 timesheet = user.timesheets.closed
@@ -1405,7 +1405,7 @@ timesheet.mark_for_destruction # => Flags timesheet
 user.save # => The timesheet gets deleted.
 ```
 
-Ya que ambos son persistidos en la misma transacción, si la operación va a fallar, la base de datos no puede estar en un estado inconsistente. Ten en cuenta que si bien el registro hijo no ha sido borrado en este caso, todavía estaría marcado por la destrucción y los últimos intentos de grabar la inversa una vez más tratar de eliminarlo.
+Ya que ambos son almacenados en la misma transacción, si la operación va a fallar, la base de datos no puede estar en un estado inconsistente. Ten en cuenta que si bien el registro hijo no ha sido borrado en este caso, todavía estaría marcado por la destrucción y cualquier intentos posterior de grabar la inversa una vez más tratarán de eliminarlo.
 
 ##7.8 Extensiones de asociación
 
@@ -1455,7 +1455,7 @@ clas Company < ActiveRecord::Base
 end
 ```
 
-Si usted necesita usar módulos de extensión nombrados múltiples, usted puede pasar un arreglo de módulos al método de consulta `extending` en lugar de un único módulo, como esto:
+Si usted necesita usar múltiples módulos de extensión nombrados, usted puede pasar un arreglo de módulos al método de consulta `extending` en lugar de un único módulo, como esto:
 ```
 has_many :people, -> { extending(ByNameExtension, ByRecentExtension) }
 ```
@@ -1464,7 +1464,7 @@ En el caso de conflicto de nombres, los métodos contenidos en los módulos agre
 
 _Considere un método de clase en su lugar_
 
-A menos que usted tenga una razón válida para reusar la extensión lógica con más de un tipo de modelo, usted estará mejor aprovechando el hecho de que los métodos de clase están automáticamente disponibles sobre asociaciones `has_many`.
+A menos que usted tenga una razón válida para reutilizar la extensión lógica con más de un tipo de modelo, usted estará mejor aprovechando el hecho de que los métodos de clase están automáticamente disponibles sobre asociaciones `has_many`.
 ```
 class Person < ActiveRecord::Base
   belongs_to :account
@@ -1508,7 +1508,7 @@ class ArticleCategory < ActiveRecord::Base
 end
 ```
 
-La gema de extensión Active Record `has_ancestry` agrega la habilidad modelos de Active Record como una estructura árbol. La asociación auto-referencial esta basada en la columna string `ancestry`. La referencia `owner` es usada para chequear si el padre de esta asociación esta en el nodo cima del arbol.
+La gema de extensión Active Record `has_ancestry` agrega la habilidad de organizar modelos de Active Record como una estructura árbol. La asociación auto-referencial esta basada en la columna string `ancestry`. La referencia `owner` es usada para chequear si el padre de esta asociación esta en el nodo cima del arbol.
 
 **7.9.0.2 `reload` y `reset`
 
