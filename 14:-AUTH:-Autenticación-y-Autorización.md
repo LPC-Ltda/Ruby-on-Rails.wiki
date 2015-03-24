@@ -114,3 +114,16 @@ Ahora estamos listos para el rake db:migrate y dejar que la magia pase.
 
 ###14.2.4 Controladores
 
+Devise provee algunos métodos helper útiles que que pueden ser usados en sus controladores para autenticar su modelo o obtener el acceso para la persona actualmente sign-in. Por ejemplo, si usted desea restringir el acceso en un controlador, usted debe usar uno de los helpers como una `before_action`.
+```
+class MeatProcessorController < ApplicationController
+  before_action :authenticate_user!
+end
+```
+
+Usted puede acceder también al usuario actual con sign-in vía el método helper `current_user` o a la sesión actual vía el método `user_session`. Use `user_signed_in?` si usted desea chequear si el usuario se ha loggeado dentro sin usar `before_action`.
+
+>Los métodos helper son generados dinámicamente, Así que en caso donde sus modelos autenticados son nombrados diferente, use el nombre del modelo en lugar del usuario en los ejemplos. Una instancia de esto puede ser con un modelo `Admin` -sus helpers serían `current_admin`, admin_sugned_in?`, y `admin_session`.
+
+###14.1.5 Vistas
+
