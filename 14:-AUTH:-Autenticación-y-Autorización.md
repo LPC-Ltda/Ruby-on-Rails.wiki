@@ -47,3 +47,70 @@ Saber qué módulos desea incluis en su modelo es importante para setear sus mod
 
 ###14.1.3 Modelos
 
+Para setear la autenticación en un modelo, corra el generador Devise para el modelo y luego editelo. Para nuestro ejemplo, usaremos el siempre exitante modelo `User`.
+```
+rails generate devise User
+```
+
+Esto creará su modelo, una migración de base de datos, una ruta para su resplandecientemente nuevo modelo. Devise ha dado por defecto algunos módulos para usar, los que deberá alterar en su migración y modelo si desea usar modelos diferentes. En nuestro ejemplo, usamos solo un subconjunto de lo ofrecido.
+
+Nuestra migración de base de datos resultante luce así:
+```
+class DeviseCreateUsers < ActiveRecord::Migration
+  def change
+    create_table(:users) do |t|
+      ## Database authenticable
+      t.string :email, null: false, default: ""
+      t.string :encrypted_password, null: false, default: ""
+
+      ## Recoverable
+      t.string :reset_password_token
+      t.datetime :reset_password_sent_at
+
+      ## Rememberable
+      t.datetime :remember_created_at
+
+      ## Trackable
+      t.integer :sign_in_count, default: 0
+      t.datetime :current_sign_in_at
+      t.datetime :last_sign_in_at
+      t.string :current_sign_in_ip
+      t.string :last_sign_in_ip
+
+      ## Confirmable
+      # t.string :confirmation_token
+      # t.datetime :confirmed_at
+      # t.datetime :confirmation_sent_at
+      # t.string :unconfirmed_email # Only if using reconfirmable
+
+      ## Lockable
+      # t.integer :failed_attempts, default: 0 # Only if lock strategy
+      #    is :failed_attempts
+      # t.string :unlock_token # Only if unlock strategy is :email or :both
+      # t.datetime :locked_at
+
+      t.timestamps
+    end
+
+    add_index :users, :email, unique: true
+    add_index :users, :reset_password_token, unique: true
+    # add_index :users, :confirmation_token, unique: true
+    # add_index :users, :unlock_token, unique: true
+  end
+end
+```
+
+Entonces modificamos el modelo User para reflejar los módulos que incluimos en nuestra migración.
+```
+class User < ActiveRecord::Base
+  # Include default devise modules. Others available are the following:
+  # :confirmable, :lockable, :timeoutable, y :omniauthable
+  devise :database_authenticable, :registerable, :recoverable,
+              :rememberable, :trackable, :validatable
+end
+```
+
+Ahora estamos listos para el rake db:migrate y dejar que la magia pase.
+
+###14.2.4 Controladores
+
