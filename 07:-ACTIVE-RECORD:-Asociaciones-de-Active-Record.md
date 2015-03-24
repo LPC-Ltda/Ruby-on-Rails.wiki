@@ -1141,7 +1141,7 @@ Ahí va usted. Ya que `BillableWeek` sólo pertenece a un timesheet y no a user,
 
 **7.5.2.4 Modelos join y validaciones**
 
-Cuando usted está agregando una asociación no agregada `has_many :through` con `<<`, Active Record siempre creará un nuevo modelo join, incluso si uno ya existe para los dos registros que esta siendo unidos (join). Usted puede agregar restricciones `validate_uniqueness_of` sobre el modelo join para para capturar las uniones (joins) duplicadas que ocurran.
+Cuando usted está agregando una asociación no agregada `has_many :through` con `<<`, Active Record siempre creará un nuevo modelo join, incluso si uno ya existe para los dos registros que esta siendo unidos (join). Usted puede agregar restricciones `validates_uniqueness_of` sobre el modelo join para para capturar las uniones (joins) duplicadas que ocurran.
 
 Así es cómo una restricción puede lucir sobre nuestro modelo join `BillableWeek`.
 ```
