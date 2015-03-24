@@ -127,3 +127,23 @@ Usted puede acceder también al usuario actual con sign-in vía el método helpe
 
 ###14.1.5 Vistas
 
+Devise es construido como un motor Rails y viene con vistas para todos sus modulos incluidos. Todo lo que usted necesita es escribir algo de CSS y estará listo, y Devise provee un elegante script para copiar todas las vistas internas en su aplicación.
+```
+rails generate devise_views
+```
+
+Si usted está autenticando más de un modelo y no desea usar las mismas vistas para ambos, sólo setee la siguiente opción en su `config/initializers/devise.rb`:
+```
+config.scoped_views = true
+```
+
+>ERb a Haml
+Las vistas extraidas desde el Devise Rails Engine son templates ERb. Si su preferencia es usar Haml para los templates, uno puede convertir los templates ERb vía la gema `html2haml`.
+Después de que la gema está instalada, corra el siguiente comando desde la raíz de su proyecto Rails:
+```
+for file in app/views/devise/**/*.erb; do html2haml -e $file ${file%erb}haml && rm $file; done
+```
+>
+
+###14.1.6 Configuración
+
