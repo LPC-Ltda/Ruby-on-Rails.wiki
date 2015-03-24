@@ -1,3 +1,5 @@
+## [La vía de Rails 4](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/La-v%C3%ADa-de-Rails-4)
+
 ## Ruby on Rails
 
 [Capítulo #08: Framework Rails](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ruby-on-Rails-%2308:-Framework-Rails)
@@ -23,4 +25,3 @@
 
 ## [Desarrollo web agil con Rails 4](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Desarrollo-web-agil-con-Rails-4)
 
-## [La vía de Rails 4](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/La-v%C3%ADa-de-Rails-4)
