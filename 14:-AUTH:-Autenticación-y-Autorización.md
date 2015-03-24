@@ -193,3 +193,39 @@ Para más detalles sobre parámetros fuertes, ver Capítulo 15 "Seguridad".
 
 ###14.1.8 Extensiones
 
+Hay muchas extensiones de terceros para Devise afuera que son cómodas si usted desea autenticar usando diferentes métodos.
+
+**cas_authenticatable** Permite sing-on único usando CAS.
+
+**ldap_authenticatable** Autentica usuarios usando LDAP.
+
+**rpx_connectable** Agrega soporte para usar autenticación RPX.
+
+Una lista completa de extensiones puede ser encontrada en https://github.com/plataformatec/devise/wiki/Extensions.
+
+###14.1.9 Probando con Devise
+
+Para habilitar los helpers de prueba de Devise en specs del controllador, cree el archivo de soporte spec `devise.rb` en la carpeta `spec/support`.
+```
+# spec/support/devise.rb
+RSpec.configure do |config|
+  config.include Devise::TestHelpers, type: :controller
+end
+```
+
+Esto agregará los métodos `sign_in` y `sign_out`, que le permiten crear y destruir una sesión para un spec de controlador, respectivamente. Ambos métodos aceptan una instancia de un modelo `Devise`.
+```
+require 'spec_helper'
+
+describe AuthenticatedController do
+  let(:user) { FactoryGirl.create(:user) }
+
+  before do
+    sign_in user
+  end
+  ...
+end 
+```
+
+##14.2 `has_secure_password`
+
