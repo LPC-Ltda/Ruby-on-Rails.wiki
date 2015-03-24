@@ -155,3 +155,41 @@ Devise viene con soporte de internacionalización en alto nivel y lo envían con
 
 ###14.1.7 Parámetros fuertes
 
+Con la adición de Parámetros Fuertes a Rails 4, Devise ha seguido el ejemplo y ha trasladado la preocupación de asignación masiva al controlador. En Devise la sanitación de parámetros de asignación masiva ocurre en las tres acciones siguientes:
+
+**sign_in** Correspondiente a la acción del controlador `Devise::SessionsController#new`, sólo llaves de autenticación, como `email`, son permitidas.
+
+**sign_up** Correspondiente a la acción del controlador `Devise::RegistrationsController#create`, permite llaves de autenticación `password` y `password_confirmation`.
+
+**account_update** Correspondiente a la acción del controlador `Devise::RegistrationsController#update` paermite llaves de autenticación, `password`, `password_confirmation` y `current_password`.
+
+Si usted requiere parámetros adicionales a los permitidos por Devise, la forma simple de hacerlo es a través del callback `before_action` en el `ApplicationController`.
+```
+class ApplicationController < ActionController::Base
+  before_action :devise_permitted_parameters, if: :devise_controller?
+
+  protected
+
+  def devise_permitted_parameters
+    devise_parameter_sanitizer.for(:sign_up) << :phone_number
+  end
+end
+```
+
+Adicionalmente, pasar pasando un bloque a `devise_parameter_sanitizer`, uno puede cambiar completamente los defaults de Devise.
+```
+class ApplicationController < ActionController::Base
+  before_action :devise_permitted_parameters, if: :devise_controller?
+
+  protected
+
+  def devise_permitted_parameters
+    for(:sign_in) {|user| user.permit(:email, :password, :remember_me, :username)}
+  end
+end
+```
+
+Para más detalles sobre parámetros fuertes, ver Capítulo 15 "Seguridad".
+
+###14.1.8 Extensiones
+
