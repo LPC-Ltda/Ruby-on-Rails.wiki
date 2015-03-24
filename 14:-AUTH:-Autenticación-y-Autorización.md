@@ -147,3 +147,11 @@ for file in app/views/devise/**/*.erb; do html2haml -e $file ${file%erb}haml && 
 
 ###14.1.6 Configuración
 
+Cuando usted recién setea Devise usando `rails generate devise:install`, un `devise.rb` es sacudido dentro de su directorio `config/initializers`. Este inicializador es donde toda la configuración de Devise es seteada, y esto esta ya empaquetado lleno de golosinas comentadas para todas las opciones de configuración con excelentes descripciones de cada opción.
+
+>Usar MongoDB como su base de datos principal? Bajo la sección configuración general en el inicializador, cambie el require de `active--record` a `mongoid` por pura genialidad
+
+Devise viene con soporte de internacionalización en alto nivel y lo envían con la definición de mensajes en inglés ubicados en `config/locales/devise.en.yml`. (Usted verá que esto fue creado después de correr el generador install y el seteo) Este archivo puede ser usado como un tamplate para mensajes de devise en otro lenguaje al conservar la convención de nombres para cada archivo. Crea una traducció a español chileno en `config/locales/devise.cl.yml`, huevon.
+
+###14.1.7 Parámetros fuertes
+
