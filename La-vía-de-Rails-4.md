@@ -20,6 +20,8 @@
 
 [11: HELPERS: Todo acerca de los Helpers](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/11:-HELPERS:-Todo-acerca-de-los-Helpers)
 
+[12: HAML: Haml](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/12:-HAML:-Haml)
+
 [14: AUTH: Autenticación y Autorización](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/14:-AUTH:-Autenticaci%C3%B3n-y-Autorizaci%C3%B3n)
 
 [20: PIPELINE: Asset Pipeline](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/20:-PIPELINE:-Asset-Pipeline)
