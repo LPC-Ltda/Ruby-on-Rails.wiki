@@ -39,4 +39,15 @@ Haml manejará automáticamente la generación de la apertura y cierre del tag p
 
 ###12.2.2 Atributos
 
+Los atributos en Haml son definidos usando dos estilos. El primer estilo involucra la definición de atributos entre llaves ({}). Estas "llaves" de atributos son como los hash de Ruby y son evaluados como tal. La razón de esto es que, las variables locales y la lógica Ruby puede ser usada cuando se definen atributos.
+```
+%a{ title: @article.title, href: article_path(@article) } Title
+```
 
+El segundo estilo sigue la forma más tradicional de definir atributos HTML usando parentesis, no te que los atributos están separados por espacios en blanco y no por comas.
+```
+%a(title=@article.title href=article_path(@article)) Title
+```
+
+>
+_Atributos multi-línea_
