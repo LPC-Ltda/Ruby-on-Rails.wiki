@@ -50,4 +50,39 @@ El segundo estilo sigue la forma más tradicional de definir atributos HTML usan
 ```
 
 >
-_Atributos multi-línea_
+_Atributos multi-línea_ Los hashes de atributos pueden ser separados en múltiples líneas por legibilidad. Todas las líneas nuevas deben ser ubicadas después de la coma:
+```
+%a{ title: @article.title,
+       href: article_path(@article) } Title
+```
+
+**12.2.2.1 Atributos de data**
+
+Introducido en HTML5, los atributos de data nos permiten embuir data personalizada en un elemento HTML prefijando un atributo con `data-`. En lugar de llenar de basura el hash de atributos con múltiples llaves de atributos prefijadas con `data-`, uno puede definir todos sus atributos data en un hash anidado asociado con la clave `:data`, así:
+
+>Haml
+```
+%article{ data: { author_id: 1 } } Lorem Ipsum...
+```
+
+>HTML
+```
+<article data-author-id='1'> Lorem Ipsum... </article>
+```
+
+Note que los underscores son automáticamente reemplazados por guiones. No es lo que usted deseaba, pero usted puede cambiar este comportamiento seteando la opción de configuración Haml `hyphenate_data_attrs` a `false`. (Las opciones de configuración de Haml son cubiertas después en este capítulo).
+
+Es posible también anidar hash de data a más de un nivel para reducir la verborrea cuando los atributos comparten la misma raíz.
+
+>Haml
+```
+%article{ data: { author: { id: 1, name: "Kevin Wu" } } } Lorem Ipsum...
+```
+
+>HTML
+```
+<article data-author-id='123' data-author-name="Kevin Wu"> Lorem Ipsum... </article>
+```
+
+**12.2.2.2 Atributos booleanos**
+
