@@ -183,3 +183,70 @@ Si `breaking?` retorna falso, entonces la expresión Ruby cortocicuitea a falso,
 
 ###12.2.4 Divs implícitos
 
+Los elementos por defecto para Haml son los divs. Ya que ellos son usados frecuentemente en le markup, uno puede simplemente definir un div con una clase o id usando . o # respectivamente.
+
+>Haml
+```
+#container
+  .content Lorem Ipsum
+``` 
+
+>HTML
+```
+<div id="container">
+  <div class="content">
+    Lorem Ipsum...
+  <div>
+</div>
+```
+
+>_Creación implícita de divs:_ No tener que especificar tags divs explícitamente le ayuda a sus markup a ser más semánticos desde el principio, poniendo el foco en la intención del div en lugar de tratarlo como otro contenedor markup. Es también una de las principales razones por la que recomiendo Haml sobre ERb. Creemos que los templates Haml disminuyen la carga mental comnicando la estructura de su DOM en forma que mapea limpiamente al CSS que aplicaremos al documento.
+
+###12.2.5 Tags vacíos
+
+En HTML, hay ciertos elementos que no requieren yn tag de cierre, como `br` (http://www.colorglare.com/2014/02/03/to-close-or-not-to-close.html). Por defecto, Haml no agregará un tag de cierre a los siguientes tags:
+
+* area
+* base
+* br
+* col
+* hr
+* img
+* input
+* link
+* meta
+* param
+
+Para ilustrar, considere el siguiente ejemplo:
+```
+%hr
+``` 
+
+rendereará en HTML
+```
+<hr>
+```
+
+o XHTML
+```
+<hr />
+```
+
+Agregar un slash hacia atrás (/) al fin de la definición del tag causa que Haml lo trate como un elemento vacío. La lista de tags vacíos que usa Haml puede ser sobre-escrita usando el seteo de configuración `autoclose`. Las opciones de configuración de Haml son cubiertas después en este capitulo.
+
+##12.3 Doctype
+
+Un doctype debe ser el primer item en cualquier documento HTML. Al inlcuir los caracteres `!!!` al comienzo del template, Haml generará automáticamente un doctype basado en la opción de configuración `:format`, seteado a `:html5` por defecto. Al agregar `!!!` a un template resultará el siguiente HTML:
+```
+<!DOCTYPE html>
+```
+
+Haml también le permite especificar un doctype específico despues del `!!!`. Una completa lista de los doctypes soportados puede ser encontrada en el sitio web de referencia de Haml (http://haml.info/docs/yardoc/file.REFERENCE.html#doctype).
+
+##12.4 Comentarios
+
+Hay dos tipos de comentarios en Haml: los que aparecen rendereados en HTML y los que no.
+
+###12.4.1 Comentarios HTML
+
+Para dejar un comentario que sea rendereado por Haml, ponga un slash hacia adelante
