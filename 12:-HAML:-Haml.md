@@ -378,3 +378,23 @@ Recomendamos sacar las declaraciones multilinea en helpers, decorators o present
 
 ##12.6 Helpers
 
+Haml provee una variedad de helpers que son útiles para el desarrollo día a día, como crear una lista de items para cada item en una colección y setear ids y clases CSS basados en un modelo o controlador.
+
+###12.6.1 Referencia a objeto `[]`
+
+Dado un objeto, como una instancia Active Record, Haml puede producir como salida un elemento con los atributos `id` y `class` seteados para ese objeto vía el operador `[]`. Por ejemplo, asumimos que `@post` es una instancia de una clase `Post` con un valir `id` de 1, entonces el código del template
+```
+%li[@post]
+  %h4= @post.title
+  = @post.excerp
+```
+
+renderea
+```
+<li class='post' id='post_1'>...</li>
+```
+
+Esto es similar a usar el helper de Rails `div_for` y `content_tag_for`, cubierto en el Capitulo 11, "Todo acerca de los Helpers".
+
+###12.6.2 `page_class`
+
