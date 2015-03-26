@@ -95,3 +95,91 @@ A ellos nos referimos como atributos _booleanos_ en Haml, ya que su valor no imp
 ```
 %input(type="text", required: true)
 ```
+
+De otra forma, si usted está utilizando la sintaxis de atributo estilo HTML, un atributo booleano no debe ser seteado.
+```
+%input(type="text" required)
+```
+
+>
+XHTML
+Si el formato de Haml es seteado a `:xhtml`, los atributos booleanos serán seteados a sus nombre. Para ilustrar, dado el ejemplo previo, Haml rendereará el sigueinte HTML:
+```
+<input type="text" required="required" />
+```
+>
+
+###12.2.3 Clases e IDs
+
+Haml fue diseñado para promover el principio DRY (no repetir código innecesariamente). Como tal, provee una sintaxis abreviada para agregar atributos de clase e ids a un elemento. Esta sintaxis es prestada de CSS, donde los ids son representados por un (#) y las clases por un (.). Ambos signos deben ser puestos inmediatamente después del elemento y antes del hash de atributos.
+>Haml
+```
+#content
+  .entry.featured
+    %h3.title Haml
+    %p.body Lorem Ipsum
+```
+
+>HTML
+```
+<div id='content'>
+  <div class='entry featured'>
+    <h3 class='title'> Haml</h3>
+    <p class='body'>Lorem Ipsum...</p>
+  </div>
+</div>
+```
+
+Como el ejemplo previo muestra, pueden ser especificados múltiples nombres de clase similarmente a CSS al encadenar los nombres de clases con un punto. En un escenario un poco más complicado, las clases estilo CSS abreviado pueden ser combinadas con atributos. Ambos valores se mezclan juntos cuando se compilan hacia HTML.
+
+>Haml
+```
+%article.featured{ class: @article.visibility }
+```
+
+>HTML
+```
+<article class='feature visible'>...</article>
+```
+
+Haml tiene algunos buenos trucos bajo la manga para tratar con clases e ids complejos. Por ejemplo, un arreglo de nombres de clase puede ser automáticamente joineado con un espacio.
+>Haml
+```
+%article{ class: [@article.visibility, @article.category] }
+```
+
+>HTML
+```
+<article class='visible breakingnews'>...</article>
+``` 
+
+Un arreglo de ids será joineado con un underscore.
+
+>Haml
+```
+%article{ id: [@article.category, :article, @article.id] }
+```
+
+>HTML
+```
+<article id='sports_article_1234'>...</article>
+```
+
+Note que el arreglo es aplanado y cualquier elemento que evalue como falso o nil será botado automáticamente. Esto le permite hacer trucos muy inteligentes al posible costo de la legibilidad y mentenibilidad.
+``` 
+%article{ class: [@article.visibility, @article.published_at < 4.hors.ago && 'breakingnews'] }
+``` 
+
+En el ejemplo, si el artículo fue publicado hace menos de cuatro horas, entonces `breakingnews` será agregado a una de las clases CSS de el elemento. Mientras estamos en el tema, recuerde que es aconsejable migrar este tipo de lógica dentro de sus clases Ruby. En este ejemplo particular, podemos dar a la class `Article` (una de sus clases presentadoras o decoradoras) un metodo `breakingnews?` en lugar de meter en la línea la lógica del negocio.
+```
+def breaking?
+  published_at < 4.hours.ago
+end
+
+%article{ class: [@article.visibility, @article.breaking? && 'breakingnews'] }
+```
+
+Si `breaking?` retorna falso, entonces la expresión Ruby cortocicuitea a falso, y Haml ignora ese nombre de clase particular.
+
+###12.2.4 Divs implícitos
+
