@@ -280,3 +280,101 @@ Si cualquier texto es anidado bajo este tipo de _comentario en silencio_, tambi�
 
 ##12.5 Evaluando código Ruby
 
+Algo parecido a ERb, al usar un caracter igual (=) resulta en que Haml evalúa el código Ruby que sigue al caracter y pone el resultado dentro del documento.
+
+>Haml
+```
+%p= %w(foo bar).join(' ')
+```
+
+>HTML
+```
+<p>foo bar</p>
+```
+
+Alternativamente, usando el caracter guión (-) evalúa el código pero no inserta el resultado en el documento resultante. Esto es comunmente usado en con las instrucciones if/else y loops.
+```
+- if flash.notice
+  .notice= flash.notice 
+```
+
+Note que que los bloques ruby no necesitan ser explícitamente cerrados en Haml. Como vimos en el ejemplo previo, cualquier indentación bajo un comando de evaluación Ruby indica un bloque.
+
+>No use - para setear variables. Si usted se sorprende haciendo eso, es una indicación de que necesita crear algún objeto formulario o vista, como presentadores o decoradores.
+
+Las líneas en el código Ruby pueden ser rotas en múltiples líneas siempre y cuando cada línea excepto la última termine en coma.
+```
+= image_tag post.image_url,
+    class: 'featured_image'
+```
+
+###12.5.1 Interpolación
+
+El código Ruby puede ser interpolado en dos formas en Haml: en la línea con texto plano usando #{} o usando interpolación de strings en combinación con =. Para ilustrar, las siguientes dos líneas de código Haml ejemplo son equivalentes:
+```
+%p By: #{post.author_name}
+%p= "By #{post.author_name}"
+```
+
+###12.5.2 Escaping/Unescaping HTML
+
+Para cumplir con el esquema de protección por defecto de Rails XSS, Haml sanitizará cualquier caracter sensitivo HTML de la salida de =. Esto resulta en que cualquier llamado `=` se comporta como `&=`.
+
+>Haml
+```
+&= "Cookies & Cream"
+```
+
+>HTML
+```
+Cookies &amp Cream
+```
+
+Alternativamente, para unescape HTML con Haml, simplemente use `!=` en lugar de `=`. Si la opción de configuración Haml `escape_html` esta seteada a `false`, entonces cualquier llamada a `=` se comportará como `!=`. (usted probablemente nunca deseará hacer esto.)
+
+>haml
+```
+!= "Remember the awful <blink> tag?
+``` 
+
+>HTML
+```
+Remember the awful <blink> tag?
+```
+
+###12.5.3 Escaping el primer caracter de una línea
+
+En raras ocasiones, usted puede partir una línea de su template con un caracter = que podría ser normalmente interpretado. Usted puede escapar este primer caracter de una línea usando un backslash.
+
+>Haml
+```
+%p
+  \= equality for all =
+```
+
+>HTML
+```
+<p>
+  = equality for all =
+</p>
+```
+
+###12.5.4 Declaraciones multilinea
+
+Haml está pensado para ser usados para layouts y diseño. Aunque uno puede técnicamente escribir declaraciones multilinea dentro de un template, los creadores de Haml hicieron esto intencionalmente torpe para desalentar a la gente que lo hace.
+
+Si usted por alguna razón necesita declaraciones que necesitan múltiples líneas en un template, lo puede hacer agregando multiples operadores `|` al final de cada línea.
+```
+#content
+  %p= h(|
+    "white possible to write" +              |
+    "multiline Ruby code" +                  |
+    "it is not the Haml way," +              |
+    "as you should aliminate as much Ruby" + |
+    "in your views as possible.")            |
+``` 
+
+Recomendamos sacar las declaraciones multilinea en helpers, decorators o presenters.
+
+##12.6 Helpers
+
