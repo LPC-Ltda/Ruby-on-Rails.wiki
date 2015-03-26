@@ -249,4 +249,34 @@ Hay dos tipos de comentarios en Haml: los que aparecen rendereados en HTML y los
 
 ###12.4.1 Comentarios HTML
 
-Para dejar un comentario que sea rendereado por Haml, ponga un slash hacia adelante
+Para dejar un comentario que sea rendereado por Haml, ponga un slash hacia adelante al comienzo de la línea que usted desea comentada. Caalquier cosa anidada bajo esa línea también será comentado.
+```
+/ Some comments
+
+<!-- Some comment -->
+```
+
+Usted puede usar esta característica para producir comentarios condicionales de Internet Explorer poniendo el sufija a la condición en paréntesis cuadrados así:
+```
+/[if lt IE 9]
+```
+
+###12.4.2 Comentarios Haml
+
+Junto a los comentarios condicionales para elegir Internet Explorer, los comentarios que usted deja en su markup se entienden como un mensaje a otros desarrolladores que trabajan con el template. Estos mensajes no pueden ser rendereados en el browser, porque son especificos para su equipo. En Haml, comenzar una línea con `-#` le asegura que el texto que sigue al signo # no será rendereado.
+
+>Haml
+```
+-# Some important comment
+$h1 The Rails 4 Way
+```
+
+>HTML
+```
+<h1>The Rails 4 Way</h1>
+```
+
+Si cualquier texto es anidado bajo este tipo de _comentario en silencio_, también será omitido.
+
+##12.5 Evaluando código Ruby
+
