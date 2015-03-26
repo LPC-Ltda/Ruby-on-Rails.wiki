@@ -86,3 +86,12 @@ Es posible también anidar hash de data a más de un nivel para reducir la verbo
 
 **12.2.2.2 Atributos booleanos**
 
+En HTML, existen ciertos atributos que no tienen un valor asociado como ellos, como un `required`.
+```
+<input type="text" required>
+```
+
+A ellos nos referimos como atributos _booleanos_ en Haml, ya que su valor no importa -sólo si están o no presentes. Para representar estos atributos en la sintaxis de atributos estilo hash, setee el valor del atributo a `true`.
+```
+%input(type="text", required: true)
+```
