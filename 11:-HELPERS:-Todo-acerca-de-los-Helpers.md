@@ -173,3 +173,61 @@ El block usa (yield) un acumulador de string (llamado `form` en el ejemplo), al 
 
 **11.1.2.2 `input(name, method, options)`**
 
+El método apropiadamente llamado `input` toma algo de información de identificación e inmediatamente genera un tag input HTML basado en un atributo de un modelo Active Record. Volviendo al ejemplo `Post` usado en la explicación de `form`, aquí está el fragmento de código dado en la documentación del API Rails:
+```
+input("post", "title")
+# => <input id="post_title" name="post[title]" size="30" type "text" value="Hello World" />
+```
+
+Para mostrarle rápidamente los tipos de campos input generados por este método, simplemente reproduciré una porción desde el módulo mismo:
+```
+def to_tag(options = {})
+  case column_type
+    when :string
+      field_type = @method_name.include?("password") ? "password" : "text"
+      to_input_field_tag(field_type, options)
+    when :text
+      to_text_area_tag(options)
+    when :integer, :float, :decimal
+      to_input_field_tag("text", options)
+    when :date
+      to_date_select_tag(options)
+    when :datetime, :timestamp
+      to_datetime_select_tag(options)
+    when :time
+      to_time_select_tag(options)
+    when :boolean
+      to_boolean_select_tag(options).html_safe
+  end
+end
+```
+
+###11.1.3 Personalizar la forma en que los errores de validación se destacan
+
+Por defecto, cuando Rails marca un campo en su formulario que falló el chequeo de validación, lo hace envolviendo el campo en un elemento `div` con el nombre de clase `field_with_errors`. Este comportamiento es personalizable, ya que se logra vía un objeto `Proc` almacenado como una propiedad de configuración de la clase `ActionView::Base`:
+```
+module ActionView
+  class Base
+    cattr_accessor :field_error_proc
+    @@field_error_proc = Proc.new{ |html_tag, instance|
+      "<div class=\"field_with_errors\">#{html_tag}</div>".html_safe
+    }
+  end
+```
+
+Armado con este conocimiento, cambiar el comportamiento de validación de errores es tan simple como sobre-escribir el atributo `field_error_proc` de Action View con su propio `Proc` personalizado. Yo sugiero que lo hagan en un archivo inicializador.
+
+En el Listado 11.1 cambiamos el seteo para que los campos input con errores de validación sean prefijados con el mensaje `ERROR`.
+
+> Listado 11.1 Despliegue de error de validación personalizado
+```
+ActionView::Base.field_error_proc =
+  Porc.new do |html_tag, instance|
+    %(<div style="color:red">ERROR</div>) + html_tag
+  end
+```
+
+Se ha sugerido por muchas personas que habría sido una mejor solución por defecto simplemente agregar una clase field_with_errors CSS al tag input mismo en lugar de envolverlo con un tag `div` extra. En efecto, esto habría simplificado mucho nuestras vidas, ya que un `div` extra frecuentemente rompe layouts perfectos al pixel. Sin embargo, ya que `html_tag` es ya construido en el momento en que `field_error_proc` es invocado, no es trivial modificar su contenido.
+
+##11.2 `AsseTagHelper`
+
