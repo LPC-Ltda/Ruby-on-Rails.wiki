@@ -106,8 +106,70 @@ def error_messages_for(*params)
           content_tag(:li, msg)
         end
       end.join.html_safe
+      contents = ''
+      contents << content_tag(options[:header_tag]) ||
+          :h2, header_message) unless header_message.blank?
+      contents << content_tag(:p, message) unless message.blank?
+      contents << content_tag(:ul, error_messages)
+
+      content_tag(:div, contents.html_safe, html)
+    end
   else
     ''
   end
 end
 ```
+
+Después en este capítulo hablaremos en extenso de la construcción de sus propios métodos helper.
+
+###11.1.2 Creación automática de formularios
+
+El siguiente par de métodos son usados para la creación de campos automáticos. Usted intentar usarlos también, pero sospecho que su utilidad es limitada en alguna forma en las aplicaciones reales.
+
+**11.1.2.1 `form(name, options)`**
+
+Retorna un formulario completo con tags de ingreso y todo para un objeto de modelo nombrado. Aquí esta el código ejemplo dado en la documentación API del formulario dinámico, que usa un objeto `Post` hipotético de una aplicación pizarra de anuncios como un ejemplo:
+```
+form("post")
+# => <form action='/post/create' method='post'>
+#      <p>
+#        <label for="post_title">Title</label><br />
+#        <input id="post_title" name="post[title]" size="30" value="Hello World" />
+#      </p>
+#      <p>
+#        <label for="post_body">Body</label><br />
+#        <textarea cols="40" id="post_body" name="post[body]" rows="20"></textarea>
+#      </p>
+#      <input name="commit" type="submit" value="Create" />
+#     </form>
+```
+
+Internamente, el método llama a `record.persisted? para inferir si la acción del formulario debe ser `create` o `update`. Es posible explicitar específicamente la acción del formulario (y el valor del botón submit además) usando la opción `:action`.
+
+Si usted necesita que el formulario tenga su `enctype` seteado a `multipart`, útil para la carga de archivos, setee `options[:multipart]` a `true`.
+
+Usted puede pasar también una opción `:input_block`, usando el idioma `Proc.new` de Ruby para crear un nuevo bloque de código anónimo. El block que usted entrega será invocado para cada columna de contenido de su modelo, y retorna su valor retornado será insertado dentro del formulario.
+```
+form("Entry", action: "sign", input_block: Proc.new {|record, column|
+        "#{column.human_name}: #{input(record, column.name)}<br />"})
+# => <form action="/entries/sign" method="post">
+#      Message:
+#      <input id="entry_message" name="entry[message]" size="30" type="text" <br />
+#      <input name="commit" type="submit" value="Sign" />
+#    </form>
+```
+
+Ese constructor de block del ejemplo, como es mencionado en la documentación API del formulario dinámico, usa el método helper `input`, el cual también es parte de este módulo y es cubierto en la siguiente sección de este capítulo.
+
+Finalmente, también es posible agregar contenido adicional al formulario al darle un bloque a la llamada `form`, como en el siguiente fragmento:
+```
+form("entry", action: "sign") do |form|
+  form << content_tag("b", "Department")
+  form << collection_select("department", "id", @department, "id", "name")
+end
+```
+
+El block usa (yield) un acumulador de string (llamado `form` en el ejemplo), al cual le agrega cualquier contenido adicional que usted desea aparezca entre el contenido principal y el tag submit.
+
+**11.1.2.2 `input(name, method, options)`**
+
