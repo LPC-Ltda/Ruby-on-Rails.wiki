@@ -46,3 +46,68 @@ Como en el ejemplo, el helper `error_message_on` en en su mayoría accesado vía
 
 **11.1.1.2 `error_messages_for(*params)`**
 
+Retorna un tag `div` que contiene los mensajes de error para todos los objetos contenidos en las variables de instancias identificadas como parámetros.
+```
+= form_for @person do |form|
+  = form.error_messages
+  .text-field
+    = form.label :name, "Name"
+    = form.text_field :name
+```
+
+Como en el ejemplo, el helper `error_message_for` es comúnmente accesado vía la variable de bloque `form` de `form_for` y sus variantes. Cuando se usa vía la variable `form`, se llamado como `error_messages` y usted no necesita el primer argumento ya que está implícito.
+
+Este método fue usado por el scaffolding de Rails antes de la versión 3 pero rara vez en aplicaciones de producción reales, La documentación API de Rails le aconseja usar la implementación de este método como inspiración para encontrar sus propios reperimientos:
+
+>Esta es una presentación empaquetada de los errores con strings embuidos y una cierta estructura HTML. Si lo que usted necesita es diferenciarse de la presentación por defecto, hace sentido que acceda a la instancia de objeto de errores y la setee usted mismo. Vea la fuente de este método para que vea lo fácil que es.
+
+Seguiremos adelante y reproduciremos la fuente del método aquí con la advertencia de que usted no debe intentar usarlo como inspiración a menos que tenga un buen conocimiento de Ruby! Por otro lado, si usted tiene tiempo para estudiar la forma en que este método fue implementado, le enseñará definitivamente mucho acerca de la forma en que Rails está implementado, lo cual es el sabor distintivo de Ruby.
+```
+def error_messages_for(*params)
+  options = params.extract_options!.symbolize_keys
+
+  objects = Array.wrap(options.delete(:object)||params).map do |object|
+    object = instance_variable_get("@#{object}") unless object.respond_to?(:to_model)
+    object = convert_to_model(object)
+  
+    if object.class.respond_to?(:model_name)
+      options[:object_name] ||= object.class.model_name.human.downcase
+    end
+
+    object
+  end
+
+  objects.compact!
+  count = objects.inject(0) { |sum, object| sum + object.errors.count }
+
+  unless count.zero?
+    html = {}
+    [:id, :class].each do |key|
+      if options.include?(key)
+        value = options[key]
+        html[key] = value unless value.blank?
+      else
+        html[key] = 'error_explanation'
+      end
+    end
+    options[:object_name] ||= params.first
+
+    I18n.with_options locale: options[:locale],
+      scope: [:activerecord, :errors, :template] do |locale|
+      header_message = if options.include?(:header_message)
+        options[:header_message]
+      else
+        locale.t :header, count: count, model: options[:object_name].to_s.gsub('_', ' ')
+      end
+      message=options.include?(:message) ? options[:message] :locale.t(:body)
+
+      error_messages = objects.sum do |object|
+        object.errors.full_messages.map do |msg|
+          content_tag(:li, msg)
+        end
+      end.join.html_safe
+  else
+    ''
+  end
+end
+```
