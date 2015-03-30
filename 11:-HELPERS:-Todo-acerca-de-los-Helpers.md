@@ -312,4 +312,191 @@ javascript_inlcude_tag 'templates.jst', extname: false
 
 **11.2.1.4 `javascript_path(source, options = {})`**
 
-Computa la ruta a los assets JavaScript en el directorio `app/assets/javascripts`.
+Computa la ruta a los assets JavaScript en el directorio `app/assets/javascripts`. Si el parámetro source es entregado sin una extensión, Rails agregará `.js` al final. Una ruta completa (desde el documento root) puede también ser agregada y usada internamente por el `javascript_include_tag` para construir la salida de la ruta script a su markup.
+
+**11.2.1.5 `stylesheet_link_tag(*sources)`**
+
+Retorna un tag link styesheet para las sources especificadas como argumentos. Si usted no especifica una extensión, `.css` será agregada automáticamente, Como con otros métodos helpers que toman un número variable de argumentos más opciones, usted puede pasar un hash de opciones como último argumento y ellos serán agregados como atributos al tag.
+```
+stylesheet_link_tag "style"
+# => <link href="/stylesheets/style.css" media="screen"
+#      rel="Stylesheet" type="text/css" />
+
+stylesheet_link_tag "style", media: "all"
+# => <link href="/stylesheets/style.css" media="all"
+#      rel="Stylesheet" type="text/css" />
+
+stylesheet_link_tag "random.styles", "/css/stylish"
+# => <link href="/stylesheets/random.styles" media="screen"
+#      rel="Stylesheet" type="text/css" />
+#    <link href="/css/stylish" media="screen"
+#      rel="Stylesheet" type="text/css" />
+```
+
+**11.2.1.6 `stylesheet_path(source)
+
+Computa la ruta a los assets stylesheet en el directorio `app/assets/stylesheets`. Si el archivo source no tiene extensión, `.css` será agregado. Rutas completas desde el documento root pueden ser pasadas. Usado internamente por `stylesheet_link_tag` para construir la ruta stylesheet.
+
+###11.2.2 Helpers de assets
+
+Este módulo también contiene una serie de métodos helper que generan markup relacionados con assets. Es importante generar tags de assets dinámicamente, porque frecuentemente los assets son o empaquetados juntos o, servidos desde un servidor fuente diferente al de su contenido regular. Los métodos helper de asset también ponen un timestamp su URL fuente del asset para prevenir problemas del cache del browser.
+
+**11.2.2.1 `audio_path(source)`**
+
+Computa la ruta a un asset de audio en el directorio `public/audios`, el cual usted deberá agregar por usted mismo a su proyecto Rails ya que no es generado por defecto. Rutas completas desde el documento root seran pasadas. Usado internamente por `audio_tag` para construir la ruta de audio.
+
+**11.2.2.2 `audio_tag(source, options = {})`**
+
+Retorna un tag de audio HTML5 basado en el argumento `source`.
+```
+audio_tag("sound")
+# => <audio src="/audios/sound" />
+
+audio_tag("sound.wav")
+# => <audio src="/audios/sound.wav" />
+
+audio_tag("sound.wav", autoplay: true, controls: true)
+# => <audio autoplay="autoplay" controls="controls" src="/audios/sound.wav" />
+```
+
+**11.2.2.3 `font_path(source, options = {})`**
+
+Computa la ruta a un asset font en el directorio `/assets/fonts`, el cual usted tiene que agregar por usted mismo a su proyecto Rails ya que no es generado por defecto. Rutas completas desde el documento root (que comienza con "/") se pueden pasar.
+```
+font_path("font.ttf") # => /assets/font.ttf
+font_path("dir/font.ttf") # => /assets/dir/font.ttf
+font_path("/dir/font.ttf") # => /dir/font.ttf
+```
+
+**11.2.2.4 `image_path(source)`**
+
+Computa la ruta a un asset image en el directorio `app/assets/images`. Las rutas completas desde el documento root (comienza con "/") pueden ser pasadas. Este método es usado internamente por `image_tag` para construir la ruta a la imagen.
+```
+image_tag("edit.png")  # => /assets/edit.png
+image_tag("icons/edit.png")  # => /assets/icons/edit.png
+image_tag("/icons/edit.png")  # => /icons/edit.png
+```
+
+>El método `image_tag` hace uso del método `image_path` que cubriremos después en en este capítulo. Este método útil determina la ruta a usar en el tag. Usted puede llamar un controlador "image" y tenerlo trabajando como un recurso, a pesar del nombre aparentemente contradictorio, porque para su uso interno, ActionView usa el alias `path_to_image` para el método.
+
+**11.2.2.5 `image_tag(source, option = {})`**
+
+Retorna un tag `img` para usarlo en un template. El parámetro `source` puede ser una ruta completa o un archivo que exista en su directorio de imágenes. Usted puede agregar atributos arbitrarios adicionales al tag `img` usando el parámetro options. Las siguientes dos opciones son tratadas especialmente:
+
+**:alt** Si no es proporcionado un texto alternativo, se usa la parte de la fuente que corresponde al nombre del archivo sin la extensión y en mayúsculas.
+
+**:size** Entregado como `anchoxalto` así "30x45" se transforma en los atributos `width="30"` y `height="45"`. La opción `:size` puede fallar en silencio si el valor no está en el formato correcto.
+```
+image_tag("icon.png")
+# => <img src="/assets/icon.png" alt="Icon" />
+
+image_tag("icon.png", size: "16x10", alt: "Edit Entry")
+# => <img src="/assets/icon.png" width="16" height="10" alt="Edit Entry" />
+
+image_tag("/photos/dog.jpg", class: 'icon')
+# => <img src="/photos/dog.jpg" alt="Dog" class="icon" />
+```
+
+**11.2.2.6 `video_path`**
+
+Computa la ruta a un asset video en el directorio `public/videos`, el cual debe ser creado por usted mismo ya que Rails no lo genera por defecto. Las rutas completas desde el documento root pueden ser pasadas. Usado internamente por `video_tag` para construir el atributo `src` del video.
+
+**11.2.2.7 `video_tag(sources, options = {})`**
+
+Retorna un tag `video` de HTML5 para las sources. Si `sources` es un string, un tag simple de video será retornado. Si `sources` es un arreglo, un tag `video` con tags `source` anidados para cada source será retornado. El `sources` pueden ser rutas completas o archivos que existan en su directorio de videos públicos.
+
+Usted puede agregar un elemento de video HTML normal usando el hash `options`. Las `options` soportan dos claves adicionales para conveniencia y conformancia:
+
+**:poster** Setea una imagen (como una captura de pantalla) para ser mostrada antes de que el vídeo cargue. La ruta es calculada usando `image_path`.
+
+**:size** Entregado como `anchoxalto` en la misma forma que `image_tag`. La opción `:size` puede aceptar también un campo string numérico, el cual setea ambos, `width` y `height` al valor entregado.
+
+```
+video_tag("trailer")
+# => <video src="/videos/trailer" />
+
+video_tag("trailer.ogg")
+# => <video src="/videos/trailer.ogg" />
+
+video_tag("trail.ogg", controls: true, autobuffer: true)
+# => <video autobuffer="autobuffer" controls="controls" src="/videos/trail.ogg" />
+
+video_tag("trail.m4v", size="16x10", poster: "screenshot.png")
+# => <video src="/videos/trail.m4v" width="16" height="10" poster="images/screenshot.png" />
+
+video_tag(["trailer.ogg", "trailer.flv"])
+# => <video>
+#      <source src="trailer.ogg" />
+#      <source src="trailer.flv" />
+#    </video>
+```
+
+###Usando host de assets
+
+Por defecto, Rails linkea a los activos en el host actual en la carpeta public, pero usted puede redirecionar Rails para linkear assets desde un host de assets dedicado seteando `ActionController:Base.asset_host` en el archivo de configuración, el que está típicamente en `config/environments/production.rb` para que no afecte su ambiente de desarrollo. Por ejemplo, usted define `assets.example.com` para ser su host de assets en esta forma:
+```
+config.action_controller.asset_host = "assets.example.com"
+```
+
+Los helpers que hemos cubierto toman esto en cuenta cuando generan sus markups:
+```
+image_tag("rails.png")
+# => <img alt="Rails" src="http://assets.example.com/images/rails.png?1230601161" />
+
+stylesheet_link_tag("application")
+# => <link href="http://assets.example.com/stylesheets/application.css?1232285206" media="screen" rel="stylesheet" type="text/css" />
+```
+
+Los browser abren como mucho dos conexiones simultaneas a un único host. En el escenario del peor caso, con muchos archivos asset, sólo dos archivos a la vez pueden ser bajados. Usted puede aliviar este cuello de botella usando un wildcard `%d` en el seteo de su `asset_host`. Por ejemplo, `"asset%d.example.com"`. Si este wildcard está presente, Rails distribuye los requerimientos de assets en los correspondientes cuatro hosts: `"assets0.example.com"`, `"assets1.example.com"`, .... Con este truco, los browser pueden abrir ocho conexiones simultáneas en lugar de dos.
+```
+image_tag("rails.png")
+# => <img alt="Rails" src="http://assets0.example.com/images/rails.png?1230601161" />
+
+stylesheet_link_tag("application")
+# => <link href="http://assets2.example.com/stylesheets/application.css?1232285206" media="screen" rel="stylesheet" type="text/css" />
+```
+
+Para tener esta técnica funcionando en producción, usted debe ya sea setear cuatro hosts actuales con el mismo contenido de asset o usar el wildcard DNS en CNAME el wildcard a un host de assets único. Usted puede leer más acerca del seteo de sus registro DNS CNAME de su proveedor de hosting. Note que esta técnica es puramente una optimización del desempeño del browser y no está relacionada con el balance de carga del servidor.
+
+Alternativamente, usted puede ejercer más control sobre el host de assets seteando `asset_host` a un proc como en el código siguiente:
+```
+config.action_controller.asset_host = Proc.new {|source| "http://assets#rand(2) + 1"}.example.com
+```
+
+El ejemplo genera `http://assets1.example.com` y `http://assets2.example.com` aleatoriamente. Esta opción es útil, por ejemplo, si usted necesita menos/mas de cuatro hosts, optimizando los nosmbres de host, ay así. Como usted puede ver, el proc toma un parámetro `source`. Esto es un string con la ruta absoluta del asset con alguna extensión y timestamp en su lugar -por ejemplo, `/images/rails.png?1230601161`.
+```
+config.action_controller.asset_host = Proc.new {|source|
+  if source.starts_with?('/images')
+    "http://images.example.com"
+  else
+    "http://assets.example.com"
+  end
+}
+
+image_tag("rails.png")
+# => <img alt="Rails" src="http://images.example.com/images/rails.png?1230601161" />
+
+stylesheet_link_tag("application")
+# => <link href="http://assets.example.com/stylesheet/application.css?1232285206" media="screen" rel="stylesheet" type="text/css" />
+```
+
+Alternativamente, usted puede preguntar por un segundo parámetro `request`, el cual es particularmente útil para servir assets desde una página protegido por SSL. Los siguientes ejemplos deshabilitan el hosting de asset para conexiones HTTPS mientras que aún envían assets para requerimeintos HTTP planos desde los host de assets. Si usted no tiene certificados SSL para cada uno de sus host de assets esta técnica le permite eliminar advertencias en el cliente acerca de la mezcla de medios.
+```
+ActionController::Base.asset_host = Proc.new {|source|
+  if request.ssl?
+    "#{request.protocol}#{request.host_with_port}"
+  else
+    "#{request.protocol}.assets.example.com"
+  end
+}
+```
+
+Para pruebas y reutiliación simple, usted puede implementar un host de asset personalizado que responda a `call` y uno o dos parámetros justo comoel proc.
+```
+config.action_controller.asset_host = AssetHostingWithMinimumSsl.new(
+  "http://asset%d.example.com", "https://asset1.example.com"
+)
+```
+
+###11.2.4 Sólo para plugins
+
