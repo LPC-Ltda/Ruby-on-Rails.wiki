@@ -500,3 +500,10 @@ config.action_controller.asset_host = AssetHostingWithMinimumSsl.new(
 
 ###11.2.4 Sólo para plugins
 
+Un puñado de métodos de clase en `AssetTagHelper` relacionados con la configuración están destinados para el uso en plugins.
+
+* `register_javascript_expansion
+* `register_stylesheet_expansion
+
+##11.3 `AtomFeedHelper`
+
