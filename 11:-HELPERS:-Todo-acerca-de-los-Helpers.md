@@ -231,3 +231,71 @@ Se ha sugerido por muchas personas que habría sido una mejor solución por defe
 
 ##11.2 `AsseTagHelper`
 
+De acuerdo a la documentación del API Rails, este módulo
+
+>Provee métodos para generar HTML que linkea vistas con assets tales como imagenes, javascripts, stylesheets, y feeds. Estos métodos no verifican si los assets existen antes de linkearlos.
+
+El módulo `AssetTagHelper inlcuye algunos métodos que puede usar a diario durante el desarrollo Rails activo, en particular `image_tag`.
+
+###11.2.1 Helpers del head
+
+Algunos de los métodos helper en este módulo le ayudan a agregar contenido al elemento `head` de sus documentos HTML.
+
+**11.2.1.1 `auto_discovery_link_tag(type = :rss, url_options = {}, tag_option = {})`**
+
+Retorna un tag link que los browser y lectores de noticias pueden usar para autodetectar un feed RSS o ATOM. El tipo puede ser `:rss` (por defecto) o `:atom`. Controle las opciones del link en formato `url_for` usando el `url_options`.
+
+Usted pueds modificar el tag `link` mismo usando el parámetro `tag_options`:
+
+**:rel** La relación de este link. Por defecto es `"alternate"`.
+
+**:type** Sobreescribe el tipo MIME (tal como `"application/atom+xml"`) que de otra forma Rails genera automáticamente para usted.
+
+**:title** El título del link, Por defecto del tipo mayúsculas.
+
+Aquí hay ejemplos del uso de `auto_discovery_link_tag` como se muestra en la documentación del API Rails:
+```
+auto_discovery_link_tag
+# => <link rel="alternate" type="application/rss+xml" title="RSS"
+#    href="http://www.currenthost.com/controller/action" />
+
+auto_discovery_link_tag(:atom)
+# => <link rel="alternate" type="application/atom+xml" title="ATOM"
+#    href="http://www.currenthost.com/controller/action" />
+
+auto_discovery_link_tag( :rss, {action: "feed"} )
+# => <link rel="alternate" type="application/rss+xml" title="RSS"
+#    href="http://www.currenthost.com/controller/feed" />
+
+auto_discovery_link_tag( :rss, {action: "feed"}, {title: "My RSS"} )
+# => <link rel="alternate" type="application/rss+xml" title="My RSS"
+#    href="http://www.currenthost.com/controller/feed" />
+```
+
+**11.2.1.2 `favicon_link_tag(source='favicon.ico', options={})`**
+
+Retorna un link cargando un archivo favicon. Por defecto, Rails seteará el ícono a `favicon.ico`. Usted puede setar un archivo diferente en el primer argumento.
+
+El helper `favicon_link` acepta un hash de opciones opcional que acepta lo siguiente:
+
+**:rel** Especifica la relación de este link, Por defecto es "shortcut icon".
+
+**:type** Sobrescribe el tipo MIME autogenerado. Por defecto es "image/vnd.microsoft.icon"
+```
+favicon_link_tag '/myicon.ico'
+# => <link href="/assets/favicon.ico" rel="shortcut icon"
+#      type="image/vnd.microsoft.icon" />
+```
+
+**11.2.1.3 `javascript_include_tag(*sources)`**
+
+Retorna un tag `script` para cada una de las sources provistas. Usted puede pasar el nombre del archivo (la extensión `.js` es opcional) JavaScript que existe en su directorio `app/assets/javascript` para su inclusión dentro de la página actual, o usted puede pasar su ruta completa relativa a su documento root.
+```
+javascript_include_tag "xmlhr"
+# => <script src="/assets/xmlhr.js?1284139606"></script>
+
+javascript_include_tag "comon", "/elsewhere/cools"
+# => <script src="/assets/common.js?1284139606"></script>
+#    <script src="/elsewhere/cools.js?1423139606"></script>
+```
+
