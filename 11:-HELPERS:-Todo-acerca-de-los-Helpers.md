@@ -299,3 +299,17 @@ javascript_include_tag "comon", "/elsewhere/cools"
 #    <script src="/elsewhere/cools.js?1423139606"></script>
 ```
 
+Cuando el Asset Pipeline está activado, al pasar un archivo manifiesto como un source incluirá todos los archivos JavaScript o CoffeeScript especificados dentro del manifiesto.
+```
+javascript_include_tag "application"
+```
+
+>Por defecto, no incluir la extensión `.js` a las sources JavaScript resultará en que `.js` será puesto como sufijo al nombre del archivo. Sin embargo, esto no funciona bien con los lenguajes de templates de JavaScript pues ellos tienen sus propias extensiones. Para rectificar esto, como en Rails 4.1, setear la opción `:extname` a `false` resultará en que el helper `javascript_inlcude_tag` no agregará `.js` a la source entregada.
+```
+javascript_inlcude_tag 'templates.jst', extname: false
+# => <script src="/javascript/templates.jst"></script>
+```
+
+**11.2.1.4 `javascript_path(source, options = {})`**
+
+Computa la ruta a los assets JavaScript en el directorio `app/assets/javascripts`.
