@@ -507,3 +507,76 @@ Un puñado de métodos de clase en `AssetTagHelper` relacionados con la configur
 
 ##11.3 `AtomFeedHelper`
 
+Provee un helper `atom_feed` para ayudar a la generación de feeds ATOM en la construcción de templates.
+```
+atom_feed do |feed|
+  feed.title("My great blog")
+  feed.updated(@posts.first.created_at)
+
+  @posts.each do |post|
+    feed.entry(post) do |entry|
+      entry.title(post.title)
+      entry.content(post.body, type: 'html')
+
+      entry.author do |author|
+        author.name("DHH")
+      end
+    end
+  end
+end
+```
+
+Las opciones para `atom_feed` son las siguientes:
+
+**:language** Por defecto en `"en-US"`
+**:root_url** El HTML alternativo que este feed está duplicando. Por defecto es `"/"` sobre el host actual.
+**:url** La URL para este feed. Por defecto el la URL actual.
+**:id** El id para este feed. Por defecto es `tag:#{request.host},#{options}:#{request.fullpath.split(".")}`.
+**:schema_date** La fecha en que el esquema tag para el feed fue usado por primera vez. Un buen valor por defecto es el año en que usted creó el feed. Ver http://feedvalidator.org/docs/error/InvalidTAG.html para más información. Si no está especificado, 2005 es usado (como un valor de "no me importa").
+**:instruct** Es un hash de instrucciones procesadas en el formulario de `{target => {attribute => value, ...}} or {target => [{attribute => value, ...}, ]}`.
+
+Otros namespaces pueden ser agregados al elemento root:
+```
+atom_feed(
+  'xmlns:app' => 'http://www.w3.org/2007/app',
+  'xmlns:openSearch' => 'http://a9.com/-/spec/opensearch/1.1/'
+  ) do |feed|
+  feed.title("My great blog!")
+  feed.updated((@posts.first.created_at))
+  feed.tag!(openSearch:totalResults,10)
+
+  @posts.each do |post|
+    feed.entry(post) do |entry|
+      entry.title(post.title)
+      entry.content(post.body, type: 'html')
+      entry.tag!('app:edited', Time.now)
+
+      entry.author do |author|
+        author.name("DHH")
+      end
+    end
+  end  
+end
+```
+
+Las spec de ATOM definen cinco elementos que pueden contener directamente cotenido XHTML si `type: 'xhtml'` es especificado como un atributo:
+
+* `content`
+* `rights`
+* `title`
+* `subtitle`
+* `summary`
+
+Si alguno de estos elementos tiene contenido XHTML, este helper se hará cargo de los divs de encierre necesarios y una declaración de XHTML namespace.
+```
+entry.summary type: 'xhtml' do |xhtml|
+  xhtml.p pluralize(order.line_items.count, "line item")
+  xhtml.p "Shipped to #{order.address}"
+  xhtml.p "Paid by #{order.pay_type}"
+end
+```
+
+El método `atom_feed` produce una instancia de `AtomFeedBuilder`. Los objetos anidados también producen instancias `AtomBuilder`.
+
+##11.4 `CacheHelper`
+
