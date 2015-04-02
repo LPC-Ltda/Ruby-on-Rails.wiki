@@ -634,3 +634,13 @@ Los tags meta `"csrf-param"` y `"csrf-token"` son usados por Rails para generar 
 
 ##11.7 `DateHelper`
 
+El módulo `DateHelper` es usado primariamente para creat tags `select` de HTML para diferentes tipos de data de calendarios. Cuenta también con uno de los métodos de nombre más largo, una bestia peculiar de Rails, llamada `distance_of_time_in_words_to_now`.
+
+>Supongo que el nombre del método helper era demasiado para un sólo bocado, ya que en algún punto se le creo un alias `time_ago_in_words`.
+
+###11.7.1 Los helpers de selección de fecha y hora
+
+Los siguientes métodos lo ayudarán a crear tags de ingreso de campos a formularios que traten con data de fecha y hora. Todos ellos están preparados para asignación multi-parámetro a un objeto Active Record. Esta es una forma elegante de decir que incluso si ellos aparecen en un formulario HTML como campos de ingreso separados, cuando sean posteados de vuelta al servidor, se entiende que todos ellos se refieren a un único atributo del modelo. Esto es algo de la magia de Rails para usted.
+
+**11.7.1.1 `date_select(object_name, method, options = {}, html_options = {})`**
+
