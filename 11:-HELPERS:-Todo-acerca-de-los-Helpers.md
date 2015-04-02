@@ -597,4 +597,15 @@ El método `capture` le permite capturar parte de la salida del template (dentro
 
 Pienso que el método `capture` no es útil por si mismo en un template, es más útil cuando usted lo usa en su propio método helper. Le da la habilidad de escribir sus propios helpers que obtienen contenido de template envuelto usando un block. Cubrimos esta técnica despues en este capítulo en la sección "Escribiendo sus propios helpers de vistas".
 
-**11.5.0.2 `content_for(name, &block)
+**11.5.0.2 `content_for(name, &block)`**
+
+Mencionamos el método `content_for` en el Capítulo 10, "Action View", en la sección "Produciendo Contenido" (Yielding Content). Esto le permite designar una parte de su template como contenido otra parte de la página. Esto funciona en forma similar a su método hermano `capture` (de hecho usa `capture`). En lugar de retornar el contenido del bloque que se le entrega, almacena el contenido para ser recuperado usando `yield` en cualquier otro lugar del template (o, más frecuentemente, en el layuot que lo rodea).
+
+Un ejemplo común es insertar contenido _lateral_ dentro del layout. En el siguiente ejemplo, el link no aparecerá en el flujo del template de la vista. Aparecerá en otro lugar del taplate, donde quiera que `:navigation_sidebar` aparezca.
+```
+- content_for :navigation_sidebar do
+  = link_to 'Detail Page', item_detail_path(item)
+```
+
+**11.5.0.3 `content_for(name)?`**
+
