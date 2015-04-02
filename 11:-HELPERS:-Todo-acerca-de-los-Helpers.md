@@ -580,3 +580,21 @@ El método `atom_feed` produce una instancia de `AtomFeedBuilder`. Los objetos a
 
 ##11.4 `CacheHelper`
 
+Este módulo contiene métodos helper relacionados con hace chache de fragmentos de vistas. Hacer cache de fragmentos es útil cuando ciertos elementos de una acción cambian frecuentemente o dependen de un estado compilado, mientras que otras partes raramente cambian o pueden ser compartidos entre múltiples partes. Los límies de un fragmento que será puesto en cache son definidos dentro de un template view usando el método helper `cache`. Este tópico es cubierto en detalle en la sección del Capítulo 17, "Poner en cache y Desempeño".
+
+##11.5 `CaptureHelper`
+
+Una de las grandes caracterísicas de las vistas de Rails es que usted no está limitado a renderear un único _flujo_ de contenido. A lo largo del camino, usted puede definir bloques de código template que debe ser insertado dentro de otras partes de la página durante el rendereo usando `yield`. La técnica es lograda vía un par de métodos del módulo `CapturaHelper`.
+
+**11.5.0.1 `capture(&block)`**
+
+El método `capture` le permite capturar parte de la salida del template (dentro de un bloque) y asignarla a una variable instancia. El valor de esa variable puede ser usada en cualquier otro lugar en el template.
+```
+- message_html = capture do
+  %div
+    This is a message
+```
+
+Pienso que el método `capture` no es útil por si mismo en un template, es más útil cuando usted lo usa en su propio método helper. Le da la habilidad de escribir sus propios helpers que obtienen contenido de template envuelto usando un block. Cubrimos esta técnica despues en este capítulo en la sección "Escribiendo sus propios helpers de vistas".
+
+**11.5.0.2 `content_for(name, &block)
