@@ -618,3 +618,19 @@ Usando este método usted puede chequear si el template produjo (yield) ultimame
 
 **11.5.0.4 `provide(name, content = nil, &block)`**
 
+El método helper `provide` funciona en la misma forma que `content_for`, excepto cuando es usado con streaming. Cuando hacemos un streaming, `provide` vacía el buffer actual hacia el layout y se detiene a mirar por más contenidos.
+
+Si usted desea concatenar múltiples veces al mismo buffer cuando renderea un template dado, usted debe usar `content_for` en su lugar.
+
+##11.6 `CsrfHelper`
+
+El módulo `CsrfHelper` sólo contiene un método, llamado `csrf_meta_tags`. Incluido en la sección `<head>` de su template emitirá tags meta `"csrf-param"` y `"csrf-token"` con el nombre del parámetro y token para la protección contra la falsificación de requerimientos cross-site, respectivamente.
+```
+%head
+  = csrf_meta_tags
+```
+
+Los tags meta `"csrf-param"` y `"csrf-token"` son usados por Rails para generar formularios dinámicos que implementan links no remotos con `:method`.
+
+##11.7 `DateHelper`
+
