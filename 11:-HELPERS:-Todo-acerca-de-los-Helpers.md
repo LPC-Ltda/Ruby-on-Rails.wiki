@@ -609,3 +609,12 @@ Un ejemplo común es insertar contenido _lateral_ dentro del layout. En el sigui
 
 **11.5.0.3 `content_for(name)?`**
 
+Usando este método usted puede chequear si el template produjo (yield) ultimamente algún contenido bajo un nombre particular usando el método `content_for` para que usted pueda tomar desiciones antes en el template. El siguiente ejemplo ilustra claramente el uso de este método alterando la clase del elemento `body` dinámicamente:
+```
+%body{class: content_for?(:right_col) ? 'one-column' : 'two-column' }
+  = yield
+  = yield :right_col
+```
+
+**11.5.0.4 `provide(name, content = nil, &block)`**
+
