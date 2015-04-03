@@ -1233,3 +1233,15 @@ Instrucciones acerca de cómo hacer clases de constructores de formularios perso
 
 Para cada uno de estos métodos, hay un método constructor de formulario similarmente llamado que omite el parámetro `object_name`.
 
+**11.9.5.1 `check_box(object_name, method, options = {}, checked_value = "1", unchecked_value = "0")`**
+
+Este helper le da un campo input oculto extra para asegurarse que un valor falso es pasado aún su el check box no ha sido chequeado.
+```
+check_box('timesheet', 'approved')
+# => <input name="timesheet[approved]" type="hidden" value="0" />
+#    <input checked="checked" type="checkbox" id=""timesheet_approved" name="timesheet[approved]" value="1" />
+```
+
+**11.9.5.2 `color_field(object_name, method, options = {})`**
+
+Crea un color
