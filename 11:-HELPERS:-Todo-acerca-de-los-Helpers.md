@@ -670,6 +670,38 @@ date_select("user", "birthday", order: [:month, :day])
 
 Si cualquier cosa es pasada en el hash `html_options`, será aplicado a todos los tags select en el conjunto.
 
+**11.7.1.2 `datetime_select(object_name, method, options = {}, html_options = {})`**
+
+FUnciona exactamente como `date_select` excepto por la inclusión de tags para hora y minutos. Los segundos pueden ser incluidos con la opción `:include_seconds`. Junto con la inclusión de información de la hora, vienen opciones de eliminación adicionales: `:discard_hour`, `discard_minute` y `discard_seconds`.
+
+Seteando la opción `ampm` a `true` retorna horas en el formato AM/PM.
+```
+datetime_select("post", "written_on")
+
+datetime_select("post", "written_on", ampm: true)
+```
+
+**11.7.1.3 `time_select(object_name, method, options = {}, html_options = {})`**
+
+Retorna un conjunto de tags `select` (hora, minuto, y opcionalmente segundo) preseleccionados para acceder a un atributo específico del tipo time (identificado por `method`) sobre un objeto asignado al template (identificado por `object_name`). Usted puede incluir los segundos seteando la opción `:include_seconds` a `true`.
+
+Como con `datetime_select`, setear `:ampm` a `true` resulta en horas en formato AM/PM.
+```
+time_select("post", "sunrise")
+
+time_select("post", "written_on", include_seconds: true)
+
+time_select("game", "written_on", ampm: true)
+```
+
+###11.7.2 Los helpers select individuales de fecha y hora
+
+En ocasiones usted necesita sólo un elemento particular de la fecha u hora, y Rails proporciona un ampilo conjunto de helpers individuales de fecha y hora. En contraste con los helpers que ya hemos visto, los siguientes helpers no están limitados a una variable de instancia sobre la página. A cambio, ellos toman un objeto date o time de Ruby como su primer parámetro. (Todos estos métodos tienen un conjunto de opciones comunes cubiertas en las subsecciones siguientes.)
+
+**11.7.2.1 `select_date(date = Date.current, options = {}, html_options = {})`**
+
+
+
 **11.7.2.3**
 Retorna un tag `select` con opciones para cada uno de los días del 1 al 31 con el día actual seleccionado. La fecha puede ser sustituida por un valor de día dentro del rango de 1 a 31. Si desplegar días con un cero para días de un dígito es su preferencia, setear la opción `use_two_digit_numbers` a true cumplirá con ello.
 ```
