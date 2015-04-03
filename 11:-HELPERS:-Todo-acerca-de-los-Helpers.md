@@ -964,3 +964,7 @@ La primera versión tiene un poco menos de repetición (recuerde su principio DR
 
 **11.9.1.3 Las variables son opcionales**
 
+Si usted especifica explícitamente el parametro nombre del objeto para sus campos input en lugar de dejar que los suministre el formulario, tenga en mente que esto no deben coincidir con la instancia de un objeto _vivo_ al alcance de su template. Rails no se queja si el objeto no está ahí. Simplemente pone valores en blanco en el formulario resultante.
+
+**11.9.1.4 Convenciones de los formularios generados por Rails **
+
