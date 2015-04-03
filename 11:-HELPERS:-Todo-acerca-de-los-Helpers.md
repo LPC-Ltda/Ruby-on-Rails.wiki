@@ -968,3 +968,35 @@ Si usted especifica explícitamente el parametro nombre del objeto para sus camp
 
 **11.9.1.4 Convenciones de los formularios generados por Rails**
 
+El HTML generado por la invocación de `form_for` en el ejemplo precedente es característico de los formularios de Rails y sigue convenciones de nombre específico.
+
+En el caso de que usted se lo esté preguntando, el campo oculto `authenticity_token` con una algarabía cerca de la cima del formulario tiene que ver con la protección contra ataques de falsificación de requerimientos cross-site.
+```
+<form accept-charset="UTF-8" action="/people" method="post">
+  <div style="margin:0;padding:0;display:inline">
+    <input name="utf8" type="hidden" value="&#x2713;" />
+    <input name="authenticity_token" type="hidden" value="afl+6u3J/2meoHtve69q+tD9gPc3/QUsHCqPh85Z4WU=" />
+  </div>
+  <div class='field'>
+    <label for="person_first_name">First name</label>
+    <input id="person_first_name" name="person[first_name]" type="text" />
+  </div>
+  <div class='field'>
+    <label for="person_last_name">Last name</label>
+    <input id="person_last_name" name="person[last_name]" type="text" />
+  </div>
+  <div class='buttons'>
+    <input name="commit" type="submit" value="Create" />
+  </div>
+</form>
+```
+
+Cuando este formulario es enviado, el hash `params` lucirá como el siguiente ejemplo (usando el formato reflejado en el log de development para cada request):
+```
+Parameters: {"utf8"=>"7",
+"authenticity_token"=>"afl+6u3J/2meoHtve69q+tD9gPc3/QUsHCqPh85Z4WU=",
+"person"=>{"first_name"=>"william", "last_name"=>"Smith"},
+"commit"=>"Create"}
+```
+
+Como usted puede ver, el hash `params` tiene un valor `person` anidado, el cual es accesado usando `params[:person]` en el controlador. Esto es un conocimiento de Rails muy fundamental, y estaría sorprendido si usted no lo supiera ya. Le prometo que no veremos más cosas básicas.
