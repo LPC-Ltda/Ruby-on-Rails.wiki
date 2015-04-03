@@ -1000,3 +1000,56 @@ Parameters: {"utf8"=>"7",
 ```
 
 Como usted puede ver, el hash `params` tiene un valor `person` anidado, el cual es accesado usando `params[:person]` en el controlador. Esto es un conocimiento de Rails muy fundamental, y estaría sorprendido si usted no lo supiera ya. Le prometo que no veremos más cosas básicas.
+
+**11.9.1.5 Desplegando valores existentes**
+
+Si usted editó una instancia existente de `Person`, esos valores de los atributos del objeto deberán estar llenos en el formulario. Esto también es conocimiento fundamental de Rails. Que pasa si usted desea editar una nueva instancia de un objeto modelo, prepoblado con ciertos valores? Tendré que pasar los valores como opciones a los métodos helper de input? No, Ya que los helpers de formulario despliegan los valores de los atributos del modelo, es solo la preocupación de inicializar el objeto con los valores deseados en el controlador, como lo siguiente:
+```
+# Using the gem decent exposure
+expose(:person) do
+  if person_id = (params[:person_id]) || params[:id])
+    Person.find(person_id)
+  else
+    # Set default values that you want to appear in the form
+    Person.new(first_name: 'First', last_name: 'Last')
+  end
+end
+```
+
+Ya que usted está sólo usando `new`, ningún registro sera grabado en la base de datos, y sus valores por defecto mágicamente aparecerán en los campos input.
+
+###11.9.2 Cómo los helpers de formularios obtienen sus valores
+
+Una importante lección que aprender acerca de los métodos de formularios de Rails es que el valor que despliegan viene directamente de la base de datos antes de ser _manipulada_ por el desarrollador. A menos que usted sepa lo que está haciendo, usted puede obtener algunos resultados inesperados si trata de sobrescribir los valores que son desplegados en el formulario.
+
+Ilustremos con un modelo simple `LineItem`, el cual tiene un atributo decimal `rate` (a propósito de una columna `rate` en su base de datos). Sobrescribiremos su accesor rate con otro nuestro:
+```ruby
+class LineItem < ActiveRecord::Base
+  def rate
+    "A RATE"
+  end
+end
+```
+
+En situaciones normales, el accesor sobrescrito está ocultando el acceso al atributo rate real, como podemos ilustrar usando la consola.
+```text
+>> li = LineItem.new
+=> #<LineItem ...>
+>> li.rate
+=> "A RATE"
+```
+
+Sin embargo, supongamos que hemos compuesto un formulario para editar lines items usando los helpers de formulario:
+```
+= form_for line_item do |f|
+  = f.text_field :rate
+```
+
+Usted encontrará que este funciona normalmente, como si el accesor `rate` sobrescrito no existiera. El hecho es que los helpers de formularios de Rails usan un método especial llamado `attribute_before_type_cast` (el cual fue cubierto en el Capítulo 5, "Trabajando con Active Record"). El ejemplo precedente usa el método `rate_before_type_cast` y baypasea el método sobrescrito que definimos.
+
+###11.9.3 Integrando objetos adicionales en un formulario
+
+El método helper `field_for` crea un scope entorno a un objeto de modelo específico igual que `form_for` pero no crea los tags del formulario. Tampoco tiene una representación HTML actual como `div` o `fieldset`. El método `field_for` es adecuado para especificar objetos del modelo adicionales en el mismo formulario, en particular asociaciones del objeto principal que está representado en el formulario.
+
+**11.9.3.1 Ejemplos genérico**
+
