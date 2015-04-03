@@ -655,13 +655,10 @@ También es posible setear el orden de los tags usando la opción `:order` con u
 Al pasar `disabled: true` como parte de las opciones hará al elemento inaccesible para cambios (ver Listado 11.2)
 
 >Listado 11.2 Ejemplos de `date_select`
-```
+```ruby
 date_select("post", "written_on")
 
-date_select("post", "written_on, start_year: 1995,
-                                                   use_month_numbers: true,
-                                                   discard_day: true,
-                                                   include_blank: true)
+date_select("post", "written_on, start_year: 1995, use_month_numbers: true, discard_day: true, include_blank: true)
 
 date_select("post", "written_on", order: [:day, :month, :year])
 
