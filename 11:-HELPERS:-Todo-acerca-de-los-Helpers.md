@@ -700,10 +700,101 @@ En ocasiones usted necesita sólo un elemento particular de la fecha u hora, y R
 
 **11.7.2.1 `select_date(date = Date.current, options = {}, html_options = {})`**
 
+Retorna un conjunto de tags `select` (año, mes y día) preseleccionado con la fecha provista (o la fecha actual). Es posible explicitar el orden de los tags usando la opción `:order` con un arreglo de símbolos `:year`, `:month` y `:day` en el orden deseado.
+```
+select_date(started_at, order: [:year, :month, :day])
+```
 
+**11.7.2.2 `select_datetime(datetime = Time.current, options = {}, html_options = {})`**
 
-**11.7.2.3**
+Retorna un conjunto de tags `select` (año, mes, día, hora y minuto), preseleccionado con el datetime. Opcionalmente, al setear la opción `include_seconds: true` agregamos el campo segundos. Es posible setear explícitamente el orden de los tags usando la opción `:order` con un arreglo de símbolos `:year`, `:month`, `:day`, `:hour`, `:minute` y `:seconds` en el orden deseado. Usted puede también agregar un valor de caracteres para las opciones `:date_separator` y `:time_separator` y controlar el despliegue de los elementos (por defecto son `"/"` y `":"`).
+
+**11.7.2.3 `select_day(date, options = {}, html_options = {})`**
+
 Retorna un tag `select` con opciones para cada uno de los días del 1 al 31 con el día actual seleccionado. La fecha puede ser sustituida por un valor de día dentro del rango de 1 a 31. Si desplegar días con un cero para días de un dígito es su preferencia, setear la opción `use_two_digit_numbers` a true cumplirá con ello.
 ```
-select_day
+select_day(started_at)
+
+select_day(10)
+
+select_day(5, use_two_digit_numbers: true)
 ```
+
+Por defecto, el nombre del campo es por defecto `day`, pero puede ser sobrescrito usando la opción `:field_name`.
+
+**11.7.2.4 `select_hour(datetime, options = {}, html_options = {})`**
+
+Retorna un tag `select` con las opciones para las horas entre 0 y 23, con la hora actual seleccionada. El parámetro `datetime` puede ser sustituido con un número de hora entre 0 y 23. Seteando la opción `:ampm` a `true` la hora será desplegada en formato AM/PM. Por defecto el nombre del campo es `hour` pero puede ser sobrescrito usando la opción `:field_name`.
+
+**11.7.2.5 `select_minute(datetime, options = {}, html_options = {})`**
+
+Retorna un tag `select` con opciones para cada uno de los minutos de 0 a 59, con el minuto actual seleccionado. También puede retornar un tag `select` con opciones por `minute_step` desde 0 a 59 con el minuto 00 seleccionado. El parámetro `datetime` puede ser sustituido por un valor de segundos entre 0 y 59. Por defecto el nombre del campo es por defecto `minute` pero puede ser sobrescrito usando la opción `:field_name`.
+
+**11.7.2.6 `select_month(date, options = {}, html_options = {})`**
+
+Retorna un tag `select` con opciones para cada uno de los meses desde January hasta December con el mes actual seleccionado. Por defecto, los nombres de meses son presentados como opciones del usuario en una selección drop-down y los números de los meses (1 al 12) son enviados al servidor.
+
+También es posible usar números de meses para la presentación en lugar de nombres al setear `use_month_numbers: true`. Para desplegar los números de mes con ceros, setee la opción `use_two_digit_numbers: true`. Si sucede que desea ambos, números y nombres, setee `add_month_numbers: true`. Si prefiere presentar la abreviación de los nombres, setee `use_short_month: true`. Finalmente, si desea usar sus propios nombres de mes, setee el valor de `:use_month_names` a un arreglo de 12 nombres de mes.
+```
+# Will use keys like "January", "March"
+select_month(Date.today)
+
+# Will use keys like "1", "3"
+select_month(Date.today, use_month_numbers: true)
+
+# Will use keys like "1 - January", "3 - March"
+select_month(Date.today, add_month_numbers: true)
+
+# Will use keys like "Jan", "Mar"
+select_month(Date.today, use_short_month: true)
+
+# Will use keys like "January", "Enero", "Marzo
+select_month(Date.today, use_month_names: %w(Enero Febrero Marzo ...))
+```
+
+Por defecto el nombre del campo es `month` pero puede ser sobrescrito usando la opción `:field_name`.
+
+**11.7.2.7 `select_second(datetime, options = {}, html_options = {})`**
+
+Retorna un tag `select` con opciones para cada segundo (0 a 59) con el segundo actual seleccionado. El parámetro `datetime` puede ser un objeto `Datetime` o un segundo dado como número. Por defecto, el nombre del campo es `second` pero puede ser sobrescrito usando la opción `field_name`.
+
+**11.7.2.8 `select_time(datetime = Time.current, options = {}, html_options = {})`**
+
+Retorna un conjunto de tags `select` de HTML (hora y minuto), Usted puede setear la opción `:time_separator` para formatear la salida. Es posible agregar un ingreso seteando `include_seconds: true`.
+```
+select_time(some_time, time_separator: ':', include_seconds: true)
+```
+
+**11.7.2.9 `select_year(date, options = {}, html_options = {})`**
+
+Retorna un tag `select` con opciones para cada uno de los cinco años antes y después del año actual, el cual es selecionado. El radio de cinco años puede ser cambiado usando las opciones `:start_year` y `end_year`. Listas ascendentes y descendentes son soportadas al hacer que `start_year` sea menor o mayor que `end_year`. El parámetro date puede ser un objeto `Date` o un año entregado como número.
+```
+# ascending year values
+select_year(Date.today, start_year: 1992, end_year: 2007)
+
+# descending year values
+select_year(Date.today, start_year: 2005, end_year: 1900)
+```
+
+Por defecto, el nombre del campo es `year` pero puede ser sobrescrito usando la opción `:field_name`.
+
+###11.2.3 Opciones comunes para los helpers de selección de fecha
+
+Todos los métodos del tipo select comparten un número de opciones comunes que son los siguientes:
+
+**:discard_type** Seteelo a `true` si desea eliminar la parte tipo del nombre del select. Si es seteado a `true` el método `select_month` usará `date` en lugar de `date[month]`.
+
+**:field:name** Le permite sobrescribir el nombre natural del tag `select` (desde day, minute, ...).
+
+**:inlcude_blank** Seteado a `true`permitirá ingresar una fecha en blanco.
+
+**:prefix** Sobrescribe el prefijo por defecto `date` usado para los nombres de los tags `select`. Especificando `birthday` resultará en un lugar `birthday[month]` en lugar de `date[month]` cuando es pasado al método `select_month`.
+
+**:use_hidden** Seteado a `true` para insertar el valor del datetime dentro de la página como un input hidden (oculto) de HYML en lugar de un tag `select`.
+
+**:disabled** Seteado a `true` si desea mostrar el campo `select` como deshabilitado.
+
+**:prompt** Seteado a `true` (para un prompt generico), un prompt o un hash de string prompts para `:year`, `:month`, `:day`, `:hour`, `:minute` y `:second`.
+
+###11.7.4 Métodos `distance_in_time` con nombres descriptivos complejos
+
