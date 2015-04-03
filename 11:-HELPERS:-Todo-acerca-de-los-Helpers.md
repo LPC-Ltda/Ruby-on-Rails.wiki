@@ -644,3 +644,34 @@ Los siguientes métodos lo ayudarán a crear tags de ingreso de campos a formula
 
 **11.7.1.1 `date_select(object_name, method, options = {}, html_options = {})`**
 
+Retorna tres tags `select` (uno para año, mes y día) preseleccionado para acceder a un atributo del tipo fecha específico (identificado por el parámetro `method`) sobre un objeto asignado al template (identificado por `object_name`).
+
+Es posible manejar el select a través del hash `options`, el cual acepta todas las claves que cada uno de los select individuales acepta (como `:use_month_numbers` para `select_month`).
+
+El método `date_select` también toma las opciones `:discard_year`, `discard_month` y `discard_day`, las cuales sacan el tag `select` correspondiente del conjunto de tres. El sentido común dicta que sacar el select de, mes automáticamente sacará el select del día. Si el día es omitido pero no el mes, Rails asumirá que el día será el primero del mes.
+
+También es posible setear el orden de los tags usando la opción `:order` con un arreglo de símbolos `:year`, `:month` y `:day` en el órden deseado. Los símbolos pueden ser omitidos y el tag respectivo no será incluido.
+
+Al pasar `disabled: true` como parte de las opciones hará al elemento inaccesible para cambios (ver Listado 11.2)
+
+>Listado 11.2 Ejemplos de `date_select`
+```
+date_select("post", "written_on")
+
+date_select("post", "written_on, start_year: 1995,
+                                                   use_month_numbers: true,
+                                                   discard_day: true,
+                                                   include_blank: true)
+
+date_select("post", "written_on", order: [:day, :month, :year])
+
+date_select("user", "birthday", order: [:month, :day])
+```
+
+Si cualquier cosa es pasada en el hash `html_options`, será aplicado a todos los tags select en el conjunto.
+
+**11.7.2.3**
+Retorna un tag `select` con opciones para cada uno de los días del 1 al 31 con el día actual seleccionado. La fecha puede ser sustituida por un valor de día dentro del rango de 1 a 31. Si desplegar días con un cero para días de un dígito es su preferencia, setear la opción `use_two_digit_numbers` a true cumplirá con ello.
+```
+select_day
+```
