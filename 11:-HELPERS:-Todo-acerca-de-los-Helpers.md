@@ -1053,3 +1053,183 @@ El método helper `field_for` crea un scope entorno a un objeto de modelo espec�
 
 **11.9.3.1 Ejemplos genérico**
 
+El siguiente ejemplo simple representa una persona y sus permisos asociados.
+```
+= form_for person do |f|
+  First name:
+  = f.text_field :first_name
+  Last Name
+  = f.text_field :last_name
+  .permissions
+    =field_for person.permission do |permission_fields|
+      Admin?
+        = permission_fields.check_box :admin
+```
+
+**11.9.3.2 Ejemplos de atributos anidados**
+
+Cuando un objeto perteneciente al scope actual tiene un atributo write anidado para un cierto atributo, `field_for` producirá un nuevo scope para ese atributo. Esto le permite crear formularios que setean o cambian atributos de un objeto padre y sus asociaciones de una vez.
+
+Los atributos writer anidados son métodos setter normales nombrados despues de una asociación. La forma más común para definir estos writters es ya sea declarando `accepts_nested_attributes_for` en la definición de un modelo o definiendo un método con un nombre apropiado. Por ejemplo, el atributo writer para la asociación `:address` es llamada `address_attributes=`.
+
+Si un formulario estilo uno-a-uno o uno uno-a-munchos será producido depende de si el método reader normal retorna un objeto único o un `array` de objetos. Considere un clase de Ruby `Person` simple que retorna una `Address` única desde su método reader `address` y responde al método writer `address_attributes=`:
+```
+class Person
+  def address
+    @address
+  end
+
+  def address_attributes=(attributes)
+    # Process the attributes hash
+  end
+end
+```
+
+Este modelo puede ahora ser usado con un `field_for` anidado, como el siguiente:
+```
+= form_for person do |f|
+  = f.field_for :address do |address_fields|
+    Street
+    = address_fields.text_field :street
+    Zip code
+    = address_fields.text_field :zip_code
+```
+
+Cuando `address` es una asociación sobre una `Person`, usted puede usar `accepts_nested_attributes_for` para definir el método writer para usted, como lo siguiente:
+```
+class Person < ActiveRecord::Base
+  has_one :address
+  accepts_nested_attributes_for :address
+end
+```
+
+Si usted desea destruir el modelo asociado a través del formulario, usted debe habilitarlo primero usando la opción `:allow_destroy` para `accepts_nested_attributes_for`, como en lo siguiente:
+```
+class Person < ActiveRecord::Base
+  has_one :address
+  accepts_nested_attributes_for :address, allow_destroy: true
+end
+```
+
+Ahora cuando usted use un elemento de formulario check box especialmente llamado `_destroy` con un valor de `true`, la lógica generada por `accepts_nested_attributes_for` destruirá el modelo asociado. (Esta es una técnica muy útil para ventanas de listas que permiten el borrado de múltiples registros de una vez usando check boxes).
+```
+= form_for person do |f|
+  = f.field_for :address do |address_fields|
+    Delete this address
+    = address_fields.check_box :_destroy
+```
+
+**11.9.3.3 `fields_for` con asociaciones uno-a- uno**
+
+Considere una clase `Person` que retorna un arreglo de instancias `Proyect` desde el método reader `projects` y responde al método writer `projects_attribute=`:
+```
+class Person < ActiveRecord::Base
+  def projects
+    [@project1, @project2]
+  end
+
+  def projects_attributes=(attributes)
+    # Process the attributes hash
+  end
+end
+```
+
+Este modelo puede ahora ser usado con un método helper `field_for` anidado en un formulario. El block dado en la llamada a `fields_for` anidada será repetida para cada instancia en la colección automáticamente:
+```
+= form_for person do |f|
+  = f.field_for :projects do |project_field|
+    .project
+      Name:
+      = project_fields.text_field :name
+```
+
+También es posible especificar la instancia que será usada para hacer la iteración. El símbolo pasado a `fields_for` refiere al método reader para el objeto padre del formulario, pero el segundo argumento contiene el objeto actual para ser usado por los campos:
+```
+= form_for person do |f|
+  - person.projects.select(&:active?).each do |project|
+    = f.field_for :projects, project do |project_fields|
+      .project
+        Name:
+        = project_fields.text_field :name
+```
+
+Ya que `fields_for` también comprende una colección como su segundo argumento en esa situación, usted puede encoger el último ejemplo al siguiente código. Sólo ponga en una línea la colección de proyectos:
+```
+= form_for person do |f|
+  = f.fields_for :projects, projects.selects(&:active?) do |project_fields|
+    .project
+      Name:
+      = project_fields.text_field :name
+```
+
+Si en nuestro ejemplo `Person` era un modelo Active Record y `projects` era una de sus asociaciones `has_many`, entonces usted puede usar `accepts_nested_attributes_for` para definir el método writer para usted:
+```
+class Person < ActiveRecord::Base
+  has_many :projects
+  accepts_nested_attributes_for :projects
+end
+```
+
+Como cuando usamos `accepts_nested_attributes_for` con asociaciones `belongs_to`, si usted desea destruir cualquiera de los modelos asociados a través del formulario, usted tiene que habilitarlo primero usando la opción `:allow_destroy`.
+```
+class Person < ActiveRecord::Base
+  has_many :projects
+  accepts_nested_attributes_for :projects, allow_dstroy: true
+end
+```
+
+Esto le permite especificar cual modelo destruir en el hash de atributos agregando un elemento de formulario booleano llamado `_destroy`.
+```
+= form_for person do |form|
+  = form.fields_for : projects do |project_fields|
+    Delete this project
+    = project_fields.check_box :_destroy
+```
+
+**11.9.3.4 Grabando atributos anidados**
+
+Los registros anidados son actualizados al grabar, incluso si el registro padre no ha sido cambiado. Por ejemplo, considere el siguiente código de modelo:
+```
+class Project < ActiveRecord::Base
+  has_many :tasks
+  accepts_nested_attributes_for :tasks
+end
+
+class Task < ActiveRecord::Base
+  belongs_to :project
+  has_many :assignments
+  accepts_nested_attributes_for :assignments
+end
+
+class Assignment < ActiveRecord::Base
+  belongs_to :task
+end
+```
+
+El siguiente fragmento de spec ilustra el grabado anidado:
+```
+# Setup project, task, and assignment objects...
+project.update(name: project.name,
+    task_attributes: [{id: task.id, name: task.name,
+        assignments_attributes: [{id: assignment.id, name: 'Paul'}]
+    }]
+)
+assignment.reload
+expect(assignment.name).to eq('Paul')
+```
+
+###11.9.4 Constructores (builders) de formularios personalizados
+
+Bajo la cubierta, el método `form_for` usa una clase llamada `ActionView::Helpers::FormBuilder`. Una instancia de ella es yielded al bloque del formulario. Convenientemente, usted puede hacer uan subclase de ella para para sobrescribirla o para definir helpers de formularios adicionales.
+
+Por ejemplo, digamos que usted construye una clase constructora para agregar automáticamente etiquetas a los inputs del formulario cuando `text_field` es llamado. Usted lo habilitará con la opción `:builder` como en el siguiente código:
+```
+= form_for person, builder: LabelingFormBuilder do |f|
+```
+
+Instrucciones acerca de cómo hacer clases de constructores de formularios personalizados podría llenar su propio capítulo, pero pero uno puede ver los fuentes de algunos constructores de formularios Rails populares como SimpleForm (https://github.com/plataformatec/simple_form) y formtastic (https://github.com/justinfrench/formtastic) para aprender más.
+
+###11.9.5 Inputs de formularios
+
+Para cada uno de estos métodos, hay un método constructor de formulario similarmente llamado que omite el parámetro `object_name`.
+
