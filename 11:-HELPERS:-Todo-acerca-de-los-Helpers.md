@@ -834,7 +834,7 @@ Funciona exactamente como `distance_of_time_in_words` excepto que el `to_time` e
 
 Note que este método tiene el alias `time_ago_in_words` para quienes prefieran los nombres de métodos cortos.
 
-### `time_tag(date_ot_time, *args, &block)`**
+###11.7.5 `time_tag(date_ot_time, *args, &block)`**
 
 Introducido en Rails 3.1, el `time_tag` retorna un elemento time HTML5 para una fecha u hora dada. Usando el helper semántico `time_tag` se asegura que su fecha u hora en el markup esté en un formato legible para máquinas. Seteando la opción `pubdate: true` agregará el atributo al tag indicando que la fecha u hora es una fecha de publicación. Los siguientes ejemplos muestran la salida que podemos esperar cuando los usamos:
 ```
@@ -853,4 +853,8 @@ time_tag(Time.current, pubdate: true)
 ```
 
 ##11.8 `DebugHelper`
+
+El módulo `DebugHelper` sólo contiene un método, llamado `debug`. Con salida en su template, pásele un objeto que desee vaciar a YAML y desplegar en el browser dentro de tags PRE. Util para la depuración durante el desarrollo pero para nada más.
+
+##11.9 `FormHelper`
 
