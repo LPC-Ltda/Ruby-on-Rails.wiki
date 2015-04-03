@@ -858,3 +858,48 @@ El módulo `DebugHelper` sólo contiene un método, llamado `debug`. Con salida 
 
 ##11.9 `FormHelper`
 
+El módulo `FormHelper` provee un conjunto de métodos para trabajar con formularios HTML, especialmente cuando estos están relacionados a objetos de modelos Active Record asignados al template. Sus métodos corresponden a cada uno de los tipos de campos de input HTML (text, password, etc) disponibles. Cuando el formulario es emitido, el valor de los campos input son empaquetados dentro del `params` que es pasado al controlador.
+
+Hay dos tipos de métodos helper de formularios. Los encontrados en este módulo son para trabajar específicamente con atributos de modelos Active Record, y las versiones que se llaman similarmente dentro del módulo `FormTagHelper` no.
+
+>Nota: los métodos helper de formularios de esta sección pueden también ser usados con modelos no Active Record, así el modelo pase el test Active Model Lint que se encuentra en el módulo `ActiveModel::Lint::Tests`. La forma simple de hacer esto es incluir el módulo mixin `ActiveModel::Model` a su clase.
+
+###11.9.1 Creando formularios y modelos
+
+El metodo núcleo de este helper es llamado `form_for`, y lo cubrimos en parte en el Capítulo 3, "REST, recursos, y Rails". El método helper produce un objeto `form`, sobre el cual usted puede invocar métodos helper de input, omitiendo su primer argumento. El uso de `form_for` nos lleva a un uso sucinto del código del formulario:
+```
+= form_for offer do |f|
+  = f.label :version, 'Version'
+  =f.text_field :version
+  %br
+  = f.label :author, 'Author'
+  = f.text_field :author
+```
+
+El bloque argumento `form_for` es un objeto constructor de formularios que contiene el modelo. Entonces la idea es que
+```
+= f.text_field :first_name
+```
+
+Se expanda a 
+```
+= text_field :person, :first_name
+```
+
+Si usted desea que el hash params resultante posteado a su controlador se nombre basado en algo distinto que el nombre de la clase del objeto que usted pasa a `form_for`, usted puede pasar un símbolo arbitrario a la opción `:as`:
+```
+= form_for person, as :client do |f|
+```
+
+En este caso la llamada a `text_field`
+```
+= f.text_field :first_name
+```
+
+Será expandida a 
+```
+= text_field :client, :first_name, object: person
+```
+
+**11.9.1.1 Opciones de `form_for`**
+
