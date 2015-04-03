@@ -796,3 +796,61 @@ Todos los métodos del tipo select comparten un número de opciones comunes que 
 
 ###11.7.4 Métodos `distance_in_time` con nombres descriptivos complejos
 
+Algunos métodos `distance_in_time` son realmente largos, con nombres descriptivos complejos que nadie puede siquiera recordar sin mirarlos -bueno, a menos la primera docena de veces.
+
+ Encuentro que los siguientes métodos son un ejemplo perfecto de la forma en que Rails hace el diseño de su API. En lugar de ir por una alternativa mas corta y necesariamente más críptica, el autor del framework decidió mantener los nombres largos y descriptivos. Este es una de esos casos en los que un no-programador puede mirar el código y comprender lo que está haciendo. Bueno, probablemente.
+
+Yo encuentro estos métodos destacables porque son parte de la razón por las personas consideran Rails parte del fenómeno Web 2.0. Qué otros framework de web incluirían formas de humanizar el despliegue de los timestamps?
+
+**11.7.4.1 `distance_of_time_in_words(from_time, to_time = 0, include_seconds_or_options = {}, options = {})`**
+
+Reporta la distancia aproximada en tiempo entre dos objetos `Time`, `Datetime` o `Date` o enteros como segundos. Setee el parámetro `include_seconds: true` si usted desea aproximaciones más detalladas cuando la distancia es menor a un minuto. La mejor forma de mostrar este método es vía ejemplos:
+```text
+>> from_time = Time.current
+
+>> helper.distance_of_time_in_words(from_time, from_time + 50.minutes)
+=> about 1 hour
+
+>> helper.distance_of_time_in_words(from_time, from_time + 50.seconds)
+=> less than a minute
+
+>> helper.distance_of_time_in_words(from_time, from_time + 50.seconds, include_seconds: true)
+=> less than 20 seconds
+
+>> helper.distance_of_time_in_words(from_time, from_time + 3.years.from_now)
+=> about 3 years
+```
+
+La documentación del API de Rails le hace notar que Rails calcula 1 año como 365.25 días.
+
+**11.7.4.2 `distance_of_time_in_words_to_now(from_time, include_seconds_or_options = {})`**
+
+Funciona exactamente como `distance_of_time_in_words` excepto que el `to_time` es reemplazado por la hora actual. Usualmente invocado sobre los atributos `created_at` y `updated_at` de su modelo, seguidos por el string `ago` en su template, como en el siguiente ejemplo:
+```
+%strong= comment.user.name
+%br
+%small= "#{distance_of_time_in_words_to_now(review.created_at)} ago"
+```
+
+Note que este método tiene el alias `time_ago_in_words` para quienes prefieran los nombres de métodos cortos.
+
+### `time_tag(date_ot_time, *args, &block)`**
+
+Introducido en Rails 3.1, el `time_tag` retorna un elemento time HTML5 para una fecha u hora dada. Usando el helper semántico `time_tag` se asegura que su fecha u hora en el markup esté en un formato legible para máquinas. Seteando la opción `pubdate: true` agregará el atributo al tag indicando que la fecha u hora es una fecha de publicación. Los siguientes ejemplos muestran la salida que podemos esperar cuando los usamos:
+```
+time_tag(Date.current)
+# => <time datetime="2013-08-13">August 13, 2013</time>
+
+time_tag(Time.current)
+# => <time datetime="2013-08-13T14:58:29Z">August 13, 2013 14:58</time>
+
+time_tag(Time.current, pubdate: true)
+# => <time datetime="2013-08-13T15:02:56Z" pubdate="pubdate">August 13, 2013 15:02</time>
+
+= time_tag(Date.current) do
+  %strong Once upon a time
+# => <time datetime="2013-08-13"><strong>Once upon a time</strong></time>
+```
+
+##11.8 `DebugHelper`
+
