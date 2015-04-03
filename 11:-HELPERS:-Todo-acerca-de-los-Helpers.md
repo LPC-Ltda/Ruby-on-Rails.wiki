@@ -903,3 +903,64 @@ Será expandida a
 
 **11.9.1.1 Opciones de `form_for`**
 
+En cualquiera de sus variantes, el correcto argumento para `form_for` es un hash de opciones opcional:
+
+**:url** La URL a la que es emitido el formulario. Toma los mismos campos que usted pasa a `url_for` o `link_to`. En particular usted puede pasar aquí una ruta nombrada directamente también. Por defecto va a la acción actual.
+
+**:namespace** Un namespace que será prefijado con un underscore sobre el id HTML del formulario generado.
+
+**:html** Atributos HTML opcionales para el tag `form`.
+
+**:builder** Clase constructora de formulario opcional (en lugar de `ActionView::Helpers::FormBuilder`).
+
+**11.9.1.2 Estilo orientado al recurso**
+
+La forma preferida de usar `form_for` es descansar en la identificación de recursos automatizada, la cual usará la convención y rutas nombradas de esa aproximación en lugar de configurar manualmente la opción `:url`.
+
+Por ejemplo, si `post` es un registro existente para ser editado, entonces el estilo orientado al recurso
+```
+= form_for post do |f|
+```
+
+es equivalente a
+```
+= form_for post, as: :post, url: post_path(post), method: :patch, html: {class: "edit_post", id: "edit_post_45"} do |f|
+```
+
+El método `form_for` también reconoce registros nuevos al llamar a `new?` sobre los objetos que usted le pasa.
+```
+= form_for(Post.new) do |f|
+```
+
+Se expande a 
+```
+= form_for post, as: :post, url: post_path. html: {class: "new_post", id: "new_post"} do |f|
+```
+
+Las convenciones individuales pueden ser sobrescritas entregando un objeto argumento más las opciones `:url`, `:method` y/o `:html`.
+```
+= form_for(post, url: super_post_path(post)) do |f|
+``` 
+
+Usted puede crear formularios con rutas con namespace pasando un arreglo como el primer argumento, como en el siguiente ejemplo, el cual puede mapear a `admin_post_url`:
+```
+= form_for([:admin, post]) do |f|
+```
+
+El ejemplo siguiente es la versión equivalente (vieja escuela) de `form_tag`, el cual no usa un objeto formulario yielded y los nombres de los objetos explicitos son usados en los campos input:
+```
+= form_tag people_path do
+  .field
+    = label :person, :first_name
+    = text_field :person, :first_name
+  .field
+    = label :person, :last_name
+    = text_field :person, :last_name
+  .buttons
+    = submit_tag 'Create'
+```
+
+La primera versión tiene un poco menos de repetición (recuerde su principio DRY) y casi seimpre será más conveniente cuando usted esté rendereando objetos de Active Record.
+
+**11.9.1.3 Las variables son opcionales**
+
