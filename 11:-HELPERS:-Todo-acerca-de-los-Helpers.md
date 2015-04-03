@@ -431,7 +431,7 @@ video_tag(["trailer.ogg", "trailer.flv"])
 #    </video>
 ```
 
-###Usando host de assets
+###11.2.3 Usando host de assets
 
 Por defecto, Rails linkea a los activos en el host actual en la carpeta public, pero usted puede redirecionar Rails para linkear assets desde un host de assets dedicado seteando `ActionController:Base.asset_host` en el archivo de configuración, el que está típicamente en `config/environments/production.rb` para que no afecte su ambiente de desarrollo. Por ejemplo, usted define `assets.example.com` para ser su host de assets en esta forma:
 ```
