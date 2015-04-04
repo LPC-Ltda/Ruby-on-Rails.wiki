@@ -1244,4 +1244,52 @@ check_box('timesheet', 'approved')
 
 **11.9.5.2 `color_field(object_name, method, options = {})`**
 
-Crea un color
+Crea un campo input de color que le permite setear un color a través de su valor hexadecimal. El valor por defecto de un `color_field` es `#000000`.
+```
+color_field(:car, :paint_color)
+# => <input id="car_paint_color" name="car[paint_color]" type="color"
+#      value="#000000" />
+```
+
+Este método es en caso contrario idéntico a `text_field`.
+
+**11.9.5.3 `date_field(object_name, method, options = {})`**
+
+Crea un campo input de fecha. Si un objeto es entregado al helper, este llama a `to_date` sobre él e intenta setear el valor por defecto.
+```
+date_field(:person, :birthday)
+# => <input id="person_birthday" name="person[birthday]" type="date" />
+```
+
+Para sobrescribir el valor por defecto, pase un string en el formato YYYY-MM-DD a la opción `:value`. Este método es en caso contrario idéntico a `text_field`.
+
+**11.9.5.4 `datetime_field(object_name, method, options = {})`**
+
+Crea un campo input deltipo "datetime", el cual acepta horas en UTC. Si una instancia `DateTime` o `ActiveSupport::TimeWithZone` es entregada al helper, este llama a `strftime` con "%Y-%m-%dT%T.%L%z" sobre el valor del objeto para intentar setear un valor por defecto.
+```
+datetime_field(:post, :publish_at)
+# => <input id="post_publish_at" name="post[publish_at]" type="datetime" />
+```
+
+El `datetime_field` acepta las opciones `:min` y `:max`, las cuales le permiten setear valores mínimos y máximos aceptables, espectivamente.
+``` 
+datetime_field(:invoice, :invoiced_on,
+  min: Time.current.beginning_of_year,
+  max: Time.current.end_of_year)
+# => <input id="invoice_invoiced_on" max="2013-12-31T23:59:59.999+0000" 
+      min="2013-01-01T00:00:00.000+0000" name="invoice[invoiced_on]"
+      type="datetime" />
+``` 
+
+Para sobrescribir el valor por defecto, pase un string en el formato "%Y-%m-%dT%T.%L%z" a la opción `:value`. Este método es en caso contrario idéntico a `text_field`.
+
+**11.9.5.5 `datetime_local_field(object_name, method, options = {})`**
+
+Crea un campo input del tipo "datetime-local". Este método es en caso contrario idéntico a `datetime_field`, excepto que el valor usado es local sobre UTC. Si se le entrega una instancia `DateTime` o `ActiveSuppor::TimeWithZone` al helper, éste llama `strftime` con "%Y-%m-%dT%T.%L%z" sobre el valor del objeto para intentar setear un valor por defecto.
+
+**11.9.5.6 `email_field(object_name, method, options = {})`**
+
+Crea un campo input email. Este método es en caso contrario idéntico a `text_field`.
+
+**11.9.5.7 `file_field(object_name, method, options = {})`**
+
