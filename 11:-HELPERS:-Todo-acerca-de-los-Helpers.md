@@ -1293,3 +1293,100 @@ Crea un campo input email. Este método es en caso contrario idéntico a `text_f
 
 **11.9.5.7 `file_field(object_name, method, options = {})`**
 
+Crea un campo para subir un archivo y automáticamente agrega `multipart: true` al formulario que lo encierra. Ver `file_field_tag` para detalles.
+
+**11.9.5.8 `hidden_field(object_name, method, options = {})`**
+
+Crea un campo oculto, con parámetros similar a `text_field`.
+
+**11.9.5.9 `label(object_name, method, content_or_options = nil, options = nil, &block)`**
+
+Crea un tag label con el atributo `for` apuntando a un campo input específico.
+```
+label('timesheet', 'approved')
+# => <label for="timesheet_approved">Approved</label>
+
+label('timesheet', 'approved', 'Approved?')
+# => <label for="timesheet_approved">Approved?</label>
+```
+
+A muchos de nosotros nos gusta linkear labels a campos input en forma anidada. (Muchos podrían decir que este es el uso correcto de las etiquetas). A partir de Rails 3, el helper `label` acepta un block así el anidado es posible y funciona como esperamos. Como resultado, en lugar de hacer
+```
+= f.label :terms, "<span>Accept #{link_to 'Terms', terms_path}</span>"
+```
+
+puede hacer esto que es más elegante y mentenible.
+```
+= f.label :terms do
+  %span Accept #{link_to "Terms", terms_path}
+```
+
+**11.9.5.10 `month_field(object_name, method, options = {})`**
+
+Crea un campo input del tipo "month" sin información de la zona horaria. Un mes es representado por cuatro dígitos para el año seguido por un guión y finalizado con dos dígitos para el mes (por ejemplo, 2013-08).
+
+Si se le entrega una instancia de `DateTime` o `ActiveSupport::TimeWithZone` al helper, éste llama a `strftime` con "%Y-%m" sobre el valor del objeto para intentar setear un valor por defecto.
+```
+month_field(:user, :born_on)
+# => <input id="user_born_on" name="user[born_on]" type="month" />
+``` 
+
+Para sobrescribir el valor por defecto, pase un string en el formato "%Y-%m" a la opción `:value`. Este método es en caso contrario idéntico a `datetime_field`.
+
+**11.9.5.11 `number_field(object_name, method, options = {})`**
+
+Crea un campo input number. Este método es en caso contrario idéntico a `text_field` con las siguientes opciones adicionales:
+
+**:min**  El valor mínimo aceptable
+
+**:max** El valor máximo aceptable
+
+**:in** Un rango que especifica valores `:min` y `:max`
+
+**:step** El valor de granularidad aceptable
+
+**11.9.5.12 `password_field(object_name, method, options = {})`**
+
+Crea un campo input password. Este método es en caso contrario idéntico a `text_field` pero renderea con un valor nil por defecto por razones de seguridad. Si usted desea pre-llenar la password del usuario debe hacer algo como lo siguiente:
+```
+password_field(:user, :password, value: user.password)
+```
+
+**11.9.5.13 `radio_button(object_name, method, tag_value, options = {})`**
+
+Crea un campo input radio button. Asegurese de darle a todas sus opciones de radio button el mismo `name` para que el browser pueda considerarlas linkeadas.
+```
+= radio_button(:post, :category, :rails)
+= radio_button(:post, :category, :ruby)
+```
+
+**11.9.5.14 `range_field(object_name, method, options = {})`**
+
+Crea un campo input range. Este método es en caso contrario idéntico a `number_field`.
+
+**11.9.5.15 `search_field(object_name, method, options = {})`**
+
+Crea un campo input search. Este método es en caso contrario idéntico a `text_field`.
+
+**11.9.5.16 `telephone_field(object_name, method, options = {})`**
+
+Crea un campo input telephone. Este método es en caso contrario idéntico a `text_field` y su alias es `phone_field`.
+
+**11.9.5.17 `submit(value = nil, options = {})`**
+
+Crea un botón submit con el text valor como 'caption'. La opción `disable_with` puede ser usada para proveer un nombre para versiones deshabilitadas del botón submit.
+
+**11.9.5.18 `text_area(object_name, method, options = {})`**
+
+Crea un campo input de texto multilínea (el tag `textarea`). La opción `:size` le permite especificar fácilmente las dimensiones del área de texto en lugar de tener que setear las opciones `:rows` y `:cols`.
+```
+text_area(:comment, :body, size: "25x10")
+# => <textarea name="comment[body]" id="comment_body" cols="25" rows="10"></textarea>
+```
+
+**11.9.5.19 `text_field(object_name, method, options = {})`**
+
+Crea un campo input de texto estándar.
+
+**11.9.5.20 `time_field(object_name, method, options = {})`**
+
