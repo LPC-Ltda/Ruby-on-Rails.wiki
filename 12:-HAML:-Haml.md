@@ -398,3 +398,70 @@ Esto es similar a usar el helper de Rails `div_for` y `content_tag_for`, cubiert
 
 ###12.6.2 `page_class`
 
+Retorna el nombre del controlador y acción actuales usados con el atributo `class` de un elemento HTML. Esto es comúnmente usado con el elemento `body` para permitir la fácil definición de estilos basados en un particular controlador-accion. Para ilustrar, asumamos que el controlador actual es `PostController` y la acción es `index`.
+```
+%body{ class: page_class }
+```
+
+renderea
+```
+<body class='posts index'>
+```
+
+###12.6.3 `list_of(enum, opts = {}) { |item| ... }
+
+Dado un objeto `Enumerable` y un block, el método `list_of` iterará y producirá (yield) les resultados del block en elementos `<li>` secuenciales.
+
+>[Haml]
+
+```
+%ul
+  = list_of [1, 2, 3] do |item|
+    Number #{item}
+```
+
+>[HTML]
+
+```
+<ul>
+  <li>Number 1</li>
+  <li>Number 2</li>
+  <li>Number 3</li>
+</ul>
+```
+
+##12.7 Filtros
+
+Haml viene con una colección de filtros que le parmiten pasar bloques arbitrarios de cotenido de text como input a otro procesador, con la salida resultante insertada dentro del documento. La sintaxis para usar un filtro son dos puntos ":" seguidos por el nombre del filtro. Por ejemplo, para usar el filtro markdown,
+```
+:markdown
+  # The Rails 4 Way
+
+  Some awesome **Rails**-related content.
+```
+
+rendererea
+```
+<h1>The Rails 4 Way</h1>
+
+<p>Some awesome <strong>Rails</strong>-related content.</p
+```
+
+Aquí hay una tabla de todos los filtros que Haml soporta por defecto:
+
+>[Tabla 12.1. Filtros Haml por defecto]
+
+<table>
+<thead>
+  <tr>
+    <th>Filtro Haml</th>
+    <th>Descripción</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>`:cdata`</td>
+    <td>Rodea el texto filtrado con tags CDATA</td>
+  </tr>
+</tbody>
+</table>
