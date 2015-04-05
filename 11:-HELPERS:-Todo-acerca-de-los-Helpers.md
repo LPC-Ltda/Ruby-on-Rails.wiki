@@ -1477,3 +1477,29 @@ Finalmente, seteando la opción `:default` a una instancia de `ActiveSupport::Ti
 
 ###11.10.2 Helpers de Check box / Radio
 
+Los siguientes métodos crean tags `input` del tipo "checkbox" o "radio" basado en una colección.
+
+**11.10.2.1 `collection_check_boxes(object, method, collection, value_method, text_method, options = {}, html_options = {}, &block)`**
+
+El helper de formulario `collection_check_boxes` crea una colección de check boxes y sus etiquetas asociadas basado en una colección.
+
+Para ilustrar, asumamos que tenemos un modelo `Post` que tiene múltiples categorías, usando el helper `collection_check_boxes`, podemos agregar la habilidad de setear los `category_ids` del post:
+```
+collection_check_boxes(:post, :category_ids, Category.all, :id, :name)
+# => <input id="post_category_ids_1" name="post[category_ids][]" type="checkbox" value="1" />
+     <label for="post_category_ids_1">Ruby on Rails</label>
+     <input id="post_category_ids_2" name="post[category_ids][]" type="checkbox" value="2" />
+     <label for="post_category_ids_2">Ruby</label>
+```
+
+Si uno busca cambiar la forma en que las etiquetas y check boxes son rendereados, al pasar un bloque se producirá (yield) un constructor:
+```
+collection_check_boxes(:post, :category_ids, Category.all, :id, :name) do |item|
+  item.label(class: 'check-box') { item.check_box(class: 'check-box' }
+end
+```
+
+El constructor también tiene acceso a los métodos `object`, `text` y `value` del ítem actual que está siendo rendereado.
+
+**11.10.2.2 `collection_radio_buttons(object, method, collection, value_method, text_method, options = {}, html_options = {})`**
+
