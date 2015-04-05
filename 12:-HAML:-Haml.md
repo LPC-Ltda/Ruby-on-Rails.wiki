@@ -460,8 +460,56 @@ Aquí hay una tabla de todos los filtros que Haml soporta por defecto:
 </thead>
 <tbody>
   <tr>
-    <td>`:cdata`</td>
+    <td>:cdata</td>
     <td>Rodea el texto filtrado con tags CDATA</td>
+  </tr>
+  <tr>
+    <td>:coffee</td>
+    <td>Compila el texto filtrado a JavaScript usando CoffeeScript</td>
+  </tr>
+  <tr>
+    <td>:css</td>
+    <td>Rodea el texto filtrado con tags "style"</td>
+  </tr>
+  <tr>
+    <td>:ERb</td>
+    <td>Parsea el texto filtrado con ERb. Todo el código Ruby embuido es evaluado en el mismo contexto del template Haml</td>
+  </tr>
+  <tr>
+    <td>:escaped</td>
+    <td>Escapa el texto filtrado</td>
+  </tr>
+  <tr>
+    <td>:javascript</td>
+    <td>Rodea el texto filtrado con tags "script"</td>
+  </tr>
+  <tr>
+    <td>:less</td>
+    <td>Compila el texto filtrado a CSS usando Less</td>
+  </tr>
+  <tr>
+    <td>:markdown</td>
+    <td>Parsea el texto filtrado con Markdown</td>
+  </tr>
+  <tr>
+    <td>:plain</td>
+    <td>No parsea el texto filtrado. Puede ser usado para insertar segmentos de HTML sin que pase por Haml</td>
+  </tr>
+  <tr>
+    <td>:preserve</td>
+    <td>Inserta el texto filtrado preservando los espacios en blanco</td>
+  </tr>
+  <tr>
+    <td>:ruby</td>
+    <td>Parsea el texto filtrado con el intérprete Ruby. El código Ruby es evaluado en el mismo contexto que el template Haml</td>
+  </tr>
+  <tr>
+    <td>:sass</td>
+    <td>Compila el texto filtrado a CSS usando Sass</td>
+  </tr>
+  <tr>
+    <td>:scss</td>
+    <td>Lo mismo que el filtro :sass, excepto que usa la sintaxis SCSS para producir la salida CSS</td>
   </tr>
 </tbody>
 </table>
