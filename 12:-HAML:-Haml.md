@@ -592,3 +592,21 @@ Otras opciones incluidas son:
 Haml convierte todos los underscores en todos los atributos de data a guiones por defecto. Para deshabilitar esta funcionalidad, setee `hyphenate_attrs` a `false`.
 
 ###12.9.9 `mime_type`
+
+El tipo MIME con el cual son servidos los templates Haml. Si éste es seteado a text/xml, entonces el formato será sobrescrito a `:xhtml`, inlcuso si es seteado a `:html4` o `:html5`.
+
+###12.9.10 `parser_class`
+
+La clase perser que usa. Por defecto es `Haml::Parser`.
+
+###12.9.11 `preserve`
+
+La opción `preserve` acepta que un arreglo de todos los tags pueda tener sus newlines preservadas usando el helper `preserve`. Por defecto es `['textarea', 'pre']`.
+
+###12.9.12 `remove_whitespace`
+
+Seteandolo a `true` causa que todos los tags como si operadores Haml de remoción de espacios en blanco estuvieran presentes. Por defecto es `false`.
+
+###12.9.13 `ugly`
+
+Haml no intenta formatear o indentar la salida HTML de un template rendereado. Por defecto, `ugly` es seteado a `false` en todos los ambientes Rails excepto `production`. Esto lo habilita a ver el HTML rendereado en un formato agradable cuando usted está desarrollo pero produce un alto desempeño en producción.
