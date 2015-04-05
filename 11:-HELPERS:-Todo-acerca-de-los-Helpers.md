@@ -1414,3 +1414,35 @@ Para sobrescribir el valor por defecto, pase un string con formato "$Y-W%W" a la
 
 ##11.10 `FormOptionsHelper`
 
+Los métodos en el módulo `FormOptionsHelper` son todos para ayudarle en su trabajo con elementos `select` de HTML entregándole formas de volcar colecciones de objetos en tags `options`.
+
+###11.10.1 Helpers de select`
+
+Los siguientes métodos le ayudan a crear tags `select` basado en un par de identificadores `object` y `attribute`.
+
+**11.10.1.1 `collection_select(object, method, collection, value_method, text_method, options = {}, html_options = {})`**
+
+Retorna los tags `select` y `option` para un `object` dado y el `method` usando `options_from_collection_for_select` (también en este módulo) para generar la lista de tags `option` desde el parámetro `collection`
+
+**11.10.1.2 `grouped_collection_select(object, method, collection, group_method, group_label_method, option_key_method, option_value_method, options = {}, html_options = {})`**
+
+Retorna los tags `select`, `optgroup` y `option` para un `object` dado y el `method` usando la opción `option_groups_from_collection_for_select` (cubierto después en este capítulo).
+
+**11.10.1.3 `select(object, method, collection, value_method, text_method, options = {}, html_options = {})`**
+
+Crea un tag select y una serie de tags `option` contenidos para el `object` y atributo entregado. El valor del atributo actualmente contenido en el objeto (si hay alguno) será seleccionado, siempre que el objeto esté disponible (no sea nil). Ver `la sección `options_for_select` para el formato requerido por los parámetros elegidos.
+
+Aquí esta un pequeño ejemplo donde el valor de `@post.person_id` es `1`:
+```
+= select(:post, :person_id,
+      Person.all.collect { |p| [ p.name, p.id ] },
+      { inlcude_blank: true } ) 
+```
+
+Ejecutando este código helper generará la siguiente salida HTML:
+```
+<select id="post_person_id" name="post[person_id]">
+  <option value=""></option>
+  <option value="1" selected="selected">David</option>
+</select>
+```
