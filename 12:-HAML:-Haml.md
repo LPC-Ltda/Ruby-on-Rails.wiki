@@ -513,3 +513,82 @@ Aquí hay una tabla de todos los filtros que Haml soporta por defecto:
   </tr>
 </tbody>
 </table>
+
+Algunos filtros requieren que gemas externas se agreguen a su `Gemfile` para poder funcionar. Por ejemplo, el filtro `:markdown` requiere una gema markdown, como `redcarpet`.
+
+##12.8 Haml y el contenido
+
+En el blog de Chris Eppstein posteo "Haml Sucks for Content" (http://chriseppstein.github.io/blog/2010/02/08/haml-sucks-for-content), él establece su opinión sobre por que uno no debe usar Haml para construir contenido:
+
+>El uso de Haml de la sintaxis CSS para nombres de IDs y clases puede ser muy clara: El markup que usted escribe en Haml puede tomar sus estilos de sus stylesheets. Por el contrario, el contenido no tiene usualmente un estilo específico -debe usar tags para ello.
+
+Escencialmente lo que Chris intenta convenir es no usar la sintaxis nativa de Haml para crea otra cosa que no sea el markup HTML esqueleto (o estructura). Use los filtros para el contenido que se lee entrelíneas, así como este ejemplo usa el filtro `:markdown`.
+```
+%p
+  Do
+  %strong not
+  use
+  %a{ href: "http://haml.info" } Haml
+  for content
+```
+
+es equivalente al siguiente markdown dentro de un filtro:
+```
+:markdown
+  Do **not** use [Haml](http://haml.info) for content.
+```
+
+Nos gusta esta idea pero admitimos que su cuentakilómetros puede variar. Esto realmente depende del tipo de proyecto en que usted está trabajando y de las capacidadades de la persona que mantendrá las fuentes de templates Haml.
+
+##12.9 Opciones de configuración
+
+Haml provee varias opciones de configuración para controlar exactamente como el markup será rendereado. Las opciones pueden ser seteadas en al hash `Haml::Template.options` en el inicializador de Rails.
+```
+# config/initializers/haml.rb
+Haml::Template.options[:format] = :html5
+```
+
+###12.9.1 `autoclose`
+
+La opción `autoclose` acepta un arreglo de todos los tags que Haml debe auto-cerrar si no se presenta más contenido. Por defecto es `['meta', 'img', 'link', 'br', 'hr', 'input', 'area', 'param', 'col', 'base']`.
+
+###12.9.2 `cdata`
+
+Determina si Haml incluirá secciones CDATA rodeando los bloques JavaScript y CSS cuando usemos los filtros `:javascript` y `:css` respectivamente.
+
+Cuando el `:format` es seteado a `:html` por defecto es false. Si el `:format` es `:xhtml`, `cdata` siempre será seteado a true y no puede ser sobrescrito.
+
+Esta opción también afecta los filtros `* :sass`, `* :scss`, `* :less` y `* :coffeescript`.
+
+###12.9.3 `compiler_class`
+
+Usamos compiler class cuando compilamos Haml a HTML, Por defecto es `Haml::Compiler`
+
+###12.9.4 `Encoding`
+
+El encoding por defecto para salida HTML es `Encoding.default_internal`. Si no es seteado, por defecto es el encoding del emplate Haml.
+
+la opción encoding puede ser seteada a un string o a un objeto `Encoding`.
+
+###12.9.5 `scape_attrs`
+
+Es seteada a `true` por defecto, escapa todos os caracteres sensibles a HTML en los atributos.
+
+###12.9.6 `scape_html`
+
+Cuando Haml es usado con un proyecto Rails, la opción `scape_html` es automáticamente seteada a `true` para coincidir con el schema de protección XSS de Rails. Esto causa que = se comporte como &= en los templates de Haml.
+
+###12.9.7 `format`
+
+Especifica el formato de salida de un template Haml. Por defecto, es seteado a `html5`.
+
+Otras opciones incluidas son:
+
+* `:html4`
+* `xhtml`. Lo cual causa que Haml automaticamente genere tags autocerrados y envuelva la salida de los filtros JavaScript y CSS dentro de CDATA.
+
+###12.9.8 `hyphenate_data_attrs`
+
+Haml convierte todos los underscores en todos los atributos de data a guiones por defecto. Para deshabilitar esta funcionalidad, setee `hyphenate_attrs` a `false`.
+
+###12.9.9 `mime_type`
