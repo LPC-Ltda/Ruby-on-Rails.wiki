@@ -1390,3 +1390,27 @@ Crea un campo input de texto estándar.
 
 **11.9.5.20 `time_field(object_name, method, options = {})`**
 
+Crea un campo input del tipo "time". Si se le entrega una instancia `DateTime` o `ActiveSupport::TimeWithZone` al helper, este llama a `strftime` con "%T.%L" sobre el valor del objeto para intentar setear un valor por defecto.
+```
+time_field(:task, :started_at)
+# => <input id="task_started_at" name="task[started_at]" type="time" />
+```
+
+Para sobrescribir el valor por defecto pase un string en el formato "%T.%L" a la opción `:value`. Este método es en caso contrario idéntico a `datetime_field`.
+
+**11.9.5.21 `url_field(object_name, method, options = {})`**
+
+Crea un campo input del tipo "url". Este método es en caso contrario idéntico a `text_field`.
+
+**11.9.5.22 `week_field(object_name, method, options = {})`**
+
+Crea un campo input del tipo "week". Si se le entrega una instancia `DateTime` o `ActiveSupport::TimeWithZone` al helper, éste llama a `strftime` con "$Y-W%W" sobre el valor del objeto para intentar setear un valor por defecto.
+```
+week_field(:task, :started_at)
+# => <input id="task_started_at" name="task[started_at]" type_"week" />
+```
+
+Para sobrescribir el valor por defecto, pase un string con formato "$Y-W%W" a la opción `:value`. Este método es en caso contrario idéntico a `datetime_field`.
+
+##11.10 `FormOptionsHelper`
+
