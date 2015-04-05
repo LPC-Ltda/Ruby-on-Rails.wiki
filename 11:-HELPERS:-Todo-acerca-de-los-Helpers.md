@@ -1444,5 +1444,36 @@ Ejecutando este código helper generará la siguiente salida HTML:
 <select id="post_person_id" name="post[person_id]">
   <option value=""></option>
   <option value="1" selected="selected">David</option>
+  <option value="2">Sam</option>
+  <option value="3">Tobias</option>
 </select>
 ```
+
+Si es necesario, especifique `selected: value` para explicitar la selección o `selected: nil` si no quiere dejar todas las opciones sin seleccionar. La opción `include_blank: true` inserta un tag `option` en blanco al comienzo de la lista para que no haya un valor preseleccionado. También, uno puede deshabilitar valores específicos seteando un valor único o un arreglo de valores a la opción `:disabled`.
+
+**11.10.1.4 `time_zone_select(object, method, priority_zones = nil, options = {}, html_options = {})`**
+
+Retorna los tags `select` y `option` para un objeto dado y el método, usando `time_zone_options_for_select` para generar la lista de tags `option`.
+
+Adicionalmente a la opción `:include_blank` documentada en la sección anterior, este método también soporta una opción `:model`, la cual usa por defecto `ActiveSupport::TimeZone`. Esto puede ser usado para especificar diferentes zonas horarias prioritarias sobre cualquier otra.
+```
+time_zone_select(:user, :time_zone, [
+  ActiveSupport::TimeZone['Eastern Time (US & Canada)'],
+  ActiveSupport::TimeZone['Pacific Time (US & Canada)']
+])
+# => <select id="user_time_zone" name="user[time_zone]">
+#      <option value="Eastern Time (US & Canada)">
+#        (GMT-05:00) Eastern Time (US & Canada)
+#      </option>
+#      <option value="Pacific Time (US & Canada)">
+#        (GMT-05:00) Pacific Time (US & Canada)
+#      </option>
+#      <option disabled="disabled" value="">--------------------------</option>
+#      <option value="American Samoa">(GMT-11:00) American Samoa</option>
+#      ...
+```
+
+Finalmente, seteando la opción `:default` a una instancia de `ActiveSupport::TimeZone` seteamos el valor seleccionado por defecto si ninguno fue seteado.
+
+###11.10.2 Helpers de Check box / Radio
+
