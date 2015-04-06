@@ -1503,3 +1503,34 @@ El constructor también tiene acceso a los métodos `object`, `text` y `value` d
 
 **11.10.2.2 `collection_radio_buttons(object, method, collection, value_method, text_method, options = {}, html_options = {})`**
 
+El helper de formulario `collection_radio_buttons` crea una colección de radio buttons y las etiquetas asociadas basado en una colección. Esto es predominantemente usado para setear un valor individual, como la relación `belongs_to` sobre un modelo.
+
+>Use `collection_radio_buttons` con una colección que sólo tenga un puñado de ítems a menos que usted desee que su página se llene de radio buttons. Vuelva a `collection_select` para colecciones grandes.
+```
+collection_radio_buttons(:post, :author_id, Author.all, :id, :name)
+# => <input id="post_author_1" name="post[author_id][]" type="radio" value="1" />
+#    <label for="post_author_1">Obie</label>
+# => <input id="post_author_2" name="post[author_id][]" type="radio" value="2" />
+#    <label for="post_author_1">Kevin</label>
+#    ...
+```
+
+Similarmente al helper `collection_check_boxes`, si uno busca cambiar la forma en que las etiquetas y los radio buttons son rendereados, pasar un block producirá (yield) un contructor:
+```
+collection_radio_buttons(:post, :author_id, Author.all, :id, :name) do |item|
+  item.label(class: 'radio-button') { item.radio_button(class: 'radio-button') }
+end
+```
+
+El constructor también tiene acceso a los métodos `object`, `text` y `value` del ítem que está siendo rendereado.
+
+###11.10.3 Helpers de opciones
+
+Para todos los métodos siguientes, sólo tags `option` son retornados, así que usted debe invocarlos dentro de un helper select o envueltos en un tag `select`.
+
+**11.10.3.1 `grouped_options_for_select(grouped_options, selected_key = nil, options = {})`**
+
+Retorna un string tags `option`, como `options_for_select`, pero rodeadas con tags `optgroup`.
+
+**11.10.3.1 `option_group_from_collection_for_select(collection, group_method, group_label_method, option_key_method, option_value_mehod, selected_key = nil)`**
+
