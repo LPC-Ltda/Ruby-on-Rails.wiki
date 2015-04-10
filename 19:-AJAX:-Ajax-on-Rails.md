@@ -46,3 +46,70 @@ Incluyendo estas instrucciones require en su archivo manifiesto JavaScript, tant
 
 ###19.1.1 Uso de UJS
 
+Previo a la versión 3.0, Rails no era unostrusive, lo que resultaba en un markup general que era acoplado a la librería de su opción. Por ejemplo, uno de los más dramáticos cambios causados por moverse a UJS fue la forma en que los link delete son genrados.
+```
+= link_to 'Delete', user_path(1), method: :delete,
+  data: { confirm: "Are you sure?" }
+```
+
+Previo al uso de las técnicas UJS, el HTML resultante luciría como el siguiente:
+```
+<a href="/users/1" onclick="if (confirm('Sure')) { var f =
+  document,createElement('form'); f.style.display = 'none';
+  this.parentNode.appendChild(f); f.method = 'POST'; f.action =
+  this.href; var m = document.createElement('input'); m.setAttribute('type',
+  'hidden'); m.setAttribute('name', '_method'); m.setAttribute('value',
+  'delete'); f.appendChild(m); f.submit(); }; return false; ">Delete</a>
+```
+
+Ahora, tomando ventaja de UJS luce asi:
+```
+<a data-confirm="Are you sure?" data-method="delete" href="/usuers/1"
+  rel="nofollow">Delete</a>
+```
+
+Note que Rails usa el atributo estándar `data-` de HTML5 como un medio para adjuntar eventos personalizados a los elementos DOM.
+
+También requerido para el soporte UJS de Rails es el `csrf_meta_tag`, el cual debe puesto en el head del documento y agregar los meta tags `csrf-params` y `csrf-token` usados en la generación dinámica de formularios.
+```
+%head
+  = csrf_meta_tag
+```
+
+CSRF es por "cross-site request fogerty" y `csrf_meta_tag` es un método para ayudarnos a prevenir un ataque que pueda ocurrir. CSRF es cubierto en detalle en el Capítulo 15, "Seguridad".
+
+###19.1.2 Helpers
+
+Como cubrimos en el Capítulo 11, "Todo acerca de los helpers" Rails viene con métodos helpers de vistas para generar markups para elementos comunes de HTML. La siguiente es una lista de helpers Action View que tienen hooks para habilitar comportamiento Ajax via el driver unobtrusive JavaScript.
+
+**19.1.2.1 `button_to`**
+
+El helper `button_to` genera un form que contiene un botón único que hace un submit a la URL creada por el conjunto de opciones. Seteando la opción `:remote` a `true` le permite al driver JavaScript unobtrusive hacer un requerimiento Ajax en el background a la URL.
+
+Para ilustarar, el markup
+```
+= button_to("new User", new_user_path, remote: true)
+```
+
+genera
+```
+<form action="/users/new" class="button_to" data-remote="true" method="post">
+  <div>
+    <input type="submit" value="New User">
+    <input name="authenticity_token" type="hidden" value="HDVQ/5AHK+f5ChqN8qaah8Pd0gZzkoa21vqbvbayHBY=">
+  </div>
+</form>
+```
+
+Para desplegar un prompt de confirmación JavaScript con una pregunta especificada, entregue el atributo `:confirm` con una pregunta. Si es aceptada, el botón será enviado normalmente; de otra forma, ninguna acción es realizada.
+```
+= button_to("Deactivate", user, data: { confirm: 'Are you sure?' })
+```
+
+El driver unobtrusive JavaScript también permite deshabilitar el botón cuando es clickeado vía el atributo data `:disable_with`. Esto previene los requerimientos duplicados hacia el servidor causados por clicks de botón subsecuentes realizados por un usuario. Si es usado en combinación con `remote: true`, una vez que el requerimiento esta completo, el driver JavaScript unobtrusive volverá a habilitar el botón y reseteará el texto al valor original.
+```
+= button_to("Deactivate", user, data: { disable_with: 'Deactivating...' } )
+```
+
+**19.1.2.2 `form_for`**
+
