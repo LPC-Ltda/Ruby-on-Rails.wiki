@@ -1,0 +1,1 @@
+>Ajax no es una tecnología, son realmente muchas tecnologías, cada una resplandeciendo pore derecho propio, reuniéndose en nuevas formas poderosas  -Jesse J. Garrett, who coined the name Ajax
