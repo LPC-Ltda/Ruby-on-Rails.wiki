@@ -24,4 +24,6 @@
 
 [14: AUTH: Autenticación y Autorización](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/14:-AUTH:-Autenticaci%C3%B3n-y-Autorizaci%C3%B3n)
 
+[20: AJAX: Ajax on Rails](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/19:-AJAX:-Ajax-on-Rails)
+
 [20: PIPELINE: Asset Pipeline](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/20:-PIPELINE:-Asset-Pipeline)
