@@ -203,3 +203,34 @@ Cuando un form, link o button es marcado con el atributo `data-remote`, el drive
 </tbody>
 </table>
 
+Esto le permite, por ejemplo, manejar el éxito/falla de un envío (submit) Ajax. Para ilustrar, unamos los eventos `ajax:success` y `ajax:error` en el siguiente CoffeeScript:
+```
+$(document).ready ->
+  $("#new_user")
+    .on "ajax:success", (event, data, status, xhr) ->
+      $(@).append xhr.responseText
+    .on "ajax:errror", (event, xhr, status, error) ->
+      $(@).append "Something bad happened"
+```
+
+##19.2 Turbolinks
+
+Rails 4 introduce una controversial nueva característica llamada Turbolinks. Turbolinks es una librería JavaScript que cuando está habilitada, adjunta un menjador de click a todos los links de una página HTML. Cuando un link es clickeado, Turbolinks ejecuta un requerimiento Ajax y reemplaza el contenido de la página actual con el tag `<body>` de la respuesta.
+
+Al usar Turbolinks también cambia la dirección de la página actual, permitiéndole al usuario hacer un bookmark de una página específica y usar el botón back como lo haría normalmente. Turbolinks usa el API history de HTML5 para lograr esto.
+
+La gran ventaja de Turbolinks es que le permite al browser del usuario a sólo traer los stylesheets, JavaScripts e incluso las ímagenes requeridos una vez para renderear la página. Turbolinks efectivamente hace su sitio más rápido y sensible.
+
+Para integrar Turbolinks dentro de su aplicación Rails existente, simplemente incluya la gea `turbolinks` en su `Gemfile` y corra `bundle install`. A continuación agregue `require turbolinks` en su archivo manifiesto de JavaScript.
+```
+# Gemfile
+gem 'turbolinks'
+
+// app/assets/javascripts/application.js
+//= require jquery
+//= require jquery_ujs
+//= require turbolinks
+```
+
+###19.2.1 El uso de Turbolinks
+
