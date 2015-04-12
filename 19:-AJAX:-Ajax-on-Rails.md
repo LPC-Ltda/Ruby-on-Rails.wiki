@@ -113,3 +113,37 @@ El driver unobtrusive JavaScript también permite deshabilitar el botón cuando 
 
 **19.1.2.2 `form_for`**
 
+El helper `form_for` es usado para crear formularios con una instancia de Active Model. Para habilitar el envío (submit) del formulario vía Ajax, setee la opción `remote: true`. Por ejemplo, asumamos que tenemos un formulario para crear un nuevo usuario,
+```
+= form_for(user, remote: true) do |f|
+  ...
+```
+
+Generaría
+```
+<form accept-charset="UTF-8" action="/users" class="new_user" data-remote="true" id="new_user" method="post">
+</form>
+```
+
+**19.1.2.3 `form_tag`**
+
+Como con `form_for`, `form_tag` acepta la opción `:remote` para permitir el envío (submit) de formulario. Para información detallada de `form_tag` ver el Capítulo 11, "Todo acerca de los helpers".
+
+**19.1.2.4 `link_to`**
+
+El helper `link_to` crea un tag link de un nombre dado usando una URL creada por el conjunto de opciones. Setear la opción `remote: true` le permite al driver unobtrusive JavaScript hacer un requerimiento Ajax a la URL en lugar de seguir el link.
+```
+= link_to "User", user, remote: true
+```
+
+Por defecto, todos los links siempre realizarán un requerimiento `GET` de HTTP. Para especificar un verbo HTTP alternativo, como `DELETE`, uno puede setear la opción `:method` con el verbo HTTP deseado (`:post`, `:patch`, o `:delete`).
+```
+= link_to "Delete User", user, method: :delete
+```
+
+Si el usuario tiene JavaScript deshabilitado, el requerimiento siempre se caerá al usar `GET`, sin importar que `:method` haya usted especificado.
+
+El helper `link_to` también acepta los atributos data `:confirm` y `disable_with`, cubierto pronto en la sección `button_to` en este capítulo.
+
+###19.1.3 Eventos personalizados UJS JQuery
+
