@@ -147,3 +147,59 @@ El helper `link_to` también acepta los atributos data `:confirm` y `disable_wit
 
 ###19.1.3 Eventos personalizados UJS JQuery
 
+Cuando un form, link o button es marcado con el atributo `data-remote`, el driver UJS jQuery dispara los eventos personalizados de la Tabla 19.1.
+
+>Tabla 19.1 Eventos personalizados del driver UJS jQuery
+
+<table>
+<thead>
+  <tr>
+    <th>Nombre del evento</th>
+    <th>Parámetros</th>
+    <th>Ocurrencia</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>ajax:before</td>
+    <td>event</td>
+    <td>El evento Ajax a comenzado; aborta si es detenido</td>
+  </tr>
+  <tr>
+    <td>ajax:beforeSend</td>
+    <td>event, xhr, settings</td>
+    <td>Antes que el requerimiento sea enviado; aborta si es detenido</td>
+  </tr>
+  <tr>
+    <td>ajax:send</td>
+    <td>event, xhr</td>
+    <td>El requerimiento esta enviado</td>
+  </tr>
+  <tr>
+    <td>ajax:success</td>
+    <td>event, data, status, xhr</td>
+    <td>El requerimiento está completado y la respuesta HTTP es un éxito</td>
+  </tr>
+  <tr>
+    <td>ajax:error</td>
+    <td>event, xhr, status, error</td>
+    <td>El requerimiento está completado y la respuesta HTTP es un error</td>
+  </tr>
+  <tr>
+    <td>ajax:complete</td>
+    <td>event, xhr, status</td>
+    <td>Después que el requerimiento está completado independiente del resultado</td>
+  </tr>
+  <tr>
+    <td>ajax:aborted:required</td>
+    <td>event, elements</td>
+    <td>Cuando existe un campo requerido en blanco en un formulario, continúa con el envío (submit) si es detenido</td>
+  </tr>
+  <tr>
+    <td>ajax:aborted:file</td>
+    <td>event, elements</td>
+    <td>Cuando existe un campo file lleno en el formulario, aborta si es detenido</td>
+  </tr>
+</tbody>
+</table>
+
