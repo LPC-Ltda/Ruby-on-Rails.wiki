@@ -234,3 +234,14 @@ gem 'turbolinks'
 
 ###19.2.1 El uso de Turbolinks
 
+En Rails 4, Turbolinks esta habilitado por defecto pero puede ser desabilitado si usted prefiere no usarlo. Para desabilitar el uso de Turbolinks para un link específico de una página, simpleente use el tag `data-no-turbolink` como sigue:
+```
+= link_to 'User', user_path(1), 'data-no-turbolink' => true
+```
+
+Esto no depende de algún framework particular, como jQuery o ZeptoJS, e intentará ser tan unobtrusive como sea posible.
+
+Una advertencia de Turbolinks es que sólo funcionará con requerimientos GET, Usted puede, sin embargo, enviar requerimientos POST a un link con Turbolin habilitado, siempre y cuando se envie una redirección en lugar de un render inmediato. Esto es porque el método debe retornar el browser del usuario a una ubicación que pueda ser rendereada por un requerimiento GET. (pushState no registra el método HTTP, sólo la ruta por requerimiento).
+
+###19.2.2 Eventos Turbolinks
+
