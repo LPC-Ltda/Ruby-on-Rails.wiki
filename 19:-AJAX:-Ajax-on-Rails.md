@@ -243,5 +243,11 @@ Esto no depende de algún framework particular, como jQuery o ZeptoJS, e intenta
 
 Una advertencia de Turbolinks es que sólo funcionará con requerimientos GET, Usted puede, sin embargo, enviar requerimientos POST a un link con Turbolin habilitado, siempre y cuando se envie una redirección en lugar de un render inmediato. Esto es porque el método debe retornar el browser del usuario a una ubicación que pueda ser rendereada por un requerimiento GET. (pushState no registra el método HTTP, sólo la ruta por requerimiento).
 
-###19.2.2 Eventos Turbolinks
+###19.2.2 Eventos de Turbolinks
 
+Cuando usamos Turbolinks, el evento `ready` de DOM puede ser disparado sólo en el requerimiento de página inicial, y sobrescribe el proceso de carga de página normal. Esto significa que usted no puede descansar en `DOMContentLoaded` o `jQuery.ready()` para gatillar la evaluación del código. Para gatillar el código que es dependiente de la carga de una página en Turbolinks, uno debe adjuntarlo al evento `page:chage` personalizado de Turbolinks.
+```
+$(document).on "page:change", -> alert "loaded!"
+```
+
+Cuando Turbolinks requiere una versión fresca de una página desde el servidor, los siguientes eventos son gatillados sobre el `document`:
