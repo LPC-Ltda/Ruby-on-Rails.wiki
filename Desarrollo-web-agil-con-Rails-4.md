@@ -1,4 +1,4 @@
-[01: Instalando Rails](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-wRAILS4-1:-Instalando-Rails)
+[01: Instalando Rails](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-01:-Instalando-Rails)
 
 [02: Gratificación Instantanea](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-wRAILS4-2:-Gratificaci%C3%B3n-Instantanea)
 
