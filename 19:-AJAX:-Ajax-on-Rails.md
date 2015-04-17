@@ -251,3 +251,101 @@ $(document).on "page:change", -> alert "loaded!"
 ```
 
 Cuando Turbolinks requiere una versión fresca de una página desde el servidor, los siguientes eventos son gatillados sobre el `document`:
+
+**page:fetch** Turbolinks a comenzado a tomar una nueva página objetivo.
+**page:receive** La nueva página objetivo ha sido tomada desde el servidor.
+**page:change** La página ha sido parseada y cambiada a la nueva versión.
+**page:update** si jQuey es incluido, gatilla un evento `ajaxSuccess` de jQuery.
+**page:load** Término del proceso de carga de la página.
+
+Por defecto, Turbolinks pone en cache 10 cargas de páginas para reducir los requerimientos al servidor. En este caso, el evento `page:restore` es disparado al final del proceso 'restore'.
+
+>_jquery.turbolinks_ Si usted tiene una aplicación Rails existente que se une frecuentemente al evento `jQuery.ready`, usted puede desear verlo usando la librería `jquery.turbolinks` (https://github.com/kossnocorp/jquery.turbolinks). Cuando Turbolinks gatilla el evento `page:load` sobre un documento `jquery.turbolinks` lo hará automáticamente el evento `jQuery.ready` también.
+
+###19.2.3 Controversia
+
+Turbolinks indudablemente hace más rápidos muchos sitios evitando el reproceso de los tags `<head>`. Esto fue suficiente para el el equipo del nucleo de Rails lo empaquetara como parte oficial de Rails. Aunque esto está lleno de críticas. Algunas de ellas apuntan al door de cabeza de asegurarse de que las funciones Ajax a lo largo de la aplicación funcionen realmente bien cuando Turbolinks está habilitado. Otras apuntan a como rompe las apliaciones para browsers antiguos como IE8. Y otras apuntan a la ineficiencia. Ya que la mayoría de las aplicaciones se obtendrían lejos refrescando secciones de la página más pequeñas que el elemento `<body>` completo.
+
+Pensamos que vale la pena darle una oportunidad a Turbolinks en sus aplicaciones, especialmente si usted está partiendo desde cero y puede tomar sus desafíos en cuenta desde el comienzo de un proyecto. Sin embargo, también admitimos que lo hemos desabilitado en muchos de nuestros proyectos. Su cantidad de trabajo puede variar.
+
+Hay algunos de los temas que usted puede necesitar conocer con su uso de Turbolinks (http://net.tutsplus.com/tutorials/ruby/digging-into-rails-4): 
+
+**Pérdidas de memoria** Turbolinks no limpia y vuelve a cargar su JavaScript cuando la página cambia. Usted puede potencialmente los efectos de la pérdida de memoria en su aplicación, especialmente si usted usa mucho JavaScript.
+** Event binding** Usted debe tomar en consideración los antiguos browsers. Asegúrese de escuchar los eventos page:*, Así como DOMContentLoaded también.
+**Frameworks del lado del cliente** Turbolinks puede no jugar limpio con otros frameworks del lado del cliente como Backbone, Angular, Knockout, Ember, etc...
+
+##19.3 Ajax y JSON
+
+JavaScript object notation (JSON) es una forma simple de codificar objetos JavaScript. Es tmbién considerado un formato de datos endependiente del lenguaje. Es el método preferido para intercambiar data entre el código de una aplicación web corriendo en el servidor y cualquier código corriendo en el browser, particularmente para requerimientos Ajax.
+
+Rails provee un metodo `to_json` sobre todo objeto, usando un mecanismo sensible para hacerlo con todos los tipos. Por ejemplo, los objetos `BigDecimal`, aunque son números, son serializados a JSON como strings, ya que está es la mejor forma de representar un `BigDecimal` en una forma independiente del lenguaje. Usted puede siempre personalizar el método `to_json` de cualquiera de sus clases si lo desea, pero no es necesario hacerlo.
+
+###19.3.1 `link_to` de Ajax
+
+Para ilustrar un requerimiento Ajax, habilitemos nuestro controlador Client para responder a JSON y entregemosle un método para entregar el número de planillas de tiempo pendiente para cada cliente:
+```ruby
+respond_to :html, :xml, :json
+...
+# GET /clients/counts
+# GET /clients/counts.json
+def counts
+  respond_with(Client.all_with_count) do |format|
+    format.html { redirect_to clients_path }
+  end
+end
+```
+
+Esto usa el método `all_with_counts`, el cual retorna un arreglo de _hashmaps_:
+```ruby
+def self.all_with_counts
+  all.map do |client|
+    { id: client.id, draft_timesheets_count: client.timesheets.draft.count }
+  end
+end
+```
+
+Cuando `GET /clients/counts` es requerido y el tipo contenido es JSON, la respuesta es la siguiente:
+```ruby
+[{"draft_timesheets_count":0, "id":20},
+ {"draft_timasheets_count":1, "id":21}] 
+```
+
+Usted notará que en el código ejemplo que HTML y XML son también tipos de contenidos soportados, así depende de usted decidir qué formato funciona mejor para ellos. Veremos formatos diferentes a JSON en las siguientes secciones.
+
+En este caso, nuestra vista index de Client requiere una respuesta en formato JSON:
+```yaml
+- content_for :head do
+  = javascript_include_tag 'clients.js'
+...
+%table#clients_list
+...
+  - @clients.each do |client|
+    %tr[client]
+      %td= client.name
+      %td= client.code
+      %td.draft_timesheets_count= client.timesheets.draft.count
+...
+= link_to 'Update draft timesheets count', counts_clients_path, 
+         remote: true, data: { type: :json }, id: 'update_draft_timesheets'
+``` 
+
+Para completar la parte asíncrona de esta característica con Ajax-habilitado, también necesitamos agregar un manejador de eventos al evento `ajax:success` de UJS, disparado cuando la llamada Ajax sobre el elemento `update_draft_timesheets` se complete exitosamente. Aquí. jQuey es usado para unir una función JavaScript al evento una vez que la página es cargada. Esto es definido en `clients.js`:
+```javascript
+$(function()) {
+  $("#update_draft_timesheets").on("ajax:success", function(event, data) {
+    $(data).each(function() {
+      var td = $('#client_' + this.id + ' .draft_timesheets_counts')
+      td.html(this.draft_timesheets_count);
+    });
+  });
+});
+```
+
+En cada fila del listado `clients`, el `td` respectivo con una clase `draft_timesheets_count` es actualizado en su lugar con los valores desde la respuesta en JSON. No hay necesidad de refrescar la página, y la experiencia del usuario ha sido mejorada.
+
+Como restriccion arquitectónica, esto requiere que este pedazo de JavaScript tenga conocimeinto íntimo de la estructura HTML de la página objetivo y de cómo transformar el JSON en cambios sobre el DOM. Esta es la principal razón por la cual JSON es el mejor formato para separar el nivel de presentación de su aplicación o, más importante, cuando la página requiere JSON de otra aplicación también.
+
+Algunas veces, sin embargo, puede ser deseable para el servidor responder con un pedazo de HTML, usado para remplazar una región de la página objetivo.
+
+##19.4 Ajax y HTML
+
