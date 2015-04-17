@@ -349,3 +349,103 @@ Algunas veces, sin embargo, puede ser deseable para el servidor responder con un
 
 ##19.4 Ajax y HTML
 
+Las clases Ruby en su aplicación Rails normalmente contendrán el volúmen de la lógica de la aplicación y el estado. Las aplicaciones caragadas de Ajax pueden reforzar esa lógica y estado al transferir HTML -en lugar de JSON- para manipular el DOM.
+
+Una aplicación web puede responder a un requerimiento Ajax con un fragmento HTML, usado para insertar o reemplazar una parte existente de la página. Esto es hecho usualmente cuando la transformación descansa en reglas de negocios complejas y quizá estados complejos que pueden ser ineficientes de duplicar en JavaScript.
+
+Digamos que su aplicación necesita desplegar clientes en algún tipo de orden de prioridad, y ese orden es altamente variable y dependiente del contexto actual. Podría haber un montón de reglas distando en que orden se debe mostrar. Quizá esto es que cuando quiera que un cliente tenga más de un cierto número de planillas de tiempo del proyecto, necesitamos señalar esto en la página.
+```
+$td.draft_timesheets_count
+  - if client.timesheets.draft.count > 3
+    %span.draft-overlimit WARNING!
+    %br
+  = client.timesheets.draft.count
+```
+
+Junto con eso, digamos en viernes o sábado, necesitamos agrupar clientes por sus _día de gasto más activo_ así que podemos construirnos una plan de acción para el comienzo de la próxima semana.
+
+Hay sólo dos reglas de negocios que, combinadas, son un poco de un puñado a implementar tanto en Rails como en JavaScript. Las aplicaciones tienden a tener más de sólo dos reglas combinadas, y esto se hace rápidamente prohibitivo implementar estas reglas en JavaScript para transforar JSON en cambios DOM. Esto es particularmente cierto cuando la página hace una llamada Ajax externa y no una que hayamos escrito nosotros.
+
+Podemos optar por transferir HTML en la llamada Ajax y, usando JavaScript, actualizar la sección con ese HTML, Bajo un contexto, el fragmento de HTML retornado puede lucir como lo siguiente:
+```html
+<tr id="client_22" class="client"></tr>
+<tr>
+  <td></td><td>Aardworkers</td><td>AARD</td><td>$4321</td>
+  <td class="draft_timesheets_count">0</td>
+</tr>
+<tr id="client_23" class="client"></tr>
+<tr>
+  <td></td><td>Zorganization</td><td>ZORG</td><td>$9999</td>
+  <td class="draft_timesheets_count">1</td>
+</tr>
+```
+
+Mientras que en otro contexto, puede lucir así:
+```html
+<tr>
+  <td>Friday</td>
+</tr>
+<tr>
+  <td>Saturday</td>
+</tr>
+<tr id="client_24" class="client"></tr>
+<tr>
+  <td></td><td>Hashrocket</td><td>HR</td><td>$12000</td>
+  <td class="draft_timesheets_count">
+    <span class="drafts-overlimit">WARNING!</span>
+    5
+    </td>
+</tr>
+<tr id="client_22" class="client"></tr>
+<tr>
+  <td></td><td>Aardworwers</td><td>AARD</td><td>$4321</td>
+  <td class="draft_timesheets_count">0</td>
+</tr>
+```
+
+El manejador de eventos de JavaScript para la respuesta Ajax entonces sólo necesita actualizar el `innerHTML` de un elemento HTML particular para alterar la página sin tener que conocer nada acerca de las reglas de negocio usadas para determinar que HTML resultante será.
+
+##19.5 Ajax y JavaScript
+
+La primea razón por la cual usted deseará trabajar con una respuesta JavaScript a un requerimiento Ajax es cuando sea para JSONP (JSON con padding). Los _pads_ de JSON, o wraps, data JSON en una llamada a una función JavaScript que existe en su página. Usted especifica el nombre dela función en un parámetro string de consulta `callback`. Note que algunas APIs públicas pueden usar alguna distinta a `callback`, pero esto se está transformando en una convención en Rails y en muchas aplicaciones JSONP.
+
+>Aunque la entrada de Wikipedia de Ajax no mensiona específicamente a JSONP, y el requerimiento no es XHR según la definición de Rails, nos gusta pensar en esto como Ajax de todas formas -esto es, después de todo, JavaScript asíncrono.
+
+JSONP es una técnica para obtener data inter dominio, eliminando la _política del mismo origen_ de los browsers. Esto introduce muchos temas de seguridad y protección que están fuera de alcance de este libro. Sin embargo, si usted necesita usar JSONP, el stack de Rails provee una forma simple de manejar requerimientos JSONP (con Rack::JSONP) o haciendo requerimientos JSONP (con UJS y jQuery).
+
+Para responder a requerimientos JSONP, active el módulo Rack JSONP desde la RubyGem `rack-contrib` en su archivo `environment.rb`:
+```
+class Application < Rails::Application
+  require 'rack/contrib'
+  config.middleware.use 'Rack::JSONP'
+  ...
+```
+
+Entonces sólo use UJS para contarle a jQuery que esto es una llamada JSONP cambiando el `data-type` a `jsonp`:
+```
+= link_to 'Update draft timesheets count', counts_clients_path, remote: true,
+      data: { type: :jsonp }, id: 'update_draft_timesheets'
+```
+
+jQuery automáticamente agregará el `?callback=` y un nombre de función random al string de consult del URI del requerimiento. Adicionalmente a esto, también agregará los tags `script` necesarios para esquivar la política del mismo origen. Nuestro manejador de eventos existente es ligado a `ajax:success`, así éste es llamado con la data justo como antes. Ahora, sin embargo, puede recibir data de otra aplicación web.
+
+jQuery también hace un requerimiento como si fuera para JavaScript, así nuestro controlador necesita a `respond_to :js`. Desafortunadamente, Rails automáticamente redereará para respuestas JavaScript que no están ahí todavía, así agregamos un manejador especial para JavaScript en su controlador:
+```
+respond_to :html, :js
+...
+
+def counts
+  respond_with(Client.all_with_counts) do |format|
+    format.html { redirect_to clients_path }
+    format.js { render json: Client.all_with_counts.to_json }
+  end
+end
+```
+
+Aún convertimos nuestra data a JSON. El módulo `Rack::JSONP` entonces _pads_ (padea) la data JSON en una llamada a la función JavaScript especificada en el string consulta del requerimiento. La respuesta luce así:
+```
+jsonp1234556789([{"id":1, "draft_timesheets_count":0},
+{"id":2, "draft_timesheets_count":1}])
+```
+
+Cuando la respuesta Ajax está completa, su manejador de eventos Ajax es llamado y la data JSON es pasada a él como parámetro.
