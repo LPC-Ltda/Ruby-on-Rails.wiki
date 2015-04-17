@@ -11,3 +11,61 @@ La _vista_ es responsable de generar la interface de usuario, normalmente basado
 Los _controladores_ orquestan la aplicación. Reciben eventos desde el mundo exterior (normalmente el input del usaurio). Interactúan con el modelo, y despliegan una vista apropiada para el usuario.
 
 >Figura 5 La arquitectura Modelo-Vista-Controlador
+
+En una aplicación Rails, un requerimiento entrante es primero enviado a un router, el cual resuelve donde debe ser enviado el requerimiento en la aplicación y como debe ser parseado el mismo request. Finalmente esta fase identifica un método particular (llamado _action_ en la jerga Rails) en alguna parte del código del controlador. La _action_ puede mirar la data en el requerimiento, podría interactuar con el modelo, y puede causar que otras actions sean invocadas. Eventualmente, la acción prepara información para la vista, la cual renderea algo para el usuario.
+
+El controlador le cuenta que hacer y el modelo sabe como hacerlo.
+
+##3.2 Soporte de modelos de Rails
+
+En general desearemos que nuestras aplicaciones pongan su información en una base de datos relacional. Las que almacenaran la información en tablas.
+
+Aunque no se desprende fácilmente del SQL que usted usa para accesarlos, las bases de datos relacionales están realmente diseñadas en torno a la teoría de conjuntos matemática. Aunque esto es bueno desde un punto de vista conceptual, hace difícil combinar las bases de datos relacionales con lenguajes de programación orientados a objetos (OO). Los objetos se refieren a datos y operaciones y las bases de datos a conjuntos de valores. Las operaciones que son fáciles de expresar en términos relacionales son en ocasiones difíciles de codificar en sistemas OO. Lo contrario es también verdadero.
+
+Veamos la forma que Rails elige para mapear data relacional en objetos.
+
+**Mapeo relacional de objetos (ORM)**
+
+Las librerías ORM mapean tablas de bases de datos a clases. Si una base de datos tiene una tabla llamada `orders`, nuestro programa tendrá una clase llamada `Order`. Las filas en esta tabla corresponden a objetos de la clase -una order particular es representada como un objeto de la clase `Order`. Dentro de este objeto, los atributos son usados para tener y setear las columnas individuales. 
+
+Adicionalmente, las clases Rails que envuelven nuestras tablas de bases de datos proveen un conjunto de métodos a nivel de clase que realizan operaciones a nivel de tabla. Por ejemplo, podemos necesitar encontrar una order con un ID particular.
+```
+order = Order.find(1)
+puts "Customer #{order.customer_id}, amount=$#{order.amount}"
+```
+
+Algunas veces los métodos retornan colecciones de objetos
+```
+Order.where(name: 'dave').each do |order|
+  puts order.amount
+end
+```
+
+```
+Order.where(name: 'dave').each do |order|
+  order.pay_type = "Purchase order"
+  order.save
+end
+```
+
+En una librería ORM típica, usted proporciona data de configuración para especificar el mapeo entre entidades en la base de datos y las entidades en el programa. Los programadores que usan herramientas ORM frecuentemente se encuentran creando y manteniendo muchos archivos de configuración.
+
+**Active Record**
+
+_Active Record_ es la capa ORM proporcionada por Rails. Este difiere de la mayoría de otras librerías ORM en la forma en que es configurado. Descansando en la convención y definiendo defaults sensibles, Active Record minimiza la cantidad de configuración que los desarrolladores realizan.
+```
+require 'active_record'
+
+class Order < ActiveRecord::Base
+end
+
+order = Order.find(1)
+order.pay_type = "Purchase order"
+order.save
+```
+
+Active Record nos evita tener que lidiar con la base de datos subyacente, dejándonos libres para trabajar en la lógica de negocios. Pero Active Record hace más que eso, pues se integra sensiblemente con el resto del framework Rails. Si un formulario web envía a la aplicación data relacionada con un objeto de negocio, Active Record puede extraerla de nuestro modelo, soportar validaciones sofisticadas  al modelo de datos y si el formulario de data falla las validaciones, las vistas de Rails pueden extraer y formatear errores.
+
+##3.3 ActionPack: La vista y el controlador
+
+La relación entre vistas y controlador es intima. El controlador entrega data a la vista y recibe eventos desde las páginas generadas por las vistas. Debido a esta interacción
