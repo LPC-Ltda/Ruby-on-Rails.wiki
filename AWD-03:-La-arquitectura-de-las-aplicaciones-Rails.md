@@ -1,4 +1,4 @@
-## Modelos vistas y controladores
+##3.1 Modelos vistas y controladores
 
 Hacia 1979, Trygve Reenskaug llega con una nueva arquitectura para el desarrollo de aplicaciones interactivas. En su diseño, las aplicaciones se rompen en tres tipos de componentes: modelos, vistas y controladores.
 
