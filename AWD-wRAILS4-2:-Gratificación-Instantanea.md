@@ -8,6 +8,7 @@ En nuestro ejemplo, crearemos nuestro proyecto en un directorio llamado _work_. 
 ```ruby
 rubys> cd work
 work> rails new demo
+
 create
 create README.rdoc
 create Rakefile
