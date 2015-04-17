@@ -2,4 +2,6 @@
 
 [02: Gratificación Instantanea](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-02:-Gratificaci%C3%B3n-Instantanea)
 
+[03: La arquitectura de las aplicaciones Rails](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-03:-La-arquitectura-de-las-aplicaciones-Rails)
+
 [13: Tarea H, Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
