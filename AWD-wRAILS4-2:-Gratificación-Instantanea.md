@@ -157,11 +157,54 @@ end
   </p>
 ```
 
+>
 **Haciendo el desarrollo más fácil**
-
 Habrá notado que al agregar código a nuestra aplicación no necesitamos re-iniciar la aplicación.
-
 En el modo _development_ a diferencia del los modos _testing_ o _production_, automáticamente vuelve a cargar los fuentes.
-
 Esta flexibilidad tiene un costo, pues causa una pequeña demora después de ingresar un URL antes de que la aplicación responda.
+>
 
+**Linkeando páginas juntas**
+
+>[rails40/demo4/app/views/say/hello.html.erb]
+
+```
+<h1>Hello from Rails</h1>
+<p>
+  It is now <%= @time %>
+</p>
+<p>
+  Time to say
+  <%= link_to "Goodbye", say_goodbye_path %>!
+</p>
+```
+
+>[rails40/demo4/app/views/say/goodbye.html.erb]
+
+```
+<h1>Goodbye!</h1>
+<p>
+  It was nice having you here.
+</p>
+<p>
+  Say <%= link_to "Hello", say_hello_path %> again.
+</p>
+```
+
+**Hora de jugar**
+
+```erb
+<%= 1+2 %>
+<%= "cow"+"boy" %>
+<%= 1.hour.from_now.localtime %>
+```
+
+```ruby
+@ files = Dir.glob('*')
+```
+
+```erb
+<% for file in @files %>
+  file name is: <%= file %>
+<% end %>
+```
