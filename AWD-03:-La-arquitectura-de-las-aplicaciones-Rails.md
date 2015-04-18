@@ -68,4 +68,25 @@ Active Record nos evita tener que lidiar con la base de datos subyacente, deján
 
 ##3.3 ActionPack: La vista y el controlador
 
-La relación entre vistas y controlador es intima. El controlador entrega data a la vista y recibe eventos desde las páginas generadas por las vistas. Debido a esta interacción
+La relación entre vistas y controlador es intima. El controlador entrega data a la vista y recibe eventos desde las páginas generadas por las vistas. Debido a esta interacciones es porque en Rails vistas y controladores estan ligados a componente único _Action Pack_.
+
+**Soporte de Vistas**
+
+En Rails, la vista es responsable de la creación de todo o parte de una respuesta para ser desplegada en el browser, para ser procesada por la aplicación, o para ser enviada a un email. En simple, una vista es un pedazo de HTML, código que despliega algo de código fijo. Más típicamente deseará incluir contenido dinámico creado por el método de acción en el controlador.
+
+En Rails, el contenido dinámico es generado por templates, los cuales vienen en tres sabores. El esquema de template más común, llamado Ruby embuido (ERB), inserta pedazos de codigo Ruby en un dócumento vista.
+
+Usted puede también usar ERB para construir fragmentos JavaScript en el servidor que son entonces ejecutados por el browser. Esto es bueno para la creación de interfaces dinámicas Ajax.
+
+Rails también provee contructores XML para construir documentos XML usando codigo Ruby -la estructura del XML generado seguirá automáticamente la estructura del código.
+
+**Y el controldor!**
+
+El controlador Rails es el centro lógico de su aplicación. Este coordina la interacción entre el usuario, las vistas, y el modelo. Sin embargo Rails maneja mucha de esta interacción detrás de la escena; el código que usted escribe se concentra en la funcionalidad a nivel de la aplicación. Esto hace el código del controlador de Rails muy fácil de desarrollar y mantener.
+
+El controlador es también hogar de un número importante de servicios auxiliares.
+
+* Es responsable de rutear requerimientos externos a acciones internos. Maneja URL amigables al usuario muy bien.
+* Maneja el caching, lo cual puede darle a las aplicaciones un aumento de su desempeño de orden de magnitud.
+* Maneja módulos helper, lo cual extiende las capacidades de los templates de vistas sin abultar su código.
+* Maneja sesiones, dándole a los usuarios la impresión de interacción sobre la marcha con sus aplicaciones.
