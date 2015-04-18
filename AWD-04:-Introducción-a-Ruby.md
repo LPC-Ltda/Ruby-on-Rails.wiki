@@ -6,14 +6,14 @@ Libro recomendado para profundizar Ruby: _Programming Ruby [TFH13]_
 Todo lo que usted manipula en Ruby es un objeto, y el resultado de esas manipulaciones es también un objeto.
 
 Los objetos son creados al llamar a un _constructor_, un método especial asociado con una clase. El constructor estándar es llamado `new()`. Dada una clase llamada `LineItem`, usted puede crear objetos _line item_ como sigue:
-```
+```ruby
 line_item_one = LineItem.new
 line_item_one.quantity = 1
 line_item_one.sku = "AUTO_B00"
 ```
 
 Los métodos son invocados enviando un mensaje al objeto. El mensaje contiene el nombre del método, junto con cualquier parámetro que el método necesite.
-```
+```ruby
 "dave".length
 line_item_one.quantity()
 cart.add_line_item(next_purchase)
@@ -29,7 +29,7 @@ Variables locales, parámetros de métodos, y nombres de métodos deben todos co
 Nombres de clases, nombres de módulos y las constantes deben comenzar con una letra mayúscula. Por convención ellas usan la 'capitalización' más que underscores para distinguir el comienzo de la palabra dentro del nombre. Nombres de clases como `Object`, `PurchaseOrder`, y `LineItem`.
 
 Rails usa símbolos para identificar cosas. En particular, los usa como llaves cuando nombra parámetros de métodos y busca cosas en hashes:
-```
+```ruby
 redirect_to :action => "edit", :id => params[:id]
 ```
 
@@ -38,7 +38,7 @@ Como puede ver un símbolo es igual a un nombre de variable pero prefijado con d
 **Métodos**
 
 Escribamos un método:
-```
+```ruby
 def say_goodnight(name)
   result = 'Good nigth, ' + name
   return result
@@ -62,7 +62,7 @@ Una forma de crear objetos string es usar strings literales, lo cual es una secu
 En el caso de las comillas dobles. Primero, busca las _sustituciones_ -secuencias que comienzan con un caracter backslash- y los reemplaza con algún valor binario. El más común de ellos es `\n`, el cual es reemplzado por un caracter de nueva línea. 
 
 Segundo, Ruby realiza la interpolación de expresiones. En el string la secuencia `#{expresion}` es reemplazada por el valor de la `expresion`.
-```
+```ruby
 def say_goodnight(name)
   "Good night, #{name.capitalize}"
 end
@@ -70,4 +70,86 @@ puts say_goodnight('pa')
 ```
 
 **Arreglos y hashes**
+
+Los arreglos y hashes de Ruby son colecciones indexadas. Ambos almacenan colecciones de objetos, accesibles mediante una llave. Con los arreglos, la llave es un entero, mientras que los hashes soportan cualquier objeto como una llave. Ambos crecen tanto como se necesite para contener nuevos elementos. Es más eficiente acceder a elementos de un arreglo, pero los hashes proveen mayor flexibilidad. Cualquier arreglo o hash particular puede contener objetos de diferentes tipos; usted puede tener un arreglo que contenga un entero, un string y un número de punto flotante.
+```ruby
+a = [ 1, 'cat', 3.14 ] # array with three elements
+a[0] # access the first element (1)
+a[2] = nil # setea el tercer elemento, el arreglo ahora es [ 1, 'cat', nil ]
+```
+
+En Ruby `nil` no significa "sin objeto" como en otros lenguajes. En Ruby `nil` es un objeto como cualquier otro que representa nada.
+
+El método `<<()` es comúnmente usado con los arreglos. Este agrega un valor a su receptor.
+```ruby
+ages = []
+for person in @people
+  ages << person.age
+end
+```
+
+Ruby tiene un atajo para crear un arreglo de palabras.
+```ruby
+a = [ 'ant', 'bee', 'cat', 'dog', 'elk' ]
+# this is the same
+a = %w{ ant bee cat dog elk }
+```
+
+Los hashes de Ruby son muy similares a los arreglos. Un hash literal usa llaves `{ }` en lugar de paréntesis cuadrados. Un literal debe suministrar dos objetos para cada entrada, uno para la llave, y el otro para el valor.
+```ruby
+inst_section = {
+  :cello => 'string',
+  :clarinet => 'woodwind',
+  :drum => 'percussion',
+  :oboe => 'woodwind',
+  :trumpet => 'brass',
+  :violin => 'string',
+}
+```
+
+Las llaves en un hash deben ser únicas. Las llaves y valores en un hash pueden ser objetos arbitrarios. En Rails los hashs tipicamente usan símbolos como llaves.
+```ruby
+inst_section = {
+  cello: 'string',
+  clarinet: 'woodwind',
+  drum: 'percussion',
+  oboe: 'woodwind',
+  trumpet: 'brass',
+  violin: 'string',
+```
+
+Usted necesita usar la sintaxis `=>` cuando la llave no es un símbolo.
+
+Los hashes usan ls misma sintaxis de paréntesis cuadrados de los arreglos.
+```ruby
+inst_section[:oboe]  # => 'woodwind'
+inst_section[:cello]  # => 'string'
+inst_section[:bassoon]  # => nil
+```
+
+Un hash retorna `nil` cuando es indexado por una llave que no contiene, lo cual es conveniente, porque `nil` significa falso cuando se usa en expresiones condicionales.
+
+Usted puede pasar hashes como parámetros a llamadas de métodos. Ruby le permite omitir las llaves, pero solo si el hash es el último parámetro de la llamada. Rails hace extensivo uso de esta característica.
+```ruby
+redirect_to action: 'show', id: product_id
+```
+
+**Expresiones regulares**
+
+En Ruby usted crea una expresión regular escribiendo `/pattern/` o `%r{}`.
+
+Por ejemplo usted puede escribir una expresión regular que coincida con los textos _Perl_ o _Phyton_ así: `/Perl|Phyton/`.
+
+Los slashes hacia adelante delimitan el patrón. Usted puede usar paréntesis con los patrones como si se tratara de expresiones aritméticas, así usted puede escribir este patrón así `/P(erl|hyton)/`. Los programas hacen coincidir strings contra expresiones regulares usando el operador de coincidencia `=~`.
+```ruby
+if line =~ /P(erl|hyton)/
+  puts "There seems to be another scripting language here"
+end
+```
+
+Usted puede explicitar la repetición dentro del patrón. `/ab+c/` coincide con un string que contiene una `a` seguida de una o más `b`s, seguida de una `c`. Cambiamos el `+` por un `*` y `/ab*c/` cincide con una `a` seguida de cero o más `b`s y una `c`.
+
+Los backslash comienzan secuencias especiales; `\d` coincide con cualquier dígito, `\s` con el carácter espacio en blanco y `\w` (word) coincide con un caracter alfanumérico.
+
+##4.3 Lógica
 
