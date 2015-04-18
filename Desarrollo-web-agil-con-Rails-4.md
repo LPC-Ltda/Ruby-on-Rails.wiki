@@ -4,4 +4,6 @@
 
 [03: La arquitectura de las aplicaciones Rails](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-03:-La-arquitectura-de-las-aplicaciones-Rails)
 
+[04: Introducción a Ruby](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-04:-Introducci%C3%B3n-a-Ruby)
+
 [13: Tarea H, Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
