@@ -153,3 +153,41 @@ Los backslash comienzan secuencias especiales; `\d` coincide con cualquier dígi
 
 ##4.3 Lógica
 
+```ruby
+if count > 10
+  puts "Try again"
+elsif tries == 3
+  puts "You lose"
+else
+  puts "Enter a number"
+end
+```
+
+```ruby
+while weight < 100 and num_pallets <= 30
+  pallet = next_pallet()
+  weight += pallet.weight
+  num_pallets += 1
+end
+```
+
+`unless` es como un `if` excepto que entra cuando la condición es falsa. Similarmente `until` es como `while` excepto que el loop continua hasta que la condición es evaluada verdadera.
+
+Modificadores de frases
+```ruby
+puts "Danger, Will Robinson" if radiation > 3000
+distance = distance * 1.2 while distance < 100
+```
+
+**Bloques e iteradores**
+
+Los bloques de código son sólo fragmentos de código entre llaves o entre `do...end`. Una convención común es que la gente usa llaves para bloques de una sóla línea y `do`/`end` para bloques multi-línea.
+```
+{ puts "Hello" }
+
+do
+  club.enroll(person)
+  person.socialize
+end
+```
+
