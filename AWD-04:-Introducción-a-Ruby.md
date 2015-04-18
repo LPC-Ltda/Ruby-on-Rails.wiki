@@ -245,3 +245,188 @@ Las cláusulas `rescue` pueden ser directamente puestas en el nivel externo de l
 
 ##4.4 Organizando estructuras
 
+**Clases**
+```ruby
+class Order < ActiveRecord::Base
+  has_many :line_items
+  def self.find_all_unpaid
+    self.where('paid = 0')
+  end
+  def total
+    sum = 0
+    line_items.each { |li| sum += li.total }
+  end
+end
+```
+
+La definición de clases comienza con con la palabra clave `class` seguida por el nombre de la clase (la cual debe comenzar con mayúsculas). Esta clase `Order` es una subclase de las clase `Base` dentro del módulo `ActiveRecord`.
+
+Rails hace uso extensivo de las declaraciones a nivel de clases. Aquí `has_many` es un método definido por Active Record. Normalente este tipo de métodos hacen aseveraciones acerca de la clase, así en este libro las llamaremos _declaraciones_.
+
+Dentro del cuerpo de la clase usted puede definir métodos de clase y métodos de instancia. Al prefijar un nombre de método con `self`, (como lo hicimos en la línea 3) construimos un método de clase; este puede ser llamado sobre la clase en general. En este caso, podemos hacer la siguiente llamada en nuestra aplicación:
+```ruby
+to_collect = Order.find_all_unpaid
+```
+
+Los objetos de una clase depositan sus estados en _variables de instancia_. Estas variables, cuyos nombres comienzan con `@`, están disponibles para todos los métodos de instancias de una clase. Cada objeto obtienen su propio conjunto de variables de instancia.
+
+Las variables de instancias no son accequibles directamente desde fuera de la clase. Para hacerlas accequibles escriba métodos que retornen sus valores.
+```ruby
+class Greeter
+  def initialize(name)
+    @name = name
+  end
+  def name
+    @name
+  end
+  def name=(new_name)
+    @name = new_name
+  end
+end
+
+g = Greeter.new("Barney")
+g.name  #=> Barney
+g.name = "Betty"
+g.name  #=> Betty
+```
+
+Ruby provee métodos convenientes para escribir estos métodos accesors por usted (lo gual es una gran noticia para tipos cansados de escribir todos estos getters y setters).
+```ruby
+class Greeter
+  attr_accessor :name  # create reader and writer methods
+  attr_reader :greeting  # create reader only
+  attr_writer :age  # create writer only
+end
+```
+
+Un método de instancia de una clase en público por defecto; cualquiera puede llamarlo. Esto se puede cambiar.
+```ruby
+class MyClass
+  def m1    # this method is public
+  end
+  protected
+  def m2    # this method is protected
+  end
+  private
+  def m3    # this method is private
+  end
+end
+```
+
+La directiva `private` es la más estricta; los métodos `private` pueden ser llamados sólo dentro de la misma instancia. Los métodos `protected` pueden ser llamados tanto por la misma instancia y por otras instancias de las misma clase y sus subclases.
+
+**Modulos**
+
+Los módulos son similares a las clases en el sentido que de que ellos contienen una colección de métodos, constantes y otros módulos y definiciones de clases. A diferencia de las clases, usted no puede crear objetos basados en módulos.
+
+Los módulos sirven a dos propósitos. Primero, ellos actúan como un namespace, permitiéndole definir métodos cuyos nombres no colisionarán con otros definidos en otro lugar. Segundo, ellos le permiten compartir funcionalidad entre clases -si una clase combina dentro un módulo, esos métodos de instancias del módulo se hacen disponibles como si ellos hubieran sido definidos dentro de la clase. Múltiples clases pueden combinar dentro el mismo módulo, compartiendo la funcionalidad del módulo sin usar la herencia. Usted puede también combinar múltiples módulos dentro de una única clase.
+
+Los métodos helper son un ejemplo de donde Rails usa módulos. Rails automáticamente combina estos modulos helper dentro del template de vista apropiado. Por ejemplo, si usted busca escribir un método helper que pueda ser llamado desde las vistas invocadas por el controlador store, usted puede definir el siguiente módulo en el archivo `store_helper.rb` en el directorio `app/helpers`:
+```ruby
+module StoreHelper
+  def capitalize_word(string)
+    string.split(' ').map { |word| word.capitalize }.join(' ')
+  end
+end
+```
+
+**YAML**
+
+YAML es un acrónimo recursivo para "YAML ain't Markup Language". En el contexto de Rails, YAML es usado como una forma conveniente de definir la configuración de cosas como bases de datos, data de prueba, y traducciones. Aquí hay un ejemplo:
+```yaml
+development:
+  adapter: sqlite3
+  database: db/development.sqlite3
+  pool: 5
+  timeout: 5000
+```
+
+En YAML la indentación es importante.
+
+##4.5  Marshaling objects
+
+Ruby puede tomar un objeto y convertirlo en un streams de bytes que pueden ser almacenados fuera de la aplicación. Este proceso es llamado _marshaling_. Este objeto guardado puede después ser leído por otra instancia de la aplicación (o por una aplicación totalmente separada), y una copia del objeto grabado originalmente puede ser reconstituida.
+
+Hay dos temas potenciales cuando usted usa marshaling. Primero, algunos objetos no pueden ser vaciados. Si el objeto a vaciar incluye bindings, objetos procedimiento o método, instancias de clases IO, u objetos singleton, o si usted intenta vaciar clases o modulos anónimos, se levantará un `TypeError`.
+
+Segundo, cuando usted levanta un objeto marshaleado, Ruby necesita conocer la definición de clase de ese objeto (y de todos los objetos que contiene).
+
+Rails usa el marshaling para almacenar data de la sesión. Si usted descansa en Rails para cargar dinámicamente clases, es posible que una clase particular no haya sido definida en el punto en que reconstituye la data de la sesión. Por esta razón, usted usará la declaración `model` en su controlador para listar todos los modelos que son marshaleados.
+
+##4.6 Poniendo todo junto
+```ruby
+class CreateProducts < ActiveRecord::Migration
+  def change
+    create_table :products do |t|
+      t.string :title
+      t.text :description
+      t.string :image_url
+      t.decimal :price, precision: 8, scale: 2
+
+      t.timestamps
+    end
+  end
+end
+```
+
+Este código crea una tabla llamada `products`. Los campos definidos cuando creamos esta table incluyen `title`, `description`, `image_url` y `price` así como algunos timestamps.
+
+Una clase llamada `CreateProducts` es definida, la cual hereda de la clase `Migration` del módulo `ActiveRecord`. Se define un método llamado `change()`. Este método llama al método `create_table()` (definido en `ActiveRecord::Migration`, pasándole el nombre de la tabla en forma de símbolo.
+
+La llamada a `create_table()` también pasa un bloque que es evaluado antes de que la tabla sea creada. Este bloque, cuando es llamado, se pasa un objeto llamado `t`, el cual es usado para acumular una lisya de campos. Rails define un número de métodos sobre este objeto -métodos cuyos nombres son los nombres de tipos de datos comunes. Estos métodos, cuando son llamados, simplemente agregan una definición de campo al conjunto de nombre acumulado.
+
+La definición de decimal también acepta un número de parámetros opcionales expresados en un hash.
+
+##4.7 Modismos Ruby
+
+_Metodos como `empty!` y `empty?`_
+
+Los nombres de métodos de Ruby pueden terminar con un signo de exclamación (método bang) o un signo de interrogación (método predicate). Los métodos bang normalmente hacen algo destructivo para el receptor. Los métodos predicados retornan `true` o `false` dependiendo de alguna condición.
+
+_a||b_
+
+La expresión `a||b` evalua `a`. Si esta no es `false` o `nil`, entonces la evaluación se detiene y retorna `a`, en caso contrario retorna `b`. Esta es una forma común de retornar un valor por defecto si el primer valor no ha sido seteado.
+
+_a||=b_
+
+La instrucción de asignación soporta una serie de atajos: `a op= b` es lo mismo que `a = a op b`
+```ruby
+count += 1
+price *= discount
+count ||= 0
+```
+
+_obj = self.new_
+
+Algunas veces un método de clase necesita crear una instancia de esa clase.
+```ruby
+class Person < ActiveRecord::Base
+  def self.for_dave
+    Person.new(name: 'Dave')
+  end
+end
+```
+
+Esto funciona bien, retornando un nuevo objeto `Person`, pero alguien puede despues hacer una subclase de nuestra clase
+```
+class Employee < Person
+  # ..
+end
+dave = Employee.for_dave  # return a Person
+```
+
+El método `for_dave()` fue cableado para retornar un objeto `Person`. Usando `self.new` retorna un nuevo objeto de la clase receptora `Employee`.
+
+_lambda_
+
+El operador `lambda` convierte un bloque en un objeto del tipo `Proc`. Una sintaxis alternativa, introducida en Ruby 1.9, es `->`.
+
+`require File.expand_path('../../config/environment', __FILE__)`
+
+El método `require` de Ruby carga un archivo fuente externo dentro de su aplicación. Esto es usado para incluir código de librería y las clases en las cuales descansa nuestra aplicación. En su uso normal, Ruby encuentra estos archivos buscando en una lista de directorios, del `LOAD_PATH`.
+
+Algunas veces necesitamos ser específico respecto a cual archivo incluir. Podemos hacer esto entregándole a `require` una ruta de sistema completa. El problema es que nosotros no sabemos cual será ese path - los usuarios pueden instalar nuestro código en cualquier lugar.
+
+Donde quiera que nuestra aplicación termine instalada, la ruta relativa entre el archivo que hace el `require` y el archivo objetivo será la misma. Sabiendo esto, podemos construir el path absoluto al objetivo usando el método `File.expand_path()` pasándole la ruta relativa al archivo objetivo así como la ruta absoluta al archivo que hace el requerimiento (disponible en la variable especial `__FILE__`.
+
+
