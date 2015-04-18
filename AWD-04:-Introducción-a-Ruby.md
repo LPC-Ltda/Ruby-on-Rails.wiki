@@ -191,3 +191,57 @@ do
 end
 ```
 
+Para pasar un bloque a un método, ponga el bloque después de los parámetros (si los hay).
+```ruby
+greet { puts "Hi" }
+verbose_greet("Dave", "loyal customer") { puts "Hi" }
+```
+
+Un método puede invocar un bloque asociado una o más veces usando la instrucción Ruby `yield`. Usted puede pensar que `yield` hace algo como una llamada de método que llama al bloque asociado al método que contiene el `yield`.
+
+Usted puede pasar parámetros al bloque dándole parámetros al `yield`. Dentro del bloque, usted lista los nombres de los argumentos que reciben estos parámetros dentro de barras verticales (|).
+
+Los bloques de código aparecen a través de las aplicaciones Ruby. Frecuentemente son usados en conjunto con iteradores: métodos que retornan elementos sucesivos desde algún tipo de colección, como un arreglo.
+```ruby
+animals = %w( ant bee cat dog elk ) # create an array
+animals.each { |animal| puts animal } # iterate over the contents
+```
+
+Cada entero N implementa un método `times()`, el cual invoca un bloque asociado N veces.
+```ruby
+3.times { print "Ho! " }  # => Ho! Ho! Ho!
+```
+
+El prefijo operador `&` le permite a un método capturar un bloque pasado como un parámetro nombrado.
+```ruby
+def wrap &b
+  print "Santa says: "
+  3.times(&b)
+  print "\n"
+end
+wrap { print "Ho! " }
+```
+
+Dentro de un bloque, o un método el control es secuencial, excepto cuando es una excepcion.
+
+**Excepciones**
+
+Las excepciones son objetos de la clase `Exception` o sus subclases. El método `raise` causa que una excepción sea levantada. Esto interrumpe el flujo normal a  través del código. A cambio Ruby busca llamadas de código en el stack que digan que pueden manejar esta excepción.
+
+Ambos métodos y bloques de código envueltos en las llaves `begin` y `end` interceptan cierta clase de excepciones usando las cláusulas `rescue`.
+```ruby
+begin
+  content = load_blog_data(file_name)
+rescue BlogDataNotFound
+  STDERR.puts "File #{file_name} not found"
+rescue BlogDataFormatError
+  STDERR.puts "Invalid blog data in #{file_name}"
+rescue Exception => Exec
+  STDERR.puts "General error loading #{file_name}: #{exec.message]"
+end
+```
+
+Las cláusulas `rescue` pueden ser directamente puestas en el nivel externo de la definición del método sin necesidad de encerrar el contenido en un bloque `begin`/`end`.
+
+##4.4 Organizando estructuras
+
