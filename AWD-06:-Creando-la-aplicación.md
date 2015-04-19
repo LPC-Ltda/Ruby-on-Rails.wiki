@@ -129,3 +129,30 @@ Para agregar un nuevo producto modificaremos el formulario creado por el scaffol
   </div>
 <% end %>
 ```
+
+##6.2 Iteración A2: Haciéndo listados más lindos
+
+Para comenzar, modificaremos el archivo en el directorio `db` llamado `seeds.rb`.
+
+Agregaremos el código para llenar la table `products`. Esta usa el método `create!()` del modelo `Product`.
+
+Las imágenes que usamos deben estar en el directorio `app/assets/images` para estar disponibles para la aplicación.
+
+Tenga cuidado: el script `seeds.rb` remueve la data existente desde `products` antes de cargar la nueva data.
+
+>[rails40/depot_a/db/seeds.rb]
+
+```
+# ... este es un extracto del archivo
+Product.create!(title: 'Programing Ruby 1.9 & 2.0',
+  description:
+    %{<p>
+      Ruby is the fastest growing and most exciting dynamic language
+      out there. If you need to get working program derivered fast,
+      you should add Ruby to your toolbox.
+    </p>},
+  image_url: 'ruby.jpg',
+  price: 49.95)
+#...
+```
+
