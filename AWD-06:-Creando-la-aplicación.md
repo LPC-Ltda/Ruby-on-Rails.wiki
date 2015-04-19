@@ -82,3 +82,50 @@ $ rake db:migrate
 == CreateProducts: migrated (0.0023s) =============================================
 ```
 
+**Veamos la lista de productos**
+
+```text
+$ rails server
+```
+>[URL: localhost:3000/products]
+
+Para agregar un nuevo producto modificaremos el formulario creado por el scaffold.
+
+>[rails40/depot_a/app/views/products/_form.html.erb]
+
+```
+<%= form_for(@product) do |f| %>
+  <%= if @product.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(@product.errors.count, "error") %>
+      prohibited this product from being saved!:</h2>
+
+      <ul>
+      <% @product.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :title %><br>
+    <%= f.text_field :title %>
+  </div>
+  <div class="field">
+    <%= f.label :description %><br>
+    <%= f.text_area :description, rows: 6 %>
+  </div>
+  <div class="field">
+    <%= f.label :image_url %><br>
+    <%= f.text_field :image_url %>
+  </div>
+  <div class="field">
+    <%= f.label :price %><br>
+    <%= f.text_field :price %>
+  </div>
+  <div class="actions">
+    <%= f.submit %>
+  </div>
+<% end %>
+```
