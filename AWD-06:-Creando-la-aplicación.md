@@ -156,3 +156,157 @@ Product.create!(title: 'Programing Ruby 1.9 & 2.0',
 #...
 ```
 
+Note que debido a que usa el método Rails `create()` levantará una excepción por posibles errores de validación.
+
+Para llenar su tabla `products` con data de prueba ejecute
+```
+$ rake db:seed
+```
+
+Scaffold genera una planilla de estilos para `Product` que será llenada con los estilos que necesitamos:
+
+>[rails40/depot_a/app/assets/stylesheets/products.css.scss]
+
+```css
+// Place all the styles related to the Product controller here
+// They will automatically be included in application.css.
+// You can use Sass (SCSS) here http://sass-lang.com/
+
+.products {
+  table {
+    border-collapse: collapse;
+  }
+
+  table tr td {
+    padding: 5px;
+    vertical-align: top;
+  }
+
+  .list_image {
+    width: 60px;
+    height: 70px;
+  }
+
+  .list_description {
+    width: 60%;
+
+    dl {
+      margin: 0;
+    }
+
+    dt {
+      color: #244;
+      font-weight: bold;
+      font-size: larger;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  .list_actions {
+    font-size: x-small;
+    text-align: right;
+    padding-left: 1em;
+  }
+
+  .list_line_even {
+    background: #e0f8f8
+  }
+
+  .list_line_odd {
+    background: #f8b0f8;
+  }
+}
+```
+
+Si usted elige bajar este archivo asegúrese que el timestamp este actualizado. Si no, Rails no tomará los cambios hasta que el servidor sea reiniciado. Usted puede actualizar el timestamp grabandolo desde su editor favorito o usando el comando `touch`.
+
+Las reglas CSS están anidadas, la regla para `dl` está definida dentro de `.list_description`, la cual a su vez está definida dentro de `products`. Esto hace las reglas menos repetitivas, fáciles de leer y mantener.
+
+Usted habrá notado que este archivo termina con `scss`, usted adivinará que esto significa que el archivo es preprocesado como _Sassy CSS_ (http://sass-lang.com/) antes de ser servido como `css`.
+
+Ahora debemos relacionar el esta planilla de estilos con las vistas del modelo. Usted no ha encontrado la sección HTML `<head>` que es donde usualmente esta referencia vive. A cambio, Rails pone un archivo separado que es usado para crear un ambiente de página estándar para toda la aplicación. Este archivo, llamado `application.html.erb` es un layout de Rails y vive en el directorio `layout`.
+
+>[rails40/depot_a/app/views/layouts/application.html.erb]
+
+```erb
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Depot</title>
+  <%= stylesheet_link_tag "application", media: "all", "data-turbolinks-track" => true %>
+  <%= javascript_include_tag "application", "data-turbolinks-track" => true %>
+  <%= csrf_meta_tags %>
+</head>
+<!-- en el tag body se pone la clase que vincula con la planilla css -->
+<body class='<%= controller.controller_name %>'>
+<%= yield %>
+</body>
+</html>
+```
+
+Ya que Rails carga todas las stylesheets de una vez, necesitamos una convención para limitar las reglas para las páginas específicas de un controlador. Usar el `controller_name` como nombre de clase es una forma simple de lograrlo.
+
+>[rails40/depot_a/app/views/products/index.html.erb]
+
+```erb
+<h1>Listing products</h1>
+
+<table>
+<% @products.each do |product| %>
+  <tr class="<%= cycle('list_line_odd', 'list_line_even') %>">
+    <td>
+      <%= image_tag(product.image_url, class: 'list_image') %>
+    </td>
+    <td class="list_description">
+      <dl>
+        <dt><%= product.title %></dt>
+        <dd><%= truncate(strip_tags(product.description)), length: 80) %></dd>
+      </dl>
+    </td>
+    <td class: "list_actions">
+      <%= link_to 'Show', product %>
+      <%= link_to 'Edit', edit_product_path(product) %><br/>
+      <%= link_to 'Destroy', product, method: :delete, data: {confirm: 'Are you sure' } %>
+    </td>
+  </tr>
+<% end %>
+</table>
+<br/>
+<%= link_to 'New Product', new_product_path %>
+```
+
+* Las filas en el listado tienen color de fondo alternado. Para esto usamos el método helper llamado `cycle()`.
+
+* El helper `truncate()` es usado para desplegar los primeros ochenta caracteres de la descripción. Pero antes de esto llamamos a `strip_tags()` con el fin de remover los tags HTML de la descripción.
+
+**Tiempo de jugar**
+
+Para deshacer una migración:
+```text
+$ rake db:rollback
+```
+
+GIT
+```text
+$ git config --global --add user.name "Hugo Chinga"
+$ git config --global --add user.email hugo@chinga.cl
+```
+
+Verificamos con
+```text
+$ git config --global --list
+```
+
+```text
+$ git init
+$ git add .
+$ git commit -m "Depot Scaffold"
+```
+
+Para volver atrás:
+```text
+$ git checkout .
+```
