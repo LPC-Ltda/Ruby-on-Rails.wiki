@@ -10,4 +10,6 @@ Parte I: Comenzando
 
 Parte II: Construyendo una aplicación
 
+[05: La aplicación Depósito](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-05:-La-aplicaci%C3%B3n-Dep%C3%B3sito)
+
 [13: Tarea H, Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
