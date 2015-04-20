@@ -16,4 +16,6 @@ Parte II: Construyendo una aplicación
 
 [07: Tarea B: Validación y Unit Testing](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-07:-Tarea-B:-Validaci%C3%B3n-y-Unit-Testing)
 
+[08: Despliegue del catalogo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-08:-Tarea-C:-Despliegue-del-catalogo)
+
 [13: Tarea H, Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
