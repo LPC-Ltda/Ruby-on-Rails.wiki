@@ -14,4 +14,6 @@ Parte II: Construyendo una aplicación
 
 [06: Tarea A: Creando la aplicación](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-06:-Tarea-A:-Creando-la-aplicaci%C3%B3n)
 
+[07: Tarea B: Validación y Unit Testing](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-07:-Tarea-B:-Validaci%C3%B3n-y-Unit-Testing)
+
 [13: Tarea H, Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
