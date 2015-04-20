@@ -133,3 +133,92 @@ Como se trata de `create()` usamos la ruta `line_items_path(id:)`.
 
 Hay un último tema de formateo. `button_to` crea un `<form>` HTML, y ese formulario contiene un `<div>` HTML. Ambos son elementos block que aparecen en la línea siguiente. Si queremos que aparezcan en la misma línea debemos hacer algo de magia CSS para hacerlos inline.
 
+>[rails40/depot_f/app/assets/stylesheets/store.css.scss]
+
+```scss
+p, div.price_line {
+  margin-left: 100px;
+  margin-top: 0.5em;
+  margin-bottom: 0.8em;
+
+  form, div {
+    display: inline;
+  }
+}
+```
+
+Por último debemos cambiar el método `create()`, para que espere un ID de producto como parámetro del formulario.
+
+>[rails40/depot_f/app/controller/line_items_controller.rb]
+
+```ruby
+class LineItemsController < ApplicationController
+  include CurrentCart
+  before_action :set_cart, only: [:create]
+  before_action :set_line_item, only: [:show, :edit, :update, :destroy]
+
+  # GET /line_items
+  #...
+
+  def create
+    product = Product.find(params[:product_id])
+    @line_item = @cart.line_items.build(product: product)
+
+    respond_to do |format|
+      if @line_item.save
+        format.html { redirect_to @line_item.cart, notice: 'Line item was successfully created.' }
+        format.json { render action: 'show', status: :created, location: @line_item }
+      else
+        format.html { render action: 'new' }
+        format.json { render json: @line_item.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+end
+```
+
+Usamos el objeto `params` para obtener el parámetro `:product_id` desde el requerimiento. Usamos variables locales porque no necesitamos pasar el valor a una vista.
+
+Luego pasamos el producto que encontramos dentro de `@cart.line_items.build`.
+
+Grabamos el line item resultante dentro de una variable de instancia llamada @line_item.
+
+EL resto de este método se hace cargo de manejar los errores. Una vez que la line_item es creada se redirecciona a nuestro carro en lugar de volver sobre el line item. Para eso agregamos `.cart` al final del line item.
+
+Agregemos el test funcional correspondiente
+
+>[rails40/depot_g/test/controllers/line_items_controller_test.rb]
+
+```ruby
+test "should create line_item" do
+  assert_difference('LineItem.count') do
+    post :create, product_id: products(:ruby).id
+  end
+
+  assert_redirected_to cart_path(assigns(:line_item).cart)
+end
+```
+
+Si bien no hemos hablado del método `assigns` hasta el momento, lo hemos usado porque es generado automáticamente por el comando scaffold. Este método nos da acceso a las variables de instancia que han sido (o pueden ser) asignadas por el controlador para ser usadas en las vistas.
+
+```text
+$ rake test test/controllers/line_items_controller_test.rb
+```
+
+Ahora hacemos que el carro muestre algo
+
+>[rails40/depot_f/app/views/carts/show.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %>
+<% end %>
+
+<h2>Your Pragmatic Cart</h2>
+<ul>
+  <% @cart.line_items.each do |item| %>
+    <li><%= item.product.title %></li>
+  <% end %>
+</ul>
+```
