@@ -20,4 +20,4 @@ Parte II: Construyendo una aplicación
 
 [09: Tarea D: Creación del carro](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-09:-Tarea-D:-Creaci%C3%B3n-del-carro)
 
-[13: Tarea H, Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
+[13: Tarea H: Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
