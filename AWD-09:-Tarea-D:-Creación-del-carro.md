@@ -100,3 +100,36 @@ Los errores pueden ser asociados a un atributo individual, pero en este caso aso
 
 ##9.3 Iteración D3 Agregando un botón
 
+No hay necesidad de crear un nuevo controlador ni una nueva acción. Usamos el `create()` del controlador. Esta opción determina la URL a usar (/line_items) y el método HTTP (POST).
+
+Si usamos un `link_to` por defecto usa HTTP GET, Desamos usar un POST por lo que usaremos un botón y el método `button_to`.
+
+Como se trata de `create()` usamos la ruta `line_items_path(id:)`.
+
+>[rails40/depot_f/app/views/store/index.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %></p>
+<% end %>
+
+<h1>Your Pragmatic Catalog</h1>
+
+<% cache ['Store', Product.latest] do %>
+  <% @products.each do |product| %>
+    <% cache ['entry', product] do %>
+      <div class="entry">
+        <%= image_tag(product.image_url) %>
+        <h3><%= product.title %></h3>
+        <div class="price_line">
+          <span class="price"><%= number_to_currency(product.price) %></span>
+          <%= button_to 'Add to Cart', line_items_path(product_id: product) %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+```
+
+Hay un último tema de formateo. `button_to` crea un `<form>` HTML, y ese formulario contiene un `<div>` HTML. Ambos son elementos block que aparecen en la línea siguiente. Si queremos que aparezcan en la misma línea debemos hacer algo de magia CSS para hacerlos inline.
+
