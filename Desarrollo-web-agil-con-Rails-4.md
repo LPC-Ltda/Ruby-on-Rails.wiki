@@ -18,4 +18,6 @@ Parte II: Construyendo una aplicación
 
 [08: Tarea C: Despliegue del catalogo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-08:-Tarea-C:-Despliegue-del-catalogo)
 
+[09: Tarea D: Creación del carro](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-09:-Tarea-D:-Creaci%C3%B3n-del-carro)
+
 [13: Tarea H, Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
