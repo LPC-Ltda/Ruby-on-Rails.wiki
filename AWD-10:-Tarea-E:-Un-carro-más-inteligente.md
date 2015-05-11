@@ -62,3 +62,74 @@ def create
 end
 ```
 
+Un último cambio para que la vista `show` muestre esta información
+
+>[rails40/depot_g/app/views/show.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %></p>
+<% end %>
+
+<h2>Your Pragmatic Cart</h2>
+<ul>
+  <% cart.line_items.each do |item| %>
+    <li><%= item.quantity %> &times; <%= item.product.title %></li>
+  <% end %>
+</ul>
+```
+
+Hacemos una migración para hacer/deshacer este cambio de estructura
+
+>[rails40/depot_g/db/migrate/20121130000005_combine_items_in_cart.rb]
+
+```ruby
+class CombineItemsInCart < ActiveRecord::migration
+  def up
+    # Replace multiple items for a single product in a cart with a single item
+    Cart.all.each do |cart|
+      # count the number of each product in the cart
+      sums = cart.line_items.groups(:product_id).sum(:quantity)
+      
+      sums.each do |product_id, quantity|
+        if quantity > 1
+          # remove individuals items
+          cart.line_items.where(product_id: product_id).delete_all
+
+          # replace with a single item
+          item = cart.line_items.build(product_id: product_id)
+          item.quantity = quantity
+          item.save!
+        end
+      end
+    end
+  end
+
+  def down
+    # split items with quantity > 1 into multiple items
+    LineItem.where("quantity>1").each do |line_item|
+      # add individual items
+      line_item.quantity.times do
+        LineItem.create cart_id: line_item.cart_id, product_id: line_item.product_id, quantity: 1
+      end
+
+      # remove original item
+      line_item.destroy
+    end
+  end
+end
+``` 
+
+```text
+$ rake db:migrate
+```
+
+Se puede ver el estatus de las migraciones con 
+```text
+$ rake db:migrate:status
+```
+
+Si tipeamos directamente un carro que no existe en la URL, despliega un error.
+
+##10.2 Iteración E2: Manejando errores
+
