@@ -276,3 +276,19 @@ Note que este script es ejecutado en el browser. La única parte ejecutada en el
 
 **Solución de problemas**
 
+Aquí algunas instrucciones por si su aplicación no muestra la magia de Ajax
+
+* Tendrá su browser algún encantamiento que lo fuerce a voler a cargar todo en la página? Algunas veces los browsers mantienen versiones en el cache local de los assets de las páginas, y esto puede aruinar las pruebas. Ahora es un buen momento para volver a cargar completamente.
+
+* Tiene algún error reportado? Mire en `development.log` en el directorio `logs`. También mire en la vantana del servidor de Rails porque algunos errores son reportados ahí.
+
+* Aún mirando en el archivo log, ve requerimientos entrantes a la acción `create`?. Si no, esto significa que su browser no está haciendo los requerimientos Ajax. Si las librerías JavaScript han sido cargadas (usando View Source en su browser le mostrará el HTML), quizá su browser tiene la ejecución de JavaScript deshabilitada?
+
+* Algunos lectores han reportado que tuvieron que detener y poner en marcha sus aplicaciones para que su carro basado en Ajax funcionara.
+
+**El cliente nunca está satisfecho**
+
+Ahora le preocupa que al cambiar poca información no se note que la página ha sido actualizada
+
+##11.3 Iteración F3: Destacando cambios
+
