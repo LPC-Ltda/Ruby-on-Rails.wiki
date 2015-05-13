@@ -285,3 +285,28 @@ Ademá cambiaremos el despligue del carro, desde usar una lista a usar una tabla
 ```
 
 Para que esto funcione debemos agregar los métodos a los modelos `LineItem` y `Cart`
+
+>[rails40/depot_i/app/models/line_item.rb]
+
+```ruby
+def total_price
+  product.price * quantity
+end
+```
+
+>[rails40/depot_i/app/models/cart.rb]
+
+```ruby
+def total_price
+  line_items.to_a.sum { |item| item.total_price }
+end
+```
+
+Y le agregamos un poco de estilo
+
+>[rails40/depot_i/app/assets/stylesheets/carts.css.scss]
+```scss
+// Place all the styles related to the Carts controller here.
+// They will automatically be included in application.css.
+// You can use Sass (SCSS) here: http://sass-lang.com/
+```
