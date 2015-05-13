@@ -133,3 +133,59 @@ Si tipeamos directamente un carro que no existe en la URL, despliega un error.
 
 ##10.2 Iteración E2: Manejando errores
 
+el error señala la línea donde ocurre el problema, y nos cuenta le excepción levantada.
+```ruby
+@cart = Cart.find(params[:id])
+```
+
+>[rails40/depot_h/app/controllers/cart_controller.rb]
+
+```ruby
+class CartController < ApplicationController
+  before_action :set_cart, only: [:show, :edit, :update, :destroy]
+  rescue_from ActiveRecord::RecordNotFound, with: :invalid_cart
+  # GET /carts
+  # ...
+  private
+  # ...
+  def invalid_cart
+    logger.error "Atempt to access invalid cart #{params[:id]}"
+    redirect_to store_url, notice: 'Invalid cart'
+  end
+end
+```
+
+Ahora no se puede ingresar directamente una url para ver un carro que no existe
+
+Como siempre su controlador es su primera línea de defensa. Continuemos y removamos `cart_id` de la lista de parámetros que es permitida.
+
+>[rails40/depot_h/app/controllers/line_items_controller.rb]
+
+```ruby
+# Never trust parameters from the scary internet, only allow the white
+# list through.
+def line_item_params
+  params.require(:line_item).permit(:product_id)
+end
+```
+
+Si corremos el test del controlador veremos este cambio en acción, lo que se resuelve limpiando el caso de prueba.
+
+>[rails40/depot_h/controllers/line_items_controller_test.rb]
+
+```ruby
+test "should update line item" do
+  patch :update, id: @line_item, line_item: { product_id: @line_item.product_id }
+  assert_redirected_to line_item_path(assigns(:line_item))
+end
+```
+
+Luego limpiamos los log y volvemos a correr el test.
+
+```text
+rake log:clear LOGS=test
+rake test:controllers
+```
+
+##10.3 Iteración E3: Terminando el carro
+
