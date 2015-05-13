@@ -189,3 +189,99 @@ rake test:controllers
 
 ##10.3 Iteración E3: Terminando el carro
 
+>[rails40/depot_h/app/views/carts/show.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %></p>
+<% end %>
+<h2>Your Pragmatic Cart</h2>
+<ul>
+  <% @cart.line_items.each do |item| %>
+    <li><%= item.quantity %> &times; <%= item.product.title %></li>
+  <% end %>
+</ul>
+<%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' }
+``` 
+
+En el cntrolador modificamos el método `destroy`:
+
+>[rails40/depot_h/app/controllers/carts_controller.rb]
+
+```ruby
+def destroy
+  @cart.destroy if @cart.id == session[:cart_id]
+  session[:cart_id] = nil
+  respond_to do |format|
+    format.html { redirect_to store_url, notice: 'Your cart is currently empty }
+    format.json { head :no_content }
+  end
+end
+``` 
+
+y actualizamos el test correspondiente
+
+>[rails40/depot_i/test/controllers/carts_controller_test.rb]
+
+```ruby
+test "should destroy cart" do
+  assert_difference('Cart.count', -1) do
+    session[:cart_id] = @cart.id
+    delete :destroy, id: @cart
+  end
+
+  assert_redirected_to store_path
+end
+```
+
+También podemos remover el mensaje flash que se genera automáticamente cuando un item es agregado
+
+>[rails40/depot_i/app/controller/line_items_controller.rb]
+
+```ruby
+def create
+  product = Product.find(params[:product_id])
+  @line_item = @cart.add_product(product.id)
+
+  respond_to do |format|
+    if @line_item.save
+      format.html { redirect_to @line_item.cart }
+      format.json { render action: 'show', status: :created, location: @line_item }
+    else
+      format.html { render action; 'new' }
+      format.json { render json: 'show', @line_item.errors, status: :unprocessable_entity }
+    end
+  end
+end
+``` 
+
+Ademá cambiaremos el despligue del carro, desde usar una lista a usar una tabla
+
+>[rails40/depot_i/app/views/carts/show.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %></p>
+<% end %>
+
+<h2>Your Cart</h2>
+<table>
+  <% @cart.line_items.each do |item| %>
+    <tr>
+      <td><%= item.quantity %>&times;</td>
+      <td><%= item.product.title %></td>
+      <td class="item_price"><%= number_to_currency(item.total_price) %></td>
+    </tr>
+  <% end %>
+
+  <tr class="total_line">
+    <td colspan="2">Total</td>
+    <td class="total_cell"><%= number_to_currency(@cart.total_price) %></td>
+  </tr>
+</table>
+
+<%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sere?' } %>
+<%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' }
+```
+
+Para que esto funcione debemos agregar los métodos a los modelos `LineItem` y `Cart`
