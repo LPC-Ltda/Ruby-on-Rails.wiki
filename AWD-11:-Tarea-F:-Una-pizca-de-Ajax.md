@@ -1,0 +1,206 @@
+##11.1 Iteración F1: Moviendo el carro
+
+Moveremos el carro al sidebar del catálogo. 
+
+**Templates partial**
+
+llevaremos el despliegue del detalle del carro a un partial
+
+>[rails40/depot_j/app/views/carts/show.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %></p>
+<% end %>
+
+<h2>Your Cart</h2>
+<table>
+  <%= render(@cart.line_items) %>
+
+  <tr class="total_line">
+    <td colspan="2">Total</td>
+    <td class="total_cell"><%= number_to_current(@cart.total_price) %></td>
+  </tr>
+</table>
+
+<%= button_to 'Empty cart', @cart, method: :delete, data: { confirm: 'Are you sure?' }
+``` 
+
+>[rails40/depot_j/app/views/line_items/_line_item.html.erb]
+
+```erb
+<tr>
+  <td><%= line_item.quantity %>&times;</td>
+  <td><%= line_item.product.title %></td>
+  <td class="item_price"><%= number_to_currency(line_item.total_price) %></td>
+</tr>
+```
+
+Ahora haremos un partial para desplegar el carro
+
+>[rails40/depot_j/app/views/carts/_cart.html.erb]
+
+```erb
+<h2>Your Cart</h2>
+<table>
+  <%= render(cart.line_items) %>
+
+  <tr class="total_line">
+    <td colspan="2">Total</td>
+    <td class="total_cell"><%= number_to_current(cart.total_price) %></td>
+  </tr>
+</table>
+
+<%= button_to 'Empty cart', cart, method: :delete, data: { confirm: 'Are you sure?' }
+```
+
+>[rails40/depot_k/app/views/carts/show.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %></p>
+<% end %>
+
+<%= render @cart %>
+```
+
+Ahora cambiamos el layout de la aplicación para agregar este partial en el sidebar
+
+>[rails40/depot_k/app/views/layout/application.html.erb]
+
+```erb
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pragprog Books Online Store</title>
+  <%= stylesheet_link_tag "application", media: "all", "data-turbolink-track" => true %>
+  <%= javascript_include_tag "application", "data-turbolinks-track" => true %>
+  <%= csrf_meta_tags %>
+</head>
+<body class="<%= controller.controller_name %>">
+  <div id="banner">
+    <%= image_tag("logo.png") %>
+    <%= @page_title || "Pragmatic Bookshelf" %>
+  </div>
+  <div id="columns">
+    <div id="side">
+      <div id="cart">
+        <%= render @cart %>
+      </div>
+      <ul>
+        <li><a href="http://www....">Home</a></li>
+        <li><a href="http://www..../faq">Questions</a></li>
+        <li><a href="http://www..../news">News</a></li>
+        <li><a href="http://www..../contact">Contact</a></li>
+      </ul>
+    </div>
+    <div id="main">
+      <%= yield %>
+    </div>
+  </div>
+</body>
+</html>
+```
+
+Pero invocamos el carro en un lugar donde no fue setado.
+
+>[rails40/depot_k/app/controllers/store_controller.rb]
+
+```ruby
+class StoreController < ApplicationController
+  include CurrentCart
+  before_action :set_cart
+  def index
+    @products = Product.order(:title)
+  end
+end
+```
+
+Finalmente modificamos los estilos
+
+>[rails40/depot_k/app/assets/stylesheets/carts.css.scss]
+
+```scss
+// Place all the styles related to the Cart controller here.
+// They will automatically be included in application.css.
+// You can use Sass (SCSS) here: http://sass-lang.com/
+
+.carts, #side #cart {
+  .item_price, .total_line {
+    text-align: right;
+  }
+
+  .total_line .total_cell {
+    font-weight: bold;
+    border-top: 1px solid #595;
+  }
+}
+```
+
+>[rails40/depot_k/app/assets/stylesheets/applications.css.scss]
+
+```scss
+#side {
+  float: left;
+  padding: 1em 2em;
+  width: 13em;
+  background: #141;
+
+  form, div {
+    display: inline;
+  }
+
+  input {
+    font-size: small
+  }
+
+  #cart {
+    font-size: smaller;
+    color: white;
+
+    table {
+      border-top: 1px dotted #595;
+      border-bottom: 1px dotted #595;
+      margin-bottom: 10px;
+    }
+  }
+  
+  ul {
+    padding: 0;
+    li {
+      list-style: none;
+
+      a {
+        color: #bfb;
+        font-size: small;
+      }
+    }
+  }
+}
+```
+
+**Cambiando el flujo**
+
+Ahora al crear una line item no debemos irnos al show del carro sino que a `store_url`.
+
+>[rails40/depot_k/app/controllers/line_items_controller.rb]
+
+```ruby
+def create
+  product = Product.find(params[:product_id])
+  @line_item = @cart.add_product(product.id)
+
+  respond_to do |format|
+    if @line_item.save
+      format.html { redirect_to store_url }
+      fromat.json { render action: 'show', status: :created, location: @line_item }
+    else
+      format.html { render action: 'new' }
+      format.json { render json: @line_item.errors, status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+##11.2 Iteración F2: Creando un carro basado en Ajax
+
