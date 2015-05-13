@@ -261,7 +261,18 @@ end
 Rails soporta templates que generan JavaScript. Un template `.js.erb` es una forma de obtener JavaScript sobre el browser para hacer lo que usted desee.
 
 >[rails40/depot_l/app/views/line_items/create.js.erb]
+
 ```erb
 $('#cart').html("<%= escape_javascript render(@cart) %>");
 ```
+
+Este template le dice al browser que reemplace el contenido del elemento cuyo `id="cart"` con ese HTML.
+
+Por simplicidad, la libreriá jQuery es reducida a un `$`.
+
+La primera llamada `$('#cart')` le cuenta a jQuery que encuentre un elemento HTML que tiene un `id="cart"`. El método `html()` es entonces llamado con un primer argumento que es el reemplazo deseado para ese elemento. Este contenido se forma con el llamado al método `render()` sobre el objeto `@cart`. La salida de este método es procesada por el método helper `escape_javascript` que convierte el string de Ruby en un formato acceptable como input de JavaScript.
+
+Note que este script es ejecutado en el browser. La única parte ejecutada en el servidor es la delimitada por <%= %>.
+
+**Solución de problemas**
 
