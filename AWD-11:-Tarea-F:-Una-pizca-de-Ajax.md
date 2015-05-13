@@ -193,7 +193,7 @@ def create
   respond_to do |format|
     if @line_item.save
       format.html { redirect_to store_url }
-      fromat.json { render action: 'show', status: :created, location: @line_item }
+      format.json { render action: 'show', status: :created, location: @line_item }
     else
       format.html { render action: 'new' }
       format.json { render json: @line_item.errors, status: :unprocessable_entity }
@@ -203,4 +203,65 @@ end
 ```
 
 ##11.2 Iteración F2: Creando un carro basado en Ajax
+
+En nuestro caso haremos que el botón agregar al carro invoque la acción `create` en el controlador `LineItems` en background. El servidor podrá entonces enviar sólo el HTML para el carro y nosotros lo reemplazaremos en el sidebar.
+
+El primer paso es sólo agregar el parámetro `remote: true` en el `buttom_to` que agrega un producto al carro.
+
+>[rails40/depot_l/app/views/store/index.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %></p>
+<% end %>
+
+<h1>Your Pragmatic Catalog</h1>
+
+<% cache ['store', Product.latest] do %>
+  <% @products.each do |product| %>
+    <% cache ['entity', product] %>
+      <div class="entry">
+        <%= image_tag(product.image_url) %>
+        <h3><%= product.title %></h3>
+        <%= sanitize(product.description) %>
+        <div class="price_line">
+          <span class="price"><%= number_to_currency(product.price) %></span>
+          <%= button_to 'Add to Cart', line_items_path(product_id: product), remote: true %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+```
+
+El siguiente paso es hacer que la aplicación tenga una respuesta. El plan es crear un fragmento HTML actualizado que represente el carro y pegar ese HTML en la representación interna de la estructura y contenido del documento representado en el browser, llamada, el Document Object model (DOM).
+
+El primer cambio es evitar que la acción `create` nos envíe al despliegue del index si el requerimiento es para JavaScript. Hacemos esto agregando una llamada a `respond_to` contándole que deseamos responder con un formato `.js`.
+
+>[rails40/depot_l/app/controllers/line_items_controller.rb]
+
+```ruby
+def create
+  product = Product.find(params[:product_id])
+  @line_item = @cart.add_product(product.id)
+
+  respond_to do |format|
+    if @line_item.save
+      format.html { redirect_to store_url }
+      format.js
+      format.json { render action: 'show', status: :created, location: @line_item }
+    else
+      format.html { render action: 'new' }
+      format.json { render json: @line_item.errors, status: :unprocessable_entity }
+    end
+  end
+end
+``` 
+
+Rails soporta templates que generan JavaScript. Un template `.js.erb` es una forma de obtener JavaScript sobre el browser para hacer lo que usted desee.
+
+>[rails40/depot_l/app/views/line_items/create.js.erb]
+```erb
+$('#cart').html("<%= escape_javascript render(@cart) %>");
+```
 
