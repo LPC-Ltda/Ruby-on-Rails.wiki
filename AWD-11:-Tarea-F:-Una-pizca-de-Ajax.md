@@ -376,3 +376,103 @@ En el partial `_line_item.html.erb` chequearemos si el item rendereado es el rec
 </tr>
 ```
 
+Ahora necesitamos contarle a JavaScript que cambie el color del background.
+
+>[rails40/depot_m/app/views/line_items/create.js.erb]
+
+```erb
+$('#cart').html("<%= escape_javascript render(@cart) %>");
+
+$('#current_item').css({'background-color':'#88ff88'}).animate({'background-color':'#114411'}, 1000);
+```
+
+Identificamos el elemento pasándole `'#current_item'` a la función `$`. Entonces llamamos a `css()` para setear el color de fondo inicial, seguido de una llamada al método `animate` para transitar de vuelta al color original en el periodo de 1000 milisegundos, más conocido como un segundo.
+
+##11.4 Iteración F4: Ocultando un carro vacío
+
+La forma más simple de hacer esto es hacer que el carro se despliegue sólo si contiene algo.
+
+```erb
+<% unless cart.line_items.empty? %>
+<div class="cart_title">Your Cart</div>
+<table>
+  ...
+</table>
+...
+<% end %>
+```
+
+Aunque esto funciona la interface de usuario es un poco brutal: se redibuja toda la sidebar.
+
+La librería jQuery UI provee transiciones que hacen aparecer elementos. Use la opción `blind` sobre `show()`, la cual revelará suavemente el carro.
+
+>[rails40/depot_m/app/views/line_items/create.js.erb]
+
+```erb
+if ($('#cart tr').length == 1) { $('#cart').show('blind', 1000); }
+
+$('#cart').html("<%= escape_javascript render(@cart) %>");
+
+$('#current_item').css({'background-color':'#88ff88'}).animate({'background-color':'#114411'}, 1000);
+```
+
+También necesitamos hacer que el carro se oculte si está vacío. La mejor forma de hacer eso es crear el HTML del carro pero setear el estilo CSS a `display: none` si el carro está vacío. Para hacer esto, necesitamos cambiar el layout `application.html.erb`. Nuestro primer intento es algo como esto:
+
+```erb
+<div id="cart"
+  <% if @cart.line_items.empty? %>
+    style="display: none"
+  <% end %>
+  >
+  <%= render(@cart) %>
+</div>
+```
+
+Este código agrega el atributo CSS `style=` al `<div>` sólo si el carro está vacío. Funciona, pero es realmente feo. Mejor escribiremos un método helper.
+
+**Métodos helper**
+
+Crearemos un helper llamado `hidden_div_if()`. Toma una condición, un conjunto opcional de atributos y un bloque. Envuelve la salida generada por el block en un tag `<div>`, agregando el estilo `display: none` si la condición es verdadera.
+
+>[rails40/depot_n/app/views/layouts/application.html.arb]
+
+```erb
+<%= hidden_div_if(@cart.line_items.empty?, id: 'cart') do %>
+  <%= render @cart %>
+<% end %>
+```
+
+>[rails40/depot_n/app/helpers/application_helper.rb]
+
+```ruby
+module ApplicationHelper
+  def hidden_div_if(condition, attributes = {}, &block)
+    if condition
+      attributes["style"] = "display: none"
+    end
+    content_tag("div", attributes, &block)
+  end
+end
+```
+
+Este código usa el helper estándar de Rails `content_tag()`, que envuelve la salida creada por un bloque en un tag. Usando la notación `&block`, logramos pasarle el bloque que fue pasado a `hidden_div_if()`.
+
+Finalmente removeremos el mensaje flash que se desplegaba cuando vaciabamos el carro.
+
+>[rails40/depot_n/app/controllers/carts_controller.rb]
+
+```ruby
+def destroy
+  @cart.destroy if @cart.id == session[:cart_id]
+  session[:cart_id] = nil
+  respond_to do |format|
+    format.html { redirect_to store_url }
+    format.json { head :no_content }
+  end
+end
+```
+
+##11.5 Iteración F5: Haciendo las imágenes clickeables
+
+
+
