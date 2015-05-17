@@ -474,5 +474,16 @@ end
 
 ##11.5 Iteración F5: Haciendo las imágenes clickeables
 
+Primero recordemos como está organizada la página
+
+>[rails40/depot_n/app/views/store/index.html.erb]
+
+```erb
+<% if notice %>
+<p id="notice"><%= notice %></p>
+<% end %>
+
+<h1>Your Pragmatic Catalog</h1>
 
 
+```
