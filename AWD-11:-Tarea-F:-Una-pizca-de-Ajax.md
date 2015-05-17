@@ -292,3 +292,87 @@ Ahora le preocupa que al cambiar poca información no se note que la página ha 
 
 ##11.3 Iteración F3: Destacando cambios
 
+JQuery UI es incluida con Rails, lo que permite decorar sus páginas web con un número de efectos visuales interesantes. Usaremos el yellow fade para destacar el item que se actualizó en el carro.
+
+Para instalar jQuery UI:
+
+>[rails40/depot_m/Gemfile]
+
+```text
+# Use jquery as the JavaScript library
+gem 'jquery-rails'
+gem 'jquery-ui-rails'
+```
+
+>[Consola]
+
+```
+$ bundle install
+```
+
+Agregar una línea a nuestro archivo `application.js`
+
+>[rails40/depot_m/app/assets/javascripts/application.js]
+
+```
+// This is a manifest file that'll be compiled into application.js, which will
+// include all the files listed below.
+//
+// Any JavaScript/Coffee file within this directory, lib/assets/javascripts,
+// vendor/assets/javascripts, o vendor/assets/javascripts of plugins, if any,
+// can be referenced here using a relative path.
+//
+// It's not advisable to add code directly here, but if you do, it'll appear at
+// the bottom of the compiled file.
+//
+// Read Sprockets README
+// (https://github.com/sstephenson/sprockets#sprockets-directives) for details
+// about supported directives.
+//
+//= require jquery
+//= require jquery.ui.effect-blind
+//= require jquery_ujs
+//= require tubolinks
+//= require_tree
+```
+
+Si un item del carro es actualizado (ya sea si es agregado o cambió la cantidad), iluminaremos su fondo.
+
+El primer problema consiste en reconocer el último item actualizado en el carro. El trabajo comienza en el `LineItemsController`.
+
+>[rails40/depot_m/app/controllers/line_items_controller.rb]
+
+```ruby
+def create
+  product = Product.find(params[:product_id])
+  @line_item = @cart.add_product(product.id)
+
+  respond_to do |format|
+    if @line_item.save
+      format.html { redirect_to store_url }
+      format.js { @current_item = @line_item }
+      format.json { render action: 'show', status: :created, location: @line_item }
+    else
+      format.html { render action: 'new' }
+      format.json { render json: @line_item.errors, status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+En el partial `_line_item.html.erb` chequearemos si el item rendereado es el recién actualizado, lo tegearemos con un ID `current_item`.
+
+>[rails40/depot_m/app/views/line_items/_line_item.html.erb]
+
+```erb
+<% if line_item == @current_item %>
+<tr id="current_item">
+<% else %>
+<tr>
+<% end %>
+  <td><%= line_item.quantity %>&times;</td>
+  <td><%= line_item.product.title %></td>
+  <td class="item_price"><%= number_to_currency(line_item.total_price) %></td>
+</tr>
+```
+
