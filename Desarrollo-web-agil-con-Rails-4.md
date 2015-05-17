@@ -22,4 +22,6 @@ Parte II: Construyendo una aplicación
 
 [10: Tarea E: Un carro más inteligente](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-10:-Tarea-E:-Un-carro-m%C3%A1s-inteligente)
 
+[11: Tarea F: Una pizca de Ajax](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-11:-Tarea-F:-Una-pizca-de-Ajax)
+
 [13: Tarea H: Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
