@@ -82,3 +82,113 @@ test "should get new" do
 end
 ``` 
 
+>[rails40/depot_o/app/views/orders/new.html.erb]
+
+```erb
+<div class="depot_form">
+  <fieldset>
+    <legend>Please Enter Your Details</legend>
+    <%= render 'form' %>
+  </fieldset>
+</div>
+```
+
+>[rails40/depot_o/app/views/orders/_form.html.erb]
+
+```erb
+<%= form_for(@order) do |f| %>
+  <% if @order.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(@order.errors.count, "error") %>
+      prohibited this order from being saved!</h2>
+      <ul>
+      <% @order.errors.fill_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name %><br>
+    <%= f.text_field :name, size: 40 %>
+  </div>
+  <div class="field">
+    <%= f.label :address %><br>
+    <%= f.text_area :address, rows: 3, cols: 40 %>
+  </div>
+  <div class="field">
+    <%= f.label :email %><br>
+    <%= f.email_field :email, size: 40 %>
+  </div>
+  <div class="field">
+    <%= f.label :pay_type %><br>
+    <%= f.select :pay_type, Order::PAYMENT_TYPES, prompt: 'Select a payment method' %>
+  </div>
+  <div class="actions">
+    <%= f.submit 'Place Order' %>
+  </div>
+<% end %>
+```
+
+>[rails40/depot_o/app/models/order.rb]
+
+```ruby
+class Order < ActiveRecord::Base
+  PAYMENT_TYPES = [ "Check", "Credit Card", "Purchase order" ]
+end
+```
+
+Y un poco de CSS
+
+>[rails40/depot_o/app/assets/stylesheets/application.css.scss]
+
+```scss
+.depot_form {
+  fieldset {
+    background: #efe;
+
+    legend {
+      color: #dfd;
+      background: #141;
+      font-family: sans-serif;
+      padding: 0.2em 1em;
+    }
+  }
+
+  form {
+    label {
+      width: 5em;
+      float: left;
+      text-align: right;
+      padding-top: 0.2em;
+      margin-right: 0.1em;
+      display: block;
+    }
+
+    select, textarea, input {
+      margin-left: 0.5em;
+    }
+
+    .submit {
+      margin-left: 4em;
+    }
+
+    br {
+      display: none
+    }
+  }
+}
+```
+
+Ahora agregemos algunas validaciones
+
+>[rails40/depot_o/app/models/order.rb]
+
+```ruby
+class Order < ActiveRecord::Base
+  # ...
+  validates :name, :address, :email, presence: true
+  validates :pay_type, inclusion: PAYMENT_TYPES
+end
+```
