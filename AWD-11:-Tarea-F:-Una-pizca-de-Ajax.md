@@ -520,3 +520,10 @@ CoffeeScript es otro preprocesador que simplifica la escritura de activos. En es
 En este caso lo primero que deseamos hacer es definir una función que se ejecute en la carga de página. Esto es lo que la primera línea de este script hace: define una función usando el operador `->` y lo pasa a una función llamada `on`, la cual asocia la función con dos eventos: `ready` y `page:change`. `ready` es el eventoq que se dispara si la gente navega en su página desde fuera de su sitio, y `page:change` es el evento que Turbolinks dispara si la gente navega en su página desde dentro de su sitio. Asociando el script a ambos eventos nos aseguramos de cubrir ambos caminos.
 
 La segunda línea encuentra todas las imágenes que son hijos inmediatos de elementos que están definios con `class="entry"`, los cuales son descendientes de un elemento con `class="store"`. Esta última parte es importante porque, igual que con las hojas de estilo, Rails puede combinar por defecto todos los JavaScripts en un único recurso. Para cada imagen encontrada, lo que puede ser cero cuando se corre contra otras páginas de nuestra aplicación, se define una función que es que es asociada con el evento click para esa imagen.
+
+La tercera y última línea procesa ese evento click. La línea comienza con el elemento sobre el cual el evento ocurre, llamado `this`. Luego procede a buscar el elemento padre, el cual debe ser el `div` que especifica `class="entry"`. Dentro de ese elemento encontramos el botón submit, y procedemos a clickearlo.
+
+En este minuto hacer un click sobre la imagen provoca que el producto sea agregado al carro.
+
+##11.6 Probando los cambios Ajax
+
