@@ -488,7 +488,35 @@ Primero recordemos como está organizada la página
 <% cache ['store', Product.latest] do %>
   <% @products.each do |product| %>
     <% cache ['entry', product] do %>
+      <div class="entry">
+        <%= image_tag(product.image_url) &>
+        <h3><%= product.title %></h3>
+        <%= sanitize(product.description) %>
+        <div class="price_line">
+          <span class="price"><%= number_to_currency(product.price) %></span>
+          <%= button_to 'Add to Cart', line_items_path(product_id: product), remote: true %>
+        </div>
+      </div>
     <% end %>
   <% end %>
 <% end %>
 ```
+Tomando en cuenta esto modificamos:
+
+>[rails40/depot_n/app/assets/javascripts/store.js.coffee]
+
+```coffee
+# Place all the behaviors and hooks related to the matching controler here.
+# All this logic will automatically be available in application.js.
+# You can use CoffeeScript in this file: http://coffeescript.org/
+
+$(document).on "ready page:change", ->
+  $('.store  .entry > img').click ->
+    $(this).parent().find(':submit').click()
+```
+
+CoffeeScript es otro preprocesador que simplifica la escritura de activos. En este caso, CoffeeScript le ayuda a expresar JavaScript en una forma más concisa. Combinado con jQuery, usted puede producir efectos significativos con poco esfuerzo.
+
+En este caso lo primero que deseamos hacer es definir una función que se ejecute en la carga de página. Esto es lo que la primera línea de este script hace: define una función usando el operador `->` y lo pasa a una función llamada `on`, la cual asocia la función con dos eventos: `ready` y `page:change`. `ready` es el eventoq que se dispara si la gente navega en su página desde fuera de su sitio, y `page:change` es el evento que Turbolinks dispara si la gente navega en su página desde dentro de su sitio. Asociando el script a ambos eventos nos aseguramos de cubrir ambos caminos.
+
+La segunda línea encuentra todas las imágenes que son hijos inmediatos de elementos que están definios con `class="entry"`, los cuales son descendientes de un elemento con `class="store"`. Esta última parte es importante porque, igual que con las hojas de estilo, Rails puede combinar por defecto todos los JavaScripts en un único recurso. Para cada imagen encontrada, lo que puede ser cero cuando se corre contra otras páginas de nuestra aplicación, se define una función que es que es asociada con el evento click para esa imagen.
