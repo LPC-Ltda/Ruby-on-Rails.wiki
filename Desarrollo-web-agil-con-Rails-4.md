@@ -24,4 +24,6 @@ Parte II: Construyendo una aplicación
 
 [11: Tarea F: Una pizca de Ajax](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-11:-Tarea-F:-Una-pizca-de-Ajax)
 
+[12: Tarea G: Check Out](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/AWD-12:-Tarea-G:-Check-Out)
+
 [13: Tarea H: Enviando un correo](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/13:-Tarea-H,-Enviando-un-correo)
