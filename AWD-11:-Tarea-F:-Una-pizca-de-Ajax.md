@@ -527,3 +527,53 @@ En este minuto hacer un click sobre la imagen provoca que el producto sea agrega
 
 ##11.6 Probando los cambios Ajax
 
+El test se cae en el layout applications.html.erb. Al parecer el la funcion que agregamos se aplica incluso si el carro es nil. Resolvemos:
+
+>[rails40/depot_o/app/views/layouts/application.html.erb]
+
+```ebr
+<% if @cart %>
+  <%= hidden_div_if(@cart.line_items.empty?, id: 'cart') do %>
+    <%= render @cart %>
+  <% end %>
+<% end %>
+``` 
+
+Ahora cambiamos los test para ajustarlos a los cambios.
+
+>[rails40/depot_o/test/controllers/line_items_controller_test.rb]
+
+```ruby
+test "should create line_item" do
+  assert_difference('LineItem.count') do
+    post :create, product_id: products(:ruby).id
+  end
+  
+  assert_redirected_to store_path
+end
+```
+
+>[rails40/depot_o/test/controllers/line_items_controller_test.rb]
+
+```ruby
+test "should create line_item via ajax" do
+  assert_difference('LineItem.count') do
+    xhr :post, :create, product_id: products(:ruby).id
+  end
+
+  assert_response :success
+  assert_select_jquery :html, '#cart' do
+    assert_select 'tr#current_item td', /Programming Ruby 1.9/
+  end
+end
+```
+
+>[rails40/depot_o/test/controllers/store_controller_test.rb]
+
+```ruby
+test "markup needed for store.js.coffee is in place" do
+  get :index
+  assert_select '.store .entry > img', 3
+  assert_select '.entry input[type=submit]', 3
+end
+```
