@@ -485,5 +485,10 @@ Primero recordemos como está organizada la página
 
 <h1>Your Pragmatic Catalog</h1>
 
-
+<% cache ['store', Product.latest] do %>
+  <% @products.each do |product| %>
+    <% cache ['entry', product] do %>
+    <% end %>
+  <% end %>
+<% end %>
 ```
