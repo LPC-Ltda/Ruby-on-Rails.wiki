@@ -13,3 +13,25 @@ El tipo de datos por defecto es `string`.
 
 **Creando el formulario de captura de la orden**
 
+Agregamos el botón `Checkout`
+
+>[rails40/depot_o/app/views/carts/_cart.html.erb]
+
+```erb
+<h2>Your Cart</h2>
+<table>
+  <%= render(cart.line_items) %>
+
+  <tr class="total_line">
+    <td colspan="2">Total</td>
+    <td class="total_cell"><%= number_to_currency(cart.total_price) %></td>
+  </tr>
+</table>
+
+<%= button_to "Checkout", new_order_path, method: :get %>
+<%= button_to 'Empty cart', cart, method: :delete, data: { confirm: 'Are you sure?' }
+``` 
+
+Lo primero que haremos es asegurarnos que haya algo en el carro. Esto requiere que tengamos acceso al carro. También necesitamos esto cuando creamos una orden.
+
+>[rails40/depot_o/app/controllers/orders_controller.rb]
