@@ -192,3 +192,112 @@ class Order < ActiveRecord::Base
   validates :pay_type, inclusion: PAYMENT_TYPES
 end
 ```
+
+Ya que modificamos las reglas de validación necesitamos mofificar las fixtures de pruebas con las que hay que coincidir.
+
+>[rails40/depot_o/test/fixtures/orders.yml]
+
+```yml
+# Read about fixtures at
+# http://api.rubyonrails.org/classes/ActiveRecord/Fixtures.html
+
+one:
+  name: Dave Thomas
+  address: MyText
+  email: dave@example.org
+  pay_type: Check
+two:
+  name: MyString
+  address: MyText
+  email: MyString
+  pay_type: MyString
+```
+
+>[rails40/depot_o/test/fixtures/line_items.yml]
+
+```yml
+# Read about fixtures at
+# http://api.rubyonrails.org/classes/ActiveRecord/Fixtures.html
+
+one:
+  product: ruby
+  order: one
+
+two:
+  product: ruby
+  cart: one
+```
+
+**Capturando el detalle de la orden**
+
+>[rails/depot_o/app/models/line_item.rb]
+
+```ruby
+class LineItem < ActiveRecord::Base
+  belongs_to :order
+  belongs_to :product
+  belongs_to :cart
+  def total_price
+    product.price * quantity
+  end
+end
+```
+
+>[rails40/depot_o/app/models/order.rb]
+
+```ruby
+class Order < ActiveRecord::Base
+  has_many :line_items, dependent: :destroy
+  # ...
+end
+``` 
+
+>[rails40/depot_o/app/controllers/order_controller.rb]
+
+```ruby
+def create
+  @order = Order.new(order_params)
+  @order.add_line_items_form_cart(@cart)
+
+  respond_to do |format|
+    if @order.save
+      Cart.destroy(session[:cart_id])
+      session[:cart_id] = nil
+
+      format.html { redirect_to store_url, notice: 'Thank you for your oreder.' }
+      format.json { render action: 'show', status: :created, location: @order }
+    else
+      format.html { render action: 'new' }
+      format.json { render json: @order.errors, status: :unprocessable_entity }
+    end
+  end
+end
+```
+
+>[rails40/depot_p/app/models/order.rb]
+
+```ruby
+class Order < ActiveRecord::Base
+  #...
+  def add_line_items_from_cart(cart)
+    cart.line_items.each do |item|
+      item.cart_id = nil
+      line_items << item
+    end
+  end
+end
+```
+
+Necesitamos modificar el test para reflejar la nueva redirección.
+
+>[rails40/depot_p/test/controllers/orders_controller_test.rb]
+
+```ruby
+test "should create order" do
+  assert_difference('Order.count') do
+    post :create, order: { address: @order.address, email: @order.email, name: @order.name, pay_type: @order.pay_type }
+  end
+  
+  assert_redirected_to store_path
+end
+```
