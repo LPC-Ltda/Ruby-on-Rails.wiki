@@ -318,3 +318,20 @@ $('#cart').html("<%= escape_javascript render(@cart) %>");
 $('#current_item').css({'background-color':'#88ff88'}).animate({'background-color':'#114411'}, 1000);
 ```
 
+##12.2 Iteración G2: Atom Feeds
+
+Usar un formato de feed estándar, como Atom, significa que usted puede tomar ventaja inmediatamente de una amplia variedad de clientes pre-existentes. Ya que Rails ya conoce IDs, fechas y links, esto lo libera de tener que preocuparse por estos detalles y se puede concentrar en un resumen legible para el humano. Comenzamos por agregar una nueva acción al controlados de productos.
+
+>[rails40/depot_p/app/controllers/products_controller.rb]
+
+```ruby
+def who_bought
+  @product = Product.find(params[:id])
+  @latest_order = @product.orders.order(:updated_at).last
+  if stale?(@latest_order)
+    respond_to do |format|
+      format.atom
+    end
+  end
+end
+```
