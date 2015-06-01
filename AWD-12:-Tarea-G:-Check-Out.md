@@ -335,3 +335,18 @@ def who_bought
   end
 end
 ```
+
+Adicionalmente a obtener el producto, verificamos si el requerimiento es _antiguo_. Recuerde en la sección 8.5, _Iteración C5: Cahing of partial results_, cuando ponemos en cache los resultados parciales de las respuestas debido a que el despleigue del catálogo es una área de alto tráfico. Bien, los feeds son como eso, pero con un patrón de uso diferente. En lugar de un gran número de clientes diferentes todos requiriendo la misma página, tenemos un pequeño número de clientes solicitando repetidamente la mísma página, si usted está familiarizado con la idea de los caches de browsers, entonces las mismas cosas aplican para los aggregators de feed.
+
+La forma en que esto funciona es que la respuesta contiene un trozo de metadata que identifica cuando el contenido fue finalmente modificado y un valor en hash llamado _ETag_. Si un requerimiento posterior entrega esta data como respuesta, esto le da al servidor la oportunidad de responder con un cuerpo de respuesta vacío y una indicación de que la data no ha sido modificada.
+
+Como es usual con Rails, usted no necesita preocuparse por los mecanismos. Usted sólo necesita identificar la fuente del contenido, y Rails hará el resto. En este caso usamos la última orden. Dentro del `if` procesamos el requerimiento normalmente.
+
+Al agregar `format.atom`, causamos que Rails busque un template llamado `who_bought.atom.builder`. Como template puede usar la funcionalidad XML genérica que Builder provee así como usar el conocimiento del formato de feed Atom que el helper `atom_feed` provee.
+
+>[rails40/depot_p/app/views/products/who_bought.atom.buider]
+
+```ruby
+atom_feed do |feed|
+end
+```
