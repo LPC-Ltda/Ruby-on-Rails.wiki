@@ -182,12 +182,13 @@ En este punto, tenemos suficiente para que usted ponga una orden y se envíe un 
 
 Alguna gente prefiere recibir email en formato de texto plano, mientras otros prefieren emails en HTML. Rails hace fácil enviar emails que contienen formatos de contenido alternativos, permitiendo al usuario (o a sus clientes de email) decidir que prefieren ver.
 
-En la sección anterior creamos un email de texto plano. La vista para nuestra acción _recived_ fue llamada _received.text.erb_. Esta es la convención de nombres estándar de Rails. También podemos crear emails formateados en HTML.
+En la sección anterior creamos un email de texto plano. La vista para nuestra acción `recived` fue llamada `received.text.erb`. Esta es la convención de nombres estándar de Rails. También podemos crear emails formateados en HTML.
 
 Probemos con la notificación de orden enviada. No necesitamos modificar el código; simplemente necesitamos crear un nuevo template.
+
 > [rails40/depot_r/app/views/order_notifier/shipped.html.erb]
 
-```
+```erb
 <h3>Pragmatic Order Shipped</h3>
 <p>
   Este correo es sólo para avisarle que su orden ha sido enviada
@@ -200,9 +201,10 @@ Probemos con la notificación de orden enviada. No necesitamos modificar el cód
 ```
 
 No necesitamos modificar el partial porque ya tenemos uno que lo hace bien.
+
 > [rails40/depot_r/app/views/line_items/_line_item.html.erb]
 
-```
+```erb
 <% if line_item == @current_item &>
 <tr id="current_item">
 <% else %>
@@ -214,8 +216,8 @@ No necesitamos modificar el partial porque ya tenemos uno que lo hace bien.
 </tr>
 ```
 
-Pero, para tenplates de email hay un poco de magia en los nombres. Si usted crea multiples templates con el mismo nombre pero con diferentes tipos de contenidos enbuidos en sus nombres, Rails los enviará todos en un mail arregándoselas el contenido para que el cliente de email está habilitado para distinguir cual.
+Pero, para templates de email hay un poco de magia en los nombres. Si usted crea multiples templates con el mismo nombre pero con diferentes tipos de contenidos enbuidos en sus nombres, Rails los enviará todos en un mail arregándoselas el contenido para que el cliente de email está habilitado para distinguir cual.
 
-Esto siginifica que usted tendrá que actualizar o borrar el template de texto plano que Rails provee para el notificador _shipped_.
+Esto siginifica que usted tendrá que actualizar o borrar el template de texto plano que Rails provee para el notificador `shipped`.
 
 **Probando emails**
