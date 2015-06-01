@@ -304,4 +304,17 @@ end
 
 **Un último cambio Ajax**
 
-Como usamos Ajax para refrescas el estado del carro, el mensaje "Thank you for your order" puede permancer desplegado aun si volvemos a comprar. Si volevemos a comprar
+Como usamos Ajax para refrescas el estado del carro, el mensaje "Thank you for your order" puede permancer desplegado aun si volvemos a comprar. Afortunadamente se resuelve facilmente: sólo ocultamos el `<div>` que contiene el mensaje flash cuando agregamos algo a la carta.
+
+>[rails40/depot_p/app/views/line_items/create.js.erb]
+
+```erb
+$('#notice').hide();
+
+if ($('#cart tr').lenght == 1) { $('#cart').show('blind', 1000); }
+
+$('#cart').html("<%= escape_javascript render(@cart) %>");
+
+$('#current_item').css({'background-color':'#88ff88'}).animate({'background-color':'#114411'}, 1000);
+```
+
