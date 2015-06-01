@@ -301,3 +301,7 @@ test "should create order" do
   assert_redirected_to store_path
 end
 ```
+
+**Un último cambio Ajax**
+
+Como usamos Ajax para refrescas el estado del carro, el mensaje "Thank you for your order" puede permancer desplegado aun si volvemos a comprar. Si volevemos a comprar
