@@ -390,3 +390,47 @@ end
 En el nivel general del feed, necesitamos proveer sólo dos piezas de información: el título y la última fecha de actualización. Si no hay órdenes, el valor `updated_at` será null, y Rails proporcionará la hora actual a cambio.
 
 Luego iteramos sobre cada orden asociada con ese producto. Note que no hay una relación directa entre estos dos modelos. De hecho, la relación es indirecta. Los productos tienen muchas `line_items`, y `line_item` pertenece a una orden.
+
+Podemos iterar a través de ellas, pero al declarar que hay una relación entre productos y órdenes a tavés de `line_items`, podemos simplificar el código.
+
+>[rails40/depot_p/app/models/product.rb]
+
+```ruby
+class Product < ActiveRecord::Base
+  has_many :line_items
+  has_many :orders, throught: :line_items
+  #...
+end
+``` 
+
+Para cada orden, proveemos un título, un resumen, y un autor. El resumen puede ser completamente XHTML, y usamos esto para producir una tabla de títulos de productos, cantidades ordenadas y precios totales. A continuación de esta tabla un párrafo que contiene el `pay_type`.
+
+Para que esto funcione necesitamos una ruta.
+
+>[rails40/depot_p/config/routes.rb]
+
+```ruby
+Depot::Application.routes.draw do
+  resources :orders
+  resources :line_items
+  resources :carts
+
+  get "store/index"
+  resources :products do
+    get :who_bought, on: :member
+  end
+
+  # The priority is based upon order of creation:
+  # first created -> highest priority.
+  # See how all your routes lay out with "rake routes".
+  # You can have the root of your site routed with "root"
+  root 'store#index", as: 'store'
+  #...
+end
+```
+
+Usted lo puede probar por usted mismo:
+
+```text
+$ curl --silent http://localhost:3000/products/3/who_bought.atom
+```
