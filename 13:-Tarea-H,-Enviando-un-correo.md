@@ -115,7 +115,7 @@ Usted ordenó los siguientes ítems:
 
 <%= render @order.line_items -%>
 
-Le enviaremos otro envío cuando su orden sea enviado.
+Le enviaremos un email separado cuando su orden sea enviada.
 ```
 
 El template partial que renderea una línea de ítem formatea una única línea con la cantidad y el título. Ya que estamos dentro de un template, todo los métodos helpers regulares, como _truncate()_, están disponibles.
@@ -125,10 +125,11 @@ El template partial que renderea una línea de ítem formatea una única línea 
 <%= sprintf("%2d x %s", line_item.quantity, truncate(line_item.product.title, lenght: 50)) %>
 ```
 
-Ahora volveremos atrás y llenaremos el método _received()_ en la clase _OrdenNotifier_.
+Ahora volveremos atrás y llenaremos el método `received()` en la clase `OrdenNotifier`.
+
 > [rails40/depot_r/app/mailers/order_notifier.rb]
 
-```
+```ruby
 def received(order)
   @order = order
 
@@ -136,14 +137,15 @@ def received(order)
 end
 ```
 
-Lo que hicimos aqui es agregar _order_ como un argumento a la llamada del método _received_, agregar código para copiar la variable pasada en una variable de instancia, y actualizar la llamada a _mail()_ especificando donde enviar el email y la línea de subject que se utilizará.
+Lo que hicimos aqui es agregar `order` como un argumento a la llamada del método `received`, agregar código para copiar la variable pasada en una variable de instancia, y actualizar la llamada a `mail()` especificando donde enviar el email y la línea de subject que se utilizará.
 
 **Generando emails**
 
 Ahora que tenemos nuestro template seteado y nuestro método definido, podemos usarlos en nuestro controlador regular para crear y/o enviar emails.
+
 > [rails40/depot_r/app/controllers/order_controller.rb]
 
-```
+```ruby
 def create
   @order = Order.new(order_params)
   @order.add_line_items_from_cart(@cart)
@@ -163,7 +165,8 @@ def create
 end
 ```
 
-Y necesitamos actualizar _shipped()_ justo como lo hicimos con _received()_.
+Y necesitamos actualizar `shipped()` tal como lo hicimos con `received()`.
+
 > [rails40/depot_r/app/mailers/order_notifier.rb]
 ```
 def shipped(order)
