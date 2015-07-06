@@ -247,3 +247,44 @@ message.deliver
 
 ###16.2.8 Callbacks
 
+Para Rails 4, la habilidad de definir callbacks de acciones para un mailer fue agregada. Com osu contraparte Action Controller, uno puede especificar callbacks `before_action`, `after_action`, y `around_action` para ejecutar compartiendo pre y post proceso dentro de un mailer.
+
+Los callbacks pueden aceptar uno o más símbolos, representando un método conincidente en la clase mailer:
+
+```ruby
+before_action :set_headers
+```
+
+O usted puede pasar al callback un bloque a ejecutar, como este:
+
+```ruby
+before_action { logger.info "sending out an email!" }
+```
+
+Un ejemplo común del uso de un callback en un mailer es para setear un attachment inline, como por ejemplo imágenes que se usan dentro del template del email.
+
+```ruby
+class LateNotice < ActionMailer::Base
+  before_action :set_inline_attachments
+
+  def late_timesheet(user, week_of)
+    @recipient = user.name
+    mail(
+      to: user.email
+      from: "test@myapp.com"
+      subject: "[Time and Expense] Tmesheet notice"
+    )
+  end
+
+  protected
+
+  def set_inline_attachments
+    attachments["logo.png"] = File.read("/images/logo.png")
+  end
+end
+```
+
+Los callbacks de acciones son cubiertos en detalle en el Capitulo 4 "Trabajando con Controladores", en la sección "Callbacks de acciones".
+
+##16.3 Recibiendo emails
+
