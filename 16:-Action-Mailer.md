@@ -127,3 +127,14 @@ Your timesheet for the week of Aug 15th is late.
 ```
 
 ###16.2.2 Mensajes de email HTML
+
+Para enviar mails como HTML, asegurese que su template de vistas genere HTML, y que el nombre del template correspondiente corresponda al nombre del método del email, para nuestro método `late_timesheet`, éste deberá estar en `app/views/late_notice/late_timesheet.html.haml` (o `.erb`). Usted puede incluso sobrescribir este nombre del template en el block de `mail`.
+
+```ruby
+mail(to: "user@example.com") do |format|
+  format.text
+  format.html { render "another_template" }
+end
+```
+
+###16.2.3 Mensajes multipartes
