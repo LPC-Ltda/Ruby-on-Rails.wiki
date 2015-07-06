@@ -94,4 +94,36 @@ users.map(&:email)
 
 **reply_to** Setea el email para el encabezado reply-to.
 
-**date** 
+**date** Una fecha de envío opcional para el mensaje, usalmente se pasa `Time.now`. Será seteado automáticamente por el mecanismo de envío si usted no proporciona un valor y no puede ser setado usando una macro por defecto.
+
+El método `mail` puede tomar un block o no si ustede desea personalizar formalizar los formatos en forma similar a las rutas de Rails.
+
+```ruby
+mail (to: "user@example.com") do |format|
+  format.text
+  format.html
+end
+```
+
+El cuerpo del email es creado usando un template Action View (Haml o Erb) que tiene las variables de instancia en mailer disponibles como variables de instancia en el template. Así el cuerpo del template correspondiente al método mailer del Listado 16.1 puede ser como el siguiente:
+
+```haml
+Dear #{@recipient},
+
+Your timesheet for the week of #{@week} is late.
+```
+
+Y si quie recibe es Aslak, el email generado lucirá así:
+
+```text
+Date: Sun, 12 Dec 2004 00:00:00 +0100
+From: system@timeandexpense.com
+To: aslak@hellesoy@gmail.com
+Subject: [Time and Expense] Late timesheet notice
+
+Dear Aslak Hellesoy,
+
+Your timesheet for the week of Aug 15th is late.
+```
+
+###16.2.2 Mensajes de email HTML
