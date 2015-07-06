@@ -14,3 +14,25 @@ Los despliegues de producción más serios usan servicios SMTP de terceros que s
 
 ##16.2 Modelos Mailer
 
+Asumiendo que el sistema de mails está configurado, siga adelante y cree un modelo mailer que contenga el código que corresponde al anvío y cerecpción de una clase se email. Rails provee un generador que nos permite partir rápidamente. Nuestro mailer enviará una noticia a cualquier usuario de nuestra aplicación ejemplo que ha ingresado tarde su tiempo.
+
+```text
+rails generate mailer LateNotice
+  create app/mailers/late_notice.rb
+  invoke haml
+  create   app/views/late_notice
+  invoke rspec
+  create   spec/mailers/late_notice_spec.rb
+```
+
+Una carpeta para vistas es creada en `app/views/late_notice`, y el mailer mismo es puesto en `app/mailers/late_notice.rb`:
+
+```ruby
+class LateNotice < ActionMailer::Base
+  default from: "from@example.com"
+end
+```
+
+Tal como con una subclase Active Record, no hay mucho aquá al comienzo.
+
+###16.2.1 Preparando mensajes de email salientes
