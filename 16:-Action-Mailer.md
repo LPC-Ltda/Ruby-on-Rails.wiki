@@ -153,3 +153,38 @@ Por ejemplo, si los siguientes templates existeran, cada uno podría ser rendere
 * `signup_notification.text.yaml.erb`
 
 ###16.2.4 Attachments
+
+Incluir adjuntos en emails es relativemente simple; sólo use el método en su clase.
+
+```ruby
+class LateNotice < ActionMailer::Base
+  def late_timesheet(user, week_of)
+    @recipient = user.name
+    attachments["image.png"] = File.read("/images/image.png")
+    mail(
+      to: user.email,
+      from: "test@myapp.com",
+      subject: "[Time and Expense] Timesheet notice"
+    )
+  end
+end
+```
+
+Si ustede desea atachar una imagen inline, use attachment.inline.
+
+```ruby
+attachment.inline["image.png"] = File.read("/images/image.png")
+```
+
+Usted puede accesar este attachment en el template si necesita vía el hash `attachments` y luego llamar la `url` sobre ese objeto para la ruta de id de contenido (cid:) relacionado con la imagen.
+
+```haml
+Dear #{@recipient},
+
+Your timesheet is late. Here's a photo depicting our sadness:
+
+= image_tag attachments['image.png'].url, alt: "Invoicing"
+```
+
+###16.2.5 Generando URLs
+
