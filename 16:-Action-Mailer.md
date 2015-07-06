@@ -188,3 +188,34 @@ Your timesheet is late. Here's a photo depicting our sadness:
 
 ###16.2.5 Generando URLs
 
+La generación de URLs de la aplicación es manejado a través de rutas nombradas o usando el helper `url_for`. Ya que los mailers no tienen contexto para los requerimientos como lo tienen los controldores, la opción de configuración del host necesita ser seteada. a mejor práctica para esto es definirlas en la de emabiente correspondiente, aunque puede ser definida en cada mailer.
+
+```ruby
+# config/environments/production.rb
+config.action_mailer.default_url_options = { host: 'accounting.com' }
+```
+
+En su mailer, usted puede ahora generar su URL. Es importante hace notar que usted no puede usar la variante `_path` para sus rutas nombradas ya que ellas deben ser rendereadas como URLs absolutas.
+
+```ruby
+class LateNotice < ActionMailer::Base
+  def late_timesheet(user, week_to)
+    @recipient = user.name
+    @link = user_url(user)
+    mail(
+      to: user.email,
+      from: "test@myapp.com",
+      subject: "[Time and Expenses] Timesheet notice"
+    )
+  end
+end
+```
+
+Cuando generamos URLs a través de `url_for`, el controlador y la acción necesitan ser especificadas. Si usted ha provisto un host por defecto, entonces la opción `:only_path` debe ser entregada para contarle al helper que genere una ruta absoluta.
+
+```haml
+= url_for(controller: "users", action: "update", only_path: false)
+``` 
+
+###16.2.6 Layout de mailers
+
