@@ -36,3 +36,62 @@ end
 Tal como con una subclase Active Record, no hay mucho aquá al comienzo.
 
 ###16.2.1 Preparando mensajes de email salientes
+
+Usted trabaja con clases Action Mailer para definir métodos de mailer públicos que corresponden a los tipos de emails que usted desea envíar. Dentro del método público, usted asigna todas las variables que pueda necesitar el template del mensaje email y entonces llama al método mail, el cual es conceptualmente similar al método render usado en los controladores.
+
+Continuando con nuestro ejemplo, escribamos un método mailer `late_timesheet` que toma los parámetros `user` y `week_of`. Note que setea la informaciń básica necesaria para enviar nuestro email de noticia (Listado 16.1).
+
+>Listado 16.1: Agregando un método mailer
+
+```ruby
+class LateNotice < ActionMailer::Base
+  default from: <"system@timeandexpenses.com"
+
+  def late_timesheet(user, week_of)
+    @recipient = user.name
+    @week = week_of
+    attachement["image.png"] = File.read("/images/image.png")
+    mail(
+     to: user.email
+     subject: "[Time and Expenses] Timesheet notice"
+    )
+  end
+end
+``` 
+
+Dentro del método que hemos creado, tenemos acceso a algunos métodos para setear el mensaje para se envío, incluyendo el método `mail` mostrado antes:
+
+**attachments** Le permite agregar archivos adjuntos normales e inline a su mensaje.
+
+```ruby
+attachements["myfile.zip"] = File.read("/myfile.zip")
+attachements.inline["logo.png"] = File.read("/logo.png")
+```
+
+**headers** Le permite proporcionar un hash de encabezados de mail persomalizados.
+
+```ruby
+headers("X-Author" => "Obie Fernandez")
+```
+
+**mail** Setea el email que será enviado. Acepta un hash de encabezados que un `Mail::Message` aceptará y permite un block opcional. Si no hay block especificado, la vista será usada para construir el email con el mismo nombre que tiene el método en el mailer. Si un block es especificado esto puede ser personalizado.
+
+Note también el cambio de la dirección from por defecto por una especificada por nuestra aplicación. Aquí está una lista ejemplo de los encabezados que usted puede incluir en el hash pasado al método mmail o en la macro default. Adicionalmente a estos, usted puede pasar cualquier encabezado de email que necesite al enviar, esto es, `{ "X-Spam" => value }`.
+
+**subject** La línea 'asunto' para el mensaje.
+
+**to** La dirección que recibe el mensaje, ya sea un string (para una dirección única) o un arreglo (para direcciones múltiples). Recuerde que este método espera actualmente strings de direcciones, no sus objetos de usuarios.
+
+```ruby
+users.map(&:email)
+```
+
+**from** Especifica la dirección from para el mensaje como un string (requerida).
+
+**cc** Especifica las direcciones de copia de carbon (cc:) para el mensaje, ya sea como un string (para dirección única) o un arreglo de múltiples direcciones.
+
+**bcc** Especifica la dirección del recibidor ciego (bcc:) para el mensaje, ya sea un string (para dirección única) o un arreglo de múltiples direcciones.
+
+**reply_to** Setea el email para el encabezado reply-to.
+
+**date** 
