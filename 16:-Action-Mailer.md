@@ -219,3 +219,31 @@ Cuando generamos URLs a través de `url_for`, el controlador y la acción necesi
 
 ###16.2.6 Layout de mailers
 
+Los layouts de mailers se comportan tal como lo hacen los layouts de controladores. Para ser automáticamente reconocidos, ellos necesitan tener el mismo nombre que el mailer mismo. En nuestro caso previo, puede ser automáticamente usado para nuestros emails HTML. Usted puede también agregar layouts personalizados si lo desea, ya sea a nivel de clase, o como una opción de rendereo.
+
+```ruby
+class LateNotice < ActionMailer::Base
+  layout "alternative"
+
+  def late_timesheet(user, week_to)
+    mail(to: user.email) do |format|
+      format.html { render layout: "another" }
+    end
+  end
+end
+```
+
+Hemos hablado mucho de cómo preparar emails para ser enviados a los destinatarios, pero como se envían a los destinatarios?
+
+###16.2.7 Enviando un email
+
+Enviar un email sólo requiere obetener un objeto de su mailer y enviarlo.
+
+```ruby
+aslak = User.find_by(name: "Aslak Hellesoy")
+message = LateNotice.late_timesheet(aslak, 1.week.ago)
+message.deliver
+```
+
+###16.2.8 Callbacks
+
