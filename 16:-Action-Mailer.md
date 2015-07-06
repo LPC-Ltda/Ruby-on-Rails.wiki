@@ -138,3 +138,18 @@ end
 ```
 
 ###16.2.3 Mensajes multipartes
+
+Si un texto plano y un template HTML están presentes para una acción mailer específica, el template text y el template HTML serán ambos enviados por defecto como un mensaje multiparte. La parte HTML será marcada como contenido alternativo para aquellos clientes de mails que lo soporten.
+
+**16.2.3.1** Mensajes multipart implícitos
+
+Como mensionamos antes en este capítulo, los mensajes multiparte pueden también ser usado implícitamente sin invocar el método `part`, ya que Action Mailer puede automáticamente detectar y usar templates multipartes, donde cada template es nombrado despues del nombre de la acción por el tipo de contenido. Cada template detectado puede ser agregado como una parte separada del mensaje.
+
+Por ejemplo, si los siguientes templates existeran, cada uno podría ser rendereado y agregado como una parte separada del mensaje con el correspondiente tipo de contenido. El mismo hash de cuerpo es pasado a cada template.
+
+* `signup_notification.text.haml`
+* `signup_notification.text.html.haml`
+* `signup_notification.text.xml.builder`
+* `signup_notification.text.yaml.erb`
+
+###16.2.4 Attachments
