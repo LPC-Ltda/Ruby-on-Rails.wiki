@@ -10,3 +10,16 @@ tar xvjf wkhtmltopdf-0.9.9-static-i386.tar.bz2
 sudo chown root:root wkhtmltopdf-i386
 
 sudo cp wkhtmltopdf-i386 /usr/bin/wkhtmltopdf
+
+**2.-Instalar la gema**
+
+>[Gemfile]
+
+```ruby
+gem 'wicked_pdf'
+```
+
+>[Consola]
+```
+$ bundle install
+```
