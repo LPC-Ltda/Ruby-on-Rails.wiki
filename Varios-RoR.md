@@ -6,4 +6,4 @@
 
 [Abrir un formulario rails con modales de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Abrir-un-formulario-rails-con-modales-de-Bootstrap)
 
-Wicked_pdf
+[Wicked_pdf](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Wicked_pdf)
