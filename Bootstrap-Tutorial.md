@@ -31,3 +31,5 @@
 [Cap #33: Resumen de plugins de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2333:-Resumen-de-Plugins-de-Bootstrap)
 
 [Cap #34: Plugins de Transiciones de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2334:-Plugins-de-Transiciones-de-Bootstrap)
+
+[Cap #35 Plugin Modal de Bootstrap](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Cap-%2335:-Plugin-Modal-de-Bootstrap)
