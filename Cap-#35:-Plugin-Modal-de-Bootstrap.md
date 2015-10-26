@@ -59,3 +59,41 @@ Hay dos clases en el primer <div>
 * **class="modal-footer"**, es la clase CSS de Bootstrap CSS que define el estilo del footer de la ventana modal.
 * **data-toggle="modal"**, atributa de data HTML5 optimizado para abrir la ventana modal.
 
+##Opciones
+
+Hay ciertas opciones las cuales pueden ser pasadas a través de atributos de data o JavaScript para optimizar el look and feel de la ventana modal. La siguiente tabla lista las opciones:
+
+<table>
+  <tr>
+    <th>Nombre de la opción</th>
+    <th>Tipo / Valor por defecto </th>
+    <th>Nombre del atributo de data</th>
+    <th>Descripción</th>
+  </tr>
+  <tr>
+    <td>backdrop</td>
+    <td>booleano o el string 'static' _Por defecto:_ true</td>
+    <td>data-backdrop</td>
+    <td>especifique _static_ para un backdrop, si usted no desea que la modal se cierre cuando el usuario clickee fuera de las modal</td>
+  </tr>
+  <tr>
+    <td>keyborad</td>
+    <td>booleano _Por defecto:_ true</td>
+    <td>data-keyboard</td>
+    <td>cierra la modal cuando se presiona ESC; se setea a fase para deshabilitar</td>
+  </tr>
+  <tr>
+    <td>show</td>
+    <td>booleano _Por defecto:_ true</td>
+    <td>data-show</td>
+    <td>muestra la modal cuando es inicializada</td>
+  </tr>
+  <tr>
+    <td>remote</td>
+    <td>path _Por defecto:_ false</td>
+    <td>data-remote</td>
+    <td>Usando el método _.load_ de jQuery, inyecte contenido dentro del cuerpo de la modal. Si un href con una URL válida es agregada cargará ese contenido. Ejemplo ``` <a data-toggle="modal" href="remote.html" data-target"#modal">Click me</a> ```</td>
+  </tr>
+</table>
+
+##Métodos
