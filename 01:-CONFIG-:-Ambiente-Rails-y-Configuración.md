@@ -655,7 +655,7 @@ El asunto es que rara vez necesitará explicitar código de carga Ruby en sus ap
 
 ###1.3.2 Carga ansiosa (Eager Load)
 
-Para acelerar el tiempo de booteo al iniciar el servidor Rails durante el desarrollo, el código ye no es cargado ansiosamente. Este comportamiento es gobernado por es seteo `config.eager_load`:
+Para acelerar el tiempo de booteo al iniciar el servidor Rails durante el desarrollo, el código no es cargado ansiosamente. Este comportamiento es gobernado por es seteo `config.eager_load`:
 ```
 # Do not eager load code on boot
 config.eager_load = false
@@ -665,7 +665,7 @@ En su ambiente de producción, usted deseará setear esto a `true`, como la mayo
 
 ###1.3.3 Reportes de Error
 
-Los requerimientos desde el _localhost_, como cuando usted está desarrollando, generan mensajes de error útiles que incluyen información de debuggin como el número de línea donde el error ocurrió y una traza (backtrace). Setear `consider_all_request_local` a `true` causa que Rails despliegue estas pantallas de errores amigables al desarrollador, incluso cuando la máquina que hace el requerimiento es remota.
+Los request desde el _localhost_, como cuando usted está desarrollando, generan mensajes de error útiles que incluyen información de debuggin como el número de línea donde el error ocurrió y una traza (backtrace). Setear `consider_all_request_local` a `true` causa que Rails despliegue estas pantallas de errores amigables al desarrollador, incluso cuando la máquina que hace el requerimiento es remota.
 ```
 config.consider_all_request_local = true
 ```
@@ -871,7 +871,7 @@ end
 
 En el modo producción, los activos son precompilados por defecto por el Asset Pipeline. Todos los archivos incluidos en los manifiestos de activos `application.js` y `application.css` son comprimidos y concatenados en sus respectivos archivos con el mismo nombre, ubicados en el directorio `public/assets`.
 
-Si un activo es solicitado que no exista en el directorio `public/assets`, Rails lanzará una excepción. Para permitir el repliegue de la compilación de activos en vivo, setee `config.assets.compile` a `true`.
+Si un activo es solicitado que no exista en el directorio `public/assets`, Rails lanzará una excepción. Para permitir el la compilación de activos en vivo, setee `config.assets.compile` a `true`.
 
 Los archivos de declaraciones `application.js` y `application.css` son los único incluidos durante el paso de precompilado de Asset Pipeline. Para incluir activos adicionales, especifíquelos usando el seteo de configuración `config.assets.precompile`.
 ```
