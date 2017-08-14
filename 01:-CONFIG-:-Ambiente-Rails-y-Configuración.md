@@ -1,6 +1,6 @@
-> [Rails] ganó mucho de su foco y atractivo porque yo no trato de agradar a quien no comparte mis problemas. La diferenciación entre producción y desarrollo fue un problema real para mí, así que lo resolví en la mejor forma que conozco.  - David Heinemeier Hansson
+> [Rails] ganó mucho de su atención y atractivo porque yo no trato de agradar a quien no comparte mis problemas. La diferenciación entre producción y desarrollo fue un problema real para mí, así que lo resolví en la mejor forma que conozco.  - David Heinemeier Hansson
 
-Las aplicaciones Rails están pre-configuradas con tres modos estándar de operación: desarrollo, prueba y producción. Estos modos son básicamente ambientes de ejecución y tienen una colección de configuraciones asociadas que determinan cosas como a que base de dato conectar y si las clases de su aplicación pueden ser vueltas a cargar con cada requerimiento. Es también simple crear su propio ambiente personalizado si es necesario.
+Las aplicaciones Rails están pre-configuradas con tres modos estándar de operación: desarrollo, prueba y producción. Estos modos son básicamente ambientes de ejecución y tienen una colección de configuraciones asociadas que determinan cosas como: a que base de dato conectar y si las clases de su aplicación pueden ser vueltas a cargar con cada requerimiento. Es también simple crear su propio ambiente personalizado si es necesario.
 
 El ambiente actual puede ser especificado vía la variable de ambiente RAILS_ENV, la cual da nombre al modo de operación deseado y corresponde al nombre de un archivo de definición de ambiente en la carpeta _config/environments_. Usted puede también configurar la variable RACK_ENV, o como último recurso, usted puede confiar en que el valor por defecto es _development_. Ya que esta configuración de ambiente gobierna algunos de los aspectos más fundamentales de Rails, como la carga de clases, para comprender la forma de trabajar de Rails usted debe comprender la configuración de su ambiente.
 
@@ -19,12 +19,12 @@ Una de las más importantes cosas que hace Bundler es la resolución de dependen
 Asuma que su sistema tiene las siguientes versiones RubyGems instaladas.
 ```
 activesupport 4.0.2
-Activesupport 3.2.11
+activesupport 3.2.11
 activemerchant 1.29.3
 rails 3.2.11 
 ```
 
-Y resulta que _activemerchant 1.29.3_ depende de _activesuport 3.2.14_; por lo tanto, cuando usted lo carga usando el comando `gem` (de la librería RubyGems),
+Y resulta que _activemerchant 1.29.3_ depende de _activesuport 2.3.14_; por lo tanto, cuando usted lo carga usando el comando `gem` (de la librería RubyGems),
 ``` 
 gem 'activemerchant', '1.29.3'
 ```
@@ -229,7 +229,7 @@ Donde quiera usted inicie un proceso para manejar requerimientos con Rails (como
 
 Hay tres archivos envueltos en la configuración del stack de Rails completo:
 
-**config/boot.rb** Setea las rutas de carga y del Bundler
+**config/boot.rb** Setea el Bundler y carga las rutas.
 
 **config/application.rb** Carga las gemas de Rails y las gemas para _Rails-env_ específicos y configura la aplicación.
 
@@ -263,6 +263,7 @@ Usted también tiene la habilidad de fácilmente elegir sólo las componentes ne
 # require "active_model/railtie"
 # require "active_record/railtie"
 # require "action_controller/railtie"
+# require "action_mailer/railtie"
 # require "action_view/railtie"
 # require "sprockets/railtie"
 # require "rails/test_unit/railtie"
@@ -338,7 +339,7 @@ Rail.backtrace_cleaner.remove_silencers!
 
 **1.2.2.2 Filtro de parametros para el log**
 
-Cuando un requerimiento es hecho para su aplicación, por defecto Rails hace un log de algunos detalles como la ruta del requerimiento, método HTTP, dirección IP, y parámetros. Si un ataque tiene acceso a sus logs puede ver información sensible, como passwords o números de tarjetas de crédito.
+Cuando un request es hecho para su aplicación, por defecto Rails hace un log de algunos detalles como la ruta del request, método HTTP, dirección IP, y parámetros. Si un atacante tiene acceso a sus logs puede ver información sensible, como passwords o números de tarjetas de crédito.
 
 El inicializador `filter_parameter_logging.rb` le permite especificar qué parámetros del requerimiento deben ser filtrados para sus archivos logs. Si Rails recibe un parámetro de requerimiento incluido en la colección `filter_parameters`, será marcado como `[FILTERED]` en su logs.
 ```
