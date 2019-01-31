@@ -4,7 +4,7 @@ Con la versión 1.2, Rails introdujo soporte para diseñar APIs consistentes con
 
 La razón principal es que uno de los problemas inherentes que todos los desarrolladores enfrentan es decidir como nombrar y organizar los recursos y acciones de sus aplicaciones. Las más comunes acciones de toda aplicación con base de datos calzan bien dentro del paradigma REST.
 
-##3.1 REST en pocas palabras
+## 3.1 REST en pocas palabras
 
 REST es descrito por su creador, Rot T. Fielding, como un estilo arquitectónico de redes, específicamente el estilo manifiesto en la arquitectura de la World Wide Web. En efecto, Fielding no es sólo el creador de REST sino también uno de los autores del protocolo HTTP mismo. REST y la web tienen una relación cercana.
 
@@ -21,7 +21,7 @@ Una de las ventajas de REST es que crece relativamente bien para sistemas grande
 
 Idealmente al menos, cuando usted le pregunta a una máquina por una representación JSON de un recurso -digamos Romeo y Julieta- usted usará el mismo identificador y el mismo metadata de requerimiento indicando que usted necesita JSON, y usted tendrá la misma respuesta. Y si no es la misma respuesta, hay una razón -como, el recurso que usted esta recuperando es cambiable ("La actual transcripción para Estudiante #3994" por ejemplo).
 
-##3.2 Recursos y representaciones
+## 3.2 Recursos y representaciones
 
 El estilo REST caracteriza la comunicación entre componentes de sistemas (donde un componente es, un web browser o un servidor) como una serie de requerimientos para los cuales las respuestas son representaciones de recursos.
 
@@ -37,7 +37,7 @@ Un recurso puede ser singular o plural, cambiable (como la hora del día) o fijo
 
 Lo que usted obtiene no es nunca el recurso mismo sino una representación de él. Esto es donde REST se transforma en los innumerables tipos de contenido y resultados reales que son las cosas de la web. Un recurso puede, en un punto dado, estar disponible en un número de representaciones (incluso cero). Entonces su sitio puede ofrecer una versión en texto del _El Principito_ pero también una versión en audio. Estas dos versiones pueden ser entendidas como el mismo recurso y pueden ser recuperadas vía el mismo identificador (URI). La diferencia en el tipo de contenido -una representación versus la otra- puede ser negociada separadamente en el requerimiento.
 
-##3.3 REST en Rails
+## 3.3 REST en Rails
 
 El soporte de REST en Rails consiste en métodos para definir recursos en el sistema de ruteo, diseñado para imponer un estilo´, orden y lógica particular en sus controladores y, consecuentemente, en la forma en que el mundo ve su aplicación. Esto es más que una simple convención de nombres (que también la hay). En el largo esquema de cosas, los beneficios que le trae usar el soporte REST de Rails caen en dos categorías:
 
@@ -52,7 +52,7 @@ Volviendo a temas prácticos, el foco del resto de este capítulo será mostrar 
 
 La historia de REST en Rails comienza con CRUD
 
-##3.4 Ruteo y CRUD
+## 3.4 Ruteo y CRUD
 
 El acrónimo CRUD (create, read, update y delete) es el resumen clásico del espectro de operaciones en una base de datos. Es también una especie de grito de guerra para los practicantes de Rails. Porque nosotros nos dirigimos a nuestras bases de datos a través de abstracciones, estamos propensos a olvidar lo fácil que es. Esto se manifiesta principalmente en nombres excesivamente creativos para las acciones del controlador. Hay una tentación de llamar sus acciones `add_item` y `replace_email_address` y cosas como esa. Pero no las necesitamos y usualmente no debiéramos hacerlo. Cierto, el controlador no mapea a la base de datos en la forma en que el modelo lo hace. Pero las cosa se simplifican cuando usted nombra sus acciones después de las operaciones CRUD o como cierre a los nombres que esas operaciones puede tener.
 
@@ -69,7 +69,7 @@ resources :auctions
 
 dentro de su archivo `config/routes.rb, usted habrá creado cuatro rutas nombradas, la cuales, en una forma que se describirá en esta capítulo, conectan con siete acciones del controlador. Y esas acciones tienen nombres tipo CRUD como usted podrá ver.
 
-###3.4.1 Recursos REST y Rails
+### 3.4.1 Recursos REST y Rails
 
 Como la mayoría de Rails, el soporte para aplicaciones REST es "dogmático" (opinionated); esto es, ofrece una forma particular de diseñar una interface REST, y cuanto más usted juegue en ella, mayor conveniencia cosechará de ella. La mayoría de las aplicaciones Rails están paradas en una base de datos y Rails asume que REST tiende a asociar un recurso muy parecido a un modelo Active Record o un stack modelo/controlador.
 
@@ -77,7 +77,7 @@ De hecho, usted escuchará a personas usar la terminología vagamente. Por ejemp
 
 La mejor forma de obtener un manejo del soporte REST de Rails es ir desde lo que se sabe a lo que no se sabe. En este caso, desde el tópico de rutas nombradas al tópico más especializado de REST.
 
-###3.4.2 Desde las rutas nombradas al soporte REST
+### 3.4.2 Desde las rutas nombradas al soporte REST
 
 Cuando recién vimos las rutas nombradas, vimos ejemplos donde consolidabamos cosas dentro de un nombre de ruta. Al crear una ruta como
 ```
@@ -118,7 +118,7 @@ Ya, aunque la estrategia de dividir `auction_path` en un singular y un plural ha
 
 Como el sistema de ruteo sabrá cuando usamos `auctions_path` como un link y cuando como un formulario, es decir una acción `create` y no una `index`? Necesitamos otro calificador,otra bandera, otra variable sobre la cual diferenciar.
 
-###3.4.3 Reingresar el verbo HTTP
+### 3.4.3 Reingresar el verbo HTTP
 
 El envío de formularios es POST por defecto. Las acciones index son GET. Esto significa que necesitamos que el sistema de ruteo se dé cuenta de esto.
 ```
@@ -141,7 +141,7 @@ resources :auctions
 
 Esto es. Haciendo esta llamada dentro del archivo `routes.rb` es equivalente a a definir cuatro rutas nombradas. Y si usted mezcla y hace coincidir esas cuatro rutas nombradas con una variedad de métodos de requerimientos HTTP, terminará con siete útiles - muy útiles- permutaciones.
 
-##3.5 Las acciones de controlador REST estándar
+## 3.5 Las acciones de controlador REST estándar
 
 Llamar `resources :auctions` envuelve sellar una serie de tratos con el sistema de ruteo. El sistema le entrega cuatro rutas nombradas. Entre ellas, estas cuatro rutas apuntan a siete acciones de controlador, dependiendo del método de requerimiento HTTP. a cambio, usted accede a usar nombres muy específicos para las acciones de su controlador: `index`, `create`, `show`, `update`, `destroy`, `new` y `edit`.
 
@@ -213,7 +213,7 @@ form_for "auction", url: action_path(auction), html: { method: :patch } do |f|
 
 El último ejemplo, el cual combinó la ruta nombrada singular con el método PATCH, resultará en una llamada a la acción `update`  cuando se envíe el formulario (según la fila dos, columna cuatro de la tabla 3.1). Usted no tiene que programar normalmente esta funcionalidad específica, porque como veremos después en este libro, Rails automáticamente descifra si usted necesita un POST o PATCH si usted pasa un objeto al helpers del formulario.
 
-###3.5.1 PATCH versus PUT
+### 3.5.1 PATCH versus PUT
 
 Si usted viene de las versiones previas de Rails, usted estará asombrado de de que la acción `update` de una ruta REST esta mapeada al verbo HTTP PATCH en lugar de PUT. En el documento de estándar HTTP RFC 5789, se dice que un requerimiento PUT a un recurso dado se entiende como el reemplazo completo sobre el servidor de origen. Sin embargo, cuando actualizamos un recurso en Rails, rara vez, si es que alguna, usted reemplaza un recurso completo cuando realiza una `update`. Por ejemplo, cuando actualizamos un modelo Active Record, Rails setea el atributo `updated_at` de estampilla de tiempo, no el cliente que requiere.
 
@@ -221,7 +221,7 @@ Para seguir mejor la semántica HTTP, Rails usará el verbo HTTP PATCH para actu
 
 Si usted está actualizando una aplicación Rails existente, el verbo HTTP PUT aún mapeará a la acción `update` en las rutas REST, pero recomendamos cambiarla por PATCH.
 
-###3.5.2 Rutas REST singular y plural
+### 3.5.2 Rutas REST singular y plural
 
 Como habrá notado, algunas rutas REST son singulares y otras plurales, la lógica es la siguiente:
 
@@ -235,7 +235,7 @@ item_url(item)  # show, update, or destroy, depending on HTTP verb
 
 Usted no tiene que llamar el método `id` sobre `item`. Rails lo descifrará (llamando `to_param` sobre el objeto que se pasó).
 
-###3.5.3 Los pares especiales: `new`/`create` y `edit`/`update`
+### 3.5.3 Los pares especiales: `new`/`create` y `edit`/`update`
 
 Como muestra la Tabla 3.1, `new` y `edit` obedecen cierto tipo especial de convención de nombres REST. La razón de esto tiene que ver con `create` y `update` y en cómo se relacionan con ellos.
 
@@ -264,7 +264,7 @@ La acción `edit` no debe entenderse como un recurso en pleno derecho, sino más
 
 La ruta nombrada correspondiente es `edit_item_url(@item)`. Como con `new`, la ruta nombrada para `edit` cuenta con un poco más de información para diferenciarla de la ruta REST existente empleada para `show` que hace un GET de un recurso único.
 
-###3.5.4 El engaño de PACTH y DELETE
+### 3.5.4 El engaño de PACTH y DELETE
 
 Recién vimos cómo Rails rutea los requerimientos PATCH y DELETE. Algunos clientes HTTP pueden usar estos verbos, pero los formularios en un browser de web no pueden ser enviados con algo que no sea un POST. Rails provee un hack que no hace otra cosa que estar pendiente de cuando eso sucede.
 
@@ -272,7 +272,7 @@ Un requerimiento PATCH o DELETE originados en un browser, en el contexto del RES
 
 Usted puede decir, entonces, que el soporte de REST en Rails está más allá de su tiempo. Los componentes REST usando HTTP deben entender todos los métodos de requerimientos. Ellos no lo hacen, por ello Rails fuerza el tema. Como desarrollador tratando de comprender cómo las rutas nombradas mapean a nombres de acciones, no necesita preocuparse acerca de esta pequeña trampa. Y esperamos que no sea necesario algún día.
 
-###3.5.5 Limitando las rutas generadas
+### 3.5.5 Limitando las rutas generadas
 
 Es posible agregar las opciones `:except` y `:only` al llamado de `resources` con el propósito de limitar las rutas generadas.
 ```
@@ -280,7 +280,7 @@ resources :clients, except: [:index]
 resources :clients, only: [:new, :create]
 ```
 
-##3.6 Rutas de recursos singulares
+## 3.6 Rutas de recursos singulares
 
 Adicionalmente a `resources`, hay una forma singular (o _singleton_) de ruteo de recursos: `resource`. Ésta es usada para representar un recurso que sólo existe una vez en su contexto dado.
 
@@ -303,7 +303,7 @@ edit_profile GET    /profile/edit(.:format)    profiles#edit
 
 Esto asume que usted está en el contexto donde tiene sentido hablar de _el perfil_ -el único- porque hay un usuario al cual el perfil pertenece. El alcance no es automático; usted tiene que autenticar el usuario y recuperar el perfil desde (y/o guardarlo) la base de datos explícitamente. No hay magia real aquí ni lectura de mentes, sólo una técnica de ruteo adicional a su disposición si la necesita.
 
-##3.7 Recursos anidados
+## 3.7 Recursos anidados
 
 Digamos que usted desea realizar operaciones sobre las ofertas: `create`, `edit`, etc. Usted sabe que cada oferta esta asociada con una subasta particular. Esto significa que donde quiera que usted haga algo a una oferta, usted estará realmente haciendo algo un par subasta/oferta -o, visto de otra forma, un nido subasta/oferta. Las ofertas están en la base de una estructura jerárquica descendente que siempre pasa a través de una subasta.
 
@@ -346,7 +346,7 @@ link_to "Delete this bid", [auction, bid], method: :delete
 
 Debido a que el objeto en este ejemplo es un `Array`. Rails infierre que la ruta está anidada. Y basado en el orden y nombres de las clases de los objetos en el `Array`. Rails usara el path `auction_bid_path` detrás de la escena.
 
-###3.7.1 Mapeo de controladores REST
+### 3.7.1 Mapeo de controladores REST
 
 Algo que no hemos discutido aún es cómo las rutas REST son mapeadas a un controlador dado. Esto fue sólo presentado como algo que pasaba automáticamente, lo cual de hecho ocurre, basado en el nombre del recurso.
 
@@ -359,7 +359,7 @@ end
 
 Hay dos controladores que entran en juego: el `AuctionsController` y el `BidsController`.
 
-###3.7.2 Consideraciones
+### 3.7.2 Consideraciones
 
 Vale la pena anidar? Para rutas únicas, una ruta anidada usualmente no le cuenta nada que usted no pudiera averiguar de otra forma. Después de todo una oferta pertenece a una subasta.
 
@@ -383,7 +383,7 @@ http://localhost:3000/auctions/5/bids/new
 
 La subasta es identificada en la URL más que tener que desordenar la data de su formulario de nueva oferta con campos ocultos o reeditando prácticas no-REST.
 
-###3.7.3 Anidado profundo?
+### 3.7.3 Anidado profundo?
 
 Jamis Buck es una figura muy influyente en la comunidad Rails, casi tanto como el mismo David. En febrero del 2007, a través de su blog (http://weblog.jamisbuck.org/2007/2/5/nesting-resources), básicamente nos contó que el anidado profundo era una mala cosa y propuso la siguiente regla de oro: Los recursos nunca deben ser anidados a más de un nivel de profundidad.
 
@@ -425,7 +425,7 @@ Personalmente no sigo las indicaciones de Jamis todo el tiempo en mis proyectos.
 
 > Muchos de nosotros no estamos de acuerdo con el venerable Jamis. Quieres entrar a puñetazos a una conferencia Rails? Pregunta a la gente si creen que los recursos deben estar anidados a más de un nivel de profundidad.
 
-###3.7.4 Rutas superficiales
+### 3.7.4 Rutas superficiales
 
 Como en Rails 2.3, las rutas de recursos aceptan una opción `:shallow` que ayuda a acortar las URLs donde es posible. El objetivo es dejar fuera los segmentos de URL de las colecciones padres donde no se necesiten. El resultado final es que  las únicas rutas anidadas generadas son para las acciones `:index`, `:create` y `:new`. El resto son puestas en sus propios contextos de URL superficiales.
 
@@ -479,7 +479,7 @@ new_auction_bid GET      /auctions/:auction_id/bids/new(.:format)
 
 Si usted analiza las rutas generadas cuidadosamente, notará que las partes anidadas de la URL son incluidas sólo cuando son necesarias para determinar que data desplegar.
 
-##3.8 Asuntos (concern) del enrutamiento
+## 3.8 Asuntos (concern) del enrutamiento
 
 Uno de los principios fundamentales que los desarrolladores de Rails siguen es "no se repita a si mismo" (DRY). A pesar de que este es el caso, el archivo `config/routes.rb` puede ser propenso a tener repeticiones en la forma de rutas anidadas que son compartidas a través de múltiples recursos. Por ejemplo, asuma que en nuestro ejemplo recurrente que tanto las subastas como las ofertas pueden tener comentarios asociados.
 ```
@@ -516,13 +516,13 @@ resources :bids, concerns: :commentable
 
 La opcion `:concerns` puede aceptar uno o más asuntos de ruteo.
 
-##3.9 Personalización de rutas REST
+## 3.9 Personalización de rutas REST
 
 Las rutas REST de Rails le dan un buen paquete de rutas nombradas, mapeado a las útiles acciones comunes del controlador -el superconjunto CRUD que usted ya conoce- Algunas veces, sin embargo, usted desea personalizar cosas un poco más mientras aún toma ventaja de la convención de nombres de rutas REST y la aproximación tipo _tabla de multiplicar_ para mezclar rutas nombradas y métodos HTTP de requerimientos.
 
 Las técnicas para hacer esto son útiles cuando, por ejemplo, usted tiene más de una forma de ver un recurso que puede ser descrita como `showing`. Usted no puede (o no debiera poder) usar la acción `show` misma para más de una de tales vistas. A cambio, usted necesita pensar en términos de diferentes perspectivas sobre un recurso y crear URLs para cada una.
 
-###3.9.1 Rutas de Miembros adicionales
+### 3.9.1 Rutas de Miembros adicionales
 
 Por ejemplo, digamos que deseamos hacer posible retractarse de una oferta. La ruta anidada básica para las ofertas lucirá así.
 ```
@@ -599,7 +599,7 @@ lo cual resultará en una ruta como esta (salida de `rake routes`):
 retract_auction_bid GET|POST  /auctions/:auction_id/bids/:id/retract(.:format)  bids#retract
 ```
 
-###3.9.2 Rutas de Colecciones adicionales
+### 3.9.2 Rutas de Colecciones adicionales
 
 Usted puede usar la misma técnica de ruteo para agregar rutas que conceptualmente apliquen a una colección completa de recursos:
 ```
@@ -621,7 +621,7 @@ Este ejemplo le dará un método `terminate_auctions_path`, el cual produce un m
 
 Entonces usted puede afinar el comportamiento del ruteo -incluso el comportamiento de ruteo REST- de su aplicación, así usted puede arreglar para los casos especiales y especializados mientras aún piensa en términos de recursos.
 
-###3.9.3 Nombres de acción personalizados
+### 3.9.3 Nombres de acción personalizados
 
 Ocasionalmente, usted puede desear desviarse de la convención de nombrado por defecto para las rutas REST de Rails, La opción `:path_names` le permite especificar mapeos alternativos de nombres. El código ejemplo muestra cambios de las acciones `new` y `edit` a sus equivalentes en español.
 ```
@@ -634,14 +634,14 @@ GET    /projects/nuevo(.:format)         projects#new
 GET    /projects/:id/cambiar(.:format)   projects#edit
 ```
 
-###3.9.4 Mapeando a un controlador diferente
+### 3.9.4 Mapeando a un controlador diferente
 
 Usted puede usar la opción `:controller` para mapear un recurso a un controlador diferente del que se usaría por defecto. Esta característica es ocasionalmente útil para hacer un alias a un nombre más natural.
 ```
 resources :photos, controller: "images"
 ```
 
-###3.9.5 Rutas para nuevos recursos
+### 3.9.5 Rutas para nuevos recursos
 
 El sistema de ruteo tiene una sintaxis ordenada para especificar rutas que sólo aplican a recursos nuevos -los que todavía no han sido guardados-. Usted declara rutas extras dentro de un block anidado `new` como este:
 ```
@@ -664,7 +664,7 @@ form_for(report, url: preview_new_report_path) do |f|
 = f.submit "Preview"
 ```
 
-###3.9.6 Consideraciones para rutas adicionales
+### 3.9.6 Consideraciones para rutas adicionales
 
 Refiriendose a miembros adicionales y acciones sobre la colección, David ha sido citado diciendo, "Si usted está escribiendo demasiados métodos adicionales que la repetición está empezando a aproblemarlo, usted debe revisar sus intenciones. Usted no está siendo tan REST como podría ser".
 
@@ -679,7 +679,7 @@ end
 
 El `RetractionController` puede ahora estar a cargo de todo lo que hay que hacer con las actividad de retractación en lugar de tener esta funcionalidad mezclada dentro del `BidsController`. Y si usted lo piensa, algo tan pesado como la retractación de una oferta puede acumular algo de lógica. Algunos llaman a separarlos en sus propios controladores una apropiada separación de preocupaciones o incluso buena orientación al objeto.
 
-##3.10 Recursos Controller-Only
+## 3.10 Recursos Controller-Only
 
 La palabra _recurso_ tiene sustancia, un sabor a sustantivo que que nos trae a la mente tablas de bases de datos y registros. Si embargo, un recurso REST no tiene que mapear directamente a un modelo Active Record. Los recursos son abstracciones de alto nivel de lo que está disponible a través de su aplicación web. Las operaciones de bases de datos son sólo una de las formas en que usted almacena y recupera la data que necesita para generar representaciones de recursos.
 
@@ -735,13 +735,13 @@ Ahora usar campos ocultos no es la única forma de hacer esto. Por ejemplo, no  
 
 Apegarse a los nombres de acciones tipo CRUD es, en general, una buena idea.  Así como usted va haciendo un montón de creaciones y destrucciones por todos lados, es fácil pensar en el logeo de un usuario como la creación de una sesión, que lo que se hace para llegar a una completamente nueva categoría semántica para él. Más que el nuevo concepto de _log in_ del usuario, sólo piense en una nueva ocurrencia del viejo concepto de _la sesión fue creada_.
 
-##3.11 Diferentes representaciones de recursos
+## 3.11 Diferentes representaciones de recursos
 
 Uno de los preceptos de REST es que los componentes en un sistema basado en REST intercambian representaciones de recursos. La distinción entre recursos y sus representaciones es vital.
 
 Como cliente o consumidor de servicios REST, usted no recupera realmente un recurso desde el servidor; usted recupera una representación de ese recurso. Usted también provee representaciones: el envío de un formulario, por ejemplo, envía al servidor una representación de un recurso, junto a un requerimiento -por ejemplo, PATCH- que dice que esta representación será usada como base para la actualización de un recurso. Las representaciones son la moneda de cambio de la administración de recursos.
 
-###3.11.1 El método `respond_to`
+### 3.11.1 El método `respond_to`
 
 La habilidad de retornar diferentes representaciones en las prácticas de Rails REST esta basada en el método `respond_to` en el controlador, el cual, como usted ha visto en los capítulos anteriores, le permite retornar diferentes respuestas dependiendo de lo que el cliente desea. Por otra parte, cuando usted crea rutas de recursos, usted automáticamente obtiene reconocimiento de URLs terminados con un punto más un parámetro `:format`.
 
@@ -784,7 +784,7 @@ respond_with(@user, :managed, @client)
 
 Por supuesto, todo esto es reconocimiento de URL. Pero que pasa si usted desea generar una URL terminada en `.xml`?
 
-###3.11.2 Rutas con con nombre formateado
+### 3.11.2 Rutas con con nombre formateado
 
 Digamos que usted necesita un link a una representación XML de un recurso. Usted puede lograrlo pasándole un argumento extra  a la ruta nombrada REST:
 ```
@@ -800,13 +800,13 @@ Cuando se sigue, este link gatillará la cláusula XML del bloque `respond_to` e
 
 El circuito está ahora completo: Usted puede generar URLs que apuntan a un tipo específico de respuesta, y usted puede generar requerimientos para diferentes tipos usando `respond_to`. Dicho todo, el sistema de ruteo y las facilidades de ruteo de recursos construidas sobre él le dan un conjunto de herramientas poderoso y conciso para diferenciar entre requerimientos y de esta manera, ser capaz de servir diferentes representaciones.
 
-##3.12 El conjunto de acciones Rails REST
+## 3.12 El conjunto de acciones Rails REST
 
 Las facilidades REST de Rails, finalmente se refieren a rutas nombradas y a las acciones de controlador a las cuales apuntan. Mientras más Rails REST, major conocerá cada una de las siete acciones REST. Cómo ellas trabajan en diferentes controladores (y diferentes aplicaciones) es por supuesto algo diferente. Aún, tal vez porque hay un número finito de ellas y sus roles están muy bien delineados, cada una de las siete tiende a tener propiedades muy consistentes y una sensación característica para cada una.
 
 Veremos cada una de las siete acciones con ejemplos y comentarios. Usted las volverá a encontrar, particularmente en el capítulo 4, "Trabajando con controladores", par aquí usted tendrá algo de historia de fondo y comenzará a hacer un sentido del uso característico de ellas y temas y opciones asociadas con ellas.
 
-###3.12.1 Index
+### 3.12.1 Index
 
 Típicamente, una acción `index` provee una representación de un recurso plural (o colección). Sin embargo, para ser claros, no todas las colecciones de recursos son mapeadas a la acción `index`. Su representación `index` por defecto será usualmente genérica, aunque hay mucho que hacer con las necesidades específicas de su aplicación. Pero en general, las acción `index` muestra al mundo la representación más neutral posible. Una acción `index` muy básica luce así:
 ```
@@ -863,7 +863,7 @@ En el lado de la ruta nombrada, ahora tenemos `bids_url` y `manage_auction_bids_
 
 > Si son recursos verdaderamente diferentes, por que no darles a cada uno su propio controlador? Seguramente habrá otras acciones que necesiten ser autorizadas y contextualizadas para el usuario actual.
 
-###3.12.2 Show
+### 3.12.2 Show
 
 La acción REST `show` es un sabor singular de un recurso. Generalmente se traduce como una representación de la información de un objeto o un miembro de una colección. Al igual que `index`, `show` es gatillado por un requerimiento GET.
 
@@ -880,7 +880,7 @@ Usted podría querer diferenciar entre perfiles públicamente disponibles, quiz�
 
 Como con la acción `index`, es bueno hacer su acción `show` tan pública como sea posible y descargar las vistas administrativas y privilegiadas sobre diferentes controladores o diferentes acciones.
 
-###3.12.3 Destroy
+### 3.12.3 Destroy
 
 Las acciones `destroy` son buenas candidatas para salvaguardas administrativas, aunque por supuesto esto depende de qué esté usted destruyendo. Usted puede desear algo como esto para proteger una acción `destroy`:
 ```
@@ -911,7 +911,7 @@ La API de Rails UJS (unobtrusive JavaScript) simplifica enormemente el HTML emit
 
 El envío de `DELETE` es peligroso. Rails necesita hacerlos de tal forma que sea difícil de gatillarlos accidentalmente -por ejemplo, por un crawler o por el envío de un requerimiento de un _bot_ a su sitio. Así que cuando usted especifica un método DELETE, el JavaScript que envía un formulario es ligado a su link "delete" con un atributo `rel=nofollow` sobre el link. Ya que los _bots_ no envían formularios (y no deben seguir links marcados como "nofollow"), esto le da un nivel de protección a su código.
 
-###3.12.4 New y Create
+### 3.12.4 New y Create
 
 Como usted ya ha visto, las acciones `new` y `create` van juntas en Rails REST. Un "nuevo recurso" es sólo una entidad que espera ser creada. De acuerdo a esto, la acción `new` presenta un formulario y `create` crea un nuevo registro, basado en el input del formulario.
 
@@ -968,7 +968,7 @@ def create
 end
 ```
 
-###3.12.5 Edit y Update
+### 3.12.5 Edit y Update
 
 Como `new` y `create`, las acciones `edit` y `update` van juntas: `edit` provee un formulario y `update` procesa el input del formulario.
 
