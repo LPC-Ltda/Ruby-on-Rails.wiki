@@ -130,7 +130,7 @@ A partir de Rails 4, se recomienda limitar el método HTTP usado para acceder un
 match 'products/:id' => 'products#show', via: :get
 ```
 
-Rails provee una forma abreviada de expresar esta restricción particular reemplazando match con el método HTTP deseado (_get, post, patch, etc.)
+Rails provee una forma abreviada de expresar esta restricción particular reemplazando match con el método HTTP deseado (_get, post, patch,_ etc.)
 ```
 get 'products/:id' => 'products#show'
 post 'products' => 'products#create"
@@ -148,7 +148,7 @@ match 'products' => 'products#index', via: :any
 
 ### 2.2.3 Patrones de URL
 
-Tenga en mente que no hay correspondiente necesaria para entre el número de campos en un string patrón, el número de llaves de segmentos, y el hecho de que cada conexión necesita un controlador y una acción. Por ejemplo usted puede escribir una ruta como la siguiente:
+Tenga en mente que no hay necesaria correspondencia para entre el número de campos en un string pattern, el número de llaves de segmentos, y el hecho de que cada conexión necesita un controlador y una acción. Por ejemplo usted puede escribir una ruta como la siguiente:
 ```
 get ":id" => "products#show"
 ```
@@ -195,11 +195,11 @@ link_to "products",
 
 Como usted probablemente sabe, es más común en estos días generar URLs usando lo que llamamos _rutas nombradas_ (named routes) versus proporcionar los parámetros del controlador y acción explícitamente en un hash. Sin embargo, ahora estamos revisando lo básico del ruteo.
 
-En la llamada a link_to,  hemos provisto valores para los tres parámetros de la ruta. Dos de ellos coicidirán con los segmentos claves en la ruta, el tercero, _:id_ será asignado al segemento llave correspondiente en el patrón URL.
+En la llamada a `link_to`,  hemos provisto valores para los tres parámetros de la ruta. Dos de ellos coicidirán con los segmentos claves en la ruta, el tercero, _:id_ será asignado al segemento llave correspondiente en el patrón URL.
 
-Es vital comprender que la llamada a link_to no sabe si le proporcionan valores modificables o valores de segmentos. Sólo sabe (o tiene la esperanza) que esos tres valores, atados a estas tres llaves, serán suficiente para determinar con precisión una ruta, un string patrón, y de esta forma un modelo para generar una URL dinámicamente.
+Es vital comprender que la llamada a `link_to` no sabe si le proporcionan valores modificables o valores de segmentos. Sólo sabe (o tiene la esperanza) que esos tres valores, atados a estas tres llaves, serán suficiente para determinar con precisión una ruta, un string patrón, y de esta forma un modelo para generar una URL dinámicamente.
 
-_Parámetros hard-coded_
+** _Parámetros hard-coded_ **
 
 Es siempre posible insertar parámetros modificables adicionales dentro de la definición de ruta que no tienen un efecto dentro en la coincidencia de URL sino que son pasados con los _params_ esperados normalmente.
 ```
@@ -215,12 +215,12 @@ get 'products/special' => 'products#special'
 
 Note que el tratamiento del campo _:id_ en la URL no es magia, sólo es tratado como un valor con un nombre. Si usted lo lo desea, puede cambiar la regla para que _:id_ sea _:blah_, entonces usted tendrá que hacer lo siguiente en su acción del controlador:
 ```
-@product = Product.find(params[]:blah])
+@product = Product.find(params[:blah])
 ```
 
 El nombre _:id_ es sólo una convención, refleja lo común del caso en que una acción dada necesita acceso a un registro particular de una base de datos. El negocio principal de el ruteador es determinar el controlador y acción que serán ejecutados.
 
-El campo _:id_ campo termina en el hash _params_ ya mencionado. En el caso común clásico usted usará provisto para llevar un registro fuera de la base de datos:
+El campo _:id_ termina en el hash _params_ ya mencionado. En el caso común clásico usted usará el valor provisto para llevar un registro fuera de la base de datos:
 ```
 class ProductsController < ApplicationController
   def show
@@ -238,7 +238,19 @@ match ':controller(/:action(/:id(.:format)))', via: :any
 
 Note que el parentesis es usado para definir segmentos llave opcionales, del tipo que usted esperaría ver cuando define grupos opcionales para espresiones regulares.
 
-### 2.2.7 Redireccionando Rutas
+### 2.2.7 Definiendo defaults
+
+Puede definir los parámetros default en una ruta al proporcionar un hash para la opción `:default`. Esto incluso se aplica a los parámetros que no especifique como segmentos dinámicos en la ruta misma.
+
+```
+get 'photos/:id', to: 'photos#show', defaults: {format: 'jpg'}
+```
+
+En el ejemplo precedente, Rails hace coincidir _http://example.com/photos/12_ con la acción `show` de `PhotosController`, y setea `params[:format]` como `"jpg"`.
+
+> Por razones de seguridad usted no puede sobrescribir defaults para cambiar los valores de objetos params.
+
+### 2.2.8 Redireccionando Rutas
 
 Es posible escribir un redireccionamiento directamente dentro de la definición de ruta usando el método _redirect_:
 ```
@@ -250,68 +262,41 @@ El argumento de _redirect_ puede contener una URL relativa o una URI completa.
 get "/google", to: redirect('https://google.com/')
 ```
 
-El método _redirect_ puede también tomar un block, el cual recibe los parámetros requeridos como sus argumentos. Esto le permite, por ejemplo, hacer un versionado rápido de sevicios web API en su punto final. (http://yehudakatz.com/2009/12/20/generic-actions-in-rails-3).
+El método _redirect_ puede también tomar un block, el cual recibe los parámetros requeridos como sus argumentos. Esto le permite, por ejemplo, hacer un versionado rápido de sevicios web API en su punto final. (http://yehudakatz.com/2009/12/20/generic-actions-in-rails-3). Solo recuerde que la sintaxis `do end` para el block de redirección no funcionara, porque Ruby pasará el block para el `match` en lugar que al `redirect`. Use llaves a cambio.
 ```
 match "api/v1/:api",
   to: redirect { |params| "/api/v2/#{params[:api].pluralize}"},
   via: :any
 ```
 
-El método _redirect_ también acepta un parámetro opcional _:status_.
+Si usted lo necesita, el método `redirect` también acepta parámetros, como `:status`. (Rails usa un código de status 301 para redirecciones por defecto)
 ```
 match "/api/v1/:api", to:
   redirect(status: 302) { |params| "/api/v2/#{params[:api].pluralize}" },
   via: :any
 ```
+Todas las otras opciones que funcionarían con un llamada a `url_for` funcionarán con redirect (_:host_, _:port_, etc.).
 
-El método _redirect_ retorna una instancia de _ActionDispatch::Routing::Redirect, el cual es un punto final Rack (estante) simple, como podemos ver al examinar el código fuente:
+Por ejemplo, es posible pasar un parámetro `path`, el cual en conjunción con un wildcard e interpolación, lo habilita a entregar sólo las partes de la URL que necesitan cambiar.
+
 ```
-module ActionDispatch
-  module Routing
-    class Redirect  #  :nodoc:
-      ...
-      def call(env)
-        req = Request.new(env)
-
-        # If any of the path parameters has an invalid encoding then
-        # raise since it's likely to trigger errors further on.
-        req.symbolized_path_parameters.each do |key, value|
-          unless value.valid_encoding?
-            raise ActionController::BadRequest, "Invalid parameter: #{key} => #{value}"
-          end
-        end
-
-        uri = URI.parse(path(req.symbolized_path_parameters, req))
-        uri.scheme ||= req.scheme
-        uri.host       ||= req.host
-        uri.post       ||= req.port unless req.standard_port?
-
-        if relative_path?(uri.path)
-          uri.path = "#{req.script_name}/#{uri.path}"
-        end
-
-        body = %(<html><body>You are being
-          <a href="#{ERB::Util.h(uri.to_s)}">redirected</a>.</body></html>)
-
-        headers = {
-          'Location' => uri.to_s,
-          'Content-Type' => 'text/html',
-          'Content-Length' => body.length.to_s
-        }
-
-        [ status, headers, [body] ]
-      end
-      ...
-    end
-end
-end
+get 'stores/:name',       to: redirect(status: 302, path: '%{name}')
+get 'stores/:name(*all)', to: redirect(status: 302, path: '%{name}%{all}')
 ```
 
-### 2.2.8 El segmento Format
+Finalmente, un objeto que responde a `call` puede ser entregado como el último (o único) parámetro de `redirect`, habilitandolo para encapsular el código comunmente usado en redirección en objetos. El método `call` debe aceptar dos argumentos, `params` y `request`, y retorna un string.
+
+```
+get 'accounts/:name' => redirect(SubdomainRedirector.new('api'))
+```
+
+> Si usted devuelve una ruta sin una barra diagonal inicial, la URL usa el prefijo de la variable de entorno SCRIPT_NAME actual. Esto suele ser una barra inclinada, pero puede ser diferente en un motor montado o donde la aplicación se implementa en un subdirectorio de un sitio web.
+
+### 2.2.9 El segmento Format
 
 Revisitemos la ruta legado por defecto nuevamente:
 ```
-match ':controller(/:action(/:id(.:format)))', via: :any
+get ':controller(/:action(/:id(.:format)))'
 ```
 
 El _.:format_ al final coincide con un punto más un segmento llave de "formato" después del campo _id_. Esto quiere decir que coincidirá con una URL como la siguiente:
@@ -349,9 +334,9 @@ Connection: Keep_alive
 "updated_at":"2013-02-09T18:25:03.513Z"}
 ```
 
-El _.json_ al final de la URL resulta en que respond_to elige la rama _json_, y el documento retornado es una representación JSON del producto.
+El _.json_ al final de la URL resulta en que `respond_to` elige la rama _json_, y el documento retornado es una representación JSON del producto.
 
-Al requerir un formato que no está incluido como una opción en el block respond_to no generará una excepción. Rails retornará un estado _406 Not Acceptable_ para indicar que no puede manejar el requerimiento.
+Al requerir un formato que no está incluido como una opción en el block `respond_to` no generará una excepción. Rails retornará un estado _406 Not Acceptable_ para indicar que no puede manejar el requerimiento.
 
 Si usted desea setear una condición _else_ para su bloque respond_to, usted puede usar el método _any_, el cual le cuenta a Rails que puede alcanzar cualquier otro formato no definido explicitamente.
 ```
@@ -372,7 +357,7 @@ ActionView::MissingTemplate (Missing template products/show,
   :handlers=>[:erb, :builder, :raw, :ruby, :jbuilder, :coffee]}.)
 ```
 
-### 2.2.9 Rutas como Rack Endpoints (Rack endpoints)
+### 2.2.10 Rutas como Rack Endpoints (Rack endpoints)
 
 Usted verá el uso de la opción `:to` en rutas a través de este capítulo. Lo más interesante de `:to` es que su valor es aquello a lo que nos referimos como un _Rack endpoints_. Para ilustrar considere el siguiente ejemplo simple:
 ```
@@ -382,7 +367,7 @@ get "/hello", to: proc { |env| [200, {}, ["Hello world"]] }
 El router está muy poco vinculado a los controladores! La sintaxis abreviada (`"items#show"`) confía en el método `action` de las clases del controlador para retornar un Rack endpoint que ejecuta la acción requerida.
 ```
 >> ItemsController.action(:show)
-=> #<Proc:0x01e96cd0...>
+=> #Proc:0x01e96cd0@...
 ```
 
 La habilidad de despachar una aplicación basada en estantes (Rack-based), como las creadas con Sinatra (http://sinatrarb.com), pueden ser realizados usando el método `mount`. El método `mount` acepta una opción `:at`, que especifica la ruta a la que la aplicación Rack-based mapeará.
