@@ -1,4 +1,4 @@
-"_Soñé mil nuevos caminos... Desperté y camine por el de siempre." (Proverbio Chino)
+"_Soñé mil nuevos caminos... Desperté y camine por el de siempre._" (Proverbio Chino)
 
 El sistema de ruteo en Rails es el sistema que examina el URL de un requerimiento entrante y determina que acción se debe ser tomada por la aplicación. Y hace un poco más que esto. El ruteo de Rails puede ser un hueso duro de roer. Pero resulta que la mayor duresa residen en un pequeño número de conceptos. Después de que se tiene un puñado de ellos, el resto cae amablemente.
 
@@ -10,7 +10,7 @@ Gatillar una acción del controlador es el evento principal en el ciclo de vida 
 
 El sistema de ruteo mapea URLs en acciones. Esto se hace aplicando reglas que usted especifica usando una sintaxis especial en el archivo `config/routes.rb`. En realidad, esto es sólo código Ruby plano, pero que usa métodos y parámetros especiales, una técnica a veces referida como un lenguaje interno de dominio especifico (DSL). Si usted está usando los generadores de Rails, se agrega código al archivo de rutas automáticamente, y usted tiene un comportamiento razonable. Pero no cuesta mucho trabajo escribir reglas personalizadas y cosechar los beneficios de la flexibilidad del sistema de ruteo.
 
-##2.1 Los dos propósitos del ruteo
+## 2.1 Los dos propósitos del ruteo
 
 El sistema de ruteo hace dos cosas: mapea requests a métodos de acciones del controlador, y habilita la generación dinámica de URLs para su uso como argumentos de métodos como `link_to` y `redirec_to`.
 
@@ -33,7 +33,7 @@ En este ejemplo, usted encuentra lo siguiente:
 
 Las rutas tienen una sintaxis muy rica -esta no es la más compleja (ni la más simple)- porque tienen que hacer mucho. Una ruta simple, como la del ejemplo, tiene que proveer suficiente información para hacerla coincidir con una URL existente y para construir una nueva. la sintaxis de la ruta se las ingenia para dirigir ambos procesos.
 
-##2.2 El archivo `routes.rb`
+## 2.2 El archivo `routes.rb`
 
 Las rutas están definidas en el archivos _config/routes.rb_ como se muestra  (con algunos comentarios explicativos) en en listado 2.1. Este archivo es creado cuando usted crea su aplicación Rails y contiene instrucciones acerca de cómo usarlo.
 
@@ -100,13 +100,13 @@ Rails.application.routes.draw do
 end
 ```
 
-El archivo completo consiste en una llamada única al método_draw_ de _Rails.application.routes_. Ese método tiene un block, y todo desde la segunda línea del archivo hasta la penúltima línea del cuerpo es ese block.
+El archivo completo consiste en una llamada única al método _draw_ de _Rails.application.routes_. Ese método tiene un block, y todo desde la segunda línea del archivo hasta la penúltima línea del cuerpo es ese block.
 
 En tiempo de ejecución, el block es evaluado dentro de una instancia de la clase _ActionDispatch::Routing::Mapper_. A través de ella, usted configura el sistema de ruteo de Rails.
 
 El sistema de ruteo tiene que encontrar el patrón que coincida con la URL que está tratando de reconocer o un parámetro que coincida para la URL que está tratando de generar. Realiza esto yendo a través de las rutas en el orden en el que fueron definidas -esto es en elorden en que aparecen el el archivo _routes.rb_. Si una ruta dada no coincide, la rutina cae a la proxima. Tan rápido como se encuentre una ruta que coincida la búsqueda se detiene.
 
-###2.2.1 Rutas regulares
+### 2.2.1 Rutas regulares
 
 La forma básica de definir una ruta es proporcionar un patrón de URL más una (clase de controlador) / (método acción) mapeados con el parámetro especial _:to_.
 ```
@@ -123,7 +123,7 @@ David comentó públicamente sobre la decisión de diseño detrás de la forma a
 1. el patrón que hemos usado en Rails desde que comenzamos a referenciar controladores en minúsculas sin la parte "Controller" en la declaraciones _controller: "main"_.
 1. El patrón de Rubí que señala que tu estás hablando de un método de instancia al usar #. Las influencias son compartidas. Main#index era un poco confuso para mí porque indicaría que un objeto llamado Main realmente existe, lo cual no es así. MainController#index puede ser un poco molesto de tipear cada vez.  Exáctamente la misma razón aplica con `controller: "main"` vs `controller: "MainController"`. Dadas estas restricciones, Pienso que `"main#index"` es lejos la mejor alternativa (http://yehudakatz.com/2009/12/26/the-rails-3-router-rack-it-up).
 
-###Restringiendo Métodos de requerimientos
+### Restringiendo Métodos de requerimientos
 
 A partir de Rails 4, se recomienda limitar el método HTTP usado para acceder una ruta. Si usted está usando la instrucción _match_ para definir una ruta, usted realice esto usando la opción _:via_:
 ```
@@ -146,7 +146,7 @@ Definir una ruta sin especificar un método HTTP puede resultar en que Rails lev
 match 'products' => 'products#index', via: :any
 ```
 
-###2.2.3 Patrones de URL
+### 2.2.3 Patrones de URL
 
 Tenga en mente que no hay correspondiente necesaria para entre el número de campos en un string patrón, el número de llaves de segmentos, y el hecho de que cada conexión necesita un controlador y una acción. Por ejemplo usted puede escribir una ruta como la siguiente:
 ```
@@ -211,7 +211,7 @@ Esi sí, no estamos sugiriendo que esto es una buena práctica, Me hace más sen
 get 'products/special' => 'products#special'
 ```
 
-###2.2.5 Poniendo el foco en el campo _:id_
+### 2.2.5 Poniendo el foco en el campo _:id_
 
 Note que el tratamiento del campo _:id_ en la URL no es magia, sólo es tratado como un valor con un nombre. Si usted lo lo desea, puede cambiar la regla para que _:id_ sea _:blah_, entonces usted tendrá que hacer lo siguiente en su acción del controlador:
 ```
@@ -229,7 +229,7 @@ class ProductsController < ApplicationController
 end
 ```
 
-###2.2.6 Segmentos llave opcionales
+### 2.2.6 Segmentos llave opcionales
 
 Rails 3 introdujo una sintaxis para definir partes opcionales del patrón de URL. La forma más fácil de ilustrar esta sintaxis es mirando el _legacy default controller route_, encontrada en la versión previa de Rails en la parte baja del archivo _config/routes.rb_:
 ```
@@ -238,7 +238,7 @@ match ':controller(/:action(/:id(.:format)))', via: :any
 
 Note que el parentesis es usado para definir segmentos llave opcionales, del tipo que usted esperaría ver cuando define grupos opcionales para espresiones regulares.
 
-###2.2.7 Redireccionando Rutas
+### 2.2.7 Redireccionando Rutas
 
 Es posible escribir un redireccionamiento directamente dentro de la definición de ruta usando el método _redirect_:
 ```
@@ -307,7 +307,7 @@ end
 end
 ```
 
-###2.2.8 El segmento Format
+### 2.2.8 El segmento Format
 
 Revisitemos la ruta legado por defecto nuevamente:
 ```
@@ -372,7 +372,7 @@ ActionView::MissingTemplate (Missing template products/show,
   :handlers=>[:erb, :builder, :raw, :ruby, :jbuilder, :coffee]}.)
 ```
 
-###2.2.9 Rutas como Rack Endpoints (Rack endpoints)
+### 2.2.9 Rutas como Rack Endpoints (Rack endpoints)
 
 Usted verá el uso de la opción `:to` en rutas a través de este capítulo. Lo más interesante de `:to` es que su valor es aquello a lo que nos referimos como un _Rack endpoints_. Para ilustrar considere el siguiente ejemplo simple:
 ```
@@ -403,7 +403,7 @@ Alternativamente una forma abreviada está también disponible:
 mount HelloApp => '/hello'
 ```
 
-###2.2.10 Encabezado Accept
+### 2.2.10 Encabezado Accept
 
 Usted puede también gatillar una ramificación de `respond_to` seteando un encabezado `Accept` en el requerimiento. Cuando usted hace esto, no hay necesidad de agregar las parte `.:format` de la URL. (Sin embargo, note que afuera en el mundo real es difícil hacer esta técnica para trabajar confiablemente debido a las inconsistencias cliente/browser de HTTP).
 
@@ -458,7 +458,7 @@ get 'records/:id' => "records#protected",
 ```
 >
 
-###2.2.12 La ruta Root
+### 2.2.12 La ruta Root
 
 Cerca de la línea 8 del archivo `config/routes.rb` (Listado 2.1), usted verá lo siguiente:
 ```
@@ -492,7 +492,7 @@ En la versión previa de Rails, esto se realizaba al incluir un archivo `index.h
 
 > _Nota acerca del orden de rutas_. Las rutas son cosultadas, para reconocer y generar, en el orden en que son definidas en `routes.rb`. La busqueda termina cuando se encuentra la primera coincidencia, lo que significa que debe preocuparse por los falsos positivos.
 
-##2.3 Globbing rutas
+## 2.3 Globbing rutas
 
 En algunas situaciones, usted desearía agarrar uno o más componentes de una ruta sin tener que reconocer cada uno en parámetros posicionales específicos. Por ejemplo, su URL puede reflejar una estructura de directorios. Si alguien se conecta a:
 ```
@@ -543,13 +543,13 @@ end
 
 Que es método dentro de los parentesis cuadrados en Hash? Convierte un arreglo unidimensional de pares llave/valor en un hash! Prueba adicional de que un conocimiento profundo de Ruby es un prerequisito para ser un experto desarrollador Rails.
 
-##2.4 Rutas nombradas
+## 2.4 Rutas nombradas
 
 El tema de nombrar rutas casi merece un capítulo completo. De hecho, lo que usted aprenda aquí alimentará directamente la revisión del ruteo relacionado con REST en el capítulo 3, "REST, recursos, y Rails."
 
 La idea de nombrar un ruta es básicamente para hacerle la vida más fácil al programador. No hay efectos externos visibles en lo que a la aplicación se refiere. Cuando usted nombra una ruta, un nuevo método es definido para ser usado en sus controladores y vistas; este método es llamado `name_url` (donde name es el nombre que usted le dio a la ruta), y llamar al método, con los argumentos apropiados, resulta que la URL es generada para la ruta. Adicionalmente, un método llamado `name_path` también es creado; este método genera sólo la parte de la ruta del URL, sin el protocolo y componentes del host.
 
-###2.4.1 Creando una ruta nombrada
+### 2.4.1 Creando una ruta nombrada
 
 La forma en que usted nombra una ruta es usando el parámetro opcional `:as`:
 ```
@@ -579,7 +579,7 @@ Usted puede probar las rutas nombradas directamente en la consola usando el obje
 
 Las rutas nombradas le ahorran algo de esfuerzo cuando usted desea una URL generada. Una ruta nombrada se va directamente a la ruta que usted necesita, saltándose el proceso de buscar la coincidencia que necesitaría otra. Esto significa que usted no tiene que proveer tanta información como deberia de otra forma, pero usted aún debe proveer valores para cualquier segmento llave en el string patrón de la ruta que no pueda ser inferido.
 
-###2.4.2 `name_path` versus `name_url`
+### 2.4.2 `name_path` versus `name_url`
 
 Cuando usted crea una ruta nombrada, usted está creando al menos dos métodos helpers de rutas. En el ejemplo anterior estos dos métodos son `help_url` and `help_path`. La diferencia es que el método `_url` genera un URL completo, incluyendo el protocolo y el dominio, mientras que el método `_path` genera sólo la parte de la ruta (algunas veces referidos como _ruta absoluta_ y _URL relativa_).
 
@@ -600,7 +600,7 @@ link_to "Help", "/main/help"
 Sin embargo, usar una ruta o URL literal se salta el sistema de ruteo. Si usted escribe URLs literales, tendrá que darle mantenimiento en el tiempo. Y en ese caso, espero que sea un experto en encontrarlas y reemplazarlas! Usted puede por supuesto usar las técnicas de interpolación de strings de Ruby para insertar valores, si esto es apropiado para lo que está haciendo, pero piense si no está reinventando la funcionalidad de Rails haciendo esto.
 >
 
-###2.4.3 Qué nombran sus rutas
+### 2.4.3 Qué nombran sus rutas
 
 Como aprenderemos en el Capítulo 3, "REST, recursos, y Rails" la mejor forma de averiguar que nombres debemos usar para sus rutas es seguir la convención REST, la cual es puesta en Rails y simplifica mucho las cosas. De otra forma, usted necesita pensar de arriba a abajo; esto es, pensar acerca de que que desea escribir en el código de su aplicación y entonces crear las rutas que lo harán posible.
 
@@ -629,7 +629,7 @@ link_to "Auction of #{item.name} ", item_path(id: item.id)
 
 Dada la ruta el nombre es sólo un atajo; nos lleva directamente a la ruta, sin una larga búsqueda y sin tener que proveer una larga descripción de todo los parámetros codificados en la ruta.
 
-###2.4.4 Azúcar de argumento
+### 2.4.4 Azúcar de argumento
 
 De hecho, podemos hacer los argumentos de `item_path` aún más cortos. Si usted necesita proveer un número id como argumento de una ruta nombrada, puede proveer sólo el número, sin la llave `:id`:
 ```
@@ -658,7 +658,7 @@ y usted obtendrá algo como esto como su ruta (dependiendo de la cantidad exacta
 
 Aquí, dejamos que Rails infiera los ids tanto del objeto auction como del objeto item, lo cual hace al llamar `to_params` sobre cualquier argumento no-hash que usted pase dentro del helper de ruta nombrada. En la medida que usted provea los argumentos en el orden en el cual sus ids ocurren en el string patrón de ruta, el valor correcto caerá dentro del lugar en la ruta generada.
 
-###2.4.5 Un poco más de azúcar con su azúcar?
+### 2.4.5 Un poco más de azúcar con su azúcar?
 
 Además, no tiene que ser el valor de id que el generador de rutas inserta dentro de la URL. Como aludimos hace un momento, usted puede sobre-escribir ese valor al definir un método `to_param` en su modelo.
 
@@ -683,7 +683,7 @@ para desenterrar el ítem correcto. (Y sí, usted puede llamar algo diferente a 
 
 > Por qué usted no usa un id numérico en sus URLs? Primero, sus competidores pueden ver cuantas subastas ha creado. Los ids numéricos consecutivos también le permiten a las personas escribir arañas automatizadas para robar su contenido. Esta es una ventana a su base de datos. Y finalmente, las palabras en las URLs se ven mejor. (Google "German Tank problem" para aprender cómo el número serial en los tanques alemanes ayudó a los aliados a ganar la Segunda Guerra Mundial.)
 
-##2.5 El alcance de las reglas de ruteo
+## 2.5 El alcance de las reglas de ruteo
 
 Rails le da una variedad de formas para agrupar concísamente rutas de ruteo relacionadas. Ellas están todas basadas en el uso del método `scope` y sus abreviaciones. Por ejemplo, digamos que usted desea definir las siguientes rutas para subastas:
 ```
@@ -710,7 +710,7 @@ scope path: '/auctions', controller: :auctions do
 end
 ```
 
-###2.5.1 Controller
+### 2.5.1 Controller
 
 El método `scope` acepta una opción `:controller` (o puede interpretar un símbolo como su primer argumento que asume un controlador). De esta forma, las siguientes dos definiciones de scope son idénticas:
 ```
@@ -723,7 +723,7 @@ Para hacer lo que pasa aún más obvio, usted puede usar el método `controller`
 controller :auctions do
 ```
 
-###2.5.2 Prefijo de Ruta
+### 2.5.2 Prefijo de Ruta
 
 El método `scope` acepta una opción `:path` ( o se puede interpretar un string como primer parámetro representando un prefijo de ruta). De esta forma, las siguientes dos definiciones scope son idénticas:
 ```
@@ -738,7 +738,7 @@ scope :auctions, :arvchived do
 
 alcanzará todas las rutas anidadas bajo la ruta "/auctions/archived".
 
-###2.5.3 Prefijo de nombre
+### 2.5.3 Prefijo de nombre
 
 El método `scope` también acepta una opción `:as` que afecta la forma en que el método URL de la ruta nombrada es generado. La ruta
 ```
@@ -749,7 +749,7 @@ end
 
 Generará un helper URL de ruta nombrada llamado `admin_new_auction_url`.
 
-###2.5.4 Namespaces
+### 2.5.4 Namespaces
 
 Las URLs pueden ser agrupadas usando el método `namespace` el cual enrolla modulo, prefijo de nombre, y seteo de prefijo de ruta dentro de una declaración. La implementación del método `namespace` convierte su primer argumento en un string, lo cual es la razón en algunos códigos de ejemplos usted verá que toma un símbolo.
 ```
@@ -760,7 +760,7 @@ namespace :auctions, :controller => :auctions do
 end
 ```
 
-###2.5.5 Agrupación de restricciones
+### 2.5.5 Agrupación de restricciones
 
 Si usted se encuentra a si mismo repitiendo restricciones de segmentos llave similares en rutas relacionadas, usted agruparlas usando la opción `:constraints` del método `scope`:
 ```
@@ -797,7 +797,7 @@ end
 
 En este ejemplo en particular (`DateFormatConstraints`), si un usuario errante o malicioso ingresa un parámetro fecha maliciosamente formateado vía la URL, Rails puede responder con un 404 status en lugar de levantar una excepción.
 
-##2.6 Listando rutas
+## 2.6 Listando rutas
 
 Un utilitario para listar rutas es incluido en todo proyecto Rails como una tarea rake estándar. Invoquelo tipeando `rake routes` en el directorio de su aplicación. Por ejemplo, aquí esta la salida para un archivo routes que contiene sólo una regla `resources :products` única:
 ```
