@@ -56,23 +56,25 @@ El soporte de REST en Rails consiste en métodos para definir recursos en el sis
 
 Usted puede cosechar el primer beneficio incluso si usted no está preocupado por el segundo. De hecho, ese va a ser nuestro foco aquí: lo que el soporte REST en Rails puede hacer por usted en el sentido de hacer más agradable su código y su vida como desarrollador Rails más simple.
 
-Yo no pretendo minimizar la importancia de REST mismo ni la seriedad del esfuerzo de proveer servicios basados en REST. Más bien, esto es un expediente; no podemos hablar de todo, y en esta sección del libro es primariamente acerca del ruteo y cómo hacerlo, así que vamos a favorecer la visión de REST en Rails desde esta perspectiva.
+Yo no pretendo minimizar la importancia de REST mismo ni la seriedad del esfuerzo de proveer servicios basados en REST. Más bien, es un expediente; no podemos hablar de todo, y esta sección del libro trata principalmente sobre el enrutamiento y cómo hacerlo, por lo que privilegiaremos ver REST en Rails desde esa perspectiva.
 
 Volviendo a temas prácticos, el foco del resto de este capítulo será mostrar cómo REST soporta el trabajo en Rails, abriendo la puerta a un estudio futuro y práctica, incluyendo el estudio de las disertaciones de Fielding y los principios teóricos de REST. No cubriremos todo aquí, pero lo que cubriremos será compatible con un tópico más amplio.
 
-La historia de REST en Rails comienza con CRUD
+Y todo comienza con CRUD...
 
 ## 3.4 Ruteo y CRUD
 
-El acrónimo CRUD (create, read, update y delete) es el resumen clásico del espectro de operaciones en una base de datos. Es también una especie de grito de guerra para los practicantes de Rails. Porque nosotros nos dirigimos a nuestras bases de datos a través de abstracciones, estamos propensos a olvidar lo fácil que es. Esto se manifiesta principalmente en nombres excesivamente creativos para las acciones del controlador. Hay una tentación de llamar sus acciones `add_item` y `replace_email_address` y cosas como esa. Pero no las necesitamos y usualmente no debiéramos hacerlo. Cierto, el controlador no mapea a la base de datos en la forma en que el modelo lo hace. Pero las cosa se simplifican cuando usted nombra sus acciones después de las operaciones CRUD o como cierre a los nombres que esas operaciones puede tener.
+El acrónimo CRUD (create, read, update y delete) es el resumen clásico del espectro de operaciones en una base de datos. Es también una especie de grito de guerra para los practicantes de Rails. Porque nosotros nos dirigimos a nuestras bases de datos a través de abstracciones, estamos propensos a olvidar lo fácil que es. Esto se manifiesta principalmente en nombres excesivamente creativos para las acciones del controlador. 
 
-Su sistema e ruteo no lo forzará a implementar la funcionalidad CRUD de su aplicación en una forma consistente. Usted puede crear una ruta que mapea una acción con cualquier nombre de acción. Elegir nombres CRUD es una disciplina. Excepto cuando usted usa las facilidades REST ofrecidas por Rails, esto pasa automáticamente.
+Si usted es ignorante del diseño RESTful, entonces habrá una fuerte tentación de llamar sus acciones `add_item` y `replace_email_address` y cosas como esa. Pero no las necesitamos y usualmente no debiéramos hacerlo. Cierto, el controlador no mapea a la base de datos en la forma en que el modelo lo hace. Pero las cosas se simplifican cuando asigna un nombre a sus acciones después de las operaciones de CRUD, o tan cerca de los nombres de esas operaciones como puede obtener.
 
-REST en Rails considera la estandarización de los nombres de las acciones. De hecho, el corazón del soporte REST de Rails es una técnica para crear grupos de rutas nombradas automáticamente -las rutas nombradas que son agrupadas para apuntas a un conjunto predeterminado de acciones.
+Su sistema de ruteo no lo forzará a implementar la funcionalidad CRUD de su aplicación en una forma consistente, cualquiera sea el nombre de la acción. Elegir nombres CRUD es un tema de disciplina. Excepto... cuando usted usa las facilidades REST ofrecidas por Rails, esto pasa automáticamente.
 
-La lógica es:  es bueno dar nombres basados en CRUD a sus acciones. Es conveniente y elegante usar rutas nombradas. El soporte REST en Rails le da rutas nombradas que apunta a nombres de acciones basados en CRUD. Luego, usar las facilidades REST le permite acceder rápido a algunas buenas prácticas.
+Otra forma de verlo es que REST en Rails impica la estandarización de nombres de acciones. De echo, el corazón del soporte de REST de Rails es una técnica para crear manojos de rutas nombradas automáticamente -rutas nombradas que que son puestas juntas para apuntar a un conjunto de acciones específicas, predeterminadas.
 
-_Atajo_ difícilmente describe como un pequeño trabajo que usted hace le produce tanta ganancia. Si usted pone
+Aquí la lógica es: es bueno dar nombres basados en CRUD a sus acciones. Es conveniente y elegante usar rutas nombradas. El soporte REST en Rails le da rutas nombradas que apunta a nombres de acciones basados en CRUD. Luego, usar las facilidades REST le permite acceder rápido a algunas buenas prácticas.
+
+_Atajo_ apenas describe cuán poco trabajo tienes que hacer para obtener una gran recompensa. Si pones.
 ```
 resources :auctions
 ```
@@ -81,11 +83,11 @@ dentro de su archivo `config/routes.rb, usted habrá creado cuatro rutas nombrad
 
 ### 3.4.1 Recursos REST y Rails
 
-Como la mayoría de Rails, el soporte para aplicaciones REST es "dogmático" (opinionated); esto es, ofrece una forma particular de diseñar una interface REST, y cuanto más usted juegue en ella, mayor conveniencia cosechará de ella. La mayoría de las aplicaciones Rails están paradas en una base de datos y Rails asume que REST tiende a asociar un recurso muy parecido a un modelo Active Record o un stack modelo/controlador.
+Como la mayor parte de Rails, el soporte para aplicaciones RESTful es "dogmático" (opinionated); esto es, ofrece una forma particular de diseñar una interface REST, y cuanto más usted juegue en ella, mayor comodidad sentirá de ella. La mayoría de las aplicaciones Rails están respaldadas por una base de datos, y los Rails que adoptan REST tienden a asociar un recurso muy estrechamente con un modelo de Active Record o con una pila modelo/controlador.
 
-De hecho, usted escuchará a personas usar la terminología vagamente. Por ejemplo, ellos dirán que han creado un recurso book (_book resource_). Lo que quieren decir, en la mayoría de los casos es que ellos han creado un modelo `Book`, un controlador para book con un conjunto de acciones CRUD, y algunas rutas nombradas pertinentes al controlador (cortesía de `resources :books`). Usted puede tener un modelo y controlador `Book`, pero que es lo que realmente presenta al mundo como su recurso, en el sentido REST, existe un alto nivel de abstracción: _El Principito_, historia de prestamos, etc.
+De hecho, usted escuchará a personas usar la terminología vagamente. Por ejemplo, ellos dirán que han creado un recurso Look (_book resource_). Lo que quieren decir, en la mayoría de los casos es que ellos han creado un modelo `Book`, un controlador para book con un conjunto de acciones CRUD, y algunas rutas nombradas pertinentes al controlador (cortesía de `resources :books`). Usted puede tener un modelo y controlador `Book`, pero que es lo que realmente presenta al mundo como su recurso, en el sentido REST, existe un alto nivel de abstracción: _El Principito_, historia de prestamos, etc.
 
-La mejor forma de obtener un manejo del soporte REST de Rails es ir desde lo que se sabe a lo que no se sabe. En este caso, desde el tópico de rutas nombradas al tópico más especializado de REST.
+La mejor forma de obtener un manejo del soporte REST de Rails es ir desde lo conocido a lo desconocido. En este caso, desde el tópico de rutas nombradas al tópico más especializado de REST.
 
 ### 3.4.2 Desde las rutas nombradas al soporte REST
 
@@ -99,11 +101,11 @@ usted gana la habilidad de usar helpers amigables en situaciones como
 link_to item.description, auction_path(item.auction)
 ```
 
-El ruteo se asegura que se generará una ruta que gatillará la acción show del controlador auctions. Lo atractivo de este tipo de rutas nombradas es que es conciso y legible.
+La ruta se asegura de generar una ruta que gatillará la acción `show` del controlador `auctions`. Lo atractivo de este tipo de rutas nombradas es que es conciso y legible.
 
-Ahora piense en términos de CRUD, la ruta nombrada `auction_path` esta bien para una acción show (la R de CRUD). Que pasa si buscamos nombres adecuados para rutas nombradas de las acciones `create`, `update`, y `delete`?
+Ahora piense en términos de CRUD, la ruta nombrada `auction_path` esta bien para una acción `show` (la *R* de *CRUD*). Que pasa si buscamos nombres adecuados para rutas nombradas de las acciones `create`, `update`, y `delete`?
 
-Bien, usamos la ruta nombrada `auctions_path` para la acción `show`. Podemos construir nombres como `auction_delete_path` y `auction_create_path`, pero estos son incómodos. Realmente deseamos hacer una llamada a `auction_path` y que signifique diferentes cosas, dependiendo de a cual acción queremos apunte la URL.
+Bien, usamos la ruta nombrada `auctions_path` para la acción `show`. Podemos construir nombres como `auction_delete_path` y `auction_create_path`, pero estos son incómodos. Realmente lo que queremos es hacer una llamada a `auction_path` y que signifique diferentes cosas, dependiendo de a cual acción queremos apunte la URL.
 
 Podemos diferenciar entre el singular (`auction_path`) y el plural (`auctions_path`). Un URL singular hace sentido, semánticamente, cuando usted está haciendo algo con un único objeto auction existente. Si usted está haciendo algo con auctions en general, el plural hace más sentido.
 
@@ -126,7 +128,7 @@ Ya, aunque la estrategia de dividir `auction_path` en un singular y un plural ha
 /auctions
 ```
 
-Como el sistema de ruteo sabrá cuando usamos `auctions_path` como un link y cuando como un formulario, es decir una acción `create` y no una `index`? Necesitamos otro calificador,otra bandera, otra variable sobre la cual diferenciar.
+Como el sistema de ruteo sabrá cuando usamos `auctions_path` como un link y cuando como un formulario, es decir una acción `create` y no una `index`? Necesitamos otro calificador, otra bandera, otra variable sobre la cual diferenciar.
 
 ### 3.4.3 Reingresar el verbo HTTP
 
@@ -135,21 +137,21 @@ El envío de formularios es POST por defecto. Las acciones index son GET. Esto s
 /auctions submitted in a GET request!
 ```
 
-y
+versus
 ```
 /auctions submitted in a POST request!
 ```
 
-Hay dos cosas diferentes. Tenemos que hacer que el sistema de ruteo genere la misma URL -`/auctions`- pero con diferente método de requerimiento HTTP, dependiendo de las circunstancias.
+Son dos cosas diferentes. Tenemos que hacer que el sistema de ruteo genere la misma URL -`/auctions`- pero con diferente método de request HTTP, dependiendo de las circunstancias.
 
-Esto es lo que las facilidades REST de Rails hacen por usted. Le permiten estipular que usted desea `/auctions` ruteada diferentemente, dependiendo del método de requerimiento HTTP. Esto le permite definir rutas nombradas con el mismo nombre pero con inteligencia acerca de los verbos HTTP. En resumen, usa los verbos HTTP para proveer ese manejo extra necesario para lograr todo lo que usted desea lograr en una forma concisa.
+Esto es lo que las facilidades REST del ruteo de Rails hacen por usted. Le permiten estipular que usted desea que `/auctions` rutee diferentemente, dependiendo del método de request HTTP. Esto le permite definir rutas nombradas con el mismo nombre pero con inteligencia acerca de los verbos HTTP. En resumen, usa los verbos HTTP para proveer ese manejo extra necesario para lograr todo lo que usted desea lograr en una forma concisa.
 
 La forma de hacer esto es usar el método de ruteo especial: `resources`. Así luce para auctions:
 ```
 resources :auctions
 ```
 
-Esto es. Haciendo esta llamada dentro del archivo `routes.rb` es equivalente a a definir cuatro rutas nombradas. Y si usted mezcla y hace coincidir esas cuatro rutas nombradas con una variedad de métodos de requerimientos HTTP, terminará con siete útiles - muy útiles- permutaciones.
+Esto es. Haciendo esta llamada dentro del archivo `routes.rb` es equivalente a definir cuatro rutas nombradas. Y si usted mezcla y hace coincidir esas cuatro rutas nombradas con una variedad de métodos de requerimientos HTTP, terminará con siete útiles - muy útiles- permutaciones.
 
 ## 3.5 Las acciones de controlador REST estándar
 
