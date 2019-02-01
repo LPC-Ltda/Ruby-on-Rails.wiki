@@ -278,7 +278,7 @@ La ruta nombrada correspondiente es `edit_item_url(@item)`. Como con `new`, la r
 
 ### 3.5.4 El engaño de PACTH y DELETE
 
-Recién vimos cómo Rails rutea los requerimientos PATCH y DELETE. Algunos clientes HTTP pueden usar estos verbos, pero los formularios en un browser de web no pueden ser enviados con algo que no sea un POST. Rails provee un hack que no hace otra cosa que estar pendiente de cuando eso sucede.
+Recién vimos cómo Rails rutea los request PATCH y DELETE. Algunos clientes HTTP pueden usar estos verbos, pero los formularios en un browser de web no pueden ser enviados con algo que no sea un POST. Rails provee un hack que no hace otra cosa que estar pendiente de cuando eso sucede.
 
 Un requerimiento PATCH o DELETE originados en un browser, en el contexto del REST en Rails, es realmente un requerimiento POST con un campo oculto llamado `method` seteado a `"patch"` o `"delete"`. La aplicación Rails procesa el requerimiento lo tomará y ruteará el requerimiento apropiadamente a la acción `update` o `destroy`.
 
