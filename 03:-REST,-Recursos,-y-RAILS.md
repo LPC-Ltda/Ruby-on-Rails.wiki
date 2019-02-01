@@ -1,12 +1,14 @@
-_Antes de que REST llegara a mí (y todo lo demás) casi nunca sabía donde poner las cosas. -Jonas Nicklas on the Ruby on Rails mailing list_.
+_Antes de que REST llegara, yo (y todo el resto del mundo) casi nunca sabía donde poner las cosas. -Jonas Nicklas on the Ruby on Rails mailing list_.
 
-Con la versión 1.2, Rails introdujo soporte para diseñar APIs consistentes con el estilo REST. Representational state transfer (REST) es un tópico complejo en teoría de la información, y una exploración profunda de él va más allá del alcance de este capítulo. (Ver http://www.ics.uci.edu/~fielding/pubs/dissertations/top.htm, en particular capítulos 5 y 6, además http://rest.blueoxen.net/cgi-bin/wiki.pl). Nosotros tocaremos algunos conceptos clave. En cualquier caso las facilidades para REST en Rails serán utiles para usted incluso si no es un experto o devoto de REST.
+_He llegado a aceptar que ser fundamentalista cuando creo un nuevo controlador para mantenerme adherido a REST me ha servido cada vez mejor. Cada vez que me arrepiento del estado de mis controladores, ha sido porque he tenido muy pocos. He estado tratando de sobrecargar demasiado las cosas._ -DHH interview on Full Stack Radio http://fullstckradio.com/32-
 
-La razón principal es que uno de los problemas inherentes que todos los desarrolladores enfrentan es decidir como nombrar y organizar los recursos y acciones de sus aplicaciones. Las más comunes acciones de toda aplicación con base de datos calzan bien dentro del paradigma REST.
+Representational state transfer (REST) es un tópico complejo en teoría de la información, y una exploración profunda de él va más allá del alcance de este capítulo. (Ver http://www.ics.uci.edu/~fielding/pubs/dissertations/top.htm, en particular capítulos 5 y 6, además http://rest.blueoxen.net/cgi-bin/wiki.pl). Nosotros tocaremos algunos conceptos clave.
+
+La razón por la cual dedicamos un capítulo completo a REST es que uno de los problemas inherentes que todos los desarrolladores enfrentan es decidir como nombrar y organizar los recursos y acciones de sus aplicaciones. Y da la casualidad de que la gran mayoría de las aplicaciones de Rails están respaldadas por bases de datos y se adaptan bien al paradigma REST (también conocido como "diseño RESTful").
 
 ## 3.1 REST en pocas palabras
 
-REST es descrito por su creador, Rot T. Fielding, como un estilo arquitectónico de redes, específicamente el estilo manifiesto en la arquitectura de la World Wide Web. En efecto, Fielding no es sólo el creador de REST sino también uno de los autores del protocolo HTTP mismo. REST y la web tienen una relación cercana.
+REST es descrito por su creador, Rot T. Fielding, como un _estilo arquitectónico_ de redes, específicamente el estilo manifiesto en la arquitectura de la World Wide Web. En efecto, Fielding no es sólo el creador de REST sino también uno de los autores del protocolo HTTP mismo. REST y la web tienen una relación cercana.
 
 Fielding describe REST como una serie de restricciones impuestas sobre la interacción de componentes de un sistema. Básicamente, usted comienza con la proposición de máquinas que pueden hablar con otras, y comienza a reglar ciertas prácticas en unos y otros imponiendo restricciones que incluyen (entre otras) las sigueintes:
 
@@ -15,31 +17,39 @@ Fielding describe REST como una serie de restricciones impuestas sobre la intera
 * Señalización explicita de cahes de respuesta
 * Uso de los metodos de requerimientos HTTP: GET, POST, PUT y DELETE
 
-La World Wide Web permite comunicaciones compiladas en REST. Y también permite violaciones a los principios de REST; las restricciones no están siempre ahí a menos que usted las ponga. Para este capítulo, la cosa más importante que debe comprender es que REST está diseñado para ayudarlo a proveer servicios usando el idioma nativo y los constructos de HTTP. Usted encontrará, si las busca, muchas discusiones comparando REST con, por ejemplo, SOAP -la idea clave de los argumentos pro-REST es que HTTP ya lo habilita a proveer servicios, así que no es necesario un nivel semántico sobre él, sólo usar lo que HTTP ya te da.
+(VEremos que significa cada uno de estos puntos más adelante en este capítulo)
 
-Una de las ventajas de REST es que crece relativamente bien para sistemas grandes, como la web. Otra es que alienta (manda incluso) el uso de identificadores de larga vida estables (URIs). Las máquinas las unas con las otras enviando requerimientos y respuestas etiquetadas con esos identificadores. Los mensajes consisten en representaciones (manifestaciones en texto, XML, formato gráfico, etc.), recursos (descripciones conceptuales de alto nivel de contenidos), o simplemente encabezados HTTP.
+A los sistemas que adhieren a REST se les llama RESTful, mucha de la web misma usa comunicación que cumple con REST, pero notablemente, hay mucho espacio para violaciones de los principios REST. Las restricciones de REST deben ser construidas en un sistema a propósito por su diseñador.
 
-Idealmente al menos, cuando usted le pregunta a una máquina por una representación JSON de un recurso -digamos Romeo y Julieta- usted usará el mismo identificador y el mismo metadata de requerimiento indicando que usted necesita JSON, y usted tendrá la misma respuesta. Y si no es la misma respuesta, hay una razón -como, el recurso que usted esta recuperando es cambiable ("La actual transcripción para Estudiante #3994" por ejemplo).
+Para sacar el máximo provecho de este capítulo, la cosa más importante que debe comprender es que REST está diseñado para ayudarlo a proveer servicios usando el idioma nativo y los constructos de HTTP. Usted encontrará, si las busca, muchas discusiones comparando REST con, por ejemplo, SOAP -la idea clave de los argumentos pro-REST es que HTTP ya nos habilita para proveer servicios, así que no es necesario un nivel semántico sobre él, sólo usar lo que HTTP ya te da.
+
+Una de las ventajas de REST es que crece relativamente bien para sistemas grandes, como la web. Otra es que alienta (manda incluso) el uso de identificadores de larga vida estables (URIs). Las máquinas conversan las unas con las otras enviando requerimientos y respuestas etiquetadas con estos identificadores. Los mensajes consisten en _representaciones_ (manifestaciones en texto, XML, formato gráfico, etc.), recursos (descripciones conceptuales de alto nivel de contenidos), o simplemente encabezados HTTP.
+
+Idealmente al menos, cuando usted le pide a una máquina una representación JSON de un recurso -digamos Romeo y Julieta- usted usará el mismo identificador y el mismo metadata de requerimiento indicando que usted necesita JSON, y usted tendrá la misma respuesta. Y si no es la misma respuesta, hay una razón -como, el recurso que usted esta recuperando es cambiable ("La actual transcripción para Estudiante #3994" por ejemplo).
 
 ## 3.2 Recursos y representaciones
 
-El estilo REST caracteriza la comunicación entre componentes de sistemas (donde un componente es, un web browser o un servidor) como una serie de requerimientos para los cuales las respuestas son representaciones de recursos.
+El estilo REST caracteriza la comunicación entre componentes de sistemas (donde un componente es, un web browser o un servidor) como una serie de requests para los cuales las respuestas son representaciones de recursos.
 
 Un recurso, en este contexto, es un "mapeo conceptual" (Fielding). Los recursos mismo no están atados a una base de datos, un modelo, o un controlador. Ejemplos de recursos incluyen los siguientes:
 
-* La hora del día (actual)
+* La hora del día actual
 * El historial de prestamos de un libro de la biblioteca
 * El texto completo de _El Principito_
-* Un mapa de la playa Jacksonville
-* El inventario de un almacen
+* Un mapa de la playa Jacksonville, Florida
+* El inventario de un almacén
 
-Un recurso puede ser singular o plural, cambiable (como la hora del día) o fijo (como el texto del _El Principito_). Es básicamente una descripción de alto nivel de una cosa que usted está tratando de obtener cuando envía un requerimiento.
+Un recurso puede ser singular o plural, cambiante (como la hora del día) o fijo (como el texto del _El Principito_). Es básicamente una descripción de alto nivel de la cosa que usted está tratando de obtener cuando envía un requerimiento.
 
-Lo que usted obtiene no es nunca el recurso mismo sino una representación de él. Esto es donde REST se transforma en los innumerables tipos de contenido y resultados reales que son las cosas de la web. Un recurso puede, en un punto dado, estar disponible en un número de representaciones (incluso cero). Entonces su sitio puede ofrecer una versión en texto del _El Principito_ pero también una versión en audio. Estas dos versiones pueden ser entendidas como el mismo recurso y pueden ser recuperadas vía el mismo identificador (URI). La diferencia en el tipo de contenido -una representación versus la otra- puede ser negociada separadamente en el requerimiento.
+Un recurso puede ser también efímero, como el resultado de una autenticación en un servidor, o un filtrado temporal de una data tabulada.
+
+Si es permanente, sujeta a cambios o efímera, el punto es que los recursos son sustantivos.
+
+A continuación, es importante darse cuenta que lo que usted obtiene desde un servidor RESTful nunca es el recurso mismo sino una representación de él. Aquí es donde se despliega REST en los innumerables tipos de contenido y entregables reales que son el material de la web.. Un recurso puede, en un punto dado, estar disponible en un número de representaciones (incluso cero). Entonces su sitio puede ofrecer una versión en texto de _El Principito_ pero también una versión en audio. Estas dos versiones pueden ser entendidas como el mismo recurso y pueden ser recuperadas vía el mismo identificador (URI). La diferencia en el tipo de contenido -una representación versus la otra- puede ser negociada separadamente en el requerimiento.
 
 ## 3.3 REST en Rails
 
-El soporte de REST en Rails consiste en métodos para definir recursos en el sistema de ruteo, diseñado para imponer un estilo´, orden y lógica particular en sus controladores y, consecuentemente, en la forma en que el mundo ve su aplicación. Esto es más que una simple convención de nombres (que también la hay). En el largo esquema de cosas, los beneficios que le trae usar el soporte REST de Rails caen en dos categorías:
+El soporte de REST en Rails consiste en métodos para definir recursos en el sistema de ruteo, diseñado para imponer un estilo, orden y lógica particular en sus controladores y, consecuentemente, en la forma en que el mundo ve su aplicación. Hay más que solo un conjunto de convenciones de nombres. (que también la hay). En la visión más amplia de las cosas, los beneficios que le trae usar el soporte REST de Rails caen en dos categorías:
 
 * Conveniencia y buenas prácticas automáticas para usted
 * Una completa interface REST de los servicios de su aplicación para todos los demás
