@@ -207,11 +207,11 @@ La Tabla 3.1 resume lo que pasa. Es un tipo de "tabla de multiplicar" que muestr
 
 (Las acciones `edit` y `new` tienen rutas nombradas únicas, y sus URLs tienen una sintaxis especial.)
 
-Ya que que las rutas nombradas son cruzadas con los métodos de requerimientos HTTP, usted necesitará conocer cómo especificar el método de requerimiento cuando genere una URL, para que sus `clients_url` de GET y sus `clients_url` de POST no gatillen la misma acción del controlador. La mayoría de de lo que usted puede hacer en este respecto puede ser resumido en unas pocas reglas:
+Ya que que las rutas nombradas están ahora cruzadas con los métodos de request HTTP, usted necesitará conocer cómo especificar el método de request cuando genere una URL, para que sus `clients_url` de GET y sus `clients_url` de POST no gatillen la misma acción del controlador. La mayoría de de lo que usted puede hacer en este respecto puede ser resumido en unas pocas reglas:
 
 * El método de requerimiento por defecto es GET.
 * En una llamada `form_tag` o `form_for`, el método POST será usado automáticamente.
-* Cuando lo necesite (lo cual en su mayoría será con las operaciones PATCH y DELETE), usted puede especificar un método de requerimiento junto a la URL generada por la ruta nombrada.
+* Cuando lo necesite (lo cual en su mayoría será con las operaciones PATCH y DELETE), usted puede especificar un método de request junto a la URL generada por la ruta nombrada.
 
 Un ejemplo de la necesidad de especificar una operación DELETE es una situación donde usted desea gatillar una acción `destroy` con un link:
 ```
@@ -223,13 +223,13 @@ Dependiendo del método helper que usted este usando (como en el caso de `form_f
 form_for "auction", url: action_path(auction), html: { method: :patch } do |f|
 ```
 
-El último ejemplo, el cual combinó la ruta nombrada singular con el método PATCH, resultará en una llamada a la acción `update`  cuando se envíe el formulario (según la fila dos, columna cuatro de la tabla 3.1). Usted no tiene que programar normalmente esta funcionalidad específica, porque como veremos después en este libro, Rails automáticamente descifra si usted necesita un POST o PATCH si usted pasa un objeto al helpers del formulario.
+El último ejemplo, el cual combina la ruta nombrada singular con el método PATCH, resultará en una llamada a la acción `update`  cuando se envíe el formulario (según la fila dos, columna cuatro de la tabla 3.1). Usted no tiene que programar normalmente esta funcionalidad específicamente, porque como veremos después en este libro, Rails automáticamente descifra si usted necesita un POST o PATCH si usted pasa un objeto al helpers del formulario.
 
 ### 3.5.1 PATCH versus PUT
 
-Si usted viene de las versiones previas de Rails, usted estará asombrado de de que la acción `update` de una ruta REST esta mapeada al verbo HTTP PATCH en lugar de PUT. En el documento de estándar HTTP RFC 5789, se dice que un requerimiento PUT a un recurso dado se entiende como el reemplazo completo sobre el servidor de origen. Sin embargo, cuando actualizamos un recurso en Rails, rara vez, si es que alguna, usted reemplaza un recurso completo cuando realiza una `update`. Por ejemplo, cuando actualizamos un modelo Active Record, Rails setea el atributo `updated_at` de estampilla de tiempo, no el cliente que requiere.
+Si usted viene de las versiones previas de Rails, usted estará asombrado de que la acción `update` de una ruta RESTful este mapeada al verbo HTTP PATCH en lugar de PUT. En el documento de estándar HTTP RFC 5789, se dice que un requerimiento PUT a un recurso dado se entiende como su reemplazo completo sobre el servidor de origen. Sin embargo, cuando actualizamos un recurso en Rails, rara vez, si es que alguna, usted reemplaza un recurso completo cuando realiza una `update`. Por ejemplo, cuando actualizamos un modelo Active Record, Rails setea el atributo timestamp `updated_at`, no el cliente requerido.
 
-Para seguir mejor la semántica HTTP, Rails usará el verbo HTTP PATCH para actualizaciones. PATCH permite actualizciones totales y parciales de un recurso y es más apropiada a cómo Rails actualiza recursos.
+De esta manera, para implementar mejor la semántica HTTP, Rails usa el verbo HTTP PATCH para actualizaciones. PATCH permite actualizciones totales y parciales de un recurso y es más apropiada a cómo Rails actualiza recursos.
 
 Si usted está actualizando una aplicación Rails existente, el verbo HTTP PUT aún mapeará a la acción `update` en las rutas REST, pero recomendamos cambiarla por PATCH.
 
@@ -237,7 +237,7 @@ Si usted está actualizando una aplicación Rails existente, el verbo HTTP PUT a
 
 Como habrá notado, algunas rutas REST son singulares y otras plurales, la lógica es la siguiente:
 
-1. Las rutas para `show`, `new`, y `destroy` son singulares porque ellas trabajan sobre un recurso particular.
+1. Las rutas para `show`, `new`, `update`, y `destroy` son singulares porque ellas trabajan sobre un recurso particular.
 1. El resto de las rutas son plural. Ellas trabajan con colecciones de recursos relacionados.
 
 Las rutas REST singulares requieren un argumento porque ellas necesitan poder descifrar el id del miembro de la colección referenciado.
@@ -260,7 +260,7 @@ La forma en que esto opera con el ruteo REST es que la acción `create` esta ín
 
 Calzar estos escenarios en dos partes dentro del panorama de recursos es un poco complicado. Un formulario para editar un recurso no es en si mismo, realmente un recurso. Es más como un pre-recurso. Un formulario para crear un nuevo recurso es un tipo de recurso si usted asume que siendo nuevo - es decir, inexistente- es algo que un recurso puede ser y aún ser recurso!
 
-Esta línea de razonamiento es demasiado filosófica para ser útil. La línea final, como ha sido implementada en Rails REST, es la siguiente: La acción `new` es entendida como algo que le proporciona un nuevo, y único (no plural) recurso. Sin embargo, ya que el verbo lógico para esta transacción es GET, y hacer un GET de un único recurso es hablar también de la acción `show`, `new` necesita una ruta nombrada con su nombre.
+Esta línea de razonamiento es demasiado filosófica para ser útil. La línea final, como ha sido implementada en Rails RESTful, es la siguiente: La acción `new` es entendida como algo que le proporciona un nuevo y único (no plural) recurso. Sin embargo, ya que el verbo lógico para esta transacción es GET, y hacer un GET de un único recurso es hablar también de la acción `show`, `new` necesita una ruta nombrada con su nombre.
 
 Esta es la razón por la que tenemos que usar
 ```
@@ -269,7 +269,7 @@ link_to "Create a new item", new_item_path
 
 para hacer un link a la acción `items/new`.
 
-La acción `edit` no debe entenderse como un recurso en pleno derecho, sino más bien un tipo de sabor `edición` del recurso `show`. Así que este usa el mismo URL que `show` pero con un tipo de modificador, en la forma de `/edit`, colgando del final, lo cual es consistente con la forma de URL para `new`:
+La acción `edit` es entendida como algo que no le brinda una representación completa de un recurso, exactamente, sino un tipo de edición del recurso show. Así que este usa el mismo URL que `show` pero con un tipo de modificador, en la forma de `/edit`, colgando del final, lo cual es consistente con la forma de URL para `new`:
 ```
 /items/5/edit
 ```
