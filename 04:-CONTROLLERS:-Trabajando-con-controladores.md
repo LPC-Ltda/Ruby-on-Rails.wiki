@@ -10,9 +10,10 @@ Los controladores están también muy relacionados a las vistas, más de lo que 
 
 En este capítulo, veremos que pasa camino a que la acción de un controlador sea ejecutada y que pasa como resultado. En el medio, veremos en extenso el cómo las clases controller son seteadas, particularmente en lo que se refiere a diferentes formas en que podemos renderear vistas. Envolveremos el capítulo con un par de tópicos adicionales relacionados con controladores: callbacks de acciones y streaming.
 
-##4.1 Rack
+## 4.1 Rack
 
-Rack es una interface modular para el manejo de requerimientos web, escrita en Ruby, soporta diferentes servidores web. Ella se abstrae del manejo de requerimientos HTTP y las respuestas dentro de un único y simple método `call` que puede ser usado por cualquier cosa que venga de un script Ruby plano de la misma forma que de Rails mismo.
+
+Rack es una interfaz modular para el manejo de request web, escrita en Ruby, con soporte para muchos servidores web diferentes. Abstrae el manejo de las solicitudes y respuestas HTTP en un único método `call` simple que puede ser utilizado por cualquier cosa, desde un simple script de Ruby hasta Rails.
 
 >Listado 2.1 HelloWorld como una aplicación Rack
 
@@ -24,11 +25,11 @@ class HelloWorld
 end
 ```
 
-Un requerimiento HTTP invoca el método `call` y pasa un hash con variables de ambiente, similar a la forma en que trabaja CGI. El método `call` puede retornar un array de tres elementos que consiste en el status, un hash encabezado de la respuesta, y finalmente, el cuerpo de la respuesta.
+Un requerimiento HTTP invoca el método `call` y pasa un hash con variables de ambiente, similar a la forma en que trabaja CGI. El método call debe devolver una arreglo de tres elementos que consiste en el status, un hash de encabezados de request y, finalmente, el cuerpo de la request.
 
-A partir de Rails 2.3, el manejo de requerimientos se movió al Rack y el concepto de `middleware` fue introducido. Las clases que satisfacen la interface de llamados de Rack pueden ser encadenadas juntas como filtros. El Rack mismo incluye un número de clases de filtros útiles que hacen cosas como logging y manejo de excepciones.
+A partir de Rails 2.3, el manejo de requests se movió al Rack y el concepto de `middleware` fue introducido. Las clases que satisfacen la interface call del Rack pueden ser encadenadas juntas como filtros. El Rack mismo incluye un número de clases de filtros útiles que hacen cosas como logging y manejo de excepciones.
 
-Rails 3 llevó un paso más allá y fue rediseñado desde cero para aprovechar al máximo los filtros de rack de forma modular y extensible. Una completa explicación del refuerzo Rack de Rails está fuera del alcance de este libro, especialmente porque Rack no juega realmente en el día a día del desarrollo de una aplicación. Sin embargo es conocimiento esencial de Rails 4 entender que mucho del Action Controller es implementado como módulos middleware de Rack. Si desea ver cuales filtros Rack están habilitados para su aplicación Rails? Hay una tarea rake para ello!
+Rails 3 llegó un paso más allá y fue rediseñado desde cero para aprovechar al máximo los filtros de rack de forma modular y extensible. Una completa explicación del rediseño de Rack de Rails está fuera del alcance de este libro, especialmente porque Rack no juega realmente en el día a día del desarrollo de una aplicación. Sin embargo es conocimiento esencial de Rails entender que mucho del Action Controller es implementado como módulos middleware de Rack. Si desea ver cuales filtros Rack están habilitados para su aplicación Rails? Hay una tarea rake para ello!
 ```
 $ rake middleware
 use Rack::Runtime
@@ -50,10 +51,10 @@ use ActionDispatch::ParamsParser
 use Rack::Head
 use Rack::ConditionalGet
 use Rack::ETag
-run Example::Aplication.routes
+run Example::Application.routes
 ```
 
-Lo que está en espera de la comprobación por las migraciones "Active Record" tienen que ver de algún modo con atender requerimientos?
+¿Qué tiene que ver la verificación de las migraciones de Active Record pendientes con la solicitud de requests?
 ```
 module ActiveRecord
   class Migration
@@ -70,9 +71,9 @@ module ActiveRecord
 end
 ```
 
-Ah, esto no quiere decir que las migraciones de Active Record tengan algo específico que hacer con el servicio de requerimientos, Es que Rails 4 está diseñado en tal forma que diferentes aspectos de su comportamiento son introducidos dentro de la cadena de llamados a requerimientos como componentes individuales del _Rack middleware_ o _filtros_.
+Ahh, esto no quiere decir que las migraciones de Active Record tengan algo específico que hacer con el servicio de request, Es que Rails está diseñado en tal forma que diferentes aspectos de su comportamiento son introducidos dentro de la cadena de llamados a request como componentes individuales del _Rack middleware_ o _filtros_.
 
-###4.1.1 Configurando su _stack middleware_
+### 4.1.1 Configurando su _Middleware Stack_
 
 Su objeto aplicación le permite acceder y manipular el stack Rack middleware durante la inicialización vía `config.middleware` así:
 ```
@@ -88,35 +89,35 @@ module Example
 end
 ``` 
 
-> Como he encontrado al experimentar con el nombre `Rack::Lobster`, su clase Rack middleware personalizada necesita tener un método `initializer` explícito, incluso si no requiere argumentos runtime.
+> Como he encontrado al experimentar con el divertido nombre `Rack::Lobster`, su clase Rack middleware personalizada necesita tener un método `initializer` explícito, incluso si no requiere argumentos runtime.
 
 Los métodos de `config.middleware` le dan un control fino sobre el orden en el cual su stack middleware es configurado. El parámetro `args` es un hash de atributos opcional que se pasa al método `initializer` de su filtro Rack.
 
-**4.1.1.1 `config.middleware.insert_after(existing_middleware, new_middleware, args)`**
+* `config.middleware.insert_after(existing_middleware, new_middleware, args)`
 
 Agrega un nuevo middleware después de un middleware específico existente en el stack de middlewares.
 
-**4.1.1.2 `config.middleware.insert_before(existing_middleware, new_middleware, args)`**
+* `config.middleware.insert_before(existing_middleware, new_middleware, args)`
 
 Agrega un nuevo middleware antes de un middleware específico existente en el stack de middlewares.
 
-**4.1.1.3 `config.middleware.delete(middleware)`**
+* `config.middleware.delete(middleware)`
 
 Remueve un middleware específico del stack
 
-**4.1.1.4 `config.middleware.swap(existing_middleware, new_middleware, args)`**
+* `config.middleware.swap(existing_middleware, new_middleware, args)`
 
 Intercambia un middleware específico del stack con una nueva clase.
 
-**4.1.1.5 `config.middleware.use(new_middleware, args)`**
+* `config.middleware.use(new_middleware, args)`
 
 Toma la referencia de clase como su parámetro y sólo agrega el middleware deseado al final del stack middleware.
 
-##4.2 Action Dispatch: Donde todo comienza
+## 4.2 Action Dispatch: Donde todo comienza
 
-El código del controlador y vistas en Rails siempre ha sido parte de su framework "Action Pack". A partir de Rails 3, el despacho de requerimientos fue sacado dentro de su propio subcomponente de Action Pack llamado Action Dispatch. Este contiene clases que hacen la interface del resto del sistema del controller al Rack.
+El código del controlador y vistas en Rails siempre ha sido parte de su framework "Action Pack". A partir de Rails 3, el despacho de request fue sacado dentro de su propio subcomponente de Action Pack llamado Action Dispatch. Este contiene clases que hacen interface entre resto del sistema del controller y el Rack.
 
-###4.2.1 Manejo de requerimiento
+### 4.2.1 Manejo de request
 
 El punto de entrada para un requerimiento es una instancia de `ActionDispatch::Routing::RouteSet`, el objeto sobre el cual usted puede llamar `draw` al comienzo del archivo `config/routes.rb`.
 
@@ -130,15 +131,17 @@ tiene una instancia de dispatcher asociada a ella, cuyo método `call` se termin
 FooController.action(:index).call
 ```
 
+> Antes de Rails 4, el RouteSet convertiría sus datos de ruta en una matriz de expresiones regulares. Cuando era necesario enviar una solicitud, se iteraba a través de la matriz e intentaba hacer coincidir las URL proporcionadas una por una. Funcionó, pero fue relativamente lento. Hoy en día, el módulo de enrutamiento central en ActionDispatch se llama Journey. Utiliza técnicas informáticas avanzadas para hacer sus cosas, como un gráfico de transición generalizado (GTG) y autómatas finitos no determinísticos (NFA). Si profundiza en su código base, ¡encontrará un archivo de gramática Yacc para analizar las definiciones de ruta!
+
 Como cubrimos en la sección "Rutas como Rack endpoints" en el Capítulo 2, "Ruteo", el conjunto de rutas puede llamar cualquier tipo de Rack endpoint, como una app Sinatra, una macro de redireccionamento, o un lambda puro. En estos casos, no se involucra el dispatcher.
 
 Todo esto ocurre rápido detrás de la escena. Es poco probable que usted necesite hurgar en el código del ActionDispatch; es ese tipo de cosas que usted puede dar por garantizadas y sólo trabajar. Sin embargo para realmente comprender el estilo Rails, es importante saber que pasa con el dispatcher. En particular, es importante recordar que las distintas partes de su aplicación son sólo pedazos (a veces grandes) de código Ruby que serán cargados dentro del interprete Ruby que corre.
 
-###4.2.2 Intimemos con el Dispatcher
+### 4.2.2 Intimemos con el Dispatcher
 
 Sólo con el propósito de aprender, gatillemos el mecanismo de despacho de Rails manualmente. Haremos este pequeño ejercicio desde el comienzo, partiendo con una nueva aplicación Rails
 ```
-$ rails new dispatch_me
+$ rails new dispatch_me --skip-turbolinks --skip-spring --skip-action-cable
 ```
 
 Ahora creamos un controlador único `demo` con una acción `index` (note que Haml es seteado como nuestro lenguaje de template):
@@ -181,13 +184,14 @@ No es un gran logro del diseño, pero hará el truco.
 Ahora que tenemos un conjunto de dominós en fila, solo debemos empujar el primero: el dispatcher. Para hacer esto, empezaremos con ejecutar la consola Rails desde el directorio de la aplicación.
 ```
 $ rails console
-Loadding development environment
+Loadding development environment (Rails 5.0.0.1)
 >>
 ```
 
-Hay algunas variables del servidor web que Rack espera usar para el proceso de requerimientos. Ya que vamos a invocar el dispatcher manualmente, debemos setear estas variables de esta forma en la consola (sin las líneas de salida para abreviar).
+Hay algunas variables del servidor web que Rack espera usar para el proceso de request. Ya que vamos a invocar el dispatcher manualmente, debemos setear estas variables de esta forma en la consola (sin las líneas de salida para abreviar).
 ```
 >> env = {}
+>> env['REMOTE_ADDR'] = '127.0.0.1'
 >> env['REQUEST_METHOD'] = 'GET'
 >> env['PATH_INFO'] = '/demo/index'
 >> env['rack.input'] = StringIO.new
@@ -196,24 +200,20 @@ Hay algunas variables del servidor web que Rack espera usar para el proceso de r
 Ahora que hemos replicado un ambiente HTTP, estamos listos para engañar al dispatcher y hacerlo pensar que se está enviando un requerimiento. Realmente, esto es enviar un requerimiento. Tan sólo que proviene de la consola y no de un servidor web.
 ```
 >> rack_body_proxy = DispatchMe::Application.call(env).last
+=> #<Rack::BodyProxy:0x007f8163bb8be0 @
+         body=#<Rack::BodyProxy:0x007f8163bb8c30 @
+         body=#<Rack::BodyProxy:0x007f8163bb8e88 @
+         body=#<Rack::BodyProxy:0x007f816b911330 @
+         body=#<Rack::BodyProxy:0x007f816b912aa0 @
+         body=["<!DOCTYPE html>...
 >> rack_body_proxy.last
-=> "<!DOCTYPE html>\n<html>\n<head>\n  <title>DispatchMe</title>\n
-<link data-turbolinks-track=\"true\" href=\"/assets/application.css?body=1\"
-media=\"all\" rel=\"stylesheet\"  />\n<link data-turbolinks-track=\"true\"
-href=\"/assets/demo.css?body=1\" media=\"all\" rel=\"stylesheet\" />\n
-<script data-turbolink-track=\"true\"
-src=\"/assets/jquery.js?body=1\"></script>\n
-<script data-turbolink-track=\"true\"
-src=\"/assets/jquery_ujs.js?body=1\"></script>\n
-<script data-turbolink-track=\"true\"
-src=\"/assets/turbolink.js?body=1\"></script>\n
-<script data-turbolink-track=\"true\"
-src=\"/assets/demo.js?body=1\"></script>\n
-<script data-turbolink-track=\"true\"
-src=\"/assets/application.js?body=1\"></script>\n
-<meta content=\"aythenticity_token\"  name=\"csrf-param\"  />\n
-<meta content=\"cmfwNmZzzqRv94sv750n05Mon1C0XeWzuG90PUOeqPc=\"
-name=\"csrf-token\"  />\n</head>\n<body>\n\nHello\n\n\n</body>\n</html>\n"
+=> "<!DOCTYPE html>
+    <html>
+      <head>...</head>
+      <body><h1>Demo#index</h1>
+        <p>Find me in app/views/demo/index.html.erb<(p>
+      </body>
+    </html>
 ```
 
 Si usted desea ver todo lo contenido en el objeto `ActionDispatch::Response` retornado desde `call`, intente el siguiente código:
@@ -221,19 +221,19 @@ Si usted desea ver todo lo contenido en el objeto `ActionDispatch::Response` ret
 >> y DispatchMe::Application.call(env)
 ```
 
-El método manual `y` formatea sus argumentos como un string YAML, haciéndolo más fácil de entender. No reproducimos aquí la salida porque es enorme.
+El método manual `y` formatea sus argumentos como un string YAML, haciéndolo más fácil de entender. No reproducimos aquí la salida porque es enorme, pero esta incluye cosas como encabezados HTTP.
 
-Así hemos ejecutado el método `call` de nuestra aplicación Rails, y como resultado, la acción `index` fue ejecutada, el template index (tal como está) fue rendereado, y el resultado del rendereo fue envuelto en algunos encabezados HTML y retornados.
+Volviendo al proceso de despacho, hasta ahora hemos ejecutado el método `call` de nuestra aplicación Rails y, como resultado, la acción de `index` se ejecutó y la plantilla index (tal como está) fueron rendereados y los resultados del render fueron envieltos en algunos encabezados HTTP y devueltos.
 
 Sólo piense, si usted fuera un servidor web en lugar de un humano y hubiera hecho la misma cosa, usted podría ahora retornar el encabezado del documento, "Hello!", y todo al cliente.
 
-Usted puede seguir el rastro de migas de pan incluso más allá explorando el código fuente de Rails, pero para comprender la cadena de eventos en un requerimiento Rails y el rol del controlador, el vistazo bajo el capó que hemos hecho es suficiente.
+Usted puede seguir el rastro de migas de pan incluso más allá explorando el código fuente de Rails, pero para comprender la cadena de eventos en un request Rails y el rol del controlador, el vistazo bajo el capó que hemos hecho es suficiente.
 
 > Note que si usted le proporciona al Rack una ruta que resuelve a un archivo estático, este será servido directamente desde el servidor web sin involucrar al stack de Rails. Como resultado, el objeto retornado por el dispatcher para un archivo estático es diferente que el que usted puede esperar.
 
-##4.3 Render hacia la vista...
+## 4.3 Render hacia la vista...
 
-El objetivo de una acción de controlador típica es renderear un template de vista -esto es, llenar el template y manejar el resultado, usualmente un documento HTML, de vuelta al servidor para ser enviado al cliente. Extrañamente -al menos puede parecerle un poco extraño, aunque no ilógico- usted no necesitará realmente definir una acción de controlador, ya que usted tiene un template que coincide con el nombre de la acción.
+El objetivo de una acción de controlador típica es renderear un template de vista -esto es, llenar el template y manipular el resultado, usualmente un documento HTML, de vuelta al servidor para ser enviado al browser. Extrañamente -al menos puede parecerle un poco extraño, aunque no ilógico- usted no necesitará realmente definir una acción de controlador, ya que usted tiene un template que coincide con el nombre de la acción.
 
 Usted puede intentar esto en un modo "bajo el capó". Vaya a `app/controller/demo_controller.rb` y borre la acción `index` el archivo lucirá vacío así:
 ```
@@ -245,9 +245,9 @@ No borre el archivo `app/views/demo/index.html.haml`, y entonces pruebe un ejerc
 
 A propósito, asegúrese de volver a cargar la consola cuando haga cambios -no reacciona a los cambios en el código fuente automáticamente. La forma más simple de volver a cargar es simplemente tipear `reload!`. Pero tenga cuidado que no exista alguna instancia de un objeto Active Record que usted tenga que necesite ser vuelto a cargar (usando su método individual `reload`). Algunas veces es más simple salir de la consola y volver a levantarla nuevamente.
 
-###4.3.1 En caso de duda, render
+### 4.3.1 Cuando dude, render
 
-Rails sabe que cuando obtiene un requerimiento para la acción `index` del controlador demo, lo que realmente importa es mandar algo de vuelta al servidor. Así que si no hay acción `index` en el archivo controlador, Rails se encoje de hombros y dice, "Bien, sólo asumamos que hay una acción `index`, estaría vacía de todas formas, y sólo renderea `index.html.haml`. Así que eso es lo que yo haré.
+La gente ama decir que Rails es mágico. Este es el tipo de cosa de la que hablan. Rails sabe que cuando obtiene un request para la acción `index` del controlador demo, lo que realmente importa es mandar algo de vuelta al servidor. Así que si no hay acción `index` en el archivo controlador, Rails se encoje de hombros y dice, "Bien, sólo asumamos que hay una acción `index`, estaría vacía de todas formas, y sólo renderea `index.html.haml`. Así que eso es lo que yo haré.
 
 Usted puede aprender algo de una acción vacía del controlador. Así que vamos de vuelta a esta versión del controlador demo:
 ```
@@ -272,13 +272,15 @@ Usted no tiene que hacerlo, porque esto asume que es lo que usted desea, y eso e
 
 El comando `render`, sin embargo, hace más que sólo proveer una forma de contarle a Rails que haga algo que va a hacer de todas formas.
 
-###4.3.2 Rendereo explícito
+### 4.3.2 Rendereo explícito
 
 Renderear un template es como ponerse una camisa: Si no le gusta la primera que usted encuentra es su closet -la por defecto, digamos- usted puede alcanzar otra para ponérsela a cambio.
 
 Si una acción de controlador no desea renderear su template por defecto, puede renderear uno diferente llamando al método `render` explícitamente. Cuaquier archivo template en el arbol de directorio `app/views` esta disponible. (Realmente esto no es exáctamente cierto, cualquier template en el sistema completo está disponible!) Pero por qué desearía la acción de su controlador renderear un template diferente al que tiene por defecto? Hay varias razones, y viendo algunas de ellas podremos cubrir todas las características del método `render` del controlador.
 
-###4.3.3 Rendereando otro template de la acción
+> Si desea capturar una llamada a `render` sin enviarla automáticamente al navegador, puede llamar a `render_to_string` en su lugar. Toma exactamente las mismas opciones que `render`, pero devuelve una string en lugar de desencadenar una respuesta.
+
+### 4.3.3 Rendereando otro template de la acción
 
 Una razón común para renderear un template completamente diferente es redesplegar un formulario cuando ha sido enviado con data inválida y necesita corrección. En tales circumstancias, la estrategia web usual es desplegar el formulario con la data enviada y gatillar simultáneamente el despliegue de alguna información de error para que el usuario pueda corregir el formulario y volver a enviar.
 
@@ -311,7 +313,7 @@ En una falla -esto es, si `@event.save` no retorna `true`, rendereamos el templa
 
 Note que el template mismo no "sabe" que ha sido rendereado por la acción `create` en lugar de por la acción `new`. Sólo hace su trabajo: Llena y expande e interpola, basado en las instrucciones que contiene y la data (en este caso `@event`) que el controlador le ha pasado.
 
-###4.3.4 Rendereo de un template completamente diferente
+### 4.3.4 Rendereo de un template completamente diferente
 
 En una forma similar, si usted esta rendereando un template para un acción acción, es posible renderear cualquier template en su aplicación llamando a `render` con un string apuntando al archivo template deseado. El método `render`  es muy robusto en su habilidad de interpretar que template está usted tratando de referenciar.
 ```
@@ -332,7 +334,7 @@ La opción `:template` sólo trabaja con una ruta relativa a la raíz del templa
 
 > Use sólo lo suficiente para eliminar la ambigüedad. Si usa los valores por defecto de tipo de contenido de la solicitud cuando tiene dos plantillas que se diferencian sólo por lenguaje de plantillas, _lo estás haciendo mal_.
 
-###4.3.5 Rendereando un template partial
+### 4.3.5 Rendereando un template partial
 
 Otra opción es renderear un template partial (usualmente referenciado sólo como un `partial`). El uso de templates `partial` le permite organizar el código de sus templates en archivos pequeños. Los `partials` pueden también ayudarlo a eliminar el desorden y lo alientan a romper el código de su template en módulos reusables.
 
@@ -358,7 +360,7 @@ Estas tres líneas renderean el template `app/views/products/_product.html.haml`
 
 El rendereo partial desde un controlador es mayormente usado en conjunto con las llamadas AJAX que necesitan actualizar dinámicamente segmentos de una página ya desplegada. La técnica, sobre el uso genérico de partials en las vistas, es cubierto en gran detalle en el Capítulo 10, "Action View".
 
-###4.3.6 Rendereando código template inline
+### 4.3.6 Rendereando código template inline
 
 Ocasionalmente, usted necesita enviar al browser el resultado de la traducción de un fragmento de código de plantilla demasiado pequeño como para merecer su propio partial. Admito que esta es una práctica contenciosa, porque es una violación fragante a la separación de preocpaciones entre los niveles MVC.
 
@@ -369,7 +371,7 @@ render inline: "%span.foo #{@foo.name}", type: "haml"
 
 > Si usted fuera uno de mis empleados, lo retaría por usar código de vistas en el controlador, incluso si fuera sólo una línea. Mantenga su código de vistas en las vistas!
 
-###4.3.7 Rendereando texto
+### 4.3.7 Rendereando texto
 
 Que pasa si usted sólo necesita enviar texto plano de vuelta al browser, particularmente cuando responde a Ajax y ciertos tipos de requerimientos de servicios web?
 ```
@@ -381,7 +383,7 @@ Desafortunadamente, si usted no pasa una opción adicional `:content_type`, Rail
 render text: 'Submission accepted', content_type: 'text/plain'
 ```
 
-###4.3.8 Rendereando otros tipos de data estructurada
+### 4.3.8 Rendereando otros tipos de data estructurada
 
 El comando `render` también acepta una serie de opciones (convenientes) para retornar data estructurada como JSON o XML. El content-type de la respuesta debe ser seteado y las opciones adicionales aplicarán. (Yehuda ha escrito una excelente descripción de cómo registrar diferentes opciones de rendereo en http://blog.engineyard.com/2010/render-options-in-rails-3)
 
@@ -418,7 +420,7 @@ Cualquier opción adicional pasada a `render :xml` serán también incluidas en 
 render xml: @projects, include: :tasks
 ```
 
-###4.3.9 Rendereando nothing
+### 4.3.9 Rendereando nothing
 
 En raras ocasiones usted no necesita renderear nada. (Para eliminar un bug en Safari, renderear nada realmente significa enviar un caracter espacio único al browser).
 ```
@@ -435,7 +437,7 @@ El método `head` también acepta un hash de opciones que es interpretado como n
 head :created, location: auction_path(@auction)
 ```
 
-###4.3.10 Opciones de rendereo
+### 4.3.10 Opciones de rendereo
 
 La mayoría de las llamadas al método `render` aceptan opciones adicionales. Aquí están en orden alfabético.
 
@@ -514,7 +516,7 @@ El servidor encontró una condición inesperada que lo previene de completar el 
 
 El código 503 ocurre cuando un sitio está abajo por mantenimiento, particularmente cuando hacemos upgrade de servicios web REST.
 
-##4.4 Opciones de layout adicionales
+## 4.4 Opciones de layout adicionales
 
 Usted puede especificar opciones de layout al nivel de la clase del controlador si usted desea volver a usar layout por múltiples acciones.
 ```
@@ -533,7 +535,7 @@ El método `layout` puede aceptar Strings, Symbol o booleanos, con un hash de ar
 
 Los argumentos opcionales son `:only` o `:except` y esperan un array de nombres de acciones a las cuales deben aplicar o no aplicar el layout que se especifica.
 
-##4.5 Redirección
+## 4.5 Redirección
 
 El ciclo de vida de una aplicación Rails esta dividida en requerimientos. Renderear un template, ya sea el por defecto o uno alternativo -o, para el caso, renderear un partial, algún texto o cualquier cosa- es el paso final en el manejo de un requerimiento. Redireccionar, sin embargo significa terminar el requerimiento actual e iniciar uno nuevo.
 
@@ -560,7 +562,7 @@ HTTP 1.1 resuelve este problema con la introducción de dos nuevos códigos de e
 Si usted alguna vez necesita una redirección 307 -digamos, para seguir procesando un requerimeinto POST en una acción diferente- usted puede siempre lograr su redireccionamiento personalizado asignando una ruta a `response.header["Location"]` y entonces renderear con `render status: 307`.
 >
 
-###4.5.1 El método `redirect_to`
+### 4.5.1 El método `redirect_to`
 
 El método `redirect_to` tiene dos parámetros:
 ```
@@ -632,7 +634,7 @@ def show
 end
 ```
 
-##4.6 Comunicación Controller/View
+## 4.6 Comunicación Controller/View
 
 Cuando un template de vista es rendereado, éste generalmente hace uso de la data que el controlador a sacado desde la base de datos, En otras palabras, el controlador obtiene lo que necesita del nivel modelo y lo entrega a la vista.
 
@@ -646,7 +648,7 @@ Así las variables de instancia, en virtud de esto, son la peor opción  para la
 
 > Yo soy un viejo irritable y molesto, Rails está mal, mal, mal. Usar variables de instancia para compartir data con las vistas apesta. Si usted desea ver cómo mi librería "Decent Exposure" ayuda a eliminar esta horrible práctica, salte hasta la sección "Decent Exposure" en Capítulo 10, "Action View".
 
-##4.7 Callbacks de acción
+## 4.7 Callbacks de acción
 
 Las callback de acciones permiten que el controlador ejecute código compartido de pre y post proceso para sus acciones. Estos callbacks pueden ser usados para hacer autenticación, caching, o auditar antes de que la acción destinada se realice. Las declaraciones de callbacks son métodos de clase estilo macros -esto es, ellas aparecen en la cima de su método controlador, dentro del contexto de la clase, antes de la definición de métodos. También eliminamos los paréntesis en torno a los argumentos del método, para enfatizar su naturaleza declarativa, como este:
 ```
@@ -671,7 +673,7 @@ Usted debe hacer que su método callback de acciones sea `protected` o `private`
 
 Importante, los callbacks de acciones tiene acceso a `request`, `response` y todas las variables de instancia seteadas por otros callbacks en la cadena o por la acción (en el caso del callback `after`) Los callback de acciones pueden setear variables de instancias para ser usadas por la acción requerida y frecuentemente hacen eso también.
 
-###4.7.1 Herecia de los callbacks de acciones
+### 4.7.1 Herecia de los callbacks de acciones
 
 La jerarquía de la herencia del controlador comparte los callbacks de acciones hacia abajo. Su aplicación Rails promedio tienen un `ApplicationController` desde el cual todos los otros controladores heredan, así que si usted desea agregar callbacks de acciones que estén siempre corriendo, sin importar que, este es el lugar para hacerlo también.
 ```
@@ -707,7 +709,7 @@ end
 
 Cualquier acción realizada sobre `BankController` (o cualquiera de sus subclases) causará que el método `audit` sea llamado antes de que la acción requerida sea ejecutada. Sobre el `VaultController`, primero es llamado el método `audit`, seguido por `verify_credentials`.  Porque ese es el orden en que los callbacks han sido especificados. (Los callbacks son ejecutados en el contexto de clase donde ellos son declarados, y el `BankController` tiene que ser cargado antes que `VaultController`, ya que es su clase padre.) Si ocurre que el método `audit` llama a `render` o a `redirect_to` por alguna razón, `verify_credentials` y la acción requerida no serán llamadas nunca. Esto es llamado detener la cadena de callbacks de acciones.
 
-###4.7.2 Tipos de callback de acciones
+### 4.7.2 Tipos de callback de acciones
 
 Un callback de acción puede tomar una de tres formas: referencia del método (symbol), clase externa, o block. La primera es por lejos la más común y trabaja referenciando un método protegido en alguna parte de la jerarquía de herencia del controlador. En el ejemplo del Listado 4.1, tanto `BankController` como `VaultController` usan esta forma.
 
@@ -744,7 +746,7 @@ end
 
 El block es ejecutado en el contexto de la instancia del controlador, usando `instance_eval`. Esto significa que el bloque tiene acceso tanto al objeto requerimiento como al objeto response completos con los métodos convenientes para params, sessiones, template y asignaciones.
 
-###4.7.3 Ordenamiento de la cadena de callbacks de acciones
+### 4.7.3 Ordenamiento de la cadena de callbacks de acciones
 
 Al usar `before_action` y `after_action`  agregamos los callbacks especificados a la cadena ya existente. Esto es usualmente suficientemente bueno, pero algunas veces usted debe cuidar más el orden en que se ejecutan los callbacks. Cuando este es el caso, usted puede usar `prepend_before_action` y `prepend_after_action`. Los callbacks agregados por estos métodos serán puestos al comienzo de sus respectivas cadenas y ejecutados antes que el resto, como en el ejemplo del Listado 4.3.
 
@@ -762,7 +764,7 @@ La cadena de acciones callback para el `CheckoutController` es ahora `:ensure_it
 
 Usted puede puede pasar múltiples argumentos de callbacks de acciones para cada tipo así como también un block. Si un block es dado, este es tratado como el último argumento.
 
-###4.7.4 Callbacks de accion Around
+### 4.7.4 Callbacks de accion Around
 
 Los callbacks de acción around envuelven una acción, ejecutando código tanto antes como después de la acción que ellos envuelven. Ellos pueden ser declarados como referencias de métodos, blocks, u objetos con un método de clase `around`.
 
@@ -804,7 +806,7 @@ class BenchmarkingActionCallback
 end
 ```
 
-###4.7.5 Saltarse la cadena de callbacks de acciones
+### 4.7.5 Saltarse la cadena de callbacks de acciones
 
 Al declarar un callback de acción sobre la clase base convenientemente se aplica a sus subclases, pero algunas veces una subclase puede saltarse algunas de las callback de acción de una superclase:
 ```
@@ -822,7 +824,7 @@ class HackedTogetherController < ApplicationController
 end
 ```
 
-###4.7.6 Condiciones de los callbacks de acciones
+### 4.7.6 Condiciones de los callbacks de acciones
 
 Los callbacks de acciones pueden ser limitados a acciones específicas declarando las acciones a incluir o excluir, usando las opciones `:only` o `:except`. Ambas opciones aceptan acciones únicas (como `only: :index`) o arreglos de acciones (`except: [:foo, :bar]`).
 ```
@@ -842,7 +844,7 @@ class Journal < ActionController::Base
 end
 ```
 
-###4.7.7 Deteniendo la cadena de callbacks de acciones
+### 4.7.7 Deteniendo la cadena de callbacks de acciones
 
 Los métodos `before_action` y `around_action` pueden detener el requerimiento antes que el cuerpo del método de acción del controlador sea ejecutado. Esto es útil, por ejemplo, para denegar acceso a los usuarios no autenticados. Como mencionamos antes, todo lo que usted tiene que hacer para detener la cadena de acciones before es llamar a `render` o a `redirect_to`. Los callback de accion after no serán ejecutados si la cadena de acciones before fue detenida.
 
@@ -852,7 +854,7 @@ Los callbacks de acción around detienen el requerimiento a menos que que el blo
 
 Rails tiene soporte empaquetado para hacer streaming de contenido binario hacia el cliente que envía el requerimiento, en oposición a sus funcionamiento normal renderea templates de vistas.
 
-###4.8.1 `ActionController::Live
+### 4.8.1 `ActionController::Live
 
 En Rails 4 se está introduciendo el módulo `ActionController::Live`, un controlador mixin que habilita a las acciones del controlador a hacer stream al vuelo de data generada para el cliente.
 
@@ -883,7 +885,7 @@ Cuando use live streaming, hay un par de cosas que tomar en consideración:
 
 Para una interesante perspectiva acerca del porque live streaming fue agregado a Rails y como utilizarlo para servir eventos enviados por el servidor, asegurese de leer el post del blog de Aaron Patterson sobre el tema (http://tenderlovemaking.com/2012/07/30/is-it-live-.html).
 
-###4.8.2 Streaming de vistas via `render stream: true`
+### 4.8.2 Streaming de vistas via `render stream: true`
 
 Por defecto, cuando una vista es rendereada en Rails, primero renderea el template y luego el layout de la vista. Cuando retorna una respuesta al cliente, todas las consultas requeridas de Active Record son ejecutadas, y el template completamente rendereado es retornado.
 
@@ -903,7 +905,7 @@ Esta aproximación puede ser sólo usada para renderear templates. Para renderea
 
 Rails también soporta el envío de buffers y archivos con dos métodos en el modulo `ActionController::Streaming`: `send_data` y `send_file`.
 
-###4.8.3 `send_data(data, options = {})`
+### 4.8.3 `send_data(data, options = {})`
 
 El método `send_data` le permite enviar data textual o binaria en un buffer al usuario como un archivo nombrado. Usted puede setear opciones que afectan el tipo de contenido y nombre aparente y alterar si un intento es hecho de desplegar la data en línea con otro contenido en el browser o el usuario es prompteado para bajarlo como un adjunto.
 
@@ -941,7 +943,7 @@ class CaptchaController < ApplicationController
 end
 ```
 
-###4.8.4 `send_file(path, options ={})
+### 4.8.4 `send_file(path, options ={})
 
 El método `send_file` envía un archivo existente hacia el cliente usando el middleware `Rack::Sendfile`, el cual intercepta la respuesta y la reemplaza con un encabezado de web server es pecífico `X-Sendfile`. El servidor web se hace responsable entonces de escribir el contenido del archivo al cliente en lugar de Rails. Esto puede reducir dramáticamente la cantidad de trabajo realizado en Ruby y toma ventaja del código optimizado de los servidores web para entregar archivos (http://rack.rubyforge.org/doc/Rack/Sendfile.html).
 
@@ -1025,7 +1027,7 @@ send_file @video_file.path, filename: video_file.title + 'fvl', type: 'video/x-f
 
 Sin importar como usted lo haga, usted se debe preguntar porque necesitaría un mecanismo para enviar archivos al browser, ya que éste ya tiene uno que requiere archivos desde el directorio `public`. Bueno, muchas veces una aplicación web debe manejar archivos que se necesitan ser protegidos del acceso público. (Este es un requerimiento común para websites de adultos que se administran por membresía).
 
-##4.9 Variantes
+## 4.9 Variantes
 
 Nuevo en Rails 4.1, una variante de Action Pack agrega la habilidad de renderear diferentes templates HTML, JSON, y XML basado en algún criterio. Para ilustrar, asumamos que tenemos una aplicación que requiere templates específicos para ser rendereados para dispositivos iPhone solamente, podemos setear una variante de requerimiento en un callback `before_action`.
 ```
