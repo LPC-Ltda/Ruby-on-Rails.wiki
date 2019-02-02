@@ -758,7 +758,7 @@ Como cliente o consumidor de servicios REST, usted no recupera realmente un recu
 
 ### 3.11.1 El método `respond_to`
 
-La habilidad de retornar diferentes representaciones en las prácticas de RESTful Rails esta basada en el método `respond_to` en el controlador, el cual, como usted ha visto en los capítulos anteriores, le permite retornar diferentes respuestas dependiendo de lo que el cliente desea. Por otra parte, cuando usted crea rutas de recursos, usted automáticamente obtiene reconocimiento de URLs terminados con un punto más un parámetro `:format`.
+La habilidad de retornar diferentes representaciones en las práctica RESTful de Rails esta basada en el método `respond_to` en el controlador, el cual, como usted ha visto en los capítulos anteriores, le permite retornar diferentes respuestas dependiendo de lo que el cliente desea. Por otra parte, cuando usted crea rutas de recursos, usted automáticamente obtiene reconocimiento de URLs terminados con un punto más un parámetro `:format`.
 
 Por ejemplo, asumiendo que usted tiene `resources :auctions` en su archivo de rutas y algo de lógica `respond_to` en el `ActionsController` como lo siguiente:
 ```
@@ -775,31 +775,33 @@ Esto le permite conectarse a este URL: `/auctions.xml`.
 
 El ruteo de recursos se asegurará que la acción `index` sea ejecutada. Este también reconocerá el `.xml` al final de la ruta e interaccionará con `respond_to` de acuerdo a esto, retornando  la representación XML.
 
-Hay también una forma más concisa de manejar esto ahora usando el método `respond_with`.
+### 3.11.2 Responders Gem
+
+La característica de Responders Gem que fue retirada de Rails 4.2 ofrece una forma más concisa de responder a una variedad de formatos en el mismo controlador.
 ```
 class AuctionsController < ApplicationController
   respond_to :html, :xml, :json
   def index
     @auctions = Auction.all
-    respond_with (@auctions)
+    respond_with(@auctions)
   end
 end
 ```
 
-Aquí le contamos a nuestro controlador que responda a HTML, XML y JSON de forma que cada acción retorne el contenido apropiado. Cuando ingresa el requerimiento, el respondedor intentará hacer lo siguiente dada una extensión `.json` en la URL:
+Aquí le hemos dicho a nuestro controlador, a nivel de clase, que debería ser un experto en responder a html, xml y json para que cada acción devuelva automáticamente el contenido apropiado.
 
-* Intentará renderear la vista asociada con la extensión `.json`
-* Si la vista no existe, llamar a `to_json` sobre el objeto pasado a `respond_with`
-* Si el objeto no responde a `to_json`, llama a `to_format` sobre él
+Cuando llega la solicitud, el respondedor intentará hacer lo siguiente (dada una extensión `.json` en la URL):
 
-Para recursos anidados o con namespaces, simplemente simplemente pasa todos los objetos al método `respond_to` en forma similar a como usted generariá una ruta.
+* Intente hacer render de una vista asociada con una extensión `.json`
+* Si no existe una vista, llame a `to_json` sobre el objeto pasado a `respond_with`
+* Si el objeto no responde a `to_json`, llame a `to_format` sobre él.
+
+Para los recursos anidados y namespaced, debe pasar las dependencias al método `respon_to` en forma similar a como generaría una ruta:
 ```
 respond_with(@user, :managed, @client)
 ```
 
-Por supuesto, todo esto es reconocimiento de URL. Pero que pasa si usted desea generar una URL terminada en `.xml`?
-
-### 3.11.2 Rutas con con nombre formateado
+### 3.11.3 Rutas con con nombre formateado
 
 Digamos que usted necesita un link a una representación XML de un recurso. Usted puede lograrlo pasándole un argumento extra  a la ruta nombrada REST:
 ```
@@ -811,15 +813,15 @@ Esto generará el siguiente HTML:
 <a href="/auctions/1.xml">XML version of this auction</a>
 ```
 
-Cuando se sigue, este link gatillará la cláusula XML del bloque `respond_to` en la acción `show` del controlador de auctions. El XML resultante puede no parecerse mucho en el browser, pero la ruta nombrada está ahí si usted la desea.
+Cuando se siga, este enlace activará el XML, la cláusula del bloque `respond_to` en la acción `show` del controlador de auctions. Es posible que el XML resultante no se vea mucho en un navegador, pero la ruta indicada está ahí si lo desea.
 
 El circuito está ahora completo: Usted puede generar URLs que apuntan a un tipo específico de respuesta, y usted puede generar requerimientos para diferentes tipos usando `respond_to`. Dicho todo, el sistema de ruteo y las facilidades de ruteo de recursos construidas sobre él le dan un conjunto de herramientas poderoso y conciso para diferenciar entre requerimientos y de esta manera, ser capaz de servir diferentes representaciones.
 
-## 3.12 El conjunto de acciones Rails REST
+## 3.12 El conjunto de acciones RESTful de Rails 
 
-Las facilidades REST de Rails, finalmente se refieren a rutas nombradas y a las acciones de controlador a las cuales apuntan. Mientras más Rails REST, major conocerá cada una de las siete acciones REST. Cómo ellas trabajan en diferentes controladores (y diferentes aplicaciones) es por supuesto algo diferente. Aún, tal vez porque hay un número finito de ellas y sus roles están muy bien delineados, cada una de las siete tiende a tener propiedades muy consistentes y una sensación característica para cada una.
+Las facilidades REST de Rails, finalmente se refieren a rutas nombradas y a las acciones de controlador a las cuales apuntan. Mientras más use  RESTful de Rails, más conocerá cada una de las siete acciones RESTful. Cómo ellas trabajan en diferentes controladores (y diferentes aplicaciones) es por supuesto algo diferente. Aún, tal vez porque hay un número finito de ellas y sus roles están muy bien delineados, cada una de las siete tiende a tener propiedades muy consistentes y una sensación característica para cada una.
 
-Veremos cada una de las siete acciones con ejemplos y comentarios. Usted las volverá a encontrar, particularmente en el capítulo 4, "Trabajando con controladores", par aquí usted tendrá algo de historia de fondo y comenzará a hacer un sentido del uso característico de ellas y temas y opciones asociadas con ellas.
+Veremos cada una de las siete acciones con ejemplos y comentarios. Usted las volverá a encontrar, particularmente en el capítulo 4, "Trabajando con controladores", pero aquí usted tendrá algo de historia de respaldo y comenzará a hacer sentido el uso característico de ellas y temas y opciones asociadas con ellas.
 
 ### 3.12.1 Index
 
@@ -836,7 +838,7 @@ El template de vista asociado desplegará información acerca de cada auction, c
 
 Usted ciertamente encontrará situaciones donde desee desplegar una representación de una colección en una forma restringida. En nuestro ejemplo recurrente, los usuarios deben estar habilitados para ver una lista de todas sus ofertas, pero quizá usted no quiere que los usuarios vean las ofertas de otras personas.
 
-Hay un par de formas de hacer esto. Una forma es verificar la presencia de un usuario logeado y decidir que hacer basado en eso. Pero eso no va a funcionar aquí. Por una cosa, el usuario logeado desearía ver una vistas más pública. Por otra, hay que eliminar o consolidar la mayor dependencia del lado del servidor.
+Hay un par de formas de hacer esto. Una forma es verificar la presencia de un usuario logeado y decidir que hacer basado en eso. Pero eso no va a funcionar aquí. Por una cosa, el usuario logeado desearía ver una vistas más pública. La otra, hay que eliminar o consolidar la mayor dependencia del lado del servidor.
 
 Así que vamos a tratar de ver las dos listas de ofertas, no como versiones públicas y privadas del mismo recurso, sino como diferentes resursos index. La diferencia puede ser reflejada en un ruteo como el siguiente:
 ```
@@ -848,10 +850,11 @@ end
 resources :bids
 ```
 
-Ahora podemos organizar el controlador de bids en forma tal que su acceso está organizado por niveles, usando respuestas a acciones sólo donde es necesario y eliminando la ramificación condicional de las acciones.
+Ahora podemos organizar el controlador de bids en forma tal que su acceso está organizado por niveles, usando action callbacks sólo donde es necesario y eliminando la ramificación condicional de las acciones.
 ```
 class BidsController < ApplicationController
   before_action :check_authorization, only: :manage
+
   def index
     @bids = Bid.all
   end
@@ -874,7 +877,7 @@ end
 
 Ahora hay una clara distinción entre `/bids` y `/auctions/1/bids/manage` y el rol que juegan en su aplicación.
 
-En el lado de la ruta nombrada, ahora tenemos `bids_url` y `manage_auction_bids_url` Hemos preservado la cara pública sin estado del recurso `/bids` y resguarda un comportamiento de estado tanto como se puede dentro de un recurso miembro discreto, `/auctions/1/bids/manage`. No se preocupe si esta forma de pensar no viene a usted naturalmente, es parte de la curva de aprendizaje REST.
+En el lado de la ruta nombrada, ahora tenemos `bids_url` y `manage_auction_bids_url` Hemos preservado la cara pública sin estado del recurso `/bids` y resguarda un comportamiento de estado tanto como se puede dentro de un recurso member discreto, `/auctions/1/bids/manage`. No se preocupe si esta forma de pensar no viene a usted naturalmente, es parte de la curva de aprendizaje REST.
 
 > Si son recursos verdaderamente diferentes, por que no darles a cada uno su propio controlador? Seguramente habrá otras acciones que necesiten ser autorizadas y contextualizadas para el usuario actual.
 
@@ -924,11 +927,11 @@ Este link _"delete"_ aparece dependiendo de si el usuario actual es un administr
 
 La API de Rails UJS (unobtrusive JavaScript) simplifica enormemente el HTML emitido para una acción `destroy`, usando selectores CSS y vinculando JavaScript (en este caso) al link "delete". Ver Capítulo 19, "AJAX on Rails", para más información acerca de como trabaja esto.
 
-El envío de `DELETE` es peligroso. Rails necesita hacerlos de tal forma que sea difícil de gatillarlos accidentalmente -por ejemplo, por un crawler o por el envío de un requerimiento de un _bot_ a su sitio. Así que cuando usted especifica un método DELETE, el JavaScript que envía un formulario es ligado a su link "delete" con un atributo `rel=nofollow` sobre el link. Ya que los _bots_ no envían formularios (y no deben seguir links marcados como "nofollow"), esto le da un nivel de protección a su código.
+El envío de `DELETE` es peligroso. Rails necesita hacerlos de tal forma que sea difícil de gatillarlos accidentalmente -por ejemplo, por un request de envío de _crawler_ o _bot_ a su sitio. Así que cuando usted especifica un método DELETE, el JavaScript que envía un formulario es ligado a su link "delete" con un atributo `rel=nofollow` sobre el link. Ya que los _bots_ no envían formularios (y no deben seguir links marcados como "nofollow"), esto le da un nivel de protección a su código.
 
 ### 3.12.4 New y Create
 
-Como usted ya ha visto, las acciones `new` y `create` van juntas en Rails REST. Un "nuevo recurso" es sólo una entidad que espera ser creada. De acuerdo a esto, la acción `new` presenta un formulario y `create` crea un nuevo registro, basado en el input del formulario.
+Como usted ya ha visto, las acciones `new` y `create` van juntas en RESTful Rails. Un "nuevo recurso" es sólo una entidad que espera ser creada. De acuerdo a esto, la acción `new` presenta un formulario y `create` crea un nuevo registro, basado en el input del formulario.
 
 Digamos que usted desea un usuario que esté habilitado para crear (es decir, dar inicio a) una subasta. Usted necesitará las siguientes acciones:
 
