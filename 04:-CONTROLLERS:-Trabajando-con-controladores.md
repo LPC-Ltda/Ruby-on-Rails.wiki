@@ -282,11 +282,11 @@ Si una acción de controlador no desea renderear su template por defecto, puede 
 
 ### 4.3.3 Rendereando otro template de la acción
 
-Una razón común para renderear un template completamente diferente es redesplegar un formulario cuando ha sido enviado con data inválida y necesita corrección. En tales circumstancias, la estrategia web usual es desplegar el formulario con la data enviada y gatillar simultáneamente el despliegue de alguna información de error para que el usuario pueda corregir el formulario y volver a enviar.
+Una razón común para renderear un template completamente diferente es redesplegar un formulario cuando ha sido enviado con data inválida y necesita corrección. En tales circunstancias, la estrategia web usual es desplegar el formulario con la data enviada y gatillar simultáneamente el despliegue de alguna información de error para que el usuario pueda corregir el formulario y volver a enviar.
 
-La razón que este proceso involucra el rendereo de otro template es que la acción que procesa el formulario y la acción que despliega el formulario pueden ser -y frecuentemente lo son- diferentes entre sí. Por lo tanto, la acción que procesa el formulario necesita una forma para volver a desplegar el template (del formulario) original en lugar de tratar el envío del formulario como exitoso y moverse a lo que quiera que venga.
+La razón que este proceso involucra el rendereo de otro template es que la acción que procesa el formulario y la acción que despliega el formulario pueden ser -y frecuentemente lo son- diferentes entre sí. Por lo tanto, la acción que procesa el formulario necesita una forma para volver a desplegar el template (del formulario) original, en lugar de tratar el envío del formulario como exitoso y moverse a lo que quiera que venga.
 
-Aquí hay un ejemplo práctico:
+Wow, eso fue un bocado de una explicación. Aquí hay un ejemplo práctico:
 ```
 class EventController < ActionController::Base
   def new
@@ -309,13 +309,13 @@ class EventController < ActionController::Base
 end
 ```
 
-En una falla -esto es, si `@event.save` no retorna `true`, rendereamos el template "new". Asumimos que `new.html.haml` ha sido escrito correctamente, esto incluirá automáticamente el despliegue de información de error en el nuevo (pero aún no grabado) objeto `Event`.
+En una falla, esto es, si `@event.save` no retorna `true`, rendereamos el template "new". Asumimos que `new.html.haml` ha sido escrito correctamente, esto incluirá automáticamente el despliegue de información de error en el nuevo (pero aún no grabado) objeto `Event`.
 
 Note que el template mismo no "sabe" que ha sido rendereado por la acción `create` en lugar de por la acción `new`. Sólo hace su trabajo: Llena y expande e interpola, basado en las instrucciones que contiene y la data (en este caso `@event`) que el controlador le ha pasado.
 
 ### 4.3.4 Rendereo de un template completamente diferente
 
-En una forma similar, si usted esta rendereando un template para un acción acción, es posible renderear cualquier template en su aplicación llamando a `render` con un string apuntando al archivo template deseado. El método `render`  es muy robusto en su habilidad de interpretar que template está usted tratando de referenciar.
+En una forma similar, si usted esta rendereando un template para una acción diferente, es posible renderear cualquier template en su aplicación llamando a `render` con un string apuntando al archivo template deseado. El método `render`  es muy robusto en su habilidad de interpretar que template está usted tratando de referenciar.
 ```
 render template: '/products/index.html.haml'
 ```
@@ -332,7 +332,16 @@ render :index
 
 La opción `:template` sólo trabaja con una ruta relativa a la raíz del template (`app/views`, a menos que usted lo haya cambiado, lo que es muy inusual).
 
-> Use sólo lo suficiente para eliminar la ambigüedad. Si usa los valores por defecto de tipo de contenido de la solicitud cuando tiene dos plantillas que se diferencian sólo por lenguaje de plantillas, _lo estás haciendo mal_.
+> Use sólo lo suficiente para eliminar la ambigüedad. El tipo de contenido predeterminado es el del request. y si tiene dos plantillas que difieren solo por el lenguaje de la plantilla, lo está haciendo mal.
+
+En raras ocasiones, puede usar el método `render` para acceder a plantillas que están completamente fuera de su aplicación usando la opción `:file`.
+```
+render file: "/u/apps/warehouse_app/current/app/views/products/show"
+```
+
+Proporciona una ruta absoluta del sistema de archivos a la plantilla deseada. Se renderizará utilizando el diseño actual de su controlador.
+
+> Usando la opción `:file` en combinación con el input del usuario puede llevarnos a problemas de seguridad ya que un atacante puede usar esta información para llegar a archivos sensibles.
 
 ### 4.3.5 Rendereando un template partial
 
@@ -360,9 +369,18 @@ Estas tres líneas renderean el template `app/views/products/_product.html.haml`
 
 El rendereo partial desde un controlador es mayormente usado en conjunto con las llamadas AJAX que necesitan actualizar dinámicamente segmentos de una página ya desplegada. La técnica, sobre el uso genérico de partials en las vistas, es cubierto en gran detalle en el Capítulo 10, "Action View".
 
-### 4.3.6 Rendereando código template inline
+### 4.3.6 Rendereando HTML
 
-Ocasionalmente, usted necesita enviar al browser el resultado de la traducción de un fragmento de código de plantilla demasiado pequeño como para merecer su propio partial. Admito que esta es una práctica contenciosa, porque es una violación fragante a la separación de preocpaciones entre los niveles MVC.
+Es una práctica pobre, pero usted puede enviar un string HTML de vuelta al browser usando la opción `:html`.
+```
+render html: "<strong>Not Found</strong>".html_safe
+```
+
+Asegúrese de marcarlo como seguro, o Rails se quejará de una posible vulnerabilidad de seguridad.
+
+### 4.3.7 Rendereando código template inline
+
+Ocasionalmente, usted necesita enviar al browser un retazo de HTML generado usando código template que sea demasiado pequeño como para ameritar su propio partial. Esta práctica es contenciosa, porque es una violación fragante a la separación de temas entre los niveles MVC.
 
 Rails trata el código inline exáctamente como si fuera un template de view. El tipo por defecto para el proceso de templates de views es ERb, pero al pasarle una opción adicional `:type` nos permite elegir Haml.
 ```
@@ -371,25 +389,63 @@ render inline: "%span.foo #{@foo.name}", type: "haml"
 
 > Si usted fuera uno de mis empleados, lo retaría por usar código de vistas en el controlador, incluso si fuera sólo una línea. Mantenga su código de vistas en las vistas!
 
-### 4.3.7 Rendereando texto
+### 4.3.8 Accesando helpers en el controlador
 
-Que pasa si usted sólo necesita enviar texto plano de vuelta al browser, particularmente cuando responde a Ajax y ciertos tipos de requerimientos de servicios web?
+Si ha decidido utilizar el código template inline en sus controladores a pesar de que nuestro consejo indique lo contrario, es posible que también tenga acceso a los asistentes de visualización. Rails le da acceso vía el método `helpers` de la clase controller base. Devuelve un módulo que contiene todos los métodos helper disponibles para la vista.
+```
+module UsersHelper
+  def full_name(user)
+    user.first_name + user.last_name
+  end
+end
+```
+
+class UsersController < ApplicationController
+  def update
+    @user = User.find params[:id]
+    if @user.update(user_params)
+      notice = "#{helpers.full_name(@user) is successfully updated}"
+      redirect_to user_path(@user), notice: notice
+    else
+      render :edit
+    end
+  end
+end
+
+> Como se muestra en el ejemplo anterior, usar helpers dentro de su controlador es ocasionalmente muy útil para generar mensajes flash dinámicos.
+
+### Rendereando JavaScript
+
+Rails puede ejecutar expresiones JavaScript arbitrarias en su browser.
+```
+render js: "alert('Hello world!')"
+```
+
+El string suministrado será enviado al browser con un tipo MIME `text/javascript`.
+
+### 4.3.10 Rendereando texto
+
+Que pasa si usted sólo necesita enviar texto plano de vuelta al browser, particularmente cuando responde a XHR y ciertos tipos de requerimientos de servicios web?
 ```
 render text: 'Submission accepted'
 ```
 
-Desafortunadamente, si usted no pasa una opción adicional `:content_type`, Rails tendrá el tipo MIME por defecto en text/HTML en lugar de text/plain. La solución es ser explícito acerca de lo que una desea.
+### 4.3.11 Rendereando salida Raw Body
+
+Puede enviar un contenido sin procesar al navegador, sin configurar ningún tipo de contenido, usando la opción `:body`.
 ```
-render text: 'Submission accepted', content_type: 'text/plain'
+render body:
 ```
 
-### 4.3.8 Rendereando otros tipos de data estructurada
+Esta opción solo debe usarse si no le importa el tipo de contenido de la respuesta. Usar `:plain` o `:html` es usualmente más apropiado. A menos que se sobrescribe, la respuesta devuelta de esta opción de representación será `text/html`.
+
+### 4.3.12 Rendereando otros tipos de data estructurada
 
 El comando `render` también acepta una serie de opciones (convenientes) para retornar data estructurada como JSON o XML. El content-type de la respuesta debe ser seteado y las opciones adicionales aplicarán. (Yehuda ha escrito una excelente descripción de cómo registrar diferentes opciones de rendereo en http://blog.engineyard.com/2010/render-options-in-rails-3)
 
-**4.3.8.1 `:json`**
+**4.3.12.1 `:json`**
 
-JSON (http://www.json.org/) es un subconjunto pequeño de JavaScript seleccionado por su utilidad como formato liviano de intercambio de datos. Es en su mayoría usado como una forma de enviar data hacia el código JavaScript que se ejecuta en una aplicación web enriquecida via llamadas Ajax. Active Record soporta la convención JSON, lo cual hace de Rails una plataforma ideal para servir data JSON, como en el siguiente ejemplo:
+JSON (http://www.json.org/) es un subconjunto pequeño de JavaScript seleccionado por su utilidad como formato liviano de intercambio de datos. Es en su mayoría usado como una forma de enviar data hacia el código JavaScript que se ejecuta en una aplicación web enriquecida vía llamadas Ajax. Active Record soporta la conversión JSON, lo cual hace de Rails una plataforma ideal para servir data JSON, como en el siguiente ejemplo:
 ```
 render json: @record
 ```
@@ -406,9 +462,9 @@ Adicionalmente, si usted está haciendo JSONP (JSON con padding), usted puede pr
 render json: @record, callback: 'updateRecordsDisplay'
 ```
 
-**4.3.8.2 `:xml`**
+**4.3.12.2 `:xml`**
 
-Active Record también tiene soporte incluido para las convenciones de XML, como en el siguiente ejemplo:
+Active Record también tiene soporte incluido para las convenciones a XML, como en el siguiente ejemplo:
 ```
 render xml: @record
 ```
@@ -420,9 +476,24 @@ Cualquier opción adicional pasada a `render :xml` serán también incluidas en 
 render xml: @projects, include: :tasks
 ```
 
-### 4.3.9 Rendereando nothing
+### 4.3.13 Políticas de Rendereo por defecto
 
-En raras ocasiones usted no necesita renderear nada. (Para eliminar un bug en Safari, renderear nada realmente significa enviar un caracter espacio único al browser).
+La búsqueda de templates para la representación tiene en cuenta el nombre de la acción, las configuraciones regionales, el formato, la variante, los manejadores de plantillas, etc. Discutiremos cómo estos parámetros se especifican momentáneamente.
+
+Si existen templates para la acción del controlador, _pero no en el formato correcto (o variante, etc.)_, se genera un `ActionController::UnknownFormat`, que puede dar como resultado que **204 No Content** sea devuelto al cliente. Esta es una desviación significativa del comportamiento de Rails anterior de simplemente elegir un template predeterminado para renderizar. El motivo del cambio es que se supone que la lista de templates disponibles es una enumeración completa de todos los posibles formatos (o variantes) que desea el desarrollador. En otras palabras, tener solo plantillas JSON definidas es su forma de indicar que la acción del controlador, por ejemplo, no tiene la intención de manejar la solicitud de HTML o XML.
+
+Ahora, si está en modo de desarrollo, y el request actual es una request de navegador "interactivo", lo que significa que llegó allí ingresando la URL en la barra de direcciones, enviando un formulario, haciendo clic en un enlace, etc. como parte de un XHR o una solicitud de API que no sea del navegador, entonces el aumento de `ActionView::UnknownFormat` debería dar como resultado un mensaje de error útil que se muestra en el navegador.
+
+> Muchas veces, la razón por la que Rails no encuentra una plantilla adecuada para renderear su acción es porque usted olvidó terminar su método con una llamada a `redirect_to`.
+
+### 4.3.14 Rendereando nothing
+
+Si usted realmente no necesita renderear nada, no sólo omitir su template de acción. Explícitamente indique su intención usando el método `head`. Este toma un símbolo correspondiente al código de status deseado.
+```
+head :ok
+```
+
+Un uso común de esta técnica es bloquear el acceso no autorizado.
 ```
 head :unauthorized
 ```
@@ -437,23 +508,23 @@ El método `head` también acepta un hash de opciones que es interpretado como n
 head :created, location: auction_path(@auction)
 ```
 
-### 4.3.10 Opciones de rendereo
+### 4.3.15 Opciones de rendereo
 
 La mayoría de las llamadas al método `render` aceptan opciones adicionales. Aquí están en orden alfabético.
 
-**4.3.10.1 `:content_type`**
+**4.3.15.1 `:content_type`**
 
 Todo el contenido que vuela en la red esta asociado con un tipo MIME. (http://en.wikipedia.org/wiki/MIME). Por ejemplo, el contenido HTML es etiquetado con un tipo de contenido `text/html`. Sin embargo, hay ocasiones donde usted desea enviar al cliente algo diferente a HTML. Rails no valida el formato del identificador MIME que usted pasa a la opción `:content_type`, así que asegúrese de que sea valido.
 
-**4.3.10.2 `:layout`**
+**4.3.15.2 `:layout`**
 
-Por defecto, Rails tiene convenciones con serpecto al tamplate de apariencia que elige para envolver su respuesta, y esas convenciones son cubiertas en detalle en el capítulo 10, "Action View". La opción `:layout` le permite especificar si usted desea que el template de layout sea rendereado al pasar un valor booleano o, el nombre de un template de layout, si usted desea desviarse del comportamiento por defecto.
+Por defecto, Rails tiene convenciones con respecto al tamplate layout que elige para envolver su respuesta, y esas convenciones son cubiertas en detalle en el capítulo 10, "Action View". La opción `:layout` le permite especificar si usted desea que el template layout sea rendereado si usted pasa un valor booleano o, el nombre de un template layout, si usted desea desviarse del comportamiento por defecto.
 ```
 render layout: false    # disable layout template
 render layout: 'login'   # a template app/views/layout es asumido
 ```
 
-**4.3.10.3 `:status`
+**4.3.15.3 `:status`
 
 El protocolo HTTP incluye muchos códigos de estado estándar (http://www.w3.org/Protocols/rfc2616/rfc2616.sec10.html) que indican una variedad de condiciones en la respuesta a un requerimiento de cliente. Rails utilizará el estado apropiado para la mayoría de los casos comunes, como un `200 OK` para requerimientos exitosos.
 
@@ -467,7 +538,7 @@ Todo está bien y aquí está su contenido.
 
 **201 Created**
 
-Un nuevo recurso ha sido creado y su ubicación puede ser encontrada en el encabezado de la repsuesta _Location HTTP_.
+Un nuevo recurso ha sido creado y su ubicación puede ser encontrada en el encabezado de la respuesta _Location HTTP_.
 
 **307 Temporary Redirect**
 
@@ -535,7 +606,7 @@ El método `layout` puede aceptar Strings, Symbol o booleanos, con un hash de ar
 
 Los argumentos opcionales son `:only` o `:except` y esperan un array de nombres de acciones a las cuales deben aplicar o no aplicar el layout que se especifica.
 
-## 4.5 Redirección
+## 4.5 Redireccionar
 
 El ciclo de vida de una aplicación Rails esta dividida en requerimientos. Renderear un template, ya sea el por defecto o uno alternativo -o, para el caso, renderear un partial, algún texto o cualquier cosa- es el paso final en el manejo de un requerimiento. Redireccionar, sin embargo significa terminar el requerimiento actual e iniciar uno nuevo.
 
