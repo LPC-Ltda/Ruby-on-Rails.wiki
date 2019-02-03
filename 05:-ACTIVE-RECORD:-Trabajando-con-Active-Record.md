@@ -1,34 +1,40 @@
->Un objeto que envuelve una fila de una tabla de base de datos o de una vista, encapsula el acceso a la base de datos, y agrega un dominio lógico sobre esa data -Martin Fowler, _Patterns of Enterprise Architecture_
+>Un objeto que envuelve una fila de una tabla o vista de una base de datos, encapsula el acceso a la base de datos, y agrega lógica de dominio sobre esa data -Martin Fowler, _Patterns of Enterprise Architecture_
 
-El patrón de Active Record, identificado por Martin Fowler en su trabajo seminal, _Patterns of Enterprise Architecture_, mapea un dominio clase a una tabla de base de datos y una instancia de esa clase a cada fila de esa base de datos. Es una aproximación simple que, aunque no perfectamente aplicable a todos los casos, provee un marco poderoso para el acceso a la bases de datos y a la persistencia de objeto para su aplicación.
+El _pattern de Active Record_, identificado por Martin Fowler en su trabajo seminal, _Patterns of Enterprise Architecture_, mapea una clase dominio a una tabla de base de datos y una instancia de esa clase a cada fila de esa base de datos. Es una aproximación simple que, aunque no perfectamente aplicable a todos los casos, provee un marco poderoso para el acceso a la bases de datos y a la persistencia de objeto en su aplicación.
 
-El framework Active Record de Rails incluyen mecanismo para representar modelos y sus relaciones, operaciones CRUD (create, read, update, y delete), búsquedas complejas, validaciones, callbacks, y muchas otras características. El framework descansa en gran medida en _convención sobre configuración_, así es fácil de usar cuando se está creando un nuevo schema de base de datos que puede seguir esas convenciones, Sin embargo Active Record también provee seteo de configuración que le permiten adaptarlo para trabajar bien con esquemas de bases de datos heredados que no necesariamente estén conformes a las convenciones Rails.
+El framework Active Record de Rails  es una implemantación del pattern e incluyen mecanismo para representar modelos y sus relaciones, operaciones CRUD (create, read, update, y delete), búsquedas complejas, validaciones, callbacks, y muchas otras características. 
+
+Al igual que el resto de Rails, Active Record descansa en gran medida en _convención sobre configuración_: Es fácil usarlo cuando usted comienza un proyecto con un nuevo schema de base de datos siguiendo estas convenciones, Sin embargo Active Record también provee seteo de configuración que le permiten adaptarlo para trabajar bien con esquemas de bases de datos heredados que no necesariamente estén conformes a las convenciones Rails.
 
 De acuerdo a Martin Fowler, en el dicurso de apertura en la conferencia Rails en 2006, Ruby on Rails ha tomado exitosamente el patrón Active Record mucho más allá que donde cualquiera podría pensar que podía ir. Esto le muestra qué puede lograr cuando usted tiene un foco único sobre un conjunto de ideales, el cual en el caso de Rails es la simplicidad.
 
-##5.1 Lo básico
+## 5.1 Lo básico
 
-En aras de la exhaustividad, revisemos brevemente lo básico de cómo trabaja Active Record. Con el fin de crear un nueva clase de un modelo, lo primero que usted hace es declararlo como una subclase de `ActiveRecord::Base`, usando la sintaxis de extensión de clases de Ruby.
+En aras de la exhaustividad, revisemos brevemente lo básico de cómo trabaja Active Record. Con el fin de crear un nueva clase de un modelo, lo primero que usted hace es declararlo como una subclase de `ApplicationRecord`, usando la sintaxis de extensión de clases de Ruby.
 ```
-class Client < ActiveRecord::Base
+class Client < ApplicationRecord
 end
 ```
 
-Por convención, una clase ActiveRecord llamada `Client` será mapeada a la tabla `clients`. Rails comprende la plurarización, tal como es cubierta en la sección "Pluralizacion" en el Capítulo 11, "Todo acerca de los Helpers". También por convención, Active Record esperará una columna `id` para usar como llave primaria. Este será un entero y el incremento de la llave debe ser manejado automáticamente por el servidor de base de datos cuando esté creando un nuevo registro. Note cómo la clase misma no hace mención del nombre de la tabla, columnas o sus tipos de datos.
+> `ApplicationRecord` es el modelo padre por defecto para todos los modelos a partir de Rails 5. Esta es una clase abstracta heredada de `ActiveRecord::Base`. Si usted viene de versiones anteriores, no se preocupe, sus modelos que heredan desde `ActiveRecord::Base` funcionarán aun.
 
-Cada instancia de una clase Active Record provee acceso a la data de una fila de la tabla de la base de datos que la apoya en una forma orientada al objeto. Las columnas de esa fila son representadas como atributos de el objeto, usando conversiones de tipo directo (Strings Ruby para varchar, fechas Ruby para fechas, etc.) y sin validación de data por defecto. Los atributos son inferidos desde la definición de columnas perteneciente a la tabla con la que esta relacionada. La agregación, remoción y cambio de los atributos y sus tipos es realizado al cambiar las columnas de la tabla en la base de datos.
+Por convención, una clase ActiveRecord llamada `Client` será mapeada a la tabla `clients`. Rails comprende la plurarización, tal como es cubierta en la sección "Pluralizacion" en el Capítulo 11. 
+
+También por convención, Active Record esperará una columna `id` para usar como llave primaria. Este será un entero y el incremento de la llave debe ser manejado automáticamente por el servidor de base de datos cuando esté creando un nuevo registro. Note cómo la clase misma no hace mención del nombre de la tabla, columnas o sus tipos de datos.
+
+Cada instancia de una clase Active Record provee acceso a la data de una fila de la tabla de la base de datos que la respalda, en una forma orientada al objeto. Las columnas de esa fila son representadas como atributos de el objeto, usando conversiones de tipo directo (Strings Ruby para varchar, fechas Ruby para fechas, etc.) y sin validación de data por defecto. Los atributos son inferidos desde la definición de columnas perteneciente a la tabla con la que esta relacionada. La agregación, remoción y cambio de los atributos y sus tipos es realizado al cambiar las columnas de la tabla en la base de datos.
 
 Cuando usted está corriendo un servidor Rails en modo desarrollo, los cambios en el esquema de base de datos son reflejados en los objetos Active Record inmediatamente vía el web browser. Sin embargo, si usted hace cambios al esquema mientras usted tiene su consola Rails corriendo, los cambios no se reflejarán automáticamente, aunque es posible tomar los cambios manualmente tipeando `reload!` en la consola.
 
->Active Record es un gran ejemplo de la "Ruta Dorada" de Rails. Si se mantiene dentro de sus limitaciones, usted puede avanzar más lejos y rápido. Si se desvía del camino, usted se puede estancar en el lodo. Este camino dorado involucra muchas convenciones, como el nombrado de sus tablas en la forma plurar ("users"). Es común para desarrolladores que son nuevos en Rails y rivales de los evangelistas de los frameworks web quejarse acerca de que las tablas se puedan llamar en una forma particular, de que no hay restricciones a nivel de base de datos, las llaves foráneas son manejadas todas mal, que los sistemas de empresas deben tener llaves primarias compuestas, y más. Saque el reclamo ahora mismo de su sistema, porque todos esos comportamientos por defecto son simplemente "por defecto" y en muchos casos pueden ser sobre-escritos con una simple línea de código o un plugin.
+>Active Record es un gran ejemplo de la "Ruta Dorada" de Rails. Si se mantiene dentro de sus limitaciones, usted puede avanzar más lejos y rápido. Si se desvía del camino, usted se puede estancar en el lodo. Este camino dorado involucra muchas convenciones, como el nombrado de sus tablas en la forma plurar ("users"). Es común para desarrolladores que son nuevos en Rails y rivales de los evangelistas de los frameworks web quejarse acerca de que las tablas se puedan llamar en una forma particular, de cómo no hay restricciones a nivel de base de datos, que las llaves foráneas se manejan todas mal, que los sistemas de empresas deben tener llaves primarias compuestas, y más. Saque el reclamo ahora mismo de su sistema, porque todos esos comportamientos por defecto son simplemente "por defecto" y en la mayoría de los casos pueden ser sobre-escritos con una simple línea de código o un plugin.
 
-##5.2 Métodos estilo macro
+## 5.2 Métodos estilo macro
 
 La mayoría de las clases importantes que usted escribe mientras codifica una aplicación Rails son configuradas usando lo que yo llamo invocación de métodos estilo macro (también llamado en algunos círculos como lenguaje de dominio específico o DSL). Basicamente, la idea es tener un bloque de código altamente legible en la cima de su clase que deje inmediatamente claro como está configurada.
 
-Las invocaciones estilo macro son usualmente ubicadas en la cima del archivos, y por buenas razones. Estos métodos declarativos el cuentan a Rails como manejar instancias, realizar validación de datos y callbacks, y relacionarse con otros modelos. Muchas de ellas hacen algo de metaprogramación, lo que significa que agregan comportamiento a su clase en tiempo de ejecución en la forma de variables de instancias y métodos.
+Las invocaciones estilo macro son usualmente ubicadas en la cima del archivos, y por buenas razones. Estos métodos declarativos le cuentan a Rails como manejar instancias, realizar validación de datos y callbacks, y relacionarse con otros modelos. Muchas de ellas hacen algo de metaprogramación, lo que significa que agregan comportamiento a su clase en tiempo de ejecución en la forma de variables de instancias y métodos.
 
-###5.2.1 Declaración de relaciones
+### 5.2.1 Declaración de relaciones
 
 Por ejemplo, mire la clase `Client` con algunas relaciones declaradas. Hablaremos de las asociaciones en extenso en el capítulo 7, "Asociaciones Active Record", pero lo único que quiero ilustrar es a que me refiero con "estilo macro".
 ```
@@ -43,7 +49,7 @@ Como resultado de estas tres declaraciones `has_many`, la clase `Client` gana al
 
 Aún recuerdo la primera vez que me senté con amigo un mio experimentado programador Java para enseñarle algo de Ruby on Rails. Después de minutos de profunda confusión, una ampolleta de luz casi visible apareció sobre su cabeza proclamo, "Oh, ellos son métodos!"
 
-De hecho, son las antiguas llamadas regulares a métodos en el contexto de un objeto de clase. Dejamos los paréntesis fuera para enfatizar la intención declarativa. Es un tema de estilo, solo no me gustan con el paréntesis puesto en su lugar, como en el siguiente pedazo de código.
+De hecho, son llamadas de métodos antiguos habituales, en el contexto del objeto de clase (en lugar de una de sus instancias). Dejamos los paréntesis fuera para enfatizar la intención declarativa. Es un tema de estilo, solo no me gustan con el paréntesis puesto en su lugar, como en el siguiente pedazo de código.
 ```
 class Client < ActiveRecord::Base
   has_many(:billing_codes)
@@ -52,15 +58,15 @@ class Client < ActiveRecord::Base
 end
 ```
 
-Cuando el intérprete Ruby carga `client.rb`, ejecuta estos métodos `has_many`, los cuales, una vez más, son definidos como métodos de la clase `Base` de Active Recors. Ellos son ejecutados en el contexto de la clase `Client`, agregando atributos que estan subsecuentemente disponibles en el contexto en las instancias de `Client`. Este es un modelo de programación que es potencialmente extraño para principiantes pero rápidamente se vuelve la segunda naturaleza del programador Rails.
+Cuando el intérprete Ruby carga `client.rb`, ejecuta estos métodos `has_many`, que son definidos como métodos de la clase `Base` de Active Recors. Ellos son ejecutados en el contexto de la clase `Client`, agregando atributos que están subsecuentemente disponibles en el contexto en las instancias de `Client`. Este es un modelo de programación que es potencialmente extraño para principiantes pero rápidamente se vuelve la segunda naturaleza del programador Rails.
 
-###5.2.2 Convención sobre configuración
+### 5.2.2 Convención sobre configuración
 
-Convención sobre configuración es uno de los principios guía de Ruby on Rails. Si seguimos las convenciones de Rails, muy poca configuración explícita es necesaria, lo cual contrasta con las resmas de configuración que es requerida para hacer incluso aplicaciones simples en otras tecnologías.
+_Convención sobre configuración_ es uno de los principios guía de Ruby on Rails. Si seguimos las convenciones de Rails, muy poca configuración explícita es necesaria, lo cual contrasta con las resmas de configuración que es requerida para hacer incluso aplicaciones simples en otras tecnologías.
 
-Esto no es que una nueva aplicación bootstrapeada venga con una configuración por defecto en su lugar ya, reflejando las convenciones que serán usadas. Es que las convenciones están respaldadas dentro del framework, realmente codificadas dentro de su comportamiento, y usted necesita sobre escribir el comportamiento por defecto con configuraciones explícitas sólo cuando aplique.
+Esto no es que una nueva aplicación con el contenido mínomo (bootstraped) venga con una configuración por defecto en su lugar ya, reflejando las convenciones que serán usadas. Es que las convenciones están respaldadas dentro del framework, codificadas en firme dentro de su comportamiento, y usted necesita sobre escribir el comportamiento por defecto con configuraciones explícitas sólo cuando aplique.
 
-Vale la pena mencionar que la mayoría de las configuraciones ocurren en cercana proximidad a lo que usted ha configurado. Usted verá las declaraciones de asociaciones, validaciones, y callbacks en la cima de la mayoría de los modelos Active Record.
+Vale la pena mencionar que la mayoría de las configuraciones ocurren con mucha proximidad a lo que usted ha configurado. Usted verá las declaraciones de asociaciones, validaciones, y callbacks en la cima de la mayoría de los modelos Active Record.
 
 Sospecho que el primer ejemplo de configuración explícita (sobre la convención) con la que muchos de nosotros debemos lidear en Active Record es el mapeo entre el nombre de la clase y la tabla de la base de datos, ya que por defecto Rails asume que el nombre de la base de datos es simplemente la forma en plural del nombre de la clase.
 
@@ -68,17 +74,15 @@ Sospecho que el primer ejemplo de configuración explícita (sobre la convenció
 
 Los métodos de seteo `table_name` y `primary_key` le permiten usar los nombres de tabla y llave primaria que usted guste, pero usted deberá especificarlos explícitamente en su clase modelo.
 ```
-class Client < ActiveRecord::Base
+class Client < ApplicationRecord
   self.table_name = "CLIENT"
-  self.primary_key = "CLIENT_ID"
+  self.primary_key = "CID"
 end
 ```
 
-Es sólo un par de líneas extras por modelo, pero en una aplicación grande esto agrega una complejidad innecesaria, así que no lo haga si realmente no lo necesita.
+Es sólo un par de líneas extras por modelo, pero no lo haga si no es absolutamente necesario. Un ejemplo de necesidad es en las grandes organizaciones donde usted no tiene la libertad de dictar las directrices respecto a los nombres de sus schemas de bases de datos. En muchos de esos lugares un grupo DBA separado controla todos los schemas de bases de datos. Pero si usted tiene la flexibilidad de elegir los estándar de su schema, usted debe realmente sólo seguir las convenciones de Rails. Ellas pueden no ser lo que usted solía hacer, pero seguirlas le ahorrará tiempo y dolores de cabeza.
 
-Cuando usted no tiene la libertad de dictar las pautas para asignar nombres para el esquema de su base de datos, por ejemplo cuando un grupo de DBA separado controla todos los esquemas de bases de datos, entonces usted probablemente no tendrá opción. Pero si usted tiene flexibilidad, debería sólo seguir las convenciones Rails. Ellas pueden no ser lo que usted solía hacer, pero seguirlas le ahorrará tiempo y dolores de cabeza.
-
-###5.2.4 Esquemas de nombres heredados
+### 5.2.4 Esquemas de nombres heredados
 
 Si usted está trabajando con esquemas heredados, estará tentado de setear `table_name` automáticamente por todos lados, lo necesite o no. Antes de acostumbrarse a hacer esto, aprenda las opciones adicionales disponibles que pueden ser mas DRY y harán su vida más fácil.
 
