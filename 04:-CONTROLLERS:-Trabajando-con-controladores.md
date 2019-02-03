@@ -608,7 +608,7 @@ Los argumentos opcionales son `:only` o `:except` y esperan un array de nombres 
 
 ## 4.5 Redireccionar
 
-El ciclo de vida de una aplicación Rails esta dividida en requerimientos. Renderear un template, ya sea el por defecto o uno alternativo -o, para el caso, renderear un partial, algún texto o cualquier cosa- es el paso final en el manejo de un requerimiento. Redireccionar, sin embargo significa terminar el requerimiento actual e iniciar uno nuevo.
+El ciclo de vida de una aplicación Rails esta dividida en requests. Renderear un template, ya sea el por defecto o uno alternativo -o, para el caso, renderear un partial, algún texto o cualquier cosa- es el paso final en el manejo de un requerimiento. Redireccionar, sin embargo significa terminar el requerimiento actual e iniciar uno nuevo.
 
 Miremos de nuevo el ejemplo del método de manejo del formulario `create`:
 ```
@@ -621,7 +621,7 @@ def create
   end
 ```
 
-Si la operación _save_ tiene éxito, almacenamos un mensaje en la hash `flash` y `rediredt_to` a una acción completamente nueva. En este caso es la acción `index`. La lógica aquí es que si el nuevo registro `Event` fue guardado, la siguiente regla de negocio es llevar al usuario al la vista del nivel superior.
+Si la operación _save_ tiene éxito, almacenamos un mensaje en la hash `flash` y `redirect_to` a una acción completamente nueva. En este caso es la acción `index`. La lógica aquí es que si el nuevo registro `Event` fue guardado, la siguiente regla de negocio es llevar al usuario al la vista del nivel superior.
 
 La razón principal para redireccionar en lugar de sólo renderear un template después de crear o editar un recurso (realmente una acción POST) tiene que ver con el comportamiento de recarga del browser. Si usted no redireccionó, se le puede pedir al usuario volver a enviar el formulario si presiona el botón back o recargar.
 
@@ -664,9 +664,7 @@ redirect_to "/"
 redirect_to articles_path
 ```
 
-**:back** Volver a la página que emitió el requerimiento. Útil para formularios que son emitidos desde múltiples lugares. Abreviación para `redirect_to(request.env["HTTP_REFERRER"]). Cuando usamos `redirect_to :back`, si no hay un referido seteado (referrer), un `RedirectBackError` puede ser levantado. Usted puede especificar un comportamiento para la caída para este caso rescatando el `RedirectBackError`.
-
-La redirección pasa como un encabezado "302 Moved" a menos que otra cosa se especifique. El parámetro `response_status` toma un hash de argumentos. El código puede ser especificado por un nombre o número, como en los siguientes ejemplos:
+La redirección pasa como un encabezado "302 Moved" a menos que otra cosa sea especificado. El parámetro `response_status` toma un hash de argumentos. El código puede ser especificado por un nombre o número, como en los siguientes ejemplos:
 ```
 redirect_to post_url(@post), status: :found
 redirect_to :atom, status: :moved_permanently
@@ -676,13 +674,13 @@ redirect_to :atom, status: 302
 
 También es posible asignarle un mensaje flash como parte de la redirección. Hay dos accesos especiales para los nombres flash comúnmente usados `alert` y `notice`, así como un cubo `flash` de propósito general.
 ```
-redirect_to post_url(@post), alert: "Watch it, mester!"
+redirect_to post_url(@post), alert: "Watch it, mister!"
 redirect_to post_url(@post), status: found, notice: "Pay attention to the road"
 redirect_to post_url(@post), status: 301, flash: {updated_post_id: @post.id}
 redirect_to :atom, alert: "Something serious happened."
 ``` 
 
-Nuevo en Rails 4 es la habilidad de registrar sus propios tipos flash usando el nuevo método estilo macro `ActionController::Flash.add_flash_types`.
+Como en Rails 4, usted puede registrar sus propios tipos de accessor flash usando el método estilo macro `ActionController::Flash.add_flash_types`.
 ```
 class ApplicationController
   ...
@@ -705,17 +703,31 @@ def show
 end
 ```
 
+### El método `redirect_back`
+
+Puede usar `redirect_back` para devolver al usuario a la página de la que acaba de llegar, una técnica muy útil en las aplicaciones web tradicionales. La ubicación para "volver a" se extrae del encabezado HTTP_REFERER. Si no se garantiza que el navegador lo establezca, debe proporcionar un parámetro `fallback_location`.
+```
+redirect_back fallback_location: root_path
+```
+
+Si usted viene de versiones previas de Rails, esta técnica funcionaba con el símbolo mágico `:back`.
+```
+redirect_to :back # doesn't work in Rails 5
+```
+
 ## 4.6 Comunicación Controller/View
 
 Cuando un template de vista es rendereado, éste generalmente hace uso de la data que el controlador a sacado desde la base de datos, En otras palabras, el controlador obtiene lo que necesita del nivel modelo y lo entrega a la vista.
 
 La forma en que Rails implementa la entrega de data desde el controlador a la vista es a través de variables de instancia. Tipicamente, una acción del controlador inicializa una o más variables de instancia. Esas variables de instancia pueden ser entonces ser usadas por la vista.
 
-Hay un poco de ironía (y posiblemente confusión para los principiantes) en la elección de variables de instancia para compartir data entre controladores y vistas. La razón principal para que las variables de instancia existen es para que objetos (ya sea objetos `Controller`, objetos `String`, etc) puedan asir la data que no comparten con otros objetos. Cuando la acción de su controlador es ejecutada, todo ocurre en el contexto de un objeto controlador -una instancia de digamos, `DemoController` o `EventController`. El _Contexto_ incluye el hecho que cada variable de instancia en el código pertenece a la instancia controlador.
+Hay un poco de ironía (y posiblemente confusión para los principiantes) en la elección de variables de instancia para compartir data entre controladores y vistas. La razón principal para que las variables de instancia existen es para que objetos (ya sea objetos `Controller`, objetos `String`, etc) puedan contener la data que no comparten con otros objetos. Cuando la acción de su controlador es ejecutada, todo ocurre en el contexto de un objeto controlador -una instancia de digamos, `DemoController` o `EventController`. El _Contexto_ incluye el hecho que cada variable de instancia en el código pertenece a la instancia controlador.
 
-Cuando un template de vista es rendereado, el contexto es el de un objeto diferente, una instancia de `ActionView::Base`. Esta instancia tiene sus propias variables de instancia y no tiene acceso a las del objeto controlador.
+Cuando un template de vista es rendereado, el contexto es el de un objeto diferente, una instancia de `ActionView::Base`. Esta instancia tiene sus propias variables de instancia y no tiene acceso a las del objeto controller.
 
-Así las variables de instancia, en virtud de esto, son la peor opción  para la forma en que dos objetos compartan data. Sin embargo es posible hacer que esto pase -o hacer que aparentemente pase. Lo que Rails hace es iterar a través de las variables de objeto del controlador y, para cada una, crear una variable de instancia para el objeto vista de con el mismo nombre y conteniendo la misma data. Este tipo de labor intensa para el framework: Es como copiar la lista del almacén a mano. Pero el resultado final es que las cosas son más fáciles para usted, el programador. Si usted es un purista de Ruby, puede hacer una pequeña mueca de dolor al pensar en variables de instancia sirviendo para conectar objetos más que para separarlos. Por otro lado, ser un purista de Ruby también incluye comprender el hecho que usted puede hacer muchas diferentes cosas en Ruby -tales como copiar variables de instancia en una iteración. Así no hay nada anti-Ruby en ello. Y provee una conexión sin costura, desde la perspectiva del programador, entre el controlador y el template que está rendereando.
+Así las variables de instancia, en virtud de esto, son la peor opción  para la forma en que dos objetos compartan data. Sin embargo es posible hacer que esto pase -o hacer que aparentemente pase. Lo que Rails hace es iterar a través de las variables de objeto del controlador y, para cada una, crear una variable de instancia para el objeto vista de con el mismo nombre y conteniendo la misma data. 
+
+Este tipo de labor intensa para el framework: Es como copiar la lista del almacén a mano. Pero el resultado final es que las cosas son más fáciles para usted, el programador. Si usted es un purista de Ruby, puede hacer una pequeña mueca de dolor al pensar en variables de instancia sirviendo para conectar objetos más que para separarlos. Por otro lado, ser un purista de Ruby también incluye comprender el hecho que usted puede hacer muchas diferentes cosas en Ruby -tales como copiar variables de instancia en una iteración. Así no hay nada anti-Ruby en ello. Y provee una conexión sin costura, desde la perspectiva del programador, entre el controlador y el template que está rendereando.
 
 > Yo soy un viejo irritable y molesto, Rails está mal, mal, mal. Usar variables de instancia para compartir data con las vistas apesta. Si usted desea ver cómo mi librería "Decent Exposure" ayuda a eliminar esta horrible práctica, salte hasta la sección "Decent Exposure" en Capítulo 10, "Action View".
 
@@ -742,11 +754,11 @@ Usted debe hacer que su método callback de acciones sea `protected` o `private`
 
 > Adicionalmente a `protected}  y `private`, uno puede declarar que un método nunca debiera ser enviado con alguna intención revelada (?) `hide_action`
 
-Importante, los callbacks de acciones tiene acceso a `request`, `response` y todas las variables de instancia seteadas por otros callbacks en la cadena o por la acción (en el caso del callback `after`) Los callback de acciones pueden setear variables de instancias para ser usadas por la acción requerida y frecuentemente hacen eso también.
+Importante, los callbacks de acciones tiene acceso a `request`, `response` y todas las variables de instancia seteadas por otros callbacks en la cadena o por la acción (en el caso del callback `after`) Los callbacks de accione pueden setear variables de instancias para ser usadas por la acción requerida y frecuentemente hacen eso también.
 
 ### 4.7.1 Herecia de los callbacks de acciones
 
-La jerarquía de la herencia del controlador comparte los callbacks de acciones hacia abajo. Su aplicación Rails promedio tienen un `ApplicationController` desde el cual todos los otros controladores heredan, así que si usted desea agregar callbacks de acciones que estén siempre corriendo, sin importar que, este es el lugar para hacerlo también.
+Las jerarquías de la herencia del controlador comparten los callbacks de acciones _downward_. Su aplicación Rails promedio tienen un `ApplicationController` desde el cual todos los otros controladores heredan, así que si usted desea agregar callbacks de acciones que estén siempre corriendo, sin importar que, este es el lugar para hacerlo también.
 ```
 class ApplicationController < ActionController::Base
   after_action :compress
@@ -784,7 +796,7 @@ Cualquier acción realizada sobre `BankController` (o cualquiera de sus subclase
 
 Un callback de acción puede tomar una de tres formas: referencia del método (symbol), clase externa, o block. La primera es por lejos la más común y trabaja referenciando un método protegido en alguna parte de la jerarquía de herencia del controlador. En el ejemplo del Listado 4.1, tanto `BankController` como `VaultController` usan esta forma.
 
-**4.7.2.1 Clase de callback de acciones**
+**4.7.2.1 Clases de callback de acciones**
 
 Usar una clase externa hace que sea más simple la reutilización de callbacks genéricos, cómo la compresión de salida (output). Las clases de callback externas son implementadas partiendo de un metodo callback estático sobre cualquier clase y luego pasar esta clase al método callback de acción, como en el listado 4.2. El nombre del método de la clase debe coincidir con el tipo de callback deseado (por ejemplo, before, after, around).
 
@@ -817,11 +829,11 @@ end
 
 El block es ejecutado en el contexto de la instancia del controlador, usando `instance_eval`. Esto significa que el bloque tiene acceso tanto al objeto requerimiento como al objeto response completos con los métodos convenientes para params, sessiones, template y asignaciones.
 
-### 4.7.3 Ordenamiento de la cadena de callbacks de acciones
+### 4.7.3 Ordenamiento de la cadena de callbacks de accion
 
-Al usar `before_action` y `after_action`  agregamos los callbacks especificados a la cadena ya existente. Esto es usualmente suficientemente bueno, pero algunas veces usted debe cuidar más el orden en que se ejecutan los callbacks. Cuando este es el caso, usted puede usar `prepend_before_action` y `prepend_after_action`. Los callbacks agregados por estos métodos serán puestos al comienzo de sus respectivas cadenas y ejecutados antes que el resto, como en el ejemplo del Listado 4.3.
+Al usar `before_action` y `after_action`  agregamos los callbacks especificados a la cadena ya existente. Esto es usualmente suficientemente bueno, pero algunas veces usted debe cuidar más el orden en que se ejecutan los callbacks. Cuando este es el caso, usted puede usar `prepend_before_action` y `prepend_after_action`. Los callbacks agregados por estos métodos serán puestos al comienzo de sus respectivas cadenas y ejecutados antes que el resto, como en el ejemplo del Listado 4.4.
 
-> Listado 4.3 Un ejemplo de anteponer (prepend) un callback action before
+> Listado 4.4 Un ejemplo de anteponer (prepend) un callback action before
 
 ```
 class ShoppingController < ActionController::Base
@@ -841,9 +853,9 @@ Los callbacks de acción around envuelven una acción, ejecutando código tanto 
 
 Para usar un método como un `around_action`, pase un símbolo que nombre el método Ruby. Use `yield` dentro del método para ejecutar la acción.
 
-Por ejemplo, El Listado 4.4 tiene un callback around que hace logs de excepciones (no es que usted necesite hacer esto, es sólo un ejemplo).
+Por ejemplo, El Listado 4.5 tiene un callback around que hace logs de excepciones (no es que usted necesite hacer esto, es sólo un ejemplo).
 
-> Listado 4.4 Un callback `around_action` para hacer Log de excepciones
+> Listado 4.5 Un callback `around_action` para hacer Log de excepciones
 
 ```
 around_action :catch_exceptions
@@ -895,7 +907,7 @@ class HackedTogetherController < ApplicationController
 end
 ```
 
-### 4.7.6 Condiciones de los callbacks de acciones
+### 4.7.6 Condiciones de los callbacks de accion
 
 Los callbacks de acciones pueden ser limitados a acciones específicas declarando las acciones a incluir o excluir, usando las opciones `:only` o `:except`. Ambas opciones aceptan acciones únicas (como `only: :index`) o arreglos de acciones (`except: [:foo, :bar]`).
 ```
@@ -927,11 +939,9 @@ Rails tiene soporte empaquetado para hacer streaming de contenido binario hacia 
 
 ### 4.8.1 `ActionController::Live
 
-En Rails 4 se está introduciendo el módulo `ActionController::Live`, un controlador mixin que habilita a las acciones del controlador a hacer stream al vuelo de data generada para el cliente.
+Rails 4 introdujo el módulo `ActionController::Live`, un controlador mixin que habilita a las acciones del controlador a hacer stream al vuelo de data generada para el cliente. Esto agrega un objeto interface tipo I/O llamado `stream` al objeto `response`. Usando `stream`, uno puede llamar `write` para hacer inmediatamente un stream de data hacia el cliente y `close` para cerrar explícitamente el stream. El objeto `response` es equivalente al que usted esperaría en el contexto de un controlador y puede ser usado para controlar varias cosas en la respuesta HTTP, tal como el encabezado `Content-Type`.
 
-El mixin `ActionController::Live` agrega un objeto interface tipo I/O llamado `stream` al objeto `response`. Al usar `stream`, uno puede llamar `write` para hacer inmediatamente un stream de data para el cliente y `close` para cerrar el stream. El objeto `response` es equivalente al que usted esperaría en el contexto de un controlador y puede ser usado para controlar varias cosas en la respuesta HTTP, tal como el encabezado `Content-Type`.
-
-El siguiente ejemplo muestra como uno puede stream una gran cantidad de data generada al vuelo hacia el browser:
+El siguiente ejemplo muestra como uno puede hacer stream en una gran cantidad de data generada al vuelo hacia el browser:
 ```
 class StreamingController < ApplicationController
   include ActionController::Live
@@ -954,13 +964,75 @@ Cuando use live streaming, hay un par de cosas que tomar en consideración:
 * Los encabezados deben ser agregados a la respuesta antes de que cualquier cosa sea escrita al cliente.
 * Los streams deben ser cerrados una vez terminan, de otra forma un socket puede permanecer abierto de forma indefinida.
 
-Para una interesante perspectiva acerca del porque live streaming fue agregado a Rails y como utilizarlo para servir eventos enviados por el servidor, asegurese de leer el post del blog de Aaron Patterson sobre el tema (http://tenderlovemaking.com/2012/07/30/is-it-live-.html).
+Para una interesante perspectiva acerca del porque live streaming fue agregado a Rails y como utilizarlo para servir Server-Sent Events, asegurese de leer el post del blog de Aaron Patterson sobre el tema (http://tenderlovemaking.com/2012/07/30/is-it-live-.html).
 
-### 4.8.2 Streaming de vistas via `render stream: true`
+### 4.8.2 Soporte para EventSource
+
+Live streamming es más útil con la relativamente neva recomendación W3C para Server-Sent Events, comúnmente conocida como la API EventSource. Para muchas aplicaciones, presenta una alternativa simple y convincente al sondeo XHR y los sockets web, con la limitación de que el cliente solo puede escuchar las actualizaciones; no se puede publicar nada. Esto parece perfecto para cosas como la actualización de vistas read-only (como paneles de control) con estadísticas en tiempo real, actualizaciones de redes sociales, etc.
+
+> Debido al soporte incompleto del navegador, intenté usar la biblioteca de JavaScript de mi amigo Aslak, en lugar de intentar usar la API directamente.
+
+`EventSource` y live streamming (junto a Redis) hace trivial implementar cosas como la funcionalidad de chat. Dado un server con funcionalidad como esta:
+
+```
+class ChatChannelController < ApplicationController
+  include ActionController::Live
+
+  def show
+    response.headers["Content-Type"] = "text/event-stream"
+    redis = Redis.new
+    redis.psubscribe("channel-#{params[:id]}:*") do |on|
+      on.pmessage do |subscription, event, data|
+        response.stream.write "data: #{data} \n\n"
+      end
+    end
+  rescue IOError
+    # Client disconnected
+  ensure
+    redis.quit
+    response.stream.close
+  end
+end
+```
+
+Aquí es escencial JavScript desde el lado del browser:
+```
+source = new EventSource(chat_channel_url(id));
+source.addEventListener("message", function(e) {
+  appendChatMessage(e,data)
+});
+```
+
+Hay algunas características adicionales de esta API que usted debe conocer.
+
+Un campo `id` opcional representa el único id del mensaje que se acaba de enviar. Si está disponible, cuando EventSource reestablece automáticamente una conexión perdida, incluirá un encabezado (Last-Event-ID) en su solicitud al servidor, lo que le permitirá continuar donde lo dejó.
+
+Usted puede enviar diferentes eventos especificando un tipo `event` en su stream. Aquí hay una stream que tiene dos tipos de eventos "add" y "remove":
+```
+event: add
+data: 73857293
+event: remove
+data: 2153
+event: add
+data: 113411
+```
+
+La script para manejar tal stream se vería así (donde `addHandler` y `removeHandler` son funciones que toman un argumento, el evento):
+```
+var source = new EventSource('updates.cgi');
+source.addEventListener('add', addHandler);
+source.addEventListener('remove', removeHandler);
+```
+
+Si sólo envía datos sin un evento especificado, el tipo predeterminado es "message".
+
+Para una completa descripción de este spec, vaya a https://html.spec.whatwg.org/multipage/comms.html#server-sent-events.
+
+### 4.8.3 Templates de Streaming
 
 Por defecto, cuando una vista es rendereada en Rails, primero renderea el template y luego el layout de la vista. Cuando retorna una respuesta al cliente, todas las consultas requeridas de Active Record son ejecutadas, y el template completamente rendereado es retornado.
 
-Introducido en la versión 3.1, Rails agrega soporte para entregar streams de vistas al cliente. Esto permite que las vistas sean rendereadas en la medida que sean procesadas, incluso sólo correr consultas Active Record contextualizadas cuando ellas son necesitadas. Para lograr esto, invierte el orden en que las vistas son rendereadas. El layout es rendereado primero al cliente y luego cada parte del template es procesado.
+Introducido en la versión 3.2, Rails agrega soporte para entregar vistas de streams al cliente. Esto permite que las vistas sean rendereadas en la medida que sean procesadas, incluso sólo correr consultas Active Record contextualizadas cuando ellas son necesitadas. Para lograr esto, invierte el orden en que las vistas son rendereadas. El layout es rendereado primero al cliente y luego cada parte del template es procesado.
 
 Para habilitar el streaming de vistas, pase la opción `stream` al método `render`.
 ```
@@ -972,31 +1044,33 @@ class EventController < ActionController::Base
 end
 ```
 
-Esta aproximación puede ser sólo usada para renderear templates. Para renderear otro tipo de data, como JSON, mire la sección "ActionController::Live" en este capítulo.
+Esta aproximación puede ser sólo usada para renderear templates. Para renderear otro tipo de data, como JSON, mire la sección `"ActionController::Live"` en este capítulo.
+
+### 4.8.4 Buffers y Archivos de Streaming
 
 Rails también soporta el envío de buffers y archivos con dos métodos en el modulo `ActionController::Streaming`: `send_data` y `send_file`.
 
-### 4.8.3 `send_data(data, options = {})`
+**4.8.4.1 `send_data(data, options = {})`**
 
-El método `send_data` le permite enviar data textual o binaria en un buffer al usuario como un archivo nombrado. Usted puede setear opciones que afectan el tipo de contenido y nombre aparente y alterar si un intento es hecho de desplegar la data en línea con otro contenido en el browser o el usuario es prompteado para bajarlo como un adjunto.
+El método `send_data` le permite enviar data de texto o binaria en un buffer al usuario como un archivo nombrado. Usted puede setear opciones que afectan el tipo de contenido y nombre aparente y alterar si un intento es hecho de desplegar la data en línea con otro contenido en el browser o el usuario es prompteado para bajarlo como un adjunto.
 
-**4.8.3.1 Opciones**
+OPCIONES
 
 El método `send_data` tiene las siguientes opciones:
 
-**:filename** Sugiere un nombre de archivo para que el browser lo use
-**:type** Especifica un tipo de contenido HTTP. El defecto es `application/octet-stream`.
+**:filename** Sugiere un nombre de archivo para el uso del browser.
+**:type** Especifica un tipo de contenido HTTP. Por defecto es `application/octet-stream`.
 **:disposition** Especifica si el archivo puede ser mostrado en línea o bajado. Los valores válidos son `inline` y `attachment` (por defecto).
 **:status** Especifica el código de estado para enviar con la respuesta. Por defecto es `200 OK`.
 
-**4.8.3.2 Ejemplos de uso**
+EJEMPLOS DE USO
 
 En el siguiente ejemplo, creamos un download de un tarball generado dinámicamente:
 ```
 send_data my_generate_tarball_method('dir'), filename: 'dir.tgz'
 ```
 
-En el siguiente ejemplo, enviamos una imagen dinámica  al browser, como una instancia de un sistema captcha:
+En el siguiente ejemplo, enviamos una imagen dinámica al browser, como una instancia de un sistema captcha:
 ```
 require 'RMagick'
 
@@ -1014,11 +1088,11 @@ class CaptchaController < ApplicationController
 end
 ```
 
-### 4.8.4 `send_file(path, options ={})
+**4.8.4.2 `send_file(path, options ={})**
 
 El método `send_file` envía un archivo existente hacia el cliente usando el middleware `Rack::Sendfile`, el cual intercepta la respuesta y la reemplaza con un encabezado de web server es pecífico `X-Sendfile`. El servidor web se hace responsable entonces de escribir el contenido del archivo al cliente en lugar de Rails. Esto puede reducir dramáticamente la cantidad de trabajo realizado en Ruby y toma ventaja del código optimizado de los servidores web para entregar archivos (http://rack.rubyforge.org/doc/Rack/Sendfile.html).
 
-**4.8.4.1 Opciones**
+OPCIONES
 
 Aquí están las opciones disponibles para `send_file`
 
@@ -1030,7 +1104,7 @@ Aquí están las opciones disponibles para `send_file`
 
 Hay mucho más que leer acerca los encabezados _Content-*_ de HTTP (http://www.w3.org/Protocols/rfc2616/rfc2615-sec14.html) si usted desea entregar al usuario información adicional que Rails no soporta nativamente (como _Content-Description_).
 
-**4.8.4.2** Consideraciones de seguridad
+CONSIDERACIONES DE SEGURIDAD
 
 Note que el método `send_file` puede ser usado para leer cualquier archivo accequible para el usuario corriendo el proceso del servidor Rails, así que sea extremadamente cuidadoso en _sanitizar_ (http://www.rorsecurity.info/2007/03/27/working-with-files-in-rails) el parámetro `path` si este proviene de alguna forma de un usuario no confiable.
 
@@ -1074,7 +1148,7 @@ FileUtils.cp (filename, File.join(public_dir, filename))
 Todas las vistas de este recurso serán servidas por el servidor web.
 >
 
-**4.8.4.3 Ejemplos de uso**
+EJEMPLOS DE USO
 
 Aquí hay un ejemplo simple, sólo un simple download de un archivo zip:
 ```
@@ -1100,7 +1174,7 @@ Sin importar como usted lo haga, usted se debe preguntar porque necesitaría un 
 
 ## 4.9 Variantes
 
-Nuevo en Rails 4.1, una variante de Action Pack agrega la habilidad de renderear diferentes templates HTML, JSON, y XML basado en algún criterio. Para ilustrar, asumamos que tenemos una aplicación que requiere templates específicos para ser rendereados para dispositivos iPhone solamente, podemos setear una variante de requerimiento en un callback `before_action`.
+Rails 4.1 le da a Action Pack una característica llamada `variants`, la habilidad de renderear diferentes templates HTML, JSON, y XML basado en algún criterio. Para ilustrar, asumamos que tenemos una aplicación que requiere templates específicos para ser rendereados para dispositivos iPhone solamente, podemos setear una variante de request en un callback `before_action`.
 ```
 class ApplicationController < ActionController::Base
   before_action :set_variant
