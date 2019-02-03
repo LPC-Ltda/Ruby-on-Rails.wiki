@@ -82,44 +82,52 @@ end
 
 Es sólo un par de líneas extras por modelo, pero no lo haga si no es absolutamente necesario. Un ejemplo de necesidad es en las grandes organizaciones donde usted no tiene la libertad de dictar las directrices respecto a los nombres de sus schemas de bases de datos. En muchos de esos lugares un grupo DBA separado controla todos los schemas de bases de datos. Pero si usted tiene la flexibilidad de elegir los estándar de su schema, usted debe realmente sólo seguir las convenciones de Rails. Ellas pueden no ser lo que usted solía hacer, pero seguirlas le ahorrará tiempo y dolores de cabeza.
 
-### 5.2.4 Esquemas de nombres heredados
+### 5.2.4 Esquemas con nombres heredados
 
 Si usted está trabajando con esquemas heredados, estará tentado de setear `table_name` automáticamente por todos lados, lo necesite o no. Antes de acostumbrarse a hacer esto, aprenda las opciones adicionales disponibles que pueden ser mas DRY y harán su vida más fácil.
 
-Asumamos que usted necesita apagar la pluralización de todas las tablas; usted puede setear el siguiente atributo en su `config/application.rb`.
+Asumamos que usted necesita apagar la pluralización de todas las tablas; usted puede setear el siguiente atributo en un inicializador, quizá  `config/initializers/legacy_settings.rb`.
 ```
-config.active_record.pluralize_table_names = false
+Rails.application.config.active_record.pluralize_table_names = false
 ```
 
-hay varios otros útiles atributos de `ActiveRecord::Base`, provistos para configurar Rails para trabajar con esquemas de nombres heredados.
+hay varios otros atributos útiles de `ActiveRecord::Base`, provistos para configurar Rails para trabajar con esquemas con nombres heredados. Los cubriremos aquí en pos de la completitud, pero el 90% o más de los desarrolladores Rails nunca tendrá que preocuparse por estas cosas.
 
-**5.2.4.1 `primary_key_prefix_type`**
+**`primary_key_prefix_type`**
 
-Accesors para el tipo de prefijo que se antepondrá a cada nombre de columna de llave primaria. Si `:table_name` es especificado, Active Record buscará `tableid` en lugar de `id` como la columna primaria. Si `:table_name_with_underscore` es especificado, Active Record buscará `table_id` en lugar de `id`.
+Accesor para el tipo prefijo que se antepondrá a cada nombre de columna de llave primaria. Si `:table_name` es especificado, Active Record buscará `tableid` en lugar de `id` como la columna primaria. Si `:table_name_with_underscore` es especificado, Active Record buscará `table_id` en lugar de `id`.
 
-**5.2.4.2 `table_name_prefix`**
+**`table_name_prefix`**
 
-Algunos departamentos prefijan los nombres de tablas con el nombre de la base de datos. Setee este atributo para eliminar la necesidad de incluir prefijos en los nombres de todas sus clases modelo.
+Algunos departamentos prefijan los nombres de tablas con el nombre de la base de datos. Setee este atributo para eliminar la necesidad de incluir prefijos en todos los nombres de sus clases modelo.
 
-**5.2.4.3 `table_name_suffix`
+**`table_name_suffix`
 
 Similar al prefijo pero agrega un final común a todas los nombres de tablas.
 
-##5.3 Definiendo atributos
+## 5.3 Definiendo atributos
 
-La lista de atributos asociados con una clase modelo de Active Record no está codificada explícitamente. En tiempo de ejecución, el modelo Active Record examina el esquema de la base de datos diréctamente desde el servidor. El agregar, remover y cambiar atributos y sus tipos es realizado por la manipulación de bases de datos misma vía migraciones de Active Record.
+La lista de atributos asociados con una clase modelo de Active Record no está declarado explícitamente, a menos que usted tenga una razón para hacerlo. En tiempo de ejecución, la clase de modelo Active Record lee la información de los atributos directamente desde la definición de la base de datos. El agregar, remover y cambiar atributos y sus tipos es realizado por la manipulación de bases de datos misma vía migraciones de Active Record.
 
-La implicancia práctica del patrón de Active Record es que usted tiene que definir su estructura de tabla de base de datos y asegurarse de existen en la base de datos antes de trabajar en la persistencia de sus modelos. Algunas personar pueden tener complicaciones con esta filosofía de diseño, especialmente si ellos vienen de una preparación de diseño top-down.
+La implicancia práctica del pattern de Active Record es que usted tiene que definir su estructura de tabla de base de datos y asegurarse de existen en la base de datos antes de trabajar en sus modelos persistentes. Algunas personar pueden tener complicaciones con esta filosofía de diseño, especialmente si ellos tienen un background en diseño top-down.
 
 El camino de Rails es indudablemente tener clases de modelos que se relacionan cercanamente su schema de base de datos. Por otro lado, recuerde que usted puede tener modelos que son clases Ruby simples y no heredan de `ActiveRecord::Base`. Entre otras cosas, es común usar clases de modelos Ruby (No Active Record) para encapsular data y lógica para el nivel de vista.
 
-###5.3.1 Valores de atributos por defecto
+### 5.3.1 Valores de atributos por defecto
 
-Las migraciones le permiten definir valores de atributos por defecto al pasar una opción `:default` al método `column`, pero la mayor parte del tiempo usted deseará setear los valores de los atributos por defecto en el nivel de modelo, no a nivel de la base de datos. Los valores por defecto son parte de su dominio lógico y deben ser puestos junto al resto del dominio lógico de su aplicación en el nivel del modelo.
+Las migraciones le permiten definir valores de atributos por defecto al pasar una opción `:default` al método `column`, pero la mayor parte del tiempo usted deseará setear los valores de los atributos por defecto en el nivel de modelo, no a nivel de la base de datos. Yo siento que los valores por defecto son parte de su lógica de dominio y deben ser puestos junto al resto de la lógica de dominio de su aplicación en el nivel del modelo, En lugar de extenderse por el código base.
 
-Un ejemplo común es el caso cuando su modelo debe retornar el string "n/a" en lugar de un `nil` o string vacío para un atributo que no ha sido llenado aún. Parece suficientemente simple y es una buena forma de aprender cómo los atributos existen en tiempo de ejecución.
+Un ejemplo común es el caso cuando su modelo debe retornar el string "n/a" en lugar de un `nil` o string vacío para un atributo que no ha sido llenado aún. Es muy simple implementar este comportamiento declarativamente usando el nuevo atributo API del nuevo Rails 5.
+```
+class TimesheetEntry < ApplicationRecord
+  attribute :category, :string, default: 'n/a'
+end
+```
 
-Para comenzar, vamos a preparara una spec rápido que describe el comportamiento deseado.
+Pero, ¿qué sucede si está atascado en una versión anterior de Rails o si desea que el valor predeterminado dependa del valor de otros atributos en el tiempo de ejecución? El caso presenta una buena manera de aprender cómo existen atributos en objetos modelo en tiempo de ejecución.
+
+
+Para empezar, ya que estamos ingresando a más de sólo una línea de código declarativo, vamos a crear una rápida especificación que describe el comportamiento que queremos. Esto a menudo se conoce como _test-driven development_ (o TDD, para abreviar).
 ```
 describe TimesheetEntry do
   it "has a category of 'n/a' if not available" do
@@ -129,11 +137,11 @@ describe TimesheetEntry do
 end
 ```
 
-Corrimos este spec y falla. Active Record no nos provee con ningún método a nivel de clase para definir valores por defecto para modelos declarativamente. Así que parece que tendremos que crear un accesor de atributo explícito que proporcione un valor por defecto.
+Si corremos este spec fallará.
 
-Normalmente, los accesor a atributos son manejados mágicamente por el interior de Active Record, pero en este caso sobre escribiremos la magia  con un getter explícito. Todo lo que necesitamos hacer es definir un método con el mismo nombre que el atributo y usar el operador Ruby ||, el cual cortocircuitará si `@category` no es nil.
+Volviendo a nuestro modelo, nortamos que los accessors de atributos son manejados usualmente "magicamente" por el interior de Active Record. En este caso, implementaremos el comportamiento de valor por defecto sobrescribiendo la magia empaquetada con un método getter explicito. Todo lo que necesitamos hacer es definir un método con el mismo nombre que el atributo y usar el operador `||` de Ruby, el cual hará "corto circuito" si `@category` no es nil. Si es nil, entonces retornará el valor de la derecha.
 ```
-class TimesheetEntry < ActionRecord::Base
+class TimesheetEntry < ApplicationRecord
   def category
     @category || 'n/a'
   end
@@ -144,8 +152,8 @@ Ahora corremos el spec y pasa. Genial. Lo hicimos? No mucho, debemos probar un c
 ```
 describe TimesheetEntry do
   it "returns category when available" do
-    entry = TimesheetEntry.new(category: "TR4W")
-    expect(entry.category).to eq('TR4W')
+    entry = TimesheetEntry.new(category: "TR5W")
+    expect(entry.category).to eq('TR5W')
   end
 
   it "has a category of 'n/a' if not available" do
@@ -154,20 +162,20 @@ describe TimesheetEntry do
   end
 end
 ```
-Uh-oh. El primer spec falla. Parece que nuestro string por defeto "n/a" esta siendo retornado sin importar que. Esto significa que `@category` no está siendo seteado. Podríamos saber siquiera si esta siendo seteado o no? Este es un detalle de implementación de Active Record o no?
+Uh-oh. El primer spec falla. Parece que nuestro string por defeto "n/a" esta siendo retornado sin importar que. Lo cual significa que la variable instancia `@category` no debe ser seteado donde pensábamos debía serlo. Podríamos saber siquiera si esta siendo seteado o no? Este es un detalle de implementación de Active Record o no?
 
 El hecho de que Rails no use variables de instancia como `@category` para almacenar los atributos del modelo es de hecho un detalle de implementación. Pero las instancias de modelos tienen un par de métodos -`write_attribute` y `read_attribute`- convenietemente provistos por Active Record con el propósito de sobre escribir los accesors por defecto, lo cual es exactamente lo que hemos tratado de hacer. Reparemos nuestra clase `TimesheetEntry`.
 ```
-class TimesheetEntry < ActiveRecord::Base
+class TimesheetEntry < ApplicationRecord
   def category
     read_attribute(:category) || 'n/a'
   end
 end
 ```
 
-Ahora el epec pasa. Que tal un ejemplo de uso de `write_attribute`?
+Ahora el epec pasa, y aprendimos cómo usar `read_attribute`. ¿Qué tal un ejemplo simple del uso de su método hermano, `write_attribute`?
 ```
-class SillyFortuneCookie < ActiveRecord::Base
+class SillyFortuneCookie < ApplicationRecord
   def message=(txt)
     write_attribute(:message, txt + ' in bed')
   end
@@ -176,93 +184,24 @@ end
 
 Alternativamente, ambos ejemplos pueden ser escritos en las formas cortas de leer y escribir atributos, usando paréntesis cuadrados.
 ```
-class Specification < ActiveRecord::Base
-  def tolerance
-    self[:tolerance] || 'n/s'
+class TimesheetEntry < ApplicationRecord
+  def category
+    self[:category] || 'n/a'
   end
 end
 
-class SillyFortuneCookie < ActiveRecord::Base
+class SillyFortuneCookie < ApplicationRecord
   def message=(txt)
     self[:message] = txt + ' in bed')
   end
 end
 ```
 
-###5.3.2 Atributos serializados
+## 5.4 CRUD: Create, Read, Update, y Delete
 
-Una de las características de Active Record más cool es la habilidad de marcar una columna del tipo text como serializada. Cualquier objeto (con más precisión, grafo de objetos) que se asigna a ese atributo será almacenado en la base de datos como YAML, formato de serialización nativa de Ruby
+Las cuatro operaciones estándar de un sistema de bases de datos que se combinan para formar el acrónimo popular CRUD. Esto suena a algo negativo, porque es un sinónimo de _basura_ o _acumulación indeseada_, la palabra _crud_ en ingles tiene una connotación algo negativa. Sin embargo en los círculos de Rails, el uso de la palabra CRUD es benigna. De hecho, en capítulos anteriores, diseñar su aplicación para que funcione primariamente como operaciones CRUD RESTful es considerada una buena práctica!
 
-> Las columnas de texto usualmente tienen un máximo de 64K, y si sus atributos serializados exceden la restricción de tamaño, usted correrá dentro de un montón de errores. Por otro lado, si sus atributos serializados son tan grandes, usted deseará repensar lo que está haciendo. Al menos moverlos a una tabla separada o utilizar un tipo de columna más grande si el servidor lo permite.
-
-Una de las primeras cosas que los nuevos desarrolladores de Rails hacen cuando descubren las declaraciones `serialize` es usarlas para almacenar un hash de objetos arbitrarios relacionados con las preferencias del usuario. Por qué molestarse con la complejidad de una tabla de preferencias separada si usted puede denormalizar esa data dentro de la tabla de usuarios a cambio?
-```
-class User < ActiveRecord::Base
-  serialize :preferences, Hash
-end
-```
-
-El segundo parámetro opcional (usado en este ejemplo) toma una clase que limita el tipo de objeto que puede ser almacenado. El objeto serializado debe ser de esa clase al recuperarlo, o será levantada una `SerializationTypeMismatch`.
-
-La API no nos da una forma simple de setear un valor por defecto. Esto es lamentable, porque sería bueno ser capaz de asumir que nuestros atributos de prefecencias está ya inicializados cuando deseamos usarlos.
-```
-user = User.new
-# The following line will raise NoMethodError
-# unless preferences has a default
-user.preferences[:inline_help] = false
-```
-
-A menos que un valor haya ya sido seteado para el atributo, este será `nil`. Usted puede estar tentado a setear un string YAML por defecto para el atributo serializado al nivel de la base de datos para que no sea `nil`cuando usted esté usando un objeto recién creado:
-```
-add_column :users, :preferences, :text. default: "--- {}"
-```
-
-Sin embargo, esta aproximación no trabaja con MySQL 5.x, el cual ignora valores por defecto para valores de columnas de texto y binarias. Una posible solución es sobrecargar el método de lectura del atributo con lógica que seteará el valor por defecto si es `nil`
-```
-def preferences
-  read_attribute(:preferences) || write_atribute(:preferences, {})
-end
-```
-
-Yo prefiero este método sobre el alternativo, usando un callback `after_initialize`, porque este incurre en un pequeño golpe al desempeño sólo cuando el atributo de preferencias es realmente usado y no al momento de hacer cada instancia del objeto `User` en su sistema.
-
-###5.3.3 `ActiveRecord::Store`
-
-Con la versión 3.2 Rails introduce la declaración `store`, la cual usa `serialize` detrás de la escena para declarar el almacenamiento llave/valor en una única columna.
-```
-class User < ActiveRecord::Base
-  store :preferences
-end
-```
-
-Un beneficio agregado de usar `store` es que su atributo serializado asignado es setado a un hash vacío por defecto, de esta forma elimina la necesidad de setear un valor por defecto sobre-escribiendo un método de lectura del atributo o setar una a nivel de base de datos, como fue hecho en la sección previa.
-
-Es posible agregar una opción `:accessors` a la declaración `store`, la cual declara accesos de lectura/escritura en su modelo Active Record.
-```
-store :preferences, accessors: [:inline_help]
-```
-
-Escribir un método accesor store creará un par llave/valor dentro del atributo hash serializado, como se muestra en el siguiente ejemplo:
-
-```
->> user = User.new
-=> #<User id: nil, preferences: {}, ...>
->> user.inline_help = false
-=> false
->> user.preferences
-=> {"inline_help"=>false}
-```
-
-Alternatívamente, usted puede usar la declaración `store_accessor` para declarar accesors de lectura/escritura para atributos serializados.
-```
-store_accessor :inline_help
-```
-
-##5.4 CRUD: Create, Read, Update, y Delete
-
-Las cuatro operaciones estándar de un sistema de bases de datos que se combinan para formar el acrónimo popular CRUD. Esto suena a algo negativo, porque es un sinónimo de _basura_ o _acumulación indeseada_, la palabra _crud_ en ingles tiene una connotación negativa. Sin embargo en los círculos de Rails, el uso de la palabra CRUD es benigna. De hecho, en capítulos anteriores, diseñar su aplicación para que funcione primariamente como operaciones CRUD que cumplen REST es considerado una buena práctica!
-
-###5.4.1 Creando nuevas instancias Active Record
+### 5.4.1 Creando nuevas instancias de modelo Active Record
 
 La forma más directa de crear una nueva instancia de un modelo Active Record es usando un constructor regular de Ruby: el método de clase `new`. Los nuevos objetos pueden ser instanciados ya sea vacíos (al omitir parámetros) o preseteados con atributos pero no grabados aún. Sólo pase un hash cuyos campos llaves coincidan con los nombres de las columnas de la tabla. En ambas instancias, las llaves de atributos válidos están determinados por los nombres de columnas de la tabla asociada -Por lo tanto usted no puede tener atributos que no sean parte de las columnas de la tabla.
 
