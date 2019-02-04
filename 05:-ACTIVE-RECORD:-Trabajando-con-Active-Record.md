@@ -1081,30 +1081,125 @@ t0_r3, "users"."name" AS t0_r4, "users"."created_at" AS t0_r5,
 => "SELECT users.* FROM users INNER JOIN auctions ON auctions.user_id = user_id"
 ```
 
+La consulta en el ejemplo retorna no solo la fila en la tabla users que contiene la información del usuario, también trae de vuelta la filas correspondientes que pueblan la associación `users.auctions`. Cuando esa asociación es accesada más tarde dentro del mismo ciclo de request, no significa consultas a la base de datos adicionales, así como ocurre con `includes`.
 
-
-
-
-
-### 5.6.6 `exists?`
-
-Un método conveniente para chequear la existencia de registros en la base de datos es incluida en Active Record como el método apropiadamente llamado `exists`. Esta toma argumentos similares a `find` y en lugar de retornar registros retorna un booleano por si la consulta tiene o no resultados.
+El método `joins` también entiende multiples joins, así como joins de asociaciones anidadas usando la notación hash.
 ```
->> User.create(login: "mack")
-=> #<User id: 1, login: "mack">
->> User.exists?(1)
-=> true
->> User.exists?(login: "mack")
-=> true
->> User.exists?(id: [1,3,5])
-=> true
->> User.where(login: "mack").exists?
-=> true
+>> User.joins(auctions: [:bids]).to_sql
+=> "SELECT users.* FROM users INNER JOIN auctions ON auctions.user_id
+      = users.id INNER JOIN bids ON bids.auctions_id = auctions.id"
 ```
 
-###5.6.7 `extending(*modules, &block)`
+Mientras el método `joins` normalmente toma los símbolos correspondientes a los nombres de las tablas y puede calcular la cláusula ON basándose en los metadatos de asociación, si desea proporcionar una expresión más compleja, escriba la cláusula usted mismo y pásela en un string.
+```
+Buyer.select(:*, 'count(carts.id) as cart_count')
+     .joins('left outer join carts on carts.buyer_id = buyers.id')
+     .group('buyers.id')
+```
 
-Especifica uno o muchos módulos con métodos que pueden extender el alcance con métodos adicionales.
+> Por mucho el uso más común del método `joins` es cargar con ansias (eager) data para objetos asociados en una sentencia `SELECT` única con el fin de prevenir las llamada _N+1 consultas_.
+Note que las consultas `LEFT JOIN` son tan populares que ellas tienen su propio método `left_outer_join` en Rails 5.
+
+### 5.6.14 `left_outer_join`
+
+Como mencioné previamente `LEFT OUTER JOIN` es tan popular que tiene su propio método en Rails 5.
+```
+>> User.select(:*, 'count(bids.id) as bid_count)')
+    .left_outer_joins(auctions: [:bids])
+    .group('users.id').to_sql
+=> "SELECT *, count(bids.id) as bid_count) FROM users LEFT OUTER JOIN auctions ON auctions.user_id = users.id LEFT OUTER JOIN bids ON bids.auction_id = auctions.id GROUP BY users.id"
+```
+
+EL método tiene el alias `left_joins` para los que prefieren nombres cortos.
+
+> Sólo puedo imaginar usar `joins` y `left_outer_join` en circunstancias donde necesito el join solo para propósitos de consulta, y no para cargar ansiosamente una asociación, porque yo habría usado `includes` a cambio. Esta parte de la API puede parecer demasiado confusa, pero pienso que está diseñada en forma de ayudarle a escribir el código más revelador de intenciones posible.
+
+### 5.6.15 `find_or_create_by(attributes, &block)
+
+`find_or_create_by` encuentra el primer registro usando la relación y los `attributes` dados, o si ninguno es encontrado, graba un registro nuevo usando los atrubutos provistos y los valores de la cláusula where de la relación.
+
+Este ejemplo tonto mira por los usuarios activos llamados Buster y crea un registro que coincida si no se encuentra uno.
+```
+User.active.find_or_create_by(first_name: 'Buster', ...)
+```
+
+Asumiendo que el alcance `active` es la cosa obvia, este código es idéntico al siguiente:
+```
+User.find_or_create_by(active: true, first_name: 'Buster', ...)
+```
+
+Si usted está jugando con esta técnica, valorará mirar `create_with` el que le da la opción de especificar explicitamente el valor de los atributos usados para la creación (pero no para la consulta).
+
+Note la pequeña diferencia de comportamiento entre este ejemplo y los dos anteriores.
+```
+>> User.create_with(active: true).find_or_create_by(first_name: 'Buster', ...)
+```
+
+Lo que hace este código es buscar _cualquier_ usuario (activo o no), y si no lo encuentra, crea un usuario activo llamado Buster.
+
+Y si por alguna razón usted lo necesita, usted puede pasar un block a `find_or_create_by`. En el caso de generar un nuevo registro, se entregará al bloque antes de guardarlo en la base de datos. Esta técnica se verá como esto.
+```
+User.find_or_create_by(first_name: 'Scarlett') do |user|
+  user.last_name = 'Johansson'
+end
+```
+
+Note que el comportamiento de `find_or_create_by` _no es atómico_. Primero esto ejecuta un SELECT, y si no hay resultados, entonces se intenta un INSERT. Si hay otro threads o preceso, una carrera puede resultar en que dos registros similares sean guardados en la base de datos.
+
+Como es usual en estas situaciones, si el registro que usted está tratando de crear tiene una restricción `UNIQUE` a nivel de base de datos, entonces usted puede obtener la excepción resultante y `retry`, como esto:
+```
+begin
+  CreditAccount.transaction(requires_new: true) do
+    CreditAccount.find_or_create_by(user_id: user.id)
+  end
+rescue
+  retry
+end
+```
+
+El `find_or_create_by` es similar al `create` regular en que si la validación if falla, no tratará de grabar en la base de datos y retornará un registro no grabado. No es sorprendente que también haya una versión de este método llamado `find_or_create_by!` que (igual que `create!`) levantará una excepción si la validación falla.
+
+### 5.6.16 `find_or_initialize_by(attributes, &block)`
+
+`find_or_initialize_by` es muy similar a `find_or_create_by` pero llama a `new` en lugar de `create` bajo la cubierta.
+
+### 5.6.17 `new(attributes, &block)`
+
+`new` es muy similar a `find_or_initialize_by` pero sin la operación find.
+
+```
+>> active_users = User.where(active: true)
+>> active_users.new
+=> #<User id: nil, active: true, created_at: nil, updated_at: nil>
+```
+
+### 5.6.18 `create_with`
+
+Ver `find_or_create_by`
+
+### 5.6.19 `reload`
+
+Ver la sección "Recargando" en este capítulo.
+
+### 5.6.20 `reset`
+
+`reset` elimina todas las configuraciones y el contenido de la relación. Se utiliza para garantizar que el _siguiente_ acceso de una relación (si es necesario) llegue a la base de datos nuevamente en lugar de usar valores almacenados en caché. Compárelo con `reload`, que siempre vuelve a golpear la base de datos sin importar qué.
+
+### 5.6.21 `explain`
+
+`explain` ejecuta `EXPLAIN` sobre la consulta o consultas gatilladas por esta relación y retorna el resultado como un string. Note que este método puede realmente ejecutar consultas como parte de su operación ya que el resultado es necesitado cuando una carga ansiosa está involucrada.
+```
+> User.includes(:auctions).where(auctions: {name: 'Foo'}).explain
+  SQL (0.2ms)   SELECT "users"."id" AS t0_r0, ...
+=> EXPLAIN for: SELECT "users"."id" AS t0_r0 ...
+0|0|0| SCAN TABLE users
+0|1|1| SEARCH TABLE auctions USING AUTOMATIC COVERING INDEX
+  (name=? AND user_id=?)
+```
+
+### 5.6.22 `extending(*modules, &block)`
+
+`extending` especifica uno o muchos módulos con métodos que extenderán el alcance con métodos adicionales. Retorna un objeto relation, para promover encadenamiento o extensión.
 ```
 module Pagination
   def page(number)
@@ -1113,23 +1208,74 @@ module Pagination
 end
 
 scope = Model.all.extending(Pagination)
-scope.page(params[:page]
+scope.page(params[:page])
 ```
 
-###5.6.11 `joins`
-
-El método `join` puede ser útil cuando usted está agrupando y agregando data desde otras tablas pero no desea cargar los objetos asociados.
+Usted puede pasar más de un módulo a `extending` y esto también toma un block opcional (esencialmente actúa como un módulo anónimo).
 ```
-Buyer.select('buyers.id, count(carts.id) as cart_count').
-    joins('left join carts on carts.buyer_id = buyers.id').
-    group(´buyers.id')
+# same example extend with a block
+scope = Model.all.extending(Pagination) do
+  def per_page(number)
+    # pagination code goes here
+  end
+end
 ```
 
-Sin embargo, el uso más común del método `join` es permitirle obtener ansiosamente objetos en una instrucción SELECT única, una técnica que discutiremos detenidamente en el Capítulo 7 "Asociaciones de Active Record".
+### 5.6.23 `exist?`
 
-###5.6.12 `none`
+`exists` lleva los argumentos de un `find` y en lugar de devolver registros devuelve un valor booleano para determinar si la consulta tiene resultados.
+```
+>> User.create(login: "mack")
+=> #<User id: 1, login: "mack">
+>> User.exists?(1)
+=> true
+>> User.exists?(login: "mack")
+=> true
+```
 
-Siendo introducido en Rails 4 es `ActiveRecord::QueryMethods.none`, un relación encadenable que causa que una consulta retorne cero registros. El método consulta retorna `ActiveRecord::NullRelation`, la cual es una implementación de patrón de objeto nulo. Esto es usado en instancias donde usted tiene un método que retorna una relación, pero hay una condición en la cual usted no desea que la base de datos sea consultada. Todas las subsecuentes condiciones encadenadas trabajarán sin tema, eliminando la necesidad de chequear si el objeto con el que usted está trabajando es una relación.
+Por supuesto, este puede ser encadenado a una relación.
+```
+>> User.where(login: "mack").exists?
+=> true
+```
+
+### 5.6.24 `any?`
+
+`any` es lo opuesto a `empty`.
+
+### 5.6.25 `empty?`
+
+Si la relación es cargada, `empty` retorna `true` si ningún registro está presente. Si la relación no está cargada, hace un recuento bajo la cubierta para obtener un valor de retorno.
+```
+# File activerecord/lib/active_record/relation.rb
+def empty?
+  return @records.empty? if loaded?
+
+  if limit_value == 0
+    true
+  else
+    c = clunt(:all)
+    c.respond_to?(:zero?) ? c.zero? : c.empty?
+  end
+end
+```
+
+### 5.6.26 `many?`
+
+`many` retorna `true` si la relación retorna más de un registro. Este es implementado usando `SELECT COUNT` como se ve en el ejemplo.
+```
+>> User.where(id: 1).many?
+  (0.1ms)  SELECT COUNT(*) FROM "users" WHERE "users"."id" = ? [["id", 1]]
+=> false
+```
+
+### 5.6.27 `one?`
+
+`one?` retorna `true` si la relación retorna exactamente un registro.
+
+### 5.6.28 `none`
+
+Introducido en Rails 4, `ActiveRecord::QueryMethods.none` es una relación encadenable que causa que una consulta retorne cero registros. El método consulta retorna `ActiveRecord::NullRelation`, lo cual es una implementación de pattern Null Object. Esto es usado en instancias donde usted tiene un método que retorna una relación, pero hay una condición en la cual usted no desea que la base de datos sea consultada. Todas las subsecuentes condiciones encadenadas trabajarán sin tema, eliminando la necesidad de chequear si el objeto con el que usted está trabajando es una relación.
 ```
 def visible
   case role
@@ -1145,18 +1291,23 @@ end
 posts = currents_user.visible.where(name: params[:name])
 ```
 
-###5.6.13 `readonly`
+### 5.6.29 `lock`
 
-Encadenando el método `readonly` marca los objetos retornados como `readonly`. Usted puede cambiar sus atributos, pero no podrá guardarlos de vuelta en la base de datos.
+`lock` especifica el seteo de bloqueo para una consulta. Esto es descrito anteriormente en este capítulo en la sección "Bloqueo de Base de datos".
+
+### 5.6.30 `readonly`
+
+Encadenar el método `readonly` marca los objetos retornados como `readonly`. Usted puede cambiar sus atributos, pero no podrá guardarlos de vuelta en la base de datos.
 ```
 >> c = Comment.readonly.first
 => #<Comment id: 1, body: "Hey beeyotch!">
 >> c.body = "Keep it clean!"
-=> c.save
+=> "Keep it clean"
+>> c.save
 ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 ```
 
-###5.6.15 `reorder`
+### 5.6.31 `reorder`
 
 Al usar `reorder` usted puede reemplazar cualquier orden definido existente sobre una relación dada.
 ```
@@ -1169,21 +1320,37 @@ Cualquier llamado subsecuente a `order` será agregado a la consulta.
 ```
 >> Member.order('name DESC').reorder(:id).order(:name)
 Member Load (0.6ms) SELECT "members".* FROM "members" ORDER BY
-"members".name ASC, "members","id" ASC
+"members".name ASC, "members"."id" ASC
 ```
 
-###5.6.16 `reverse_order`
+### 5.6.32 `reverse_order`
 
-Un método conveniente para revertir una cláusula de orden existente sobre una relación.
+`reverse_order` es un método conveniente para reversar una cláusula de orden existente sobre una relación.
 ```
 >> Member.order(:name).reverse_order
 Member Load (0.6ms) SELECT "members".* FROM "members" ORDER BY
 "members".name DESC
 ```
 
-###5.6.18 `unscope(*args)`
+### 5.6.33 `rewhere(conditions)`
 
-El método de consulta `unscope` es útil cuando usted desea remover una relación indeseada sin reconstruir la cadena de relación entera. Por ejemplo, para remover una cláusula order de la relación, agrege `unscope(:order)':
+`rewhere` habilta cambiar una condición `where` previamente seteado para un atributo dado, en lugar de agregarla a la condición. (Rara vez se usa).
+
+> En la consola  usted se puede asegurar que condiciones están vigentes en el scope o relación? Intente llamar a `where_values_hash` y te lo dirá.
+
+### 5.6.34 `scoping(&block)`
+
+`scoping` define un scope para todas las consultas en el block provisto.
+```
+Comment.where(post_id: 1).scoping do
+  Comment.first
+end
+# SELECT * FROM comments WHERE comments.post_id = 1 LIMIT 1
+```
+
+### 5.6.35 `unscope(*args)`
+
+El método de consulta `unscope` es útil cuando usted desea remover una relación indeseada sin reconstruir la cadena de relación entera. Por ejemplo, para remover una cláusula order de una relación, agrege `unscope(:order)':
 ```
 >> Member.order('name DESC').unscope(:order)
 SELECT "members".* FROM "members"
@@ -1214,9 +1381,81 @@ La siguiente es una lista de los métodos de consulta aceptados por `unscope`:
 * `:select`
 * `:where`
 
-###5.6.19 `arel_table`
+### 5.6.36 `merge(other)`
 
-Para los casos en los cuales usted desee generar SQL personalizado a través de Arel, usted puede usar el método `arel_table` para obtener acceso a la tabla para la clase.
+`merge` mezcla en las condiciones desde una relación `other` o arreglo. Si pasó un `ActiveRecord::Relation`, entonces el valor retornado en una relación mezclada. Si pasó un arreglo, retorna un arreglo que representa la intersección de los registros resultanes con el arreglo `other`.
+
+Yo no puedo pensar inmediatamente en el uso de la intersección de arreglos usando este método, pero pude encontrar otra otra forma útil para componer código de consultas elegante.
+```
+# Find recent posts with comments highlighted by the editor
+Post.recent.joins(:comments).merge(Comment.where(editor_pick: true))
+```
+
+Interesantemente, `other` puede también ser un `Proc`, cuyo contexto de evaluación es la relación en la que usted está mezclando. De acuerdo con la documentación esta es muy útil para las asociaciones.
+```
+# Find recent comments on a given post highlighted by the editor
+editor_pick = -> { where(editor_pick: true) }
+post.comments.latest.merge(editor_pick)
+```
+
+Sospecho que no hay una buena razón para hacer algo así como el último ejemplo, a menos que `editor_pick` fuera un poco de lógica más compleja que hayas extraído en tu propio objeto y quieras compartir en diferentes contextos.
+
+### `only(*onlies)`
+
+`only` limita una relación a componentes específicos. Pase uno o más símbolos que representen la parte de la consulta a incluir.
+```
+# only keep the scope's where clause, discard anything else
+Post.latest.only(:where)
+```
+
+### 5.6.38 `except(*skips)`
+
+`except` remueve parte de la consulta. Pase uno o más símbolos que representan la parte de la consulta que saltar. (Es muy raro necesitar hacer esto.)
+```
+# discard any order condition that might be on the scope
+Post.latest.except(:order)
+```
+
+### 5.6.39 `or(other)`
+
+Usted puede generar expresiones `OR` en sus consultas SQL para encadenar nodos Arel juntos usando el método `or`.
+```
+Member.where(name: "Tyrion").or(Member.where(family: 'Lannister').first)
+
+# => SELECT * FROM members WHERE members.name = 'Tyrion' OR members.family = 'Lannister'
+```
+
+Compare esto con un AND lógico, el cual no requiere una llamada al método explicita y es el comportamiento por defecto del encadenamiento de Arel.
+```
+Member.where(name: "Tyrion").where(family: 'Lannister')
+
+# => SELECT * FROM members WHERE members.name = 'Tyrion' AND members.family = 'Lannister'
+```
+
+### 5.6.40 `load`
+
+`load` carga la relación desde la base de datos y retorna la relación. Se usa en casos muy raros en los cuales se necesita cargar una relación durante su construcción. El valor retornado es la relación misma, no los registros.
+
+### 5.6.41 `to_a`
+
+`to_a` carga la relación desde la base de datos y retorna el objeto Active Record resultante en un `Array` (en lugar de envuelto en una relación).
+
+### 5.6.42 `to_sql`
+
+Como se muestra en numerosos ejemplos a lo largo de esta sección, llamar a `to_sql` en una relación volcará el SQL generado. Es muy útil para la depuración de joins complicados.
+
+### 5.6.43 `to_json` y sus amigos
+
+El resultado de relaciones puede ser serializado a una variedad de formatos textuales usando `to_json`, `to_yaml`, y `to_xml`. Ellos usan la gema Psych en conjunción con `encode_with(coder)` bajo la cubierta.
+```
+>> User.where(id: 1).to_json
+  User Load (0.1ms)   SELECT users.* FROM users ...
+=> "[{"id":1,"email":"obiefernandez@gmail.com", ...}]"
+```
+
+### 5.6.44 `arel_table`
+
+Para los casos en los cuales usted necesita generar SQL personalizado por usted mismo a través de Erel, usted puede usar el método `arel_table` para obtener acceso a la instancia `Table` para la clase.
 ```
 >> users = User.arel_table
 >> users.where(users[:login].eq("mack")).to_sql
@@ -1224,6 +1463,22 @@ Para los casos en los cuales usted desee generar SQL personalizado a través de 
 ```
 
 Usted puede consultar la documentación de Arel directamente y cómo construir consultas personalizadas usando su DSL. (https://github.com/rails/arel/)
+
+### 6.6.45 `cache_key`
+
+`cache_key` retorna la llave cache que puede ser usada para identificar el registro obtenido por esta consulta.
+```
+>> Product.where("name like ?", "%Cosmic Encounter%").cache_key
+=> "products/query-1850ab3d302391b85-1-20150714212553907087000"
+```
+
+Una descripción completa de este método y cómo usarlo es presentada en el Capitulo 17, "Caching y Desempeño."
+
+## Ignorando Columnas
+
+-------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------
 
 ##5.7 Conexión a múltiples bases de datos en diferentes modelos
 
