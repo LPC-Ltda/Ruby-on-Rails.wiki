@@ -1,12 +1,12 @@
 >Paso de bebé a las cuatro en punto. Paso de bebé a las cuatro en punto. -Bob Wiley
 
-Es un hecho de la vida que los esquemas de las bases de datos de sus aplicaciones puede evolucionar en el curso del desarrollo. Tablas son agregadas, nombres de columnas cambiados, cosas son botadas -usted tiene la imagen.Sin estrictas convenciones y disciplina de proceso para que los desarrolladores de aplicaciones las sigan, mantener el esquema de base de datos al mismo ritmo adecuado que se codifica la aplicación es tradicionalmente un trabajo muy molesto.
+Es un hecho de la vida que los esquemas de las bases de datos de sus aplicaciones pueden evolucionar en el curso del desarrollo. Tablas son agregadas, nombres de columnas cambiados, cosas son eliminadas -usted tiene la imagen. Sin estrictas convenciones y disciplina de proceso para que los desarrolladores de aplicaciones las sigan, mantener el esquema de base de datos al mismo ritmo que se codifica la aplicación es tradicionalmente un trabajo muy problematico.
 
 Las migraciones son la forma de Rails de ayudarlo a evolucionar el esquema de base de datos de su aplicación (también conocido como DDL) sin tener que caer en re-crear la base de datos cada vez que hace un cambio. Lo cual significa que usted no pierde su data de desarrollo. Esto puede o no ser muy importante pero es usualmente muy conveniente. Los únicos cambios hechos cuando usted ejecuta una migración son aquellos necesarios para mover el esquema desde una versión a otra, ya sea hacia adelante o hacia atrás en el tiempo.
 
 Por supuesto, estar habilitado para evolucionar su esquema sin tener que re-crear su base de datos y la carga/re-carga de data es un orden de magnitud más importante una vez que usted está en producción.
 
-##6.1 Creando migraciones
+## 6.1 Creando migraciones
 
 Rails provee un generador para crear migraciones.
 ```
@@ -19,13 +19,95 @@ Como mínimo usted debe proporcionar un nombre descriptivo para la migración en
 
 La parte descriptiva del nombre de la migración depende de usted, pero la mayoría de los desarrolladores Rails que conozco tratan que coincida con la operación del esquema (en los casos simples) o al menos alude lo que ocurre dentro (en los casos más complejos).
 
-Note que si usted cambia el nombre de la clase de su migración a algo que no no coincida con su nombre de archivo, usted obtendrá un error `uninitialized constant` cuando la migración es ejecutada.
+> Note que si usted cambia el nombre de la clase de su migración a algo que no coincida con su nombre de archivo, usted obtendrá un error `uninitialized constant` cuando la migración es ejecutada.
 
-###6.1.1 Secuenciando migraciones
+El workflow completo comienza con la generación de una nueva migración, editando su fuente (si es necesario), y luego corriendo `rails db:migrate` desde su terminal.
 
-Con anterioridad a Rails 2.1, las migraciones eran secuenciadas vía un esquema simple numerado metido dentro del nombre del archivo migración y automáticamente manejada por el generador de migraciones. Cada migración recibió un número secuencial. Hubo muchos inconvenientes inherentes a esa aproximación, especialmente en ambientes de equipo donde dos desarrolladores pueden chuequear una migración con el mismo número de secuencia. Afortunadamente estos temas han sido eliminados por el uso de timestamps para secuenciar migraciones.
+### 6.1.1 Generador de Magia
 
-Las migraciones que ya han sido corridas son listadas en una tabla de base de datos especial que Rails mantiene. Su nombre es `schema_migrations` y sólo tiene una columna:
+Si el nombre de la migración es de la forma "CreateXXX" y es seguido por una lista de nombres de columnas y tipos, entonces una migración que crea la tabla XXX con las columnas listadas listadas serán generadas. Por ejemplo:
+```
+$ rails g migration CreateProducts name:string part_number:string
+```
+
+genera
+```
+class CreateProducts < ActiveRecord::Migration[5.0]
+  def change
+    create_table :products do |t|
+      t.string :name 
+      t.string :part_number
+    end
+  end
+end
+```
+
+Si el nombe de la migración es de la forma "AddXXXToYYY" or "RemoveXXXFromYYY" y es seguido por una lista de nombres de columnas y tipos entonces la migración la migración contiene que contienen las instrucciones `add_column` y `remove_column` serán creadas.
+```
+$ rails g migration AddPartNumberToProducts part_number:string
+```
+
+generará
+```
+class AddPartNumberToProducts < ActiveRecord::Migration[5.0]
+  def change
+    add_column :products, :part_number, :string
+  end
+end
+```
+
+Si usted desea agregar un índice a la nueva columna, usted puede hacerlo también:
+```
+$ bin/rails generate migration AddPartNumberToProducts part_number:string:index
+```
+
+generará
+```
+class AddPartNumberToProduct < ActiveRecord::Migration[5.0]
+  def change
+    add_column :products, :part_number, :string
+    add_index :products, :part_number
+  end
+end
+```
+
+Agregue tantas columnas como usted necesite.
+```
+$ rails g migration AddDetailToProducts part_number:string price:decimal
+```
+
+genera
+```
+class AddDetailToProducts < ActiveRecord::Migration[5.0]
+  def change
+    add_column :products, :part_number, :string
+    add_column :products, :price, :decimal
+  end
+end
+```
+
+El generador de migraciones producirá tablas join si "JoinTable" es parte del nombre.
+```
+$ rails g migration CreateJoinTableCustomerProduct customer product
+```
+
+lo cual produce la siguiente migración:
+```
+class CreateJoinTableCustomerProduct < ActiveRecord::Migration[5.0]
+  def change
+    create_join_table :customers, :products do |t|
+      # t.index [:customer_id, :product_id]
+      # t.index [:product_id, :customer_id]
+    end
+  end
+end
+```
+
+### 6.1.2 Secuenciando
+
+Originalmente, las migraciones eran secuenciadas vía un esquema simple numerado respaldado dentro del nombre del archivo migración y automáticamente manejada por el generador de migraciones. Cada migración recibía un número secuencial. Hubo muchos inconvenientes inherentes a ese enfoque, especialmente en ambientes de equipo donde dos desarrolladores pueden chequear una migración con el mismo número de secuencia. Afortunadamente estos temas han sido eliminados por el uso de timestamps para secuenciar migraciones.
+
+Las migraciones que ya han sido ejecutadas son listadas en una tabla de base de datos especial que Rails mantiene. Su nombre es `schema_migrations` y sólo tiene una columna:
 ```
 mysql> desc schema_migrations;
 +----------+----------------+---------+---------+----------+--------+
@@ -36,11 +118,13 @@ mysql> desc schema_migrations;
 1 row in set (0.00 sec)
 ```
 
-Cuando usted empuja una nueva migración desde el control de fuente, `rake db:migrate` chequeará la tabla `schema_migrations` y ejecuta todas las migraciones que aún no se han ejecutado (incluso si tienen timestamps anteriores a las migraciones que usted ha agregado en el intertanto).
+La primera cosa que `rails db:migrate` hará será chequear la tabla `schema_migrations` y ejecutar las migraciones en su sistema de archivos que aún no se han ejecutado (incluso si tienen timestamps anteriores a las migraciones que usted ha agregado en el intertanto).
 
-###6.1.2 `change`
+### 6.1.3 el método `change`
 
-Introducido en la versión 3.1, Rails agregó la habilidad de definir migraciones reversibles. En las versiones previas de Rails, uno tendría que definir dos métodos de instancias de migración, `up` y `down`, El método `up` incluye la lógica de qué cambiar en la base de datos, mientras que el método `down` incluye la lógica de cómo revertir ese cambio. Al usar el método `change`, uno sólo necesita especificar la lógica `up` para la mayoría de los casos.
+Rails nos empuja hacia la definición de migraciones reversibles. En las versiones antiguas, cada clase de migración tenía dos métodos de instancia llamados `up` y `down`. El método `up` incluye la lógica de qué cambiar en la base de datos para la migración, mientras que el método `down` incluye la lógica de cómo revertir/roll-back ese cambio. 
+
+A pesar de que hoy día es aún posible usar `up` y `down`, hoy en día usamos el método `change`. Para la mayoría de las operaciones, Rails es suficientemente inteligente como para imaginar cómo hacer el roll back automáticamente.
 
 El siguiente archivo de migración 20130313005347_create_clients.rb ilustra la creación de una nueva tabla llamada `clients`:
 ```
@@ -55,18 +139,38 @@ class CreateClients < ActiveRecord::Migration
 end
 ```
 
-Como usted puede ver en el ejemplo, la directiva migración ocurre dentro de la instancia de la definición del método `change`. Si vamos a la línea de comandos en nuestro directorio de proyecto y tipeamos `rake db:migrate`, la tabla `clients` será creada. Rails nos da una salida informativa durante el proceso de migración para que podamos ver que está pasando:
+Si vamos a la línea de comandos en nuestro directorio de proyecto y tipeamos `rails db:migrate`, la tabla `clients` será creada. Rails nos da una salida informativa durante el proceso de migración para que podamos ver que está pasando:
 ```
-$ rake db:migrate
+$ rails db:migrate
 == CreateClients: migrating ================================
 -- create_table(:clients)
     -> 0.0448s
 == CreateClients: migrated (0.0450s) ========================
 ```
 
-Si usted necesita volver a una versión anterior del schema, use la tarea migrate, pero pásele un número de versión a la cual volver, como en `rake db:migrate VERSION=20130313005347`.
+>
+¿Se pregunta qué está haciendo [5.0] al final de la clase base de la migración? Resulta que hay pequeñas diferencias en el comportamiento de la API de migración entre Rails 5 y versiones anteriores, por ejemplo, la forma en que automáticamente agrega `NOT NULL` a las timestamps. 
+Los cambios significan que si tuviera que actualizar una aplicación Rails antigua a la versión 5 y volver a ejecutar las migraciones antiguas, obtendría un esquema diferente al que esperaba. El problema se evita mediante la introducción de una capa de compatibilidad, que es donde se incluye el etiquetado de la versión con los corchetes. Si [5.0] no está presente en una clase de migración, se ejecutará con un comportamiento heredado. Sin embargo, Rails mostrará una advertencia pidiéndole que agregue la etiqueta de versión apropiada a las migraciones anteriores.
+> 
 
-###6.1.3 `reversible`
+### 6.1.4 Rolling Back
+
+Es simple hacer el roll back de los cambios si usted cometió un error de desarrollo.
+```
+$ rails db:rollback
+== 2016112317051o CreateEvents: reverting ====================================================
+-- drop_table(:events)
+    -> 0.0009s
+== 2016112317051o CreateEvents: reverted (0.0111s) ===========================================
+```
+
+Si usted alguna vez necesita hacer el roll back de una versión anterior del schema, sólo pase el número de versión que se desea roll back, como en `rails db:migrate VERSION=20161123170510`.
+
+### 6.1.5 Redo
+
+Es realmente muy común olvidar agregar algo a la migración. Rails le da `rails db:migrate:redo` como una forma conveniente de hacer roll back y volver a migrar todo en un sólo comando.
+
+### 6.1.6 Operaciones reversibles
 
 Si una migración es muy compleja, Active Record puede no estar habilitado a revertir sin un poco de ayuda. El método `reversible` actúa en forma muy similar a los métodos  de migración `up` y `down` que eran comunes en las versiones previas de Rails. Al usar `reversible`, uno puede especificar operaciones para realizar cuando se ejecuta una migración y otras cuando se revierte.
 
@@ -75,18 +179,25 @@ En el ejemplo siguiente, el método `reversible` pasa lógica en un block para l
 def change
   reversible do |dir|
     dir.up do
-      execute ("CREATE EXTENSION hstore")
+      execute <<-END
+        CREATE FUNCTION add(integer, integer) RETURN integer
+          AS 'select $1 + $2;'
+          LANGUAGE SQL
+          INMUTABLE
+          RETURNS NULL ON NULL INPUT;
+      END
     end
+
     dir.down do 
-      execute("DROP EXTENSION hstore")
+      execute "DROP FUNCTION add"
     end
   end
- 
-  add_column :users, :preferences, :hstore
 end
 ```
 
-###6.1.4 Migraciones irreversibles
+> La API de Migraciones no conoce nada acerca de funciones personalizadas, lo cual es por que en el ejemplo tenemos que dejar de hablar de la conexión a la base de datos directamente, usando el método `execute`.
+
+### 6.1.7 Operaciones irreversibles
 
 Algunas migraciones son destructivas en una forma que no puede ser reversada. Las migraciones como esta pueden levantar una excepción `ActiveRecord::IrreversibleMigration` en su bloque reversible `down`. Por ejemplo, que pasa si alguno de su equipo comete un error tonto y define la columna teléfono de su tabla clients como un entero? Usted puede cambiar la columna a un string y la data será migrada claramente, pero ir de string a entero? no se puede.
 ```
