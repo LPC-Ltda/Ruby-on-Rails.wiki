@@ -874,8 +874,6 @@ Timesheet.order(created_at: :desc)
 
 >Las especificaciones de SQL no prescriben ningún ordenamiento particular si no hay una cláusula "order by" especificada en la consulta. Esto hace tropezar a la gente, ya que existe la creencia común de que "ORDER BY id ASC" esta por defecto.
 
-**5.6.2.1 Ordenamiento aleatorio**
-
 El valor de la opción `:order` no es validado por Rails, lo cual significa que usted puede pasar cualquier código que sea entendido por la base de datos subyacente, no sólo tuplas columna/dirección. Un ejemplo de por que esto es útil es cuando se desea obtener un registro aleatorio:
 ```
 # MySQL
@@ -891,25 +889,27 @@ Timesheet.order('NEWID()')  # uses random uuids to sort
 Timesheet.order('dbms_random.value').first
 ```
 
-Recuerde que ordenar grandes bases de datos aleatoriamente es sabido que funciona terriblemente mal en la máyoría de las bases de datos, particularmente MySQL.
+Recuerde que ordenar grandes bases de datos aleatoriamente es sabido que funciona terriblemente mal en la mayoría de las bases de datos, particularmente MySQL.
 
 > Una forma inteligente, de buen desempeño y portable de obtener un registro aleatorio es generar un desplazamiento aleatorio en Ruby.
 ```
 Timesheet.limit(1).offset(rand(Timesheet.count)).first
 ```
 
-###5.6.3 `limit(number)` y `offset(number)`
+### 5.6.3 `take(number)` y `skip(number)
 
-El método `limit` toma un valor entero y lo establece como límite al número de filas a retornar desde la consulta. El método `offset`, el cual puede ser encadenado a `limit`, especifica el número de filas a saltar en el conjunto resultado y es cero-indexada. (Al menos lo es en MySQL. Otras bases de datos pueden ser uno-indexadas) Juntas estas opciones son usadas para paginar resultados.
+El método `take` (con alias `limit`) toma un valor entero estableciendo un límite sobre el número de filas a retornar desde la consulta. Su compañero, el método `skip` (con alias `offset`), el cual puede ser encadenado a `take`, especifica el numero de filas a saltar en el conjunto resultado y es 0-indexado (Al menos lo es en MySQL. Otras bases de datos pueden ser 1-indexadas.) Juntas estas opciones son útiles para paginar resultados.
+
+> No haga la paginación de sus modelos manualmente. Use la gema Kaminari en https://github.com/amatsuda/kaminari.
 
 Por ejemplo, una llamada para encontrar la segunda página de 10 resultados en una lista de timesheets es la siguiente:
 ```
-Timesheet.limit(10).offset(10)
+Timesheet.take(10).skip(10)
 ```
 
 Dependiendo de lo particular del modelo de datos de su aplicación, puede tener sentido poner un límite a la cantidad máxima de objetos Active Record alcanzados en una consulta específica. Dejar que los usuarios gatillen consultas sin límites empujando miles de objetos Active Record a Rails al mismo tiempo es una receta para el desastre.
 
-###5.6.4 `select(*clauses)`
+### 5.6.4 `select(*clauses)`
 
 Por defecto, Active Record genera consultas SELECT * FROM, pero esto puede ser cambiado si, por ejemplo, usted desea hacer un join pero no incluir las columnas joineadas o si usted desea agregar una columna calculada a su conjunto resultado, como esto:
 ```
@@ -919,33 +919,174 @@ Por defecto, Active Record genera consultas SELECT * FROM, pero esto puede ser c
 => 16
 ```
 
-Ahora si usted realmente desea usar objetos con atributos adicionales que usted ha agregado vía el método `select`, no olvide la cláusula *:
+Ahora si usted realmente desea usar objetos con atributos adicionales que usted ha agregado vía el método `select`, no olvide la cláusula `*`:
 ```
 >> b = BillableWeek.select(:*, "mon_hrs + tues_hrs as two_day_total").first
 => #<BillableWeek id: 1 ...>
 ```
 
-Tenga en mente que las columnas no especificadas en la consulta, ya sea por * o explícitamente, no será poblada en los objetos resultantes! Asi, por ejemplo, continuando con el primer ejemplo, al tratar de acceder a `created_at` en `b` tiene un resultado inesperado:
+Tenga en mente que las columnas no especificadas en la consulta, ya sea por * o explícitamente, no serán poblada en los objetos resultantes! Asi, por ejemplo, continuando con el primer ejemplo, al tratar de acceder a `created_at` en `b` tiene un resultado inesperado:
 ```
 ActiveModel::MissingAttributeError: missing attribute: created_at
 ```
 
-###5.6.5 `from(*tables)`
+La razón por la que falta el atributo es porque el conjunto de resultados devuelto por la base de datos gobierna qué atributos se crean en los objetos Active Record. Ellos son _esos_ los estrechamente vinculados al esquema de la base de datos.
 
-El método `from` le permite la porción de nombre(s) de tabla de la instrucción SQL generada por Active Record. Usted puede proveer un valor personalizado si usted necesita incluir tablas extra para joins o para referenciar una vista de base de datos.
+### 5.6.5 `from(*tables)`
 
-Aquí un ejemplo de uso de una aplicación que hace tagging de características:
+El método from le permite modificar la parte del nombre(s) de tabla de las sentencias de SQL generadas por Active Record. 
+
+Usted puede proveer un valor personalizado si usted necesita incluir tablas extra para joins o para referenciar una vista de base de datos o subconsulta.
+```
+>> Topic.select('title').from(Topic.approved).to_sql
+=> "SELECT title FROM (SELECT * FROM topics WHERE approved = 't')"
+```
+
+También puede usarlo para anular los alias generados por su cuenta, lo que probablemente no sea muy útil, pero podría proporcionar algunos beneficios de legibilidad en ciertas situaciones que involucran joins complejos.
+```
+>> Topic.select('a.title').from(Topic.approved, a:).to_sql
+=> "SELECT a.title FROM (SELECT * FROM topics WHERE approved = 't')"
+```
+
+La capacidad de controlar la clausula FROM significa que usted puede facilmente construir todo o parte de su dinámica. Aquí esta un ejemplo desde una aplicación que habilita el tagging sobre una variedad de modelos distinos:
 ```
 def self.find_tagged_with(list)
   select("#{table_name}.*).
     from("#{table_name}, tags, taggins").
-    where("#{table_name}.#{primary_key} = taggins.taggable_id) and taggins.tag.id = tags.id and tags.name IN (?)", Tag.parse(list))
+    where("#{table_name}.#{primary_key} = taggins.taggable_id) and taggins.tag.id = tags.id and tags.name IN (?)", 
+    Tag.parse(list))
 end
 ```
 
-(Si usted está sorprendido porque `table_name` es usado en lugar de un valor explícito, esto es porque este código está mezclado dentro de una clase objetivo usando módulos de Ruby. Este tema es cubierto en el Capítulo 9, "Active Record avanzado")
+> Este código ejemplo está mezclado dentro de una clase objetivo usando módulos de Ruby. Aprenda como usar esa técnica usted mismo  en la sección "Modulos para reusar  Comportamiento en común" en el Capítulo 9, "Active Record avanzado"
 
-###5.6.6 `exists?`
+### 5.6.6 `group(*args)`
+
+`group` especifica una cláusula SQL `GROUP BY` para agregar a la consulta generada por Active Record. Generalmente usted deseará combinar `:group` con la opción `:select`, ya que el SQL válido requiere que todas las columnas seleccionadas en un SELECT agrupado sean funciones agregadas o columnas.
+```
+>> users = Account.select('name, SUM(cash) as money').group('name').to_a
+=> [#<User name: "Joe", money: "3500">, #<User name: "Jane", money: "9245">]
+```
+
+Tenga en mente que estas columnas extras que usted recupera pueden algunas veces ser strings si es que Active Record no trata de cambiarles el tipo. En estos casos, usted tendrá que usar `to_i` y `to_f` para convertir strings a tipos numéricos.
+```
+>> users.first.money > 1_000_000
+ArgumentError: comparison of string with 1000000 failed from (irb):8:in '>'
+```
+
+### 5.6.7 `distinct`
+
+Si usted necesita realizar una consulta con una cláusula `DISTINCT SQL`, usted puede usar el método `distinct`.
+```
+>> User.select(:login).distinct
+User Load (0.2ms) SELECT DISTINCT login FROM "users"
+```
+
+### 5.6.8 `having(*clauses)`
+
+Si usted necesita realizar una consulta agrupada con una cláusula SQL `HAVING`, use el método `having`:
+```
+>> User.group("created_at").having(["created_at > ?", 2.days.ago])
+=> [#<User name: "Joe", created_at: "2013-03-05 19:30:11">]
+```
+
+### 5.6.9 `includes(*associations)`
+
+Active Record tiene la habilidad de eliminar "N+1" consultas al dejar que usted especifique que asociaciones "cargar ansiosamente" usando el método `include` u opción en sus buscadores. Active Record cargará esta relaciones con el mínimo número de consultas posible.
+
+Para "cargar ansiosamente" asociaciones de primer grado, provea al `include` un arreglo de nombres de asociaciones. Al acceder a estos más adelante en el mismo ciclo de solicitud, se necesitarán más consultas de la base de datos.
+```
+>> users = User.where(login: "mack").includes(:billable_weeks)
+=> [#<User login: "mack">]
+>> users.first.billable_weeks.each { |week| puts week }
+=> #<Week start_date: "2008-05-01 00:00:00">
+```
+
+Para asociaciones de segundo grado, entregue un hash con el arreglo como valor para la llave del hash.
+```
+>> clients = Client.includes(users: [:avatar])
+=> [#<Client id: 1, name: "Hashrocket">]
+```
+
+Usted puede agregar más inclusiones siguiendo el mismo patrón.
+```
+>> Client.includes(users: [:avatar, { timesheet: billeable_weeks }])
+=> [#<Client id: 1, name: "Hashrocket">]
+```
+
+Si es posible, los `includes` usan `LEFT OUTER JOIN` para capturar todos los datos que necesita en una consulta. Cuando eso sucede, delega a `eager_load`. De otra manera. Utilizará al menos dos consultas separadas y delega a `preload`.
+
+Si sabe que desea un enfoque versus el otro, puede asegurarse de obtenerlo utilizando `eager_load` o `preload` directamente con la misma sintaxis.
+
+### 5.6.10 `eager_load(*associations)`
+
+Como ya mencione, `eager_load` agarra toda la data junta en una única consulta usando joins, en lugar de usar consultas separadas como lo hace `preload`.
+
+### 5.6.11 `preloads(*associations)
+
+Como ya mencioné, `preloads` usa consultas separadas para precargar data asociada más que intentar traer toda la data de vuelta junta en una consulta única usando joins como lo hace `eager_load`
+
+No hablamos mucho mucho acerca de esto en nuestra descripción de `includes`, así que proveemos un ejemplo.
+```
+>> User.preload(:auctions).to_a
+  User Load (0.1ms) SELECT "users".* FROM "users"
+  Auction Load (0.2ms)  SELECT "auctions".* FROM "auctions"
+  WHERE "auctions"."users_id" IN (1, 2)
+```
+
+Note las dos consultas SQL separadas. Logicamente, ya que las consultas están separadas, usted no se puede referir a una tabla precargada en una expresión de consulta en la forma en que usted puede usar `includes`.
+
+### 5.6.12 `references(*table_names)`
+
+El método de consulta `references` es usado para indicar que una tabla relacionada es referenciada por  alguna parte de la expresión SQL en construcción. Esto es sólo necesario cuando  Active Record no puede imaginar que tabla debe hacer join con la propia, como en el siguiente ejemplo.
+
+```
+>> User.includes(:auctions).where('auction.name = ?', 'Lumina')
+   User Load (0.2ms)   SELECT "users".* FROM
+   "users" WHERE (auctions.name = 'Lumina')
+    ActiveRecord:StatemenInvalid: SQLite3::SQLException: no such column: auctions.name
+    ...
+```
+
+Quizás se esté preguntando por qué Active Record no pudo darse cuenta de que necesitaba la tabla `auctions` basado en la llamada a `includes`. Tampoco estoy seguro y no pude encontrar una buena respuesta. Sé que para que el ejemplo anterior funcione, necesita usar referencias con el nombre de la tabla para unirse.
+```
+>> User.includes(:auctions)
+  .where('auctions_name = ?', 'Lumina')
+  .references(:auctions)
+```
+
+Una mejor y más consisa alternativa para el uso de `references` esta disponible _si usted está habilitado para usar la sintáxis hash_ en lugar de un string para sus condiciones `where`, como en el siguiente ejemplo. Este automaticamente genera un `LEFT OUTER JOIN` usando alias de nombres de tablas.
+```
+>> User.includes(:auctions)
+     .where(auctions: {name: 'Lumina'})
+SQL (0.2ms)   SELECT "users"."id" AS t0_r0, "users"."email" AS t0_r1,
+"users"."password_digest" AS t0_r2, "users"."password_reset_token" AS
+t0_r3, "users"."name" AS t0_r4, "users"."created_at" AS t0_r5,
+"users"."updated_at" AS t0_r6, "users"."token" AS t0_r7,
+"auctions"."id" AS t1_r0, "auctions"."name" AS t1_r1,
+"auctions"."description" AS t1_r2, "auctions"."ends_at" AS t1_r3,
+"auctions"."created_at" AS t1_r4, "auctions"."updated_at" AS t1_r5,
+"auctions"."closes_at" AS t1_r6, "auctions"."user_id" AS t1_r7 FROM
+"users" LEFT OUTER JOIN "auctions" ON "auctions"."user_id" =
+"users"."id" WHERE "auctions"."name" = ? [["name", "Lumina"]]
+```
+
+> Note que `includes` y su método hermano funcionan con nombres de asociaciones, mientras que `references` necesitan los nombres de tabla actual.
+
+### 5.6.13 `joins(expression)`
+
+`joins` trabaja en forma similar a `includes` usando un `INNER JOIN` en la consulta SQL resultante. Una de las partes clave del conocimiento que se debe comprender sobre los inner joins es que solo devuelven el conjunto de registros que coinciden con las tablas que se unen. Si a una fila en cualquier lado de la unión le falta su fila correspondiente en el otro lado, ninguna de las dos será devuelta en el conjunto de resultados.
+```
+>> User.joins(:auctions).to_sql
+=> "SELECT users.* FROM users INNER JOIN auctions ON auctions.user_id = user_id"
+```
+
+
+
+
+
+
+### 5.6.6 `exists?`
 
 Un método conveniente para chequear la existencia de registros en la base de datos es incluida en Active Record como el método apropiadamente llamado `exists`. Esta toma argumentos similares a `find` y en lugar de retornar registros retorna un booleano por si la consulta tiene o no resultados.
 ```
@@ -973,61 +1114,6 @@ end
 
 scope = Model.all.extending(Pagination)
 scope.page(params[:page]
-```
-
-###5.6.8 `group(*args)`
-
-Especifica una cláusula SQL GROUP BY para agregar a la consulta generada por Active Record. Generalmente usted deseará combinar `:group` con la selección `:select`, ya que el SQL válido requiere que todas las columnas selccionadas en un SELECT agrupado sean funciones o columnas agregadas.
-```
->> users = Account.select('name, SUM(cash) as money').group('name').to_a
-=> [#<User name: "Joe", money: "3500">, #<User name: "Jane", money: "9245">]
-```
-
-Tenga en mente que estas columnas extras que usted recupera algunas veces son strings si es que Active Record no trata de cambiarles el tipo. En estos casos, usted tendrá que usar `to_i` y `to_f` para convertir strings a tipos numéricos.
-```
->> users.first.money > 1_000_000
-ArgumentError: comparison of string with 1000000 failed from (irb):8:in '>'
-```
-
-###5.6.9 `having(*clauses)`
-
-Si usted necesita realizar una consulta agrupada con una cláusula SQL HAVING, use el método `having`:
-```
->> User.group("created_at").having(["created_at > ?", 2.days.ago])
-=> [#<User name: "Joe", created_at: "2013-03-05 19:30:11">]
-```
-
-###5.6.10 `includes(*associations)`
-
-Active Record tiene la habilidad de eliminar "N+1" consultas dejándole especificar que asociaciones "cargar ansiosamente" usando el método `include` u opción en sus buscadores. Active Record cargará esta relaciones con el mínimo número de consultas posible.
-
-Para "cargar ansiosamente" asociaciones de primer grado, provea al `include` un arreglo de nombres de asociaciones. Cuando las accese, no volverá a ocurrir un golpe a la base de datos para cargar cada una.
-```
->> users = User.where(login: "mack").includes(:billable_weeks)
-=> [#<User login: "mack">]
->> users.first.billable_weeks.each { |week| puts week }
-=> #<Week start_date: "2008-05-01 00:00:00">
-```
-
-Para asociaciones de segundo grado, entregue un hash con un arreglo como valor para la llave del hash.
-```
->> clients = Client.includes(users: [:avatar])
-=> [#<Client id: 1, name: "Hashrocket">]
-```
-
-Usted puede agregar más inclusiones siguiendo el mismo patrón.
-```
->> Client.includes(users: [:avatar, { timesheet: billeable_weeks }])
-=> [#<Client id: 1, name: "Hashrocket">]
-```
-
-Similarmente a `includes`, usted puede usar `eager_load` o `preload` con la misma sintaxis.
-```
->> Client.eager_load(users: [:avatar, { timesheet: billeable_weeks }])
-=> [#<Client id: 1, name: "Hashrocket">]
-
->> Client.preload(users: [:avatar, { timesheet: billeable_weeks }])
-=> [#<Client id: 1, name: "Hashrocket">]
 ```
 
 ###5.6.11 `joins`
@@ -1070,35 +1156,6 @@ Encadenando el método `readonly` marca los objetos retornados como `readonly`. 
 ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 ```
 
-### `references`
-
-El método de consulta `references` es usado para indicar que una asociación es referenciada por un string SQL y por lo tanto debe ser joineada en lugar de ser cargada separadamente. A partir de Rails 4.1 agregar una condición string de una referencia incluida resultará en que una excepción será levantada.
-
-Aquí un ejemplo que selecciona todos los Equipos que tienen un miembro llamado Tyrion:
-```
->> Team.includes(:members).where('members.name = ?', 'Tyrion')
-    SQLite3::SQLException: no such column: members.name: SELECT "teams".*
-    FROM "teams" WHERE (members.name = 'Tyrion')
-    ActiveRecord:StatemenInvalid: SQLite3::SQLException: no such column:
-    members.name: SELECT "teams".* FROM "teams" WHERE (member.name = 'Tyrion')
-    ...
-```
-
-Para que este ejemplo trabaje en Rails 4.1, debemos incluir el método de consulta `references` con el nombre de la asociación a joinear.
-```
-Team.include(:members).where("members.name = ?", 'Tyrion').references(:members)
-```
-
-Sin embargo si usted está usando la sintaxis hash con las condiciones de asociación, esto podría aún realizar un LEFT OUTER JOIN sin que una excepción sea levantada:
-```
-Team.includes(:members).where(members: { name: 'Tyrion' })
-```
-
-Note que los fragmentos de string SQL de ordenamiento sobre las asociaciones incluidas todavía funcionarán de la misma forma sin necesidad de referencias:
-```
-Team.includes(:members).order('members.name')
-```
-
 ###5.6.15 `reorder`
 
 Al usar `reorder` usted puede reemplazar cualquier orden definido existente sobre una relación dada.
@@ -1122,14 +1179,6 @@ Un método conveniente para revertir una cláusula de orden existente sobre una 
 >> Member.order(:name).reverse_order
 Member Load (0.6ms) SELECT "members".* FROM "members" ORDER BY
 "members".name DESC
-```
-
-###5.6.17 `uniq`/`distinct`
-
-Si usted necesita realizar una consulta con una cláusula SQL DISTINCT, usted puede usar el método `uniq`.
-```
->> User.select(:login).uniq
-User Load (0.2ms) SELECT DISTINCT login FROM "users"
 ```
 
 ###5.6.18 `unscope(*args)`
