@@ -684,6 +684,10 @@ has_many :draft_timesheets, -> { where(submitted: false) }, class_name: 'Timeshe
 
 El comportamiento predeterminado al eliminar un registro que tiene muchas asociaciones es dejar los registros asociados en la base de datos. Sus campos de clave externa seguirán apuntando al registro que se eliminó. Eso es ehrm, no excelente, por lo que esta es una opción que casi siempre se está considerando.
 
+**`:nullify`**
+
+El comportamiento por defecto cuando se elimina un registro con asociación `has_many` es dejar esos registros asociados solos. Sus campos de llave externa aún apuntarán al registro que fue borrado. La opción `:nullify` le cuenta a Active Record limpiar las llaves externas que las unen al registro padre.
+
 
 
 **7.4.2.8 `dependent: :delete_all`**
@@ -694,9 +698,6 @@ Todos los objetos asociados son borrados de un sólo golpe usando un único coma
 
 Todos los objetos asociados son destruidos junto con el objeto padre iterando sus métodos `destroy`.
 
-**7.4.1.10 `dependent: :nullify`**
-
-El comportamiento por defecto cuando se elimina un registro con asociación `has_many` es dejar esos registros asociados solos. Sus campos de llave externa aún apuntarán al registro que fue borrado. La opción `:nullify` le cuenta a Active Record limpiar las llaves externas que las unen al registro padre.
 
 **7.4.1.11 `dependent: :restrict_with_exception`**
 
