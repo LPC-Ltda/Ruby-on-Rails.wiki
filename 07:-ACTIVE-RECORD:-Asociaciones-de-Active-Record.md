@@ -575,52 +575,53 @@ Alternatívamente, pasar un bloque al método `select` se comporta similarmente 
 
 **7.4.1.24 `size`**
 
-Si la colección ya ha sido cargada y su objeto dueño nunca ha sido grabado, el método `size` simplemente retorna el tamaño del actual array subyacente de objetos asociados. De otra forma, asumiendo las opciones por defecto, una consulta SELECT COUNT(*) es ejecutada para obtener el tamaño de la colección asociada sin tener que cargar ningún objeto. La consulta está limitada a la opción `:limit` de la asociación, si hay cualquier conjunto.
+Si la colección ya ha sido cargada y su objeto dueño nunca ha sido grabado, el método `size` simplemente retorna el tamaño del actual array subyacente de objetos asociados. 
 
-Note que si hay una opción `counter_cache`  seteada sobre la asociación, entonces este valor es usado en lugar de golpear la base de datos.
+De otra forma, una consulta SELECT COUNT(*) es ejecutada para obtener el tamaño de la colección asociada sin tener que cargar ningún objeto. 
+
+> Una serie de opciones de configuración pueden afectar el comportamiento del método `size`. Por ejemplo, la consulta está acotada (bounded) a la opción `:límite` de la asociación, si hay algún conjunto. Además, si hay una opción `counter_cache` en la asociación, entonces se usa el valor del atributo de caché de contador en el padre en lugar de ejecutar una consulta de base de datos.
 
 Cuando usted sabe que está partiendo desde un estado no cargado y es probable que haya registros asociados en la base de datos que usted necesite cargar sin importar que, es más eficiente usar `length` en lugar de `size`.
 
 Algunas opciones de asociación, tales como `:group` y `:uniq` entran en juego cuando se calcula el tamaño -básicamente ellas siempre forzarán que todos los objetos sean cargados desde la base de datos para que el tamaño resultante del array de asociación pueda ser retornado.
 
-**7.2.2.25 `sum(column_name, options = {})`**
+**7.4.1.25 `sum(column_name, options = {})`**
 
 Envoltorio conveniente para `calculate(:sum, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
 
-**7.2.2.26 `uniq`**
+**7.4.1.26 `uniq`**
 
-Itera sobre la colección objetivo y llena un array con los valores únicos presentes. Tenga en mente que la igualdad de objetos Active Record está determinada por la identidad, lo cual significa que el valor del attributo `id` es el mismo para ambos objetos comparados.
+Itera sobre la colección objetivo y llena un `Array` con los valores únicos presentes. Tenga en mente que la igualdad de objetos Active Record está determinada por la identidad, lo cual significa que el valor del attributo `id` es el mismo para ambos objetos comparados.
 
->No cree asociaciones que tengan el mismo nombre como métodos de instancias de `ActiveRecord::Base`. Ya que la asociación agrega un modelo con ese nombre a su modelo, esto puede sobre-escribir el método heredado y romprer cosas. Por ejemplo, `attributes` y `connection` son realmente malas opciones para nombres de asociaciones.
+### 7.4.2 Opciones
 
+A pesar de la facilidad de uso de has_many, existe una sorprendente cantidad de potencia y personalización posibles para aquellos que conocen y entienden las opciones disponibles.
 
-
-
-
-
-**7.4.1.1 `after_add: callback`**
+**7.4.2.1 `after_add: callback`**
 
 Se llama después de que un registro es agregado a la colección vía el método `<<`. No es gatillado por el método `create` de la colección, así que es necesaria una consideración cuidadosa cuando descansamos en los callbacks de asociaciones. Un callback lambda puede ser llamado directamente versus un símbolo, el cual correlaciona a un método sobre el registro propietario que toma el hijo recién creado como un parámetro. Es también posible pasar un arreglo de lambda o símbolos.
 
-Agregue opciones de métodos callback a `has_many` pasando un arreglo de uno o más símbolos correspondientes a nombres de método u objetos `Proc`. Ver Listado 7.2 en la opción `:before_add` por un ejemplo.
+Agregue opciones de métodos callback a un `has_many` pasando uno o más símbolos correspondientes a nombres de método u objetos `Proc`. Ver Listado 7.2 en la opción `:before_add` por un ejemplo.
 
-**7.4.1.2 `after_remove: callback`**
+**7.4.2.2 `after_remove: callback`**
 
 Llamado después de que un registro ha sido removido desde la colección con el método `delete`. Un callback lambda será llamado directamente versus un símbolo, el cual correlaciona a un método del registro padre que toma al hijo recién creado como parámetro. También es posible pasar un arreglo de lambdas o símbolos. Ver listado 7.2 en la opción `before_add` por un ejemplo.
 
-**7.4.1.3 `as: association_name` **
+**7.4.2.3 `as: association_name` **
 
 Especifica la asociación polimórfica `belong_to` para usar en la clase relacionada (Ver Capítulo 9 "Active Record Avanzado" para más acerca las relaciones polimórficas).
 
-**7.4.1.4 `autosave: true`**
+**7.4.2.4 `autosave: true`**
 
-Indica si graba automáticamente _todos los registros modificados_  en una colección asociada cuando el padre es grabado. Por defecto es `false`, pero note que el comportamiento normal de Active Record es grabar los registros de nuevas asociaciones automáticamente cuando el padre es grabado.
+Indica si graba automáticamente _todos los registros modificados_  en una colección asociada cuando el padre es grabado. Por defecto es `false`, pero note que el comportamiento normal de Active Record es grabar los registros de _nuevas_ asociaciones automáticamente cuando el padre es grabado.
 
-**7.4.1.5 `before_add: callback`**
+Si es `true`, los objetos de asociación son destruidos si están marcados para cuando se graba el objeto padre.
 
-Gatillado cuando el registro es agregado a la colección vía el método `<<`. (Recurde que `concat` y `push` son alias de `<<`).
+**7.4.2.5 `before_add: callback`**
 
-Un callback lambda puede ser llamado directamente versus un símbolo, el cual correlaciona a un método sobre el registro padre que toma el hijo recién creado como parámetro. Es también posible pasar un arreglo de lambda o símbolos.
+Gatillado cuando el registro es agregado a la colección vía el método `<<`. (Recuerde que `concat` y `push` son alias de `<<`).
+
+Un callback lambda puede ser llamado directamente versus un símbolo, el cual correlaciona a un método sobre el registro padre, que toma el hijo recién creado como parámetro. Es también posible pasar un arreglo de lambda o símbolos.
 
 Levantar una excepción en el callback evitará que el objeto sea agregado a la colección (básicamente porque el callback es gatillado justo después del chequeo de tipo no coincidente y no hay cláusula de rescate que se encuentre dentro del `<<`).
 
@@ -628,8 +629,8 @@ Levantar una excepción en el callback evitará que el objeto sea agregado a la 
 
 ```
 has_many :unchangable_posts,
-                  class_name: "Post",
-                  before_add: :raise_exception
+         class_name: "Post",
+         before_add: :raise_exception
 
 private
 
@@ -641,8 +642,8 @@ end
 Por supuesto, esto habría sido mucho más corto de codificar usando un `Proc` ya que es una única línea. El parámetro `owner` es el objeto con la asociación. El parámetro `record` es el objeto que ha sido agregado.
 ```
 has_many :unchangeable_posts, 
-                  class_name: "Post",
-                  before_add: -> (owner, record) { raise "can't do it!" }
+         class_name: "Post",
+         before_add: -> (owner, record) { raise "can't do it!" }
 ```
 
 Aquí está una vez más con un lambda, el cual no chequea el bloque de parámetros:
@@ -652,14 +653,14 @@ has_many :unchangable_posts,
                   before_add: lambda { raise "You can't add a post" }
 ```
 
-**7.4.1.6 `before_remove: callback`**
+**7.4.2.6 `before_remove: callback`**
 
-Llamado antes de que un registro sea removido desde una colección con el método `delete`. Ver `before_add` para más información. Así como con `:before_add`, levantar una excepción detiene una operación de remoción.
+Llamado antes de que un registro sea removido desde una colección con el método `delete`. Ver `before_add` para más información. Así como con `:before_add`, se levanta una excepción si se detiene la operación de remoción.
 ```
 class User < ActiveRecord::Base
   has_many :timesheets,
-                    before_remove: :check_timesheet_destruction,
-                    dependent: :destroy
+           before_remove: :check_timesheet_destruction,
+           dependent: :destroy
 
   protected
 
@@ -672,15 +673,20 @@ class User < ActiveRecord::Base
 
 Note que este es un ejemplo un tanto artificial, porque viola mi sentido de buenos principios de orientación al objeto. La clase `User` no puede ser realmente responsable de saber cuando esta bien borrar o no un timesheet. El método `check_timesheet_destruction` puede ser agregado más apropiadamente como un callback `before_destroy` en la clase `Timesheet`.
 
-**7.4.1.7 `:class_name`**
+**7.4.2.7 `:class_name`**
 
 La opción `:class_name` es común a todas las asociaciones. Esta le permite especificar, como un string, el nombre de la clase de la asociación y es necesario cuando el nombre de la clase no puede ser inferido desde el nombre mismo de la asociación.
 ```
-has_many :draft_timesheets, -> { where(submitted: false) },
-class_name: 'Timesheet'
+has_many :draft_timesheets, -> { where(submitted: false) }, class_name: 'Timesheet'
 ```
 
-**7.4.1.8 `dependent: :delete_all`**
+**7.4.2.8 `dependent`
+
+El comportamiento predeterminado al eliminar un registro que tiene muchas asociaciones es dejar los registros asociados en la base de datos. Sus campos de clave externa seguirán apuntando al registro que se eliminó. Eso es ehrm, no excelente, por lo que esta es una opción que casi siempre se está considerando.
+
+
+
+**7.4.2.8 `dependent: :delete_all`**
 
 Todos los objetos asociados son borrados de un sólo golpe usando un único comando SQL. Nota: Mientras esta opción es mucho más rápida que `:destroy`, no gatilla ningun callback de destroy en los objetos asociados - usted debe usar esta opción muy cuidadosamente. Esto debe ser usado sólo en asociaciones que dependan solamente del objeto padre.
 
