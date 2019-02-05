@@ -4,30 +4,26 @@ Las asociaciones de Active Record le permiten expresar declarativamente relacion
 
 Este capítulo cubre los diferentes tipos distintos tipos de asociatividad de Active Record disponibles mientras ilumina casos de uso y personalizaciones disponibles para cada una de ellas. También miraremos las clases que nos dan acceso a las relaciones mismas.
 
-##7.1 La jerarquía de asociaciones
+## 7.1 La jerarquía de asociaciones
 
 Las asociaciones típicamente aparecen como métodos en los objetos modelo de Active Record. Por ejemplo, el método `timesheets` puede representar las timsheets asociadas con un `user` dado.
 ```
 user.timesheets
 ```
 
-Sin embargo, la gente se puede confundir acerca del tipo de objeto por asociación con estos métodos. Esto es porque ellos tiene una forma de enmascaramiento como los antiguos objetos Ruby planos. Por ejemplo, en las versiones previas de Rails, una colección de asociación parecería que retorna un arreglo de objetos, cuando de hecho el tipo retornado es realmente un association proxy. A partir de Rails 4, si le preguntamos a una colección de asociación cual es el tipo de retorna le contará que e un `ActiveRecord::Associations::CollectionProxy`:
+La gente se suele confundir acerca del tipo de objeto retornado por métodos de asociación porque ellos tiene una forma de enmascaramiento como los antiguos objetos Ruby planos y arrays. Por ejemplo, en las versiones previas de Rails, una colección de asociación parecería que retorna un arreglo de objetos, cuando de hecho el tipo retornado es realmente un association proxy. Rieles 4 cayeron en farsa. La inspección de cualquier asociación ahora revela que en realidad es un objeto proxy:
 ```
 >> user.timesheets
-=> #<ActiveRecord::Association:CollectionProxy []>
+=> #<ActiveRecord::Association::CollectionProxy []>
 ```
 
-Esto está mintiéndole, aunque muy inocentemente. Los métodos de asociación para asociaciones `has_many` son realmente instancias de `HasManyAssociation`.
+El `CollectionProxy` actúa como intermediario entre los objetos que posee la asociación y los reales objetos asociados. Afortunadamente, no es la forma Ruby de preocuparse de la clase real de un objeto. A qué mensajes responde un objeto es mucho más significativo.
 
-El `CollectionProxy` actúa como intermediario entre el objeto que posee la asociación y el objeto actual asociado. Los métodos que son desconocidos para el proxy son enviados al objeto objetivo mediante `method_missing`.
+Pero antes de profundizar en los detalles de los proxies de asociación, hablemos de las relaciones que Active Record le permite modelar, comenzando con el tipo más común.
 
-Afortunadamente no es el estilo de Ruby preocuparse por la clase actual de un objeto. Qué mensajes responde un objeto es mucho más significativo.
+## 7.2 Relaciones uno-a-muchos
 
-La clase padre de todas las asociaciones `has_many` es `CollectionAssociation` y la mayoría de los métodos que define trabajan en forma similar. Antes de profundizar en los detalles de los proxies de asociación,  profundicemos en el tipo más fundamental de asociación usada en las aplicaciones Rails: el par `has_many`/`belongs_to`, usado para definir relaciones uno-a-muchos.
-
-##7.2 Relaciones uno-a-muchos
-
-En nuestra recurrente aplicación muestra, un ejemplo de relación uno-a-muchos es la asociación entre las clases `User`, `Timesheet` y `ExpenseReport`:
+Un ejemplo de relación uno-a-muchos en nuestro código ejemplo es la asociación entre entre las clases `User`, `Timesheet` y `ExpenseReport`:
 ```
 Class User < ActiveRecord::Base
   has_many :timesheets
@@ -38,75 +34,33 @@ end
 Timesheets y expense reports deben ser linkeados en dirección opuesta también, así es posible referenciar el user al cual pertenecen los timesheets y los expense reports.
 ```
 class Timesheet < ActiveRecord::Base
-  belong_to :user
+  belongs_to :user
 end
 
 class ExpenseReport < ActiveRecord::Base
-  belong_to :user
+  belongs_to :user
 end
 ```
 
-Cuando la declaración de relación es ejecutada, Rails usa algo de magia de metaprogramación para agregar código a sus modelos. En particular, objetos de colección de proxy son creados que le permiten manipular la relación fácilmente. Para mostrar, juegue con estas relaciones en la consola. Primero crearemos un usuario.
-```
->> obie = User.create login: 'obie', password: '1234', password_confirmation: '1234', email: obiefernandez@gmail.com'
-=> #<User...>
-```
+Cuando la declaración de relación es ejecutada, Rails usa algo de magia de metaprogramación para agregar código a sus modelos. En particular, objetos proxy collection son creados que le permiten manipular la relación fácilmente. 
 
-Ahora verificamos que tenga colecciones para timesheets y expense reports.
-```
->> obie.timesheets
-Timesheet Load (0.4ms) SELECT "timesheets".* FROM "timesheets" WHERE "timesheets"."user_id" = ? [[nil, 1]]
-SQLite3::SQLException: no such column: timesheets.user_id: SELECT "timesheets".* FROM "timesheets" WHERE "timesheets","user_id" = ?
-```
+> No cree asociaciones que tengan el mismo nombre como métodos instancia de `ActiveRecord::Base`. Ya que la asociación agrega un método con el nombre de su modelo, esto sobrescribirá el método heredado y romperá cosas. Por ejemplo, `attributes` y `connection` son malas opciones para nombres de asociación.
 
-Como Davis diría, "Whoops!" Olvidé agregar las columnas de llave externa a las trablas `timesheets` y `expense_reports`, así con el fin de avanzar generaré una migración para los cambios:
-```
-$ rails generate migration add_user_foreign_keys
-    invoke active_record
-    create db/migrate/20130330201532_add_user_foreign_keys.rb
-```
-
-Entonces abriré `db/migrate/20130330201532_add_user_foreign_keys.rb` y agregaré las columnas faltantes. (Utilizando `change_table` significaría escribir muchas más líneas de código, así que me quedo con la sintaxis `add_column` tradicional, que todavía funciona bien).
-```
-class AddUserForeignKeys < ActiveRecord::Migration
-  def change
-    add_column :tomesheets, :user_id, :integer
-    add_column :expense_reports, :user_id, :integer
-  end
-end
-```
-
-Ejecutando `rake db:migrate` se aplican los cambios:
-```
-$ rake db:migrate
-== AddUserForeignKeys: migrating ==========================
--- add_column(:timesheets, :user_id, :integer)
-    -> 0.005s
--- add_column(:expense_reports, :user_id, :integer)
-    -> 0.0005s
-== AddUserForeignKeys: migrated (0.0018s) ==================
-```
-
->
-_Asociación de índices para aumento de rendimiento_: La prematura optimización es la raíz del mal. Sin embargo, los desarrolladores más experimentados de Rails no les importa agregar índices de las llaves externas al momento de crearlas. En el caso de nuestro ejemplo de migración, usted agregaría las siguientes instrucciones:
-```
-add_index :timesheets, :user_id
-add_index :expense_reports, :user_id
-```
-La carga de su asociación (lo cual es más común que la creación de ítems), tendrá una carga mejora en su desempeño.
-Ahora estaría habilitado para para agregar un nuevo timesheet en blanco a mi usuario y chequear `timesheets` para asegurarme que esté ahí.
+Si levanto la consola de Rails, debería poder agregar una nueva timesheet en blanco a mi usuario y luego verificar que esté ahí:
 ```
 >> obie = User.find(1)
-=> #<User id: 1..>
+=> #<User id: 1...>
 >> obie.timesheets << Timesheet.new
-=> #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1 ...]>
+=> #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1...]>
 >> obie.timesheets
-=> #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1 ...]>
+=> #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1...]>
 ```
-Note que el objeto `Timesheet` obtiene inmediatamente in `id`.
->
 
-###7.2.1 Agregar objetos asociados a una colección
+### 7.2.1 Agregar objetos asociados a una colección
+
+------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------
 
 Como puede deducir del ejemplo previo, al agregar un objeto a una colección `has_many` automáticamente graba el objeto -esto es, a menos que el objeto padre aún no esté almacenado en la base de datos. Vamos a asegurarnos de que es el caso con el método de `reload` de Active Record, que vuelve a obtener los atributos de un objeto a partir de la base de datos:
 ```
