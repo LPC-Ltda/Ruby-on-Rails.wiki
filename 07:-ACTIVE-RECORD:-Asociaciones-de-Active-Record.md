@@ -1,4 +1,4 @@
->Cada vez que usted puede cosificar algo, puede crear algo que encarna un concepto, le da poder para trabajar con más fuerza con ella. Esto es exáctamente lo que va a pasar con `has:many :through`  -Josh Susser
+>Cada vez que usted puede cosificar algo, puede crear algo que encarna un concepto, le da poder para trabajar con más fuerza con ello. Esto es exáctamente lo que va a pasar con `has:many :through`  -Josh Susser
 
 Las asociaciones de Active Record le permiten expresar declarativamente relaciones entre clases modelo. El poder y legibilidad del API Asociaciones es una parte importante de lo que hace especial trabajar con Rails.
 
