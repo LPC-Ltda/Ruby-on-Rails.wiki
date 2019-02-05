@@ -261,13 +261,21 @@ En Rails 5, las asociaciones `belongs_to` automáticamente agrega una validació
 
 Si usted está modelando una asociación belong to opcional entonces recuerde setear esta opción a `false` (o setee `optional: true`.)
 
-Interesantemente, esta opción fue introducida en Rails 4 con valor por defecto `false`. Usted puede también obtener el mismo comportamiento en las versiones antiguas de Rails
+Interesantemente, esta opción fue introducida en Rails 4 con valor por defecto `false`. También podría obtener el mismo comportamiento en versiones anteriores de Rails, pero tendrá que optar por usar validates_presence_of y hacer referencia al nombre de la asociación.
 
-**7.3.2.10 `touch: true` o `column_name`**
+> Si usted está migrando una gran aplicación a Rails 5 y realmente desea apagar este comportamiento, tiene suerte. Vaya a `config/initializers/new_framework_defaults.rb` y setee `config.active_record-belongs_to_required_by_default` a `false`.
 
-"Toca" el timestamp `updated_at` del registro padre o una columna timestamp específicada por `column_name`, si es proporcionada. Útil para poner en cache esquemas donde los timestamps son usados para invalidar contenido de vistas en cache. La opción `column_name` es particularmente útil aquí si usted desea hacer un cache de fragmento fino de la vista del registro padre.
+**7.3.2.11 `touch: true`**
 
-Por ejemplo, setiemos los fundamentos para hacer justo eso con la asociación user/timesheet:
+Si se setea a `true`, _"Toca"_ el timestamp `updated_at` del registro padre.
+```
+class Timesheet < ActiveRecord::Base
+  belongs_to :user, touch: true
+```
+
+También trabaja con una columna timestamp específicada por `column_name`, si es proporcionada. Esta opción es útil para poner en cache esquemas donde los timestamps son usados para invalidar contenido de vistas en cache. La opción `column_name` es particularmente útil aquí si usted desea hacer un cache de fragmento fino de la vista del registro padre.
+
+Por ejemplo, setiemos los fundamentos para hacer justo eso con la asociación `User/Timesheet`:
 ```
 $ rails generate migration AddTimesheetsUpdateAtToUsers timesheets_updated_at:datetime
     invoke active_record
@@ -284,33 +292,35 @@ class Timesheet < ActiveRecord::Base
   ...
 ```
 
-**7.3.3.10 `validate: true`**
+> Note que la operación touch es una operación `UPDATE` _directo a la base de datos_. Ya que no descansa sobre operaciones update Active Record normales, usted no puede descansar en el comportamiento touch para gatillar validaciones o grabar pasivamente otros atributos que usted pueda haber cambiado sobre el objeto asociado.
 
-Por defecto es `false` en las asociaciones `belong_to`, contrario al seteo de su contraparte `has_many`. Le cuenta a Active Record que valide el registro padre, pero sólo en circunstancias donde pueda normalmente grabar el registro padre, como cuando el registro es nuevo y un guardar es requerido con el fin de obtener el valor de una llave externa.
+**7.3.2.12 `validate: true`**
+
+Por defecto es `false` en las asociaciones `belong_to`, contrario al seteo de su contraparte `has_many`. Le cuenta a Active Record que valide el registro padre, pero _sólo en circunstancias donde pueda normalmente grabar el registro padre_, como cuando el registro es nuevo y un guardar es requerido con el fin de obtener el valor de una llave externa.
 
 > Use `validates_associated` si usted desea validación de asociaciones fuera del grabado automático.
 
-###7.3.4 Scopes de `belong_to`
+### 7.3.3 Scopes
 
-A veces surge la necesidad de tener una relación deba reunir una serie de condiciones para que ésta sea válida. Para facilitar esto, Rails nos permite proporcionar una cadena de criterios de búsqueda, o un _scope_, a una definición de relación como un segundo bloque de argumento opcional. El scope de Active Record es cubierto en detalle en el Capítulo 9, "Active Record avanzado".
+A veces surge la necesidad de tener una relación que deba satisfacer una serie de condiciones para que ésta sea válida. Para facilitar esto, Rails nos permite proporcionar un criterio de búsqueda, o un _scope_, a una definición de relación como un segundo bloque de argumento opcional. El scope de Active Record es cubierto en detalle en el Capítulo 9, "Active Record avanzado".
 
-**7.3.4.1 `where(*conditions)`**
+**7.3.3.1 `where(*conditions)`**
 
-Ilustramos entregando una condición a una relación `belongs_to`, asumamos que la table `users` tiene una columna `approver`:
+Para ilustrar el suministro de una condición a una relación de `belongs_to`, Asuma que la tabla `users` tiene una columna llamada `approver`:
 ```
 class Timesheet < ActiveRecord::Base
   belong_to :approver, -> { where(approver: true) }, class_name: 'User'
 end
 ```
 
-Ahora bien, para la asignación de un usuario al campo `approver` para funcionar, ese usuario debe estar autorizado. Seguiré adelante y agregaré un spec que indica la intención de mi código y lo muestra en acción. Pongo mi atención en `spec/models/timesheet_spec.rb`.
+Ahora, para que la asignación de un usuario al campo `approver` funcione, ese usuario debe estar autorizado. Continuaré y agregaré una spec que indica la intención de mi código y me permite mostrarlo en acción. Primero, dirijo mi atención a `spec/models/timesheet_spec.rb`.
 ```
 require 'spec_helper'
 
 describe Timesheet do
   subject(:timesheet) { Timesheet.create }
 
-  describe Timesheet do
+  describe '#approver' do
     it 'may have a user associated as an approver' do
       timesheet.approver = User.create(approver: true)
       expect(timesheet.approver).to be
@@ -319,7 +329,7 @@ describe Timesheet do
 end
 ```
 
-Este es un buen comienzo, pero también deseo asegurarme que algo pase para prevenir al sistema de la asignación de un usuario no autorizado al campo `approver`, así que agrego otro spec:
+Es un buen comienzo, pero también quiero asegurarme de que ocurra algo para evitar que el sistema asigne un usuario no autorizado al campo `approver`, así que agrego otra especificación:
 ```
 it 'cannot be associated with  nonauthorized user' do
   timesheet.approver = User.create(approver: false)
@@ -327,7 +337,7 @@ it 'cannot be associated with  nonauthorized user' do
 end
 ```
 
-Tengo algunas suspicacias acerca de la validez de este spec, aunque, como yo medianamente espero, realmente no funciona en la forma que yo deseo:
+Sin embargo, tengo mis sospechas sobre la validez de es spec y, como casi esperaba, realmente no funciona de la forma en que quiero que funcione:
 ```
 1) Timesheet#approver cannot be associated with a nonauthorized user
         Failure/Error: expect(timesheet.approver).to_not be
@@ -353,33 +363,32 @@ end
 
 Estas dos specs pasan, pero note que grabé el `timesheet` ya que sólo asignarle el valor no graba el registro. Entonces, como mencioné, tomé ventaja del parámetro `force_reload` para hacer que Rails vuelva a cargar `approver` desde la base de datos y no sólo me de la misma instancia que originalmente le asigné.
 
-La lección a aprender es que proveer un `scope` a una ralación nunca afecta la asignación de los objetos asociados, sólo el cómo se leen ellos de vuelta de la base de datos. Para reforzar la regla que un aprobador de timesheet debe estar autorizado, usted necesitó agregar un callback `before_save` a la clase `Timesheet` misma. Los callbacks son cubiertos en detalle al comienzo del Capitulo 9, "Active Record avanzado".
+La lección a aprender es que proveer un `scope` a una relación nunca afecta la asignación de los objetos asociados, sólo el cómo se leen ellos de vuelta de la base de datos. Para reforzar la regla que un aprobador de timesheet debe estar autorizado, usted necesitó agregar un callback `before_save` a la clase `Timesheet` misma. Los callbacks son cubiertos en detalle al comienzo del Capitulo 9, "Active Record avanzado".
 
-**7.3.4.2 `includes`**
+**7.3.3.2 `includes`**
 
-En las versiones previas de Rails, la definición de relaciones tenía una opción `:include` que tomaría una lista de nombres de asociación de segundo orden (sobre el registro dueño) esto puede ser cargado ansiosamente cuando el objeto actual fue cargado. A partir de Rails 4, la forma de hacer esto es simplemente entregar un método de consulta `includes` al argumento scope de una relación.
+En las versiones previas de Rails, la definición de relaciones tenía una opción `:include` que puede tomar una lista de nombres de asociación de segundo orden (sobre el registro dueño) esto puede ser cargado ansiosamente cuando el objeto actual fue cargado. A partir de Rails 4, la forma de hacer esto es simplemente entregar la cláusula `includes` como parte de argumento scope.
 ```
 belong_to :post, -> { includes(:author) }
 ```
 
-En general, esta técnica es usada para bajar N+1 operaciones select hasta N más el número de asociaciones que son incluida. Es raro que se use esta técnica por el lado `belong_to` más que por el lado `has_many`.
+En general, esta técnica es usada para bajar N+1 operaciones select hasta N más el número de asociaciones que son incluidas. Es raro que se use esta técnica sobre un `belong_to` más que por el lado `has_many`.
 
 Si es necesario, debido a las condiciones u órdenes que hacen referencia a tablas distintas a la principal, una instrucción SELECT con el necesario LEFT OUTER JOINS será construida al vuelo para que toda la data necesaria para construir el grafo del objeto completo sea consultada en una gran consulta a la base de datos.
 
 Con el uso juicioso de la utilización del scope de relación para incluir asociaciones de segundo orden y una cuidadosa evaluación comparativa, usted puede algunas veces mejorar el desempeño de su aplicación dramáticamente, principalmente por la eliminación de N+1 consultas.  Por otro lado, traer mucha data desde la base de datos e instanciar grandes árboles de objetos puede ser muy costoso, así que usar un scope `inlcudes` no es una "bala plateda". Como dicen, su kilometraje puede variar.
 
-**7.3.4.3 `select`**
+**7.3.3.3 `select`**
 
-Reemplaza la cláusula SQL select que es normalmente generada cuando se carga esta asociación, la cual usualmente toma la forma `table_name.*`. Esto es sólo flexibilidad adicional que normalmente nunca es necesaria.
+Reemplaza la cláusula SQL select que normalmente es generada cuando se carga esta asociación, la cual usualmente toma la forma `table_name.*`. Esto sólo entrega flexibilidad adicional que normalmente nunca es necesaria.
 
-**7.3.4.4 `readonly`**
+**7.3.3.4 `readonly`**
 
 Bloquea la referencia al registro padre para que usted no pueda modificarlo. Teóricamente, esto puede hacer sentido en términos de restringir su contexto de programación muy específicamente, pero nunca he encontrado un uso para esto. Aún para propósitos ilustrativos, aquí hay un ejemplo donde he hecho una asociación `user` sobre `Timesheet` readonly:
 ```
 class Timesheet < ActiveRecord::Base
   belong_to :user, -> { readonly }
   ...
-
 
 >> t = Timesheet.first
 => #<Timesheet id: 1, login: "admin" ...>
@@ -388,88 +397,72 @@ class Timesheet < ActiveRecord::Base
 ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 ```
 
+## 7.4 La asociaciones `has_many`
 
+Tal como suena, la asociación `has_many` le permite definir una relación en la cual un modelo tiene muchos otros modelos que le pertenecen. La sola legibilidad de constructos de código cómo `has_many` es la mayor razón para que la gente se enamore de Rails.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-### 7.2.2 Métodos de colecciones de asociación
-
-Las colecciones de asociación son básicamente un envoltorio elegante de un array de Ruby que tiene los métodos normales de un array. los scopes nombrados y todos los métodos de las clases `ActiveRecord::Base` están también disponibes en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
+El método de clase `has_many` es frecuentemente usado sin opciones adicionales. Si Rails puede adivinar el tipo de clase en la relación a partir del nombre de la asociación, no se necesita configuración adicional. Este pedazo de código le parecerá familiar:
 ```
-user.timesheets.where(submited: true).order('updated_at desc')
-user.timesheets.late  # assuming a scope :late defined on the Timesheet class
+class User < ActiveRecord::Base
+  has_many :timesheets
+  has_many :expense_reports
 ```
 
-Los siguientes métodos del `CollectionProxy` están disponibles a colecciones de asociación.
+Los nombres de la asociación pueden ser singularizados y coincidirán con los nombres de los modelos en la aplicación, así todo funcionará como se espera.
 
-**7.2.2.1 `<<(*records)` y `create(attributes = {})`**
+### 7.4.1 Métodos
 
-Ambos métodos agregarán uno o muchos objetos asociados, dependiendo de si usted pasa un array o no. Ambos gatillan también los callbacks `:before_add` y `after_add` (cubierto en la sección "Opciones `has_many`").
+Fundamentalmente, los proxies de asociación `has_many` son envoltorios de lujo alrededor de un arreglo de Ruby y tienen todos los métodos de un array normal. Los scopes con nombre y todos los métodos de clase de `ActiveRecord::Base` y las relaciones de Arel también están disponibles en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
+```
+user.timesheets.where(submitted: true).order('updated_at desc')
+user.timesheets.late # assuming a scope :late defined on the Timesheet class
+```
 
-Finalmente, el comportamiento del valor retornado varía ampliamente. El método `create` retorna una nueva instancia creada, que es lo que usted espera dada su contraparte en `ActiveRecord::Base`. El método `<<` retorna el proxy de asociación, el cual permite encadenamiento y es también el comportamiento natural para un array de Ruby.
+Los siguientes métodos de `CollectionProxy` están disponibles en las colecciones de asociación `has_many`.
 
-Sin embargo, `<<` retornará `false` y no el mismo si alguno de los registros agregados causa que la operación falle. Usted no debe depender de que valor de retorno `<<` sea una matriz con la que se puede seguir operando en una manera encadenada.
+**7.4.1.1 `<<(*records)` y `create(attributes = {})
 
-**7.2.2.2 `any?` y `many?`**
+Ambos métodos agregarán un solo objeto asociado o muchos, dependiendo de si se les pasa un array o no. Ambos también activan las devoluciones de llamada `:before_add` y `:after_add` (cubiertas en la sección de opciones de este capítulo para `has_many`).
 
-El método `any?` se comporta como su contraparte `Enumerable` si usted le entrega un bloque; de otra forma, es lo contrario de `empty?`. Su método complementario `many?`, el cual es una extensión Active Support de Enumerable, retorna true si el tamaño de la colección es más grande que uno o , cuando se entrega un bloque, si dos o más elementos coinciden con el criterio entregado.
+Finalmente, el comportamiento del valor de retorno de ambos métodos varía enormemente. El método `create` devuelve la nueva instancia creada, que es lo que cabría esperar dado su contraparte en `ActiveRecord::Base`. Por otro lado, el método `<<` devuelve el proxy de asociación, que habilita el encadenamiento y también es un comportamiento natural para array Ruby.
 
-**7.2.2.3 `average(column_name, options = {})`**
+> Desafortunadamente, el método `<<` devolverá `false` y no él mismo si alguno de los registros que se agregan causa que la operación falle. Por lo tanto, no debe depender de que el valor de retorno de `<<` sea algo en lo que puede continuar encadenando métodos adicionales.
 
-Envoltorio conveniente de `calculate(:average, ...).
+**7.4.1.2 `any?` y `many?`**
 
-**7.2.2.4 `build(attributes={}, &block)`**
+El método `any?` se comporta como su contraparte Enumerable si usted le entrega un block, de otra forma este es lo pouesto a `empty?`. Su método compañero `many?`, el cual es una extensión Active Support de Enumerable, retorna `true` si el tamaño si la colección es más grande que uno, o si un block es entregado, si dos o más elementos coinciden con el criterio entregado.
 
-Tradicionalmente, el método `build` ha correspondido al método `new` de las clases Active Record, excepto que esta presetea la llave propietaria y la agrega a la colección de asociación en una operación. Sin embargo, a partir de Rails 2.2, el método `new` tiene el mismo comportamiento y probablemente es usado en lugar de `build`.
+**7.4.1.3 `average(column_name, options = {})`
+
+Envoltorio conveniente para `calculate(:average, ...)`
+
+**7.4.1.4 `build(attributes={}, &block)`**
+
+Tradicionalmente, el método `build` ha correspondido al método `new` de las clases Active Record, excepto que este automaticamente setea la llave propietaria y lo agrega a la colección de asociación en una sola operación. Sin embargo, a partir de Rails 2.2, el método `new` tiene el mismo comportamiento y probablemente debe ser usado en lugar de `build`.
 ```
 user.timesheets.build(attributes)
 user.timesheets.new(attributes) # same as calling build
 ```
 
-Una posible razón para seguir aún usando `build` es por conveniencia, si un parámetro `attributes` es un array de hashes (en lugar de sólo uno), entonces `build` es ejecutado para cada uno. Sin embargo, usted puede lograr este tipo de comportamiento usando `accepts_nested_attributes_for` en la clase dueña, cubierto en el Capítulo 11 "Todo acerca de los Helpers", en la sección 11.9.3 "Integrando objetos adicionales en un formulario".
+Una posible razón para seguir aún usando `build` es por conveniencia, si un parámetro `attributes` es un array de hashes (en lugar de sólo uno), entonces `build` es ejecutado para cada uno. Sin embargo, usted puede lograr este tipo de comportamiento usando `accepts_nested_attributes_for` en la clase dueña, cubierto en el Capítulo 11 "Todo acerca de los Helpers", en la sección acerca de los `fields_for`.
 
-**7.2.2.5 `calculate(operation, column_name, options = {})`**
+**7.4.1.5 `calculate(operation, column_name, options = {})`**
 
 Provee los valores agregados (:sum, :average, :minimun y :maximun) dentro del alcance de registros asociados. Cubierto en detalle en el Capítulo 9, "Active Record Avanzado".
 
-**7.2.2.6 `clear`**
+**7.4.1.6 `clear`**
 
 El método `clear` es similar a invocar `delete_all` (cubierto después en esta sección); sin embargo, en lugar de retornar un array de objetos borrados, este es encadenable.
 
-**7.2.2.7 `count(column_name=nil, options={})`**
+**7.4.1.7 `count(column_name=nil, options={})`**
 
 Cuenta todos los registros asociados en una base de datos. El primer parámetro, `column_name`, le da la opción de contar sobre una columna en lugar de generar COUNT (*) en el SQL resultante. Si la opción `:counter_sql` es seteada para la asociación, será usada para la consulta; de otra forma, usted puede pasar un valor personalizado vía el hash de opciones de este método.
 
-Asumiendo que las opciones `:counter_sql` o `:finder_sql` no son seteadas sobre la asociación o pasadas a `count`, se usa la cuenta de clase objetivo, con alcance a sólo contar registro asociados.
+Suponiendo que las opciones `:counter_sql` o `:finder_sql` no se establecen en la asociación, ni se pasan a `count`, el método de conteo de la clase objetivo es usado, con el objetivo de contar solo los registros asociados.
 
-**7.2.2.8 `create(atributtes, &block)` y `create!(attributes, &block)`**
+**7.4.1.8 `create(atributtes, &block)` y `create!(attributes, &block)`**
 
-Hace una nueva instancia de un registro con su atributo de llave externa seteado al id del dueño, lo agrega a la colección de asociación y lo graba, todo un una única llamada de método. La variante bang levanta un `Active::RecordInvalid` si falla al guardar, mientras que la variante no bang retorna true o false, como usted puede esperar del comportamiento del método create en otros lugares.
+Hace una nueva instancia de un registro con su atributo de llave externa seteado al id del dueño, lo agrega a la colección de asociación y lo graba, todo un una única llamada de método. La variante bang levanta un `Active::RecordInvalid` si falla al guardar, mientras que la variante no bang retorna `true` o `false`, como usted puede esperar del comportamiento del método create en otros lugares.
 
 El registro propietario debe estar guardado al usar create; de otra forma, una excepción `ActiveRecord::RecordNotSaved` es levantada.
 ```
@@ -477,114 +470,110 @@ El registro propietario debe estar guardado al usar create; de otra forma, una e
 ActiveRecord::RecordNotSaved: You cannot call create unless the parent is saved
 ```
 
-Si un bloque es pasado a `create` o `create!`, conseguirá producir la nueva instancia después de que los atributos pasados son asignados pero antes de grabar el registro en la base de datos.
+Si se pasa un bloque para `create` o `create!`, se generará la instancia recién creada después de que se asignen los atributos pasados ​​pero antes de guardar el registro en la base de datos.
 
-**7.2.2.9 `delete(*records)` y `delete_all`**
+**7.4.1.9 `delete(*records)` y `delete_all`**
 
-Los métodos `delete` y `delete_all` son usados para cortar asociaciones específicas o todas ellas, respectivamente. Ambos métodos operan transaccionalmente.
+Los métodos `delete` y `delete_all` son usados para servir asociaciones específicas o todas ellas, respectivamente. Ambos métodos operan transaccionalmente.
 
 Al invocar `delete_all` se ejecuta un UPDATE de SQL que setea las llaves externas para todas los objetos asociados actualmente a nil, desasociándolos efectivamente de su padre.
 
->Los nombres de los métodos `delete` y `delete_all` pueden ser engañosos. Por defecto, ellos no borran nada de la base de datos -ellos sólo cortan la asociación al limpiar el campo de llave externa del registro asociado. Este comportamiento esta relacionado a la opción `:dependent`, la cual por defecto esta en `:nullify`. Si la asociación es configurada con la opción `:dependent` seteada `:delete` o `:destroy`, entonces los registros asociados serán realmente borrados de la base de datos.
+>Los nombres de los métodos `delete` y `delete_all` pueden ser engañosos. Por defecto, ellos no borran nada de la base de datos -ellos sólo cortan la asociación al limpiar el campo de llave externa del registro asociado. Este comportamiento esta relacionado a la opción `:dependent`, la cual por defecto esta en `:nullify`. Si la asociación es configurada con la opción `:dependent` seteada a `:delete` o `:destroy`, entonces los registros asociados serán realmente borrados de la base de datos.
 
-**7.2.2.10 `destroy(*records)` y `destroy_all`**
+**7.4.1.10 `destroy(*records)` y `destroy_all`**
 
 Los métodos `destroy` y `destroy_all` son usados para remover una o todas las asociaciones de una base de datos. Ambos métodos operan transaccionalmente.
 
-El método `destroy_all` no toma parámetros; es un asunto de todo o nada. Cuando se llama, comienza una transacción e invoca `destroy` sobre cada objeto en la asociación, causando que todos ellos sean borrados de la base de datos con instrucciones SQL DELETE individuales. Hay temas de carga que considerar si usted planea usar este método con grandes colecciones de asociaciones, ya que muchos objetos pueden ser cargados en la memoria de una sola vez.
+El método `destroy_all` no toma parámetros; es un asunto de todo o nada. Cuando se llama, comienza una transacción e invoca `destroy` sobre cada objeto en la asociación, causando que todos ellos sean borrados de la base de datos con instrucciones SQL DELETE individuales. 
 
-**7.2.2.11 `empty?`**
+> Hay temas de carga que considerar si usted planea usar `destroy_all` con grandes colecciones de asociaciones, ya que muchos objetos pueden ser cargados en la memoria de una sola vez.
+
+**7.4.1.11 `empty?`**
 
 Simplemente llama a `size.zero?`.
 
-**7.2.2.12 `find(id)`**
+**7.4.1.12 `find(id)`**
 
-Encuentra un registro asociado por `id` -una operación muy común cuando se trata con recursos REST anidados. Levantará una excepción `ActiveRecord::RecordNotFound` si el `id` o la `foreign_key` del registro dueño no es encontrada.
+Encuentra un registro asociado a un `id` -una operación muy común cuando se trata con recursos REST anidados. Levantará una excepción `ActiveRecord::RecordNotFound` si el `id` o la `foreign_key` del registro dueño no es encontrada.
 
-**7.2.2.13 `first(*args)`**
+**7.4.1.13 `first(*args)`**
 
-Retorna el primer registro asociado. Se pregunta cómo Active Record descubre si ir a la base de datos en lugar de cargar la colección de asociación entera en memoria?
-```
-def fetch_first_or_last_using_find?(args)
-  if args.first.is_a?(Hash)
-    true
-  else
-    !(loaded? || owner.new_record? || options[:finder_sql] || 
-      target.any? {|record| record.new_record? || record_changed? ||
-      args.first.kind_of?(Integer))
-  end
-end
-```
-
-Al pasar a `first` un argumento entero imita la semántica del `Array #first` de Ruby, retornando el número de registros.
+Retorna el primer registro asociado. Al pasar a `first` un argumento entero imita la semántica del `Array #first` de Ruby, retornando el número de registros.
 ```
 >> c = Client.first
-=> #<Client id: 1, name: "Taigan", code: "TAIGAN", created_at: "2010-01-24
-03:18:58", updated_at: "2010-01-24 03:18:58">
+=> #<Client id: 1, name: "Taigan", ...>
 >> c.billing_codes.first(2)
-=> [#<BillingCode id: 1, client_id: 1, code: "MIG", description: "Meetings">,
-#<BillingCode id: 2, client_id: 1, code: "DEV", description: "Development">]
+=> [#<BillingCode id: 1, client_id: 1, code: "MTG"...>,
+    #<BillingCode id: 2, client_id: 1, code: "DEV"...>]
 ```
 
-**7.2.2.14 `ids`**
+> Si eres un hipster de Rails 5, puedes usar el alias más cool de este método, `take`.
 
-Envoltorio conveniente para `pluck(primary_key)`, cubierto en detalle en el Capítulo 9, "Active Record Avanzado".
+**7.4.1.14 `ids`**
 
-**7.2.2.15 `include?(record)`**
+Retorna un arreglo de llaves primarias para los objetos asociados golpeando la base de datos con una operación pluck.
 
-Chequea mirando si el registro suministrado existe en la colección de asociación y si aún existe en la tabla de base de datos subyacente.
+**7.4.1.15 `include?(record)`**
 
-**7.2.2.16 `last(*args)`**
+Comprueba si el registro proporcionado existe en la colección de asociación y si todavía existe en la tabla de base de datos subyacente.
+
+**7.4.1.16 `last(*args)`**
 
 Retorna el último registro asociado. Refiérase a la descripción de `first` antes en esta sección para más detalles -esta se comporta igual salvo por lo obvio.
 
-**7.2.2.17 `length`**
+**7.4.1.17 `length`**
 
 Retorna el tamaño de la colección cargándola y llamando `size` sobre el array.
 
-**7,2,2,18 `maximum(column_name, options = {})`**
+**7.4.1.18 `maximum(column_name, options = {})`**
 
 Envoltorio conveniente para `calculate(:maximum, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
 
-**7.2.2.19 `minimum(column_name, options = {})`**
+**7.4.1.19 `minimum(column_name, options = {})`**
 
 Envoltorio conveniente para `calculate(:minimum, ...)` cubierto en detalle en el Capítulo 9, "Active Record avanzado".
 
-**7.2.2.20 `new(attributes, &block)`**
+**7.4.1.20 `new(attributes, &block)`**
 
 Genera una instancia para un nuevo registro con su atributo llave externa seteado al id del padre y lo agrega a la colección de asociaciones, en una llamada al método.
 
-**7.2.2.21 `pluck(*column_names)`**
+**7.4.1.21 `pluck(*column_names)`**
 
 Retorna una array de valores de atributos, cubierto en detalle en el Capítulo 9, "Active Record avanzado".
 
-**7.2.2.22 `replace(other_array)`**
+**7.4.1.22 `replace(other_array)`**
 
-Reemplaza la colección con `other_array`. Trabaja borrando los objetos que existen en la colección actual y no en `other_array` e insertando (usando `concat`) objetos que no existen el la colección actual pero que existen en `other_array`.
+Reemplaza la colección de registros actualmente dentro del proxy con `other_array`. Trabaja borrando los objetos que existen en la colección actual pero no en `other_array` e inserta (usando `concat`) objetos que no existen el la colección actual pero que existen en `other_array`.
 
-**7.2.2.23 `select(select=nil, &block)`**
+**7.4.1.23 `select(select=nil, &block)`**
 
-El método `select` le permite especificar uno o más atributos para ser seleccionados para un conjunto de resultados de asociación.
+El método `select` permite la especificación de una o más columnas se seleccione para un conjunto de resultados de asociación.
 ```
 >> user.timesheets.select(:submited).to_a
 => [#<Timesheet id: nil, submitted: false>,
-      #<Timesheet id: nil, submitted: true>]
+    #<Timesheet id: nil, submitted: true>]
 >> user.timesheets.select([:id, :submited]).to_a
 => [#<Timesheet id: 1, submitted: false>,
-      #<Timesheet id: 2, submitted: true>]
+    #<Timesheet id: 2, submitted: true>]
 ```
 
-Tenga en mente que sólo los atributos especificados serán poblados en el objeto resultante! Por ejemplo, continuando con el primer ejemplo,  tratando de acceder a `updated_at` sobre cualquiera de los resultados timesheets retornados resultará en que una excepción `ActionModel::MissingAttributeError` será levantada.
+Sólo los atributos especificados serán poblados en el objeto resultante! Por ejemplo, continuando con el primer ejemplo,  tratando de acceder a `updated_at` sobre cualquiera de los resultados timesheets retornados resultará en una excepción `ActionModel::MissingAttributeError` será levantada.
 ```
->> timesheets = user.timesheets.select(:submitted).first
+>> timesheet = user.timesheets.select(:submitted).first
 => #<Timesheet id: nil, submitted: false>
 >> timesheet.updated_at
 ActiveModel::MissingAttributeError: misssing attribute: updated_at
 ```
 
-Alternatívamente, pasar un bloque al método `select` se comporta similarmente a `Array#select`. El conjunto resultado desde el alcance a la base de datos será convertido a un array de objetos e iterado usando `Array#select`, incluyendo sólo los objetos donde el block especificado retorna true.
+Una de las razones principales para usar este método es realizar cálculos en la base de datos. Si usted está haciendo esto y aún necesita un objeto completo para trabajar con él, pase `:*` como el primer argumento.
+```
+>> user.timesheets.select(:*, "calc_something(col1, col2) as delta").to_a
+=> [#<Timesheet id: 1, ..., delta: 1234>,
+```
 
-**7.2.2.24 `size`**
+Alternatívamente, pasar un bloque al método `select` se comporta similarmente a `Array#select`. El conjunto resultado desde el scope de la base de datos será convertido a un array de objetos e iterado usando `Array#select`, incluyendo sólo los objetos donde el block especificado retorna `true`.
+
+**7.4.1.24 `size`**
 
 Si la colección ya ha sido cargada y su objeto dueño nunca ha sido grabado, el método `size` simplemente retorna el tamaño del actual array subyacente de objetos asociados. De otra forma, asumiendo las opciones por defecto, una consulta SELECT COUNT(*) es ejecutada para obtener el tamaño de la colección asociada sin tener que cargar ningún objeto. La consulta está limitada a la opción `:limit` de la asociación, si hay cualquier conjunto.
 
@@ -604,22 +593,10 @@ Itera sobre la colección objetivo y llena un array con los valores únicos pres
 
 >No cree asociaciones que tengan el mismo nombre como métodos de instancias de `ActiveRecord::Base`. Ya que la asociación agrega un modelo con ese nombre a su modelo, esto puede sobre-escribir el método heredado y romprer cosas. Por ejemplo, `attributes` y `connection` son realmente malas opciones para nombres de asociaciones.
 
-##7.4 La asociación `has_many`
 
-Tal como suena, la asociación `has_many` le permite definir una relación en la cual un modelo tiene muchos otros modelos que le pertenecen. La sola legibilidad de constructos de código cómo `has_many` es la mayor razón para que la gente se enamore de Rails.
 
-El método de clase `has_many` es frecuentemente usado sin opciones adicionales. Si Rails puede adivinar el tipo de clase en la relación a partir del nombre de la asociación, no se necesita configuración adicional. Este pedazo de código le parecerá familiar:
-```
-class User < ActiveRecord::Base
-  has_many :timesheets
-  has_many :expense_reports
-```
 
-Los nombres de la asociación pueden ser singularizados y coincidir con los nombres de los modelos en la aplicación, así todo funcionará como se espera.
 
-###7.4.1 Opciones de `has_many`
-
-A pesar de la facilidad de uso de `has_many` hay una sorprendente cantidad de poder y de personalización posible para aquellos que conocen y comprenden las opciones disponibles.
 
 **7.4.1.1 `after_add: callback`**
 
@@ -762,6 +739,59 @@ Crea una colección de asociación vía otra asociación. Ver la sección en est
 **7.4.1.18 `validate: false`**
 
 En casos donde los registros hijos en la colección de la asociación pueden ser automaticamente grabados por Active Record, esta opción (verdadero por defecto) dicta si debe asegurarse de que sean válidos. Si usted desea chequear siempre la validez de los registros asociados cuando graba el registro padre, entonces use `validates_associated :association_names.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### 7.2.2 Métodos de colecciones de asociación
+
+Las colecciones de asociación son básicamente un envoltorio elegante de un array de Ruby que tiene los métodos normales de un array. los scopes nombrados y todos los métodos de las clases `ActiveRecord::Base` están también disponibes en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
+```
+user.timesheets.where(submited: true).order('updated_at desc')
+user.timesheets.late  # assuming a scope :late defined on the Timesheet class
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ###7.4.2 Scopes de `has_many`
 
