@@ -104,7 +104,7 @@ En la siguiente captura desde mi consola, consulté por un timesheet y eche un v
 = #<Timesheet id: 3, user_id: 1 ...>
 >> ts.user.object_id
 => 70279541443160
->> ts.user,object_id
+>> ts.user.object_id
 => 70279541443160
 >> ts.reload_user && ts.user.object_id
 => 70279549419744
