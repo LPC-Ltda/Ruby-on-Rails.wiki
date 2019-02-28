@@ -371,3 +371,17 @@ ActiveStorage.start()
 
 **9.2 Direct upload JavaScript events**
 
+<table class='table table'>
+  <tr>
+    <th>Event name</th>
+    <th>Event target</th>
+    <th>Event data (event.detail)</th>
+    <th>Descripcion</th>
+  </tr>
+  <tr>
+    <td>direct-uploads:start</td>
+    <td>/<form/></td>
+    <td>None</td>
+    <td>Se envió un formulario que contiene archivos para campos de carga directa.</td>
+  </tr>
+</table>
