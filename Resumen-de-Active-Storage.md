@@ -34,3 +34,22 @@ Indique a Active Storage qué servicio debe usar configurando `Rails.application
 config.active_storage.service = :local
 ```
 
+To use the Amazon S3 service in production, you add the following to `config/environments/production.rb`:
+
+```
+# Store files on Amazon S3.
+config.active_storage.service = :amazon
+```
+
+Continúe leyendo para obtener más información sobre los adaptadores de servicio integrados (por ejemplo, Disco y S3) y la configuración que requieren.
+
+### 2.1 Disk Service
+
+Declare a Disk service in `config/storage.yml`:
+
+```erb
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
+```
+
