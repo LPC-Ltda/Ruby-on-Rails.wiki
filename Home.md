@@ -2,7 +2,7 @@
 
 ## [Desarrollo web agil con Rails 4](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Desarrollo-web-agil-con-Rails-4)
 
-## [Active Storage](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Resumen-de-Active-Storage)
+### [Active Storage](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Resumen-de-Active-Storage)
 
 ## Ruby on Rails
 
