@@ -380,7 +380,7 @@ ActiveStorage.start()
   </tr>
   <tr>
     <td>direct-uploads:start</td>
-    <td>/<form/></td>
+    <td>&lt;form&gt;</td>
     <td>None</td>
     <td>Se envió un formulario que contiene archivos para campos de carga directa.</td>
   </tr>
