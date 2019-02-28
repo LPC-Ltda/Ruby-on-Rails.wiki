@@ -43,7 +43,7 @@ config.active_storage.service = :amazon
 
 Continúe leyendo para obtener más información sobre los adaptadores de servicio integrados (por ejemplo, Disco y S3) y la configuración que requieren.
 
-### 2.1 Disk Service
+**2.1 Disk Service**
 
 Declare a Disk service in `config/storage.yml`:
 
