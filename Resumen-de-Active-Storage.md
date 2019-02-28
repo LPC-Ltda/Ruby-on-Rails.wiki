@@ -53,3 +53,25 @@ local:
   root: <%= Rails.root.join("storage") %>
 ```
 
+### 2.2 Amazon S3 Service
+
+Declare un servicio S3 en `config/storage.yml`:
+
+```erb
+amazon:
+  service: S3
+  access_key_id: ""
+  secret_access_key: ""
+  region: ""
+  bucket: ""
+```
+
+Agregue la gema `aws-sdk-s3` a su `Gemfile`:
+
+```erb
+Agregue la gema aws-sdk-s3 a su Gemfile:
+```
+
+> Las características principales de Active Storage requieren los siguientes permisos: `s3:ListBucket`, `s3:PutObject`, `s3:GetObject` y `s3:DeleteObject`. Si tiene opciones de carga adicionales configuradas, como la configuración de las ACL, es posible que se requieran permisos adicionales.
+
+> Si desea usar variables de entorno, archivos de configuración de SDK estándar, perfiles, perfiles de instancia de IAM o roles de tareas, puede omitir las claves de acceso, clave de acceso y clave de acceso en el ejemplo anterior. El servicio Amazon S3 admite todas las opciones de autenticación descritas en la documentación de AWS SDK.
