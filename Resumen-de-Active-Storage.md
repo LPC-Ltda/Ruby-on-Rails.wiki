@@ -74,4 +74,89 @@ Agregue la gema aws-sdk-s3 a su Gemfile:
 
 > Las características principales de Active Storage requieren los siguientes permisos: `s3:ListBucket`, `s3:PutObject`, `s3:GetObject` y `s3:DeleteObject`. Si tiene opciones de carga adicionales configuradas, como la configuración de las ACL, es posible que se requieran permisos adicionales.
 
-> Si desea usar variables de entorno, archivos de configuración de SDK estándar, perfiles, perfiles de instancia de IAM o roles de tareas, puede omitir las claves de acceso, clave de acceso y clave de acceso en el ejemplo anterior. El servicio Amazon S3 admite todas las opciones de autenticación descritas en la documentación de AWS SDK.
+> Si desea usar variables de entorno, archivos de configuración SDK estándar, perfiles, perfiles de instancia IAM o roles de tareas, puede omitir las `access_key_id`, `secret_access_key` y `region` del ejemplo anterior. El servicio Amazon S3 admite todas las opciones de autenticación descritas en _AWS SDK documentation_.
+
+### 2.3 Microsoft Azure Storage Service
+
+Declare un servicio Azure Storage en `config/storage.yml`:
+```
+azure:
+  service: AzureStorage
+  storage_account_name: ""
+  storage_access_key: ""
+  container: ""
+```
+
+Agregue la gema `azure-storage` al `Gemfile`:
+```
+gem "azure-storage", require: false
+```
+
+### 2.4 Google Cloud Storage Service
+
+Declare  un servicio Google Cloud Storage en `config/storage.yml`:
+```
+google:
+  service: GCS
+  credentials: <%= Rails.root.join("path/to/keyfile.json") %>
+  project: ""
+  bucket: ""
+```
+
+Opcionalmente, proporcione un Hash de credenciales en lugar de una ruta de archivo de claves (keyfiles):
+```erb
+google:
+  service: GCS
+  credentials:
+    type: "service_account"
+    project_id: ""
+    private_key_id: <%= Rails.application.credentials.dig(:gcs, :private_key_id) %>
+    private_key: <%= Rails.application.credentials.dig(:gcs, :private_key).dump %>
+    client_email: ""
+    client_id: ""
+    auth_uri: "https://accounts.google.com/o/oauth2/auth"
+    token_uri: "https://accounts.google.com/o/oauth2/token"
+    auth_provider_x509_cert_url: "https://www.googleapis.com/oauth2/v1/certs"
+    client_x509_cert_url: ""
+  project: ""
+  bucket: ""
+```
+
+Agregue la gema `google-cloud-storage` a su `Gemfile`:
+```
+gem "google-cloud-storage", "~> 1.8", require: false
+```
+
+### 2.5 Mirror Service
+
+Puede mantener múltiples servicios sincronizados definiendo un servicio espejo. Cuando un archivo se carga o elimina, se realiza en todos los servicios duplicados. Los servicios duplicados se pueden utilizar para facilitar una migración entre servicios en producción. Puede iniciar la creación de reflejo en el nuevo servicio, copiar los archivos existentes del servicio antiguo al nuevo, y luego ir todo incluido en el nuevo servicio. Defina cada uno de los servicios que le gustaría usar como se describe anteriormente y haga referencia a ellos desde un servicio duplicado.
+```erb
+s3_west_coast:
+  service: S3
+  access_key_id: ""
+  secret_access_key: ""
+  region: ""
+  bucket: ""
+ 
+s3_east_coast:
+  service: S3
+  access_key_id: ""
+  secret_access_key: ""
+  region: ""
+  bucket: ""
+ 
+production:
+  service: Mirror
+  primary: s3_east_coast
+  mirrors:
+    - s3_west_coast
+```
+
+> Los archivos se sirven desde el servicio principal.
+
+> Esto no es compatible con la característica de carga directa (direct uploads).
+
+### 3 Attaching Files to Records
+
+** 3.1 has_one_attached **
+
