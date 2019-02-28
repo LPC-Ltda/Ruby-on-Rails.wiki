@@ -384,4 +384,253 @@ ActiveStorage.start()
     <td>None</td>
     <td>Se envió un formulario que contiene archivos para campos de carga directa.</td>
   </tr>
+  <tr>
+    <td>direct-upload:initialize</td>
+    <td>&lt;input&gt;</td>
+    <td>{id, file}</td>
+    <td>Enviado para cada archivo después del envío del formulario.</td>
+  </tr>
+  <tr>
+    <td>direct-upload:start</td>
+    <td>&lt;input&gt;</td>
+    <td>{id, file}</td>
+    <td>Se está iniciando una carga directa.</td>
+  </tr>
+  <tr>
+    <td>direct-upload:before-blob-request</td>
+    <td>&lt;input&gt;</td>
+    <td>{id, file, xhr}</td>
+    <td>Antes de realizar una solicitud a su aplicación para metadatos de carga directa.</td>
+  </tr>
+  <tr>
+    <td>direct-upload:before-storage-request</td>
+    <td>&lt;input&gt;</td>
+    <td>{id, file, xhr}</td>
+    <td>Antes de hacer una solicitud para almacenar un archivo.</td>
+  </tr>
+  <tr>
+    <td>direct-upload:progress</td>
+    <td>&lt;input&gt;</td>
+    <td>{id, file, progress}</td>
+    <td>A medida que las solicitudes para almacenar archivos progresan.</td>
+  </tr>
+  <tr>
+    <td>direct-upload:error</td>
+    <td>&lt;input&gt;</td>
+    <td>{id, file, error}</td>
+    <td>Ocurrió un error. Se mostrará una alerta a menos que este evento se cancele.</td>
+  </tr>
+  <tr>
+    <td>direct-upload:end</td>
+    <td>&lt;input&gt;</td>
+    <td>{id, file}</td>
+    <td>Una carga directa ha finalizado.</td>
+  </tr>
+  <tr>
+    <td>direct-uploads:end</td>
+    <td>&lt;form&gt;</td>
+    <td>None</td>
+    <td>Todas las subidas directas han finalizado.</td>
+  </tr>
 </table>
+
+**9.3 Ejemplo**
+
+Puede utilizar estos eventos para mostrar el progreso de una carga.
+
+(Video ilustrativo)
+
+Para mostrar los archivos cargados en un formulario:
+```js
+// direct_uploads.js
+ 
+addEventListener("direct-upload:initialize", event => {
+  const { target, detail } = event
+  const { id, file } = detail
+  target.insertAdjacentHTML("beforebegin", `
+    <div id="direct-upload-${id}" class="direct-upload direct-upload--pending">
+      <div id="direct-upload-progress-${id}" class="direct-upload__progress" style="width: 0%"></div>
+      <span class="direct-upload__filename">${file.name}</span>
+    </div>
+  `)
+})
+ 
+addEventListener("direct-upload:start", event => {
+  const { id } = event.detail
+  const element = document.getElementById(`direct-upload-${id}`)
+  element.classList.remove("direct-upload--pending")
+})
+ 
+addEventListener("direct-upload:progress", event => {
+  const { id, progress } = event.detail
+  const progressElement = document.getElementById(`direct-upload-progress-${id}`)
+  progressElement.style.width = `${progress}%`
+})
+ 
+addEventListener("direct-upload:error", event => {
+  event.preventDefault()
+  const { id, error } = event.detail
+  const element = document.getElementById(`direct-upload-${id}`)
+  element.classList.add("direct-upload--error")
+  element.setAttribute("title", error)
+})
+ 
+addEventListener("direct-upload:end", event => {
+  const { id } = event.detail
+  const element = document.getElementById(`direct-upload-${id}`)
+  element.classList.add("direct-upload--complete")
+})
+```
+
+Añadir estilos:
+```css
+/* direct_uploads.css */
+ 
+.direct-upload {
+  display: inline-block;
+  position: relative;
+  padding: 2px 4px;
+  margin: 0 3px 3px 0;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 13px;
+}
+ 
+.direct-upload--pending {
+  opacity: 0.6;
+}
+ 
+.direct-upload__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  opacity: 0.2;
+  background: #0076ff;
+  transition: width 120ms ease-out, opacity 60ms 60ms ease-in;
+  transform: translate3d(0, 0, 0);
+}
+ 
+.direct-upload--complete .direct-upload__progress {
+  opacity: 0.4;
+}
+ 
+.direct-upload--error {
+  border-color: red;
+}
+ 
+input[type=file][data-direct-upload-url][disabled] {
+  display: none;
+}
+```
+
+**9.4 Integracion con Librerías y Frameworks**
+
+Si desea usar la función Carga directa desde un marco de JavaScript, o si desea integrar soluciones personalizadas de arrastrar y soltar, puede usar la clase DirectUpload para este propósito. Al recibir un archivo de la biblioteca de su elección, cree una instancia de DirectUpload y llame a su método de creación. Crear toma una devolución de llamada para invocar cuando se completa la carga.
+```
+import { DirectUpload } from "activestorage"
+ 
+const input = document.querySelector('input[type=file]')
+ 
+// Bind to file drop - use the ondrop on a parent element or use a
+//  library like Dropzone
+const onDrop = (event) => {
+  event.preventDefault()
+  const files = event.dataTransfer.files;
+  Array.from(files).forEach(file => uploadFile(file))
+}
+ 
+// Bind to normal file selection
+input.addEventListener('change', (event) => {
+  Array.from(input.files).forEach(file => uploadFile(file))
+  // you might clear the selected files from the input
+  input.value = null
+})
+ 
+const uploadFile = (file) {
+  // your form needs the file_field direct_upload: true, which
+  //  provides data-direct-upload-url
+  const url = input.dataset.directUploadUrl
+  const upload = new DirectUpload(file, url)
+ 
+  upload.create((error, blob) => {
+    if (error) {
+      // Handle the error
+    } else {
+      // Add an appropriately-named hidden input to the form with a
+      //  value of blob.signed_id so that the blob ids will be
+      //  transmitted in the normal upload flow
+      const hiddenField = document.createElement('input')
+      hiddenField.setAttribute("type", "hidden");
+      hiddenField.setAttribute("value", blob.signed_id);
+      hiddenField.name = input.name
+      document.querySelector('form').appendChild(hiddenField)
+    }
+  })
+}
+```
+
+Si necesita realizar un seguimiento del progreso de la carga del archivo, puede pasar un tercer parámetro al constructor de DirectUpload. Durante la carga, DirectUpload llamará al método directUploadWillStoreFileWithXHR del objeto. A continuación, puede enlazar su propio controlador de progreso en el XHR.
+```
+import { DirectUpload } from "activestorage"
+ 
+class Uploader {
+  constructor(file, url) {
+    this.upload = new DirectUpload(this.file, this.url, this)
+  }
+ 
+  upload(file) {
+    this.upload.create((error, blob) => {
+      if (error) {
+        // Handle the error
+      } else {
+        // Add an appropriately-named hidden input to the form
+        // with a value of blob.signed_id
+      }
+    })
+  }
+ 
+  directUploadWillStoreFileWithXHR(request) {
+    request.upload.addEventListener("progress",
+      event => this.directUploadDidProgress(event))
+  }
+ 
+  directUploadDidProgress(event) {
+    // Use event.loaded and event.total to update the progress bar
+  }
+}
+```
+
+### 10 Desechar archivos almacenados durante las pruebas del sistema
+
+Las pruebas del sistema limpian los datos de prueba al deshacer una transacción. Debido a que destroy nunca se llama a un objeto, los archivos adjuntos nunca se limpian. Si desea borrar los archivos, puede hacerlo en una devolución de llamada after_teardown. Si lo hace aquí, se asegurará de que todas las conexiones creadas durante la prueba estén completas y no recibirá un error de Active Storage que indique que no puede encontrar un archivo.
+```rb
+class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  driven_by :selenium, using: :chrome, screen_size: [1400, 1400]
+ 
+  def remove_uploaded_files
+    FileUtils.rm_rf("#{Rails.root}/storage_test")
+  end
+ 
+  def after_teardown
+    super
+    remove_uploaded_files
+  end
+end
+```
+
+Si las pruebas de su sistema verifican la eliminación de un modelo con archivos adjuntos y está utilizando Trabajo activo, configure su entorno de prueba para que use el adaptador de cola en línea para que el trabajo de purga se ejecute inmediatamente en lugar de en un momento desconocido en el futuro.
+
+También es posible que desee utilizar una definición de servicio independiente para el entorno de prueba para que sus pruebas no eliminen los archivos que cree durante el desarrollo.
+```
+# Use inline job processing to make things happen immediately
+config.active_job.queue_adapter = :inline
+ 
+# Separate file storage in the test environment
+config.active_storage.service = :local_test
+```
+
+### 11 Implementando Soporte para otros servicios Cloud
+
+Si necesita admitir un servicio en la nube distinto de estos, deberá implementar el Servicio. Cada servicio extiende `ActiveStorage::Service` al implementar los métodos necesarios para cargar y descargar archivos a la nube.
