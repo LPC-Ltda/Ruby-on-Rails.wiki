@@ -349,3 +349,25 @@ Active Storage, con su biblioteca de JavaScript incluida, permite cargar directa
 
 **9.1 instalación de Direct upload**
 
+1.- Incluya `activestorage.js` en el paquete de JavaScript de su aplicación.
+
+Utilizando el assets pipeline:
+```erb
+//= require activestorage
+```
+
+Usando el paquete npm:
+```
+import * as ActiveStorage from "activestorage"
+ActiveStorage.start()
+```
+
+2.- Anote las entradas del archivo con la URL de carga directa.
+```erb
+<%= form.file_field :attachments, multiple: true, direct_upload: true %>
+```
+
+3.- ¡Eso es! Las cargas comienzan al enviar el formulario.
+
+**9.2 Direct upload JavaScript events**
+
