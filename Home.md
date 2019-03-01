@@ -4,6 +4,8 @@
 
 ### [Active Storage](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Resumen-de-Active-Storage)
 
+### [wicked_pdf](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Wicked_pdf)
+
 ## Ruby on Rails
 
 [Capítulo #08: Framework Rails](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ruby-on-Rails-%2308:-Framework-Rails)
