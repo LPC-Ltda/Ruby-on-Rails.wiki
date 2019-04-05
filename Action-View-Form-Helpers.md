@@ -131,3 +131,198 @@ Al igual que con `check_box_tag`, el segundo parámetro para `radio_button_tag` 
 ## 1.4 Otros helpers de interés
 
 Otros controles de formulario que vale la pena mencionar son textareas, campos de contraseña, campos ocultos, campos de búsqueda, campos de teléfono, campos de fecha, campos de color, campos de fecha y hora locales, campos de mes, campos de semana, campos de URL, campos de correo electrónico, campos de número y campos de rango:
+```erb
+<%= text_area_tag(:message, "Hi, nice site", size: "24x6") %>
+<%= password_field_tag(:password) %>
+<%= hidden_field_tag(:parent_id, "5") %>
+<%= search_field(:user, :name) %>
+<%= telephone_field(:user, :phone) %>
+<%= date_field(:user, :born_on) %>
+<%= datetime_local_field(:user, :graduation_day) %>
+<%= month_field(:user, :birthday_month) %>
+<%= week_field(:user, :birthday_week) %>
+<%= url_field(:user, :homepage) %>
+<%= email_field(:user, :address) %>
+<%= color_field(:user, :favorite_color) %>
+<%= time_field(:task, :started_at) %>
+<%= number_field(:product, :price, in: 1.0..20.0, step: 0.5) %>
+<%= range_field(:product, :discount, in: 1..100) %>
+```
+
+Salida:
+```html
+<textarea id="message" name="message" cols="24" rows="6">Hi, nice site</textarea>
+<input id="password" name="password" type="password" />
+<input id="parent_id" name="parent_id" type="hidden" value="5" />
+<input id="user_name" name="user[name]" type="search" />
+<input id="user_phone" name="user[phone]" type="tel" />
+<input id="user_born_on" name="user[born_on]" type="date" />
+<input id="user_graduation_day" name="user[graduation_day]" type="datetime-local" />
+<input id="user_birthday_month" name="user[birthday_month]" type="month" />
+<input id="user_birthday_week" name="user[birthday_week]" type="week" />
+<input id="user_homepage" name="user[homepage]" type="url" />
+<input id="user_address" name="user[address]" type="email" />
+<input id="user_favorite_color" name="user[favorite_color]" type="color" value="#000000" />
+<input id="task_started_at" name="task[started_at]" type="time" />
+<input id="product_price" max="20.0" min="1.0" name="product[price]" step="0.5" type="number" />
+<input id="product_discount" max="100" min="1" name="product[discount]" type="range" />
+```
+
+Los inputs hidden no se muestran al usuario, sino que contienen datos como cualquier entrada de texto. Los valores dentro de ellos pueden ser cambiados con JavaScript.
+
+> Las entradas de búsqueda, teléfono, fecha, hora, color, fecha y hora, fecha y hora local, mes, semana, URL, correo electrónico, número y rango son controles de HTML5. Si necesita que su aplicación tenga una experiencia consistente en navegadores antiguos, necesitará un polyfill HTML5 (proporcionado por CSS y / o JavaScript). Definitivamente no hay escasez de soluciones para esto, aunque una herramienta popular en este momento es `Modernizr`, que proporciona una forma sencilla de agregar funcionalidad basada en la presencia de funciones HTML5 detectadas.
+
+> Si está utilizando campos de entrada de contraseña (para cualquier propósito), es posible que desee configurar su aplicación para evitar que esos parámetros se registren. Puedes aprender sobre esto en la Guía de seguridad.
+
+# 2 Tratar con objetos modelo
+
+## 2.1 Model Object Helpers
+
+Una tarea particularmente común para un formulario es editar o crear un objeto modelo. Si bien los helpers `*_tag` pueden usarse para esta tarea, son bastante detallados, ya que para cada etiqueta tendría que asegurarse de que se use el nombre de parámetro correcto y establecer el valor predeterminado de la entrada de manera apropiada. Rails proporciona helpers adaptados a esta tarea. Estos helpers carecen del sufijo `_tag`, por ejemplo, `text_field`, `text_area`.
+
+Para estos helpers, el primer argumento es el nombre de una variable de instancia y el segundo es el nombre de un método (generalmente un atributo) para llamar en ese objeto. Rails establecerá el valor del control de entrada al valor de retorno de ese método para el objeto y establecerá un nombre de input apropiado. Si su controlador ha definido `@person` y el nombre de esa persona es Henry, entonces un formulario que contiene:
+```erb
+<%= text_field(:person, :name) %>
+```
+
+producirá una salida similar a
+```html
+<input id="person_name" name="person[name]" type="text" value="Henry"/>
+```
+
+Al enviar el formulario, el valor ingresado por el usuario se almacenará en `params[:person][:name]`. El hash `params[:person]` es adecuado para pasar a `Person.new` o, si `@person` es una instancia de `Person`, `@person.update`. Si bien el nombre de un atributo es el segundo parámetro más común para estos helpers, esto no es obligatorio. En el ejemplo anterior, siempre que los objetos `person` tengan un `name` y un método `nombre=`, Rails estará contento.
+
+> Debe pasar el nombre de una variable de instancia, es decir `:person` o `"person"`, no una instancia real de su objeto modelo.
+
+Rails proporciona helpers para mostrar los errores de validación asociados con un objeto modelo. Estos están cubiertos en detalle por la guía de validación de Active Records.
+
+## 2.2 Binding de un formulario a un objeto
+
+Si bien esto es un aumento en la comodidad, está lejos de ser perfecto. Si la persona tiene muchos atributos para editar, estaremos repitiendo el nombre del objeto editado muchas veces. Lo que queremos hacer es vincular de alguna manera un formulario a un objeto modelo, que es exactamente lo que hace `form_for`.
+
+Supongamos que tenemos un controlador para tratar con los artículos `app/controllers/articles_controller.rb`:
+```ruby
+def new
+  @article = Article.new
+end
+```
+
+La vista correspondiente `app/views/articles/new.html.erb` usando `form_for` se ve así:
+```erb
+<%= form_for @article, url: {action: "create"}, html: {class: "nifty_form"} do |f| %>
+  <%= f.text_field :title %>
+  <%= f.text_area :body, size: "60x12" %>
+  <%= f.submit "Create" %>
+<% end %>
+```
+
+Hay algunas cosas a tener en cuenta aquí:
+
+* @article es el objeto real que se está editando.
+* Hay un solo hash de opciones. Las opciones de enrutamiento se pasan en el hash `:url`, las opciones HTML se pasan en el hash `:html`. También puede proporcionar una opción `:namespace` para su formulario para garantizar la singularidad de los atributos de identificación en los elementos del formulario. El atributo namespace será prefijado con un guión bajo en la identificación HTML generada.
+* El método `form_for` produce un *objeto generador* de formularios (la variable `f`).
+* Los métodos para crear controles de formulario se invocan en el objeto generador de formularios `f`.
+
+El HTML resultante es:
+```html
+<form class="nifty_form" id="new_article" action="/articles" accept-charset="UTF-8" method="post">
+  <input name="utf8" type="hidden" value="&#x2713;" />
+  <input type="hidden" name="authenticity_token" value="NRkFyRWxdYNfUg7vYxLOp2SLf93lvnl+QwDWorR42Dp6yZXPhHEb6arhDOIWcqGit8jfnrPwL781/xlrzj63TA==" />
+  <input type="text" name="article[title]" id="article_title" />
+  <textarea name="article[body]" id="article_body" cols="60" rows="12"></textarea>
+  <input type="submit" name="commit" value="Create" data-disable-with="Create" />
+</form>
+```
+
+El nombre pasado a `form_for` controla la clave utilizada en `params` para acceder a los valores del formulario. Aquí el nombre es `article` y, por lo tanto, todas las entradas tienen nombres del formulario `article[nombre_atributo]`. En consecuencia, en la acción `create`, `params[:article]` será un hash con claves `:title` y `:body`. Puede leer más sobre el significado de los nombres de input en la sección `parameter_names`.
+
+Los métodos helpers llamados en el generador de formularios son idénticos a los helpers del objeto modelo, excepto que no es necesario especificar qué objeto se está editando, ya que el generador de formularios ya lo administra.
+
+Puede crear un binding similar sin crear realmente etiquetas `<form>` con el helper `fields_for`. Esto es útil para editar objetos de modelo adicionales con la misma forma. Por ejemplo, si tuviera un modelo de `Person` con un modelo de `ContactDetail` asociado, podría crear un formulario para crear los dos así:
+```erb
+<%= form_for @person, url: {action: "create"} do |person_form| %>
+  <%= person_form.text_field :name %>
+  <%= fields_for @person.contact_detail do |contact_detail_form| %>
+    <%= contact_detail_form.text_field :phone_number %>
+  <% end %>
+<% end %>
+```
+
+que produce el siguiente resultado:
+```html
+<form class="new_person" id="new_person" action="/people" accept-charset="UTF-8" method="post">
+  <input name="utf8" type="hidden" value="&#x2713;" />
+  <input type="hidden" name="authenticity_token" value="bL13x72pldyDD8bgtkjKQakJCpd4A8JdXGbfksxBDHdf1uC0kCMqe2tvVdUYfidJt0fj3ihC4NxiVHv8GVYxJA==" />
+  <input type="text" name="person[name]" id="person_name" />
+  <input type="text" name="contact_detail[phone_number]" id="contact_detail_phone_number" />
+</form>
+```
+
+El objeto generado por `fields_for` es un generador de formularios como el generado por `form_for` (de hecho, `form_for` llama a `fields_for` internamente).
+
+## 2.3 Confiando en la identificación del registro
+
+El modelo `Article` está directamente disponible para los usuarios de la aplicación, por lo que, siguiendo las mejores prácticas para desarrollar con Rails, debe declararlo como un `resource`:
+```ruby
+resources :articles
+```
+
+> Declarar un `resource` tiene un número de efectos laterales. Vea _Rails Routing From the Outside In_ para más información acerca del seteo y uso de `resources`.
+
+Al tratar con recursos REST, las llamadas a `form_for` pueden ser significativamente más fáciles si confía en la identificación de registros. En resumen, puede pasar la instancia del modelo y hacer que Rails descubra el nombre del modelo y el resto:
+```ruby
+## Creating a new article
+# long-style:
+form_for(@article, url: articles_path)
+# same thing, short-style (record identification gets used):
+form_for(@article)
+ 
+## Editing an existing article
+# long-style:
+form_for(@article, url: article_path(@article), html: {method: "patch"})
+# short-style:
+form_for(@article)
+```
+
+Observe cómo el estilo corto para la invocación `form_for` es convenientemente el mismo, independientemente de que el registro sea nuevo o existente. La identificación del registro es lo suficientemente inteligente como para saber si el registro es nuevo al solicitar `record.new_record?`. También selecciona la ruta correcta para enviar y el nombre basado en la clase del objeto.
+
+Rails también establecerá automáticamente la `class` y el `id` del formulario de forma adecuada: un formulario que crea un `article` tendría el `id` y la `class` `new_article`. Si estuviera editando el artículo con `id 23`, la clase se establecería en `edit_article` y la `id` en `edit_article_23`. Estos atributos se omitirán por brevedad en el resto de esta guía.
+
+Cuando utiliza STI (single-table inheritance) con sus modelos, no puede confiar en la identificación de registros en una subclase si solo su clase primaria se declara un recurso. Deberá especificar el nombre del modelo, la `:url` y el método explícitamente.
+
+### 2.3.1 Tratando con Namespaces
+
+Si ha creado rutas con namespaces, `form_for` tiene una taquigrafía ingeniosa para eso también. Si su aplicación tiene un namespace admin entonces
+```ruby
+form_for [:admin, @article]
+```
+
+creará un formulario que se envía al `ArticlesController` dentro del namespace admin (que se envía a `admin_article_path(@article)` en el caso de una actualización). Si tiene varios niveles de namespaces, la sintaxis es similar:
+```ruby
+form_for [:admin, :management, @article]
+```
+
+Para obtener más información sobre el sistema de enrutamiento de Rails y las convenciones asociadas, consulte la guía de enrutamiento.
+
+## 2.4 ¿Cómo funcionan los formularios con los métodos PATCH, PUT o DELETE?
+
+El framework Rails fomenta el diseño RESTful de sus aplicaciones, lo que significa que hará muchas solicitudes de "PATCH" y "DELETE" (además de "GET" y "POST"). Sin embargo, la mayoría de los navegadores no admiten otros métodos que no sean "GET" y "POST" cuando se trata de enviar formularios.
+
+Rails resuelve este problema emulando otros métodos sobre POST con un input oculto llamada "_method", que se establece para reflejar el método deseado:
+```ruby
+form_tag(search_path, method: "patch")
+```
+
+salida:
+```html
+<form accept-charset="UTF-8" action="/search" method="post">
+  <input name="_method" type="hidden" value="patch" />
+  <input name="utf8" type="hidden" value="&#x2713;" />
+  <input name="authenticity_token" type="hidden" value="f755bb0ed134b76c432144748a6d4b7a7ddf2b71" />
+  ...
+</form>
+```
+
+Al analizar los datos de POSTed, Rails tendrá en cuenta el parámetro _method especial y actuará como si el método HTTP fuera el especificado dentro ("PATCH" en este ejemplo).
+
+# 3 Construyendo Select Boxes con Ease
