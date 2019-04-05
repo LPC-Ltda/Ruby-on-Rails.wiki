@@ -130,4 +130,4 @@ Al igual que con `check_box_tag`, el segundo parámetro para `radio_button_tag` 
 
 ## 1.4 Otros helpers de interés
 
-Otros controles de formulario que vale la pena mencionar son áreas de texto, campos de contraseña, campos ocultos, campos de búsqueda, campos de teléfono, campos de fecha, campos de color, campos de fecha y hora locales, campos de mes, campos de semana, campos de URL, campos de correo electrónico, campos de número y rango. campos:
+Otros controles de formulario que vale la pena mencionar son textareas, campos de contraseña, campos ocultos, campos de búsqueda, campos de teléfono, campos de fecha, campos de color, campos de fecha y hora locales, campos de mes, campos de semana, campos de URL, campos de correo electrónico, campos de número y campos de rango:
