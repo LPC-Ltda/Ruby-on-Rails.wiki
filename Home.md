@@ -6,6 +6,8 @@
 
 ### [wicked_pdf](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Wicked_pdf)
 
+### [Action View Form Helpers](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Action-View-Form-Helpers)
+
 ## Ruby on Rails
 
 [Capítulo #08: Framework Rails](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Ruby-on-Rails-%2308:-Framework-Rails)
