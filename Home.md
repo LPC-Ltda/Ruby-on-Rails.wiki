@@ -4,6 +4,8 @@
 
 ### [Active Storage](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Resumen-de-Active-Storage)
 
+### [Active Storage 2](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Active-Storage-2)
+
 ### [wicked_pdf](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Wicked_pdf)
 
 ### [Action View Form Helpers](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Action-View-Form-Helpers)
