@@ -206,3 +206,205 @@ Nota: para que las credenciales funcionen con un editor externo como Atom, debe 
 
 # Active Storage en la nube
 
+Para una demostración simple, usaremos Amazon S3. Obviamente, necesitará un bucket con acceso público de lectura. Una vez que lo tienes, el resto es tan fácil como 1-2-3:
+
+1. Inside `storage.yml` elimina comentarios de la sección amazon:.
+1. En `development.rb`, cambie el servicio predeterminado a S3 con `config.active_storage.service =: amazon`.
+1. Tipee `rails credentials:edit` en su consola y coloque sus claves en el siguiente formato:
+```
+aws:
+  access_key_id: 123
+  secret_access_key: 456
+```
+
+¡Eso es! Todos los archivos cargados y sus variantes ahora se manejan automáticamente a través de Amazon S3. `post.image.service_url` ahora generará una URL firmada para su instancia de bucket.
+
+# Upload Directo
+
+El verano pasado, mientras Active Storage todavía estaba en desarrollo activo, el desarrollador Fabio Akita expresó su preocupación por el manejo de archivos grandes cuando su proyecto habilitado para Active Storage está alojado en una plataforma con un sistema de archivos efímeros como Heroku. En un hilo de Twitter, el creador de Rails DHH se convenció de implementar una Carga directa a la nube desde el navegador, omitiendo por completo el back-end de la aplicación, similar a lo que Attachinary ha implementado para enviar archivos al almacenamiento Cloudinary.
+
+Rails Guides ya tiene una excelente cobertura de una función de carga directa junto con fragmentos de código JavaScript (finalmente, ¡ES6 en lugar de CoffeeScript!).
+
+Esta es la rapidez con la que probarlo (los pasos se muestran con Webpacker en mente, así que asegúrese de haber ejecutado rails `webpacker:install` para su aplicación):
+```
+$ yarn add activestorage
+```
+
+```js
+// app/javascript/packs/application.js
+import * as ActiveStorage from "activestorage";
+import "../utils/direct_uploads.js"
+
+ActiveStorage.start();
+```
+
+```js
+// app/javascript/utils/direct_uploads.js
+// Create this folder and this file, then cut and paste code from
+// http://edgeguides.rubyonrails.org/active_storage_overview.html#example
+```
+
+```erb
+<!-- app/views/posts/_form.html.erb -->
+<div class="field">
+  <%= form.label :images %>
+  <%= form.file_field :images, multiple: true, direct_upload: true %>
+</div>
+```
+
+`direct_upload:true` genera el siguiente HTML para el campo de archivo:
+
+```erb
+<input multiple="multiple" data-direct-upload-url="http://localhost:3000/rails/active_storage/direct_uploads" name="post[images][]" id="post_images" type="file">
+```
+
+El código de ejemplo de JavaScript demuestra el uso de Direct Upload JS events que le permiten seguir el ciclo de carga y reaccionar en consecuencia en la interfaz de usuario, al actualizar una barra de progreso, por ejemplo.
+
+Coloque código CSS de muestra de la misma Rails Guides section dentro del archivo `direct_uploads.css` que puede crear en la carpeta `app/asset/stylesheets`. Ahora, cuando reinicia su servidor y se dirige a una nueva página de publicación, podrá elegir un archivo grande y ser testigo de que su servidor no está bloqueado en una tarea larga: la carga se realiza completamente en XHR con una barra de progreso dinámicamente actualizada :
+
+Nota: Al momento de escribir este artículo, esta función no funcionaba en Firefox y daba como resultado un _XML Parsing Error_ cuando se usaba con S3.
+
+Si está utilizando S3, debe abrir la configuración de CORS en la pestaña "Permissions" de su grupo. Tenga en cuenta que la siguiente configuración solo es válida para una prueba rápida en desarrollo, ¡no la deje abierta en producción!
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+<CORSRule>
+    <AllowedOrigin>*</AllowedOrigin>
+    <AllowedMethod>GET</AllowedMethod>
+    <AllowedMethod>POST</AllowedMethod>
+    <AllowedMethod>PUT</AllowedMethod>
+    <AllowedMethod>DELETE</AllowedMethod>
+    <MaxAgeSeconds>3000</MaxAgeSeconds>
+    <AllowedHeader>*</AllowedHeader>
+</CORSRule>
+</CORSConfiguration>
+```
+
+# Mirror, Espejo en la pared
+
+Otra gran característica de Active Storage es la _mirroring_, esto le permite mantener archivos sincronizados en varios proveedores de almacenamiento en la nube para redundancia o durante la migración entre nubes. Por ejemplo, en `storage.yml`:
+
+```
+production:
+  service: Mirror
+  primary: local
+  mirrors:
+    - amazon
+    - google
+```
+
+Luego, en `production.rb` puedes configurar tu servicio para `:producción`. Esta configuración almacenará los archivos cargados localmente y los respaldará en Amazon S3 y Google Cloud Storage al mismo tiempo. Una vez que se elimine el archivo, también se eliminará de ambas nubes.
+
+Eso fue todo lo que pudimos decir sobre el almacenamiento activo en este momento; Todavía tiene que ser probado en la batalla en la producción para que podamos proporcionar una visión más profunda.
+
+Ahora, echemos un vistazo a algunas otras características notables de Rails 5.2.
+
+# DSL para encabezado Content-Security-Policy
+
+La seguridad importa, ¿no es así? Ahora es el momento de hacer que nuestras aplicaciones sean aún más seguras. El CSP está diseñado para restringir las solicitudes de red "entrantes" (es decir, lo que se puede cargar en su página) pero, como efecto secundario, también restringe las solicitudes salientes desde el navegador, lo que evita que los piratas informáticos puedan piratear.
+
+Ahora es fácil configurar CSP en su aplicación Rail, ya sea globalmente:
+```ruby
+# config/initializers/content_security_policy.rb
+Rails.application.config.content_security_policy do |p|
+  # allow everything from the current hostname by default (only secured)
+  p.default_src :self, :https
+  # allow loading fonts and images from data-uri
+  p.font_src    :self, :https, :data
+  # don't forget to add your cloud hostname for ActiveStorage assets
+  p.img_src     :self, :https, :data, "cloudfront.example.com"
+  # disallow <object> tags (Good-bye Flash!)
+  p.object_src  :none
+  # allow inline <style> (remove :unsafe_inline if you don't want it)
+  p.style_src   :self, :https, :unsafe_inline
+end
+```
+
+O por controlador (incluso dinámicamente):
+```ruby
+class PostsController < ApplicationController
+  # Extends/overrides global policy
+  content_security_policy do |p|
+    # set user-specific domain as base for the policy
+    p.base_uri :self, -> { "https://#{current_user.domain}.example.com" }
+  end
+end
+```
+
+Sin embargo, hay una advertencia importante sin documentar (en el momento de este artículo). Si está utilizando Webpacker y `webpack-dev-server`, deberá actualizar el CSP para el entorno de desarrollo y permitir las conexiones a `http://localhost:3035` y `ws://localhost:3035`, de lo contrario Rails bloqueará las conexiones de socket web necesarias para la funcionalidad de recarga en caliente de Webpack. Lea más en este número. Gracias a Nick Savrov por descubrir esto:
+```ruby
+
+
+# You need to configure your CSP like so if you use Webpacker
+Rails.application.config.content_security_policy do |p|
+  p.font_src    :self, :https, :data
+  p.img_src     :self, :https, :data
+  p.object_src  :none
+  p.style_src   :self, :https, :unsafe_inline
+
+  if Rails.env.development?
+    p.script_src :self, :https, :unsafe_eval
+    p.default_src :self, :https, :unsafe_eval
+    p.connect_src :self, :https, 'http://localhost:3035', 'ws://localhost:3035'
+  else
+    p.script_src :self, :https
+    p.default_src :self, :https
+  end
+end
+```
+
+Esta es también una razón por la que el equipo de Rails ha decidido deshabilitar la configuración de CSP de forma predeterminada.
+
+# Current Todo
+
+¿Alguna vez te has preguntado cómo acceder a `current_user` en tu modelo? De acuerdo con StackOverflow, aproximadamente un tercio de todas las preguntas que contienen "current_user" tratan sobre el uso de este método en un modelo.
+
+La situación cambiará en Rails 5.2: ahora podemos agregar un singleton Current mágico que actúa como una tienda global accesible desde cualquier lugar dentro de su aplicación:
+```ruby
+# app/models/current.rb
+class Current < ActiveSupport::CurrentAttributes
+  attribute :user
+end
+```
+
+Todo lo que tiene que hacer es configurar al usuario en algún lugar de su controlador para que sea accesible en models, jobs, mailers, desde cualquier lugar:
+```ruby
+class ApplicationController < ActionController::Base
+  before_action :set_current_user
+
+  private
+
+  def set_current_user
+    Current.user = current_user
+  end
+end
+
+# and now in your model
+class Post < ApplicationRecord
+  # You don't have to specify the user when creating a post,
+  # the current one would be used by default
+  belongs_to :user, default: -> { Current.user }
+end
+```
+
+Esta idea no es nueva; ya tenemos una gema `request_store` de Steve Klabnik que hace lo mismo para cualquier aplicación de Rack.
+
+Nota: Puede decir: “¡Esta función rompe el principio de Separación de Preocupaciones!” Sí, lo hace. No lo uses si se siente mal.
+
+# Early Hints de HTTP/2
+
+Early Hints es una característica HTTP/2 que le permite hacer que los navegadores realicen una descarga previa de los recursos antes de encontrarlos dentro del HTML de la página. De esta manera, podemos reducir el tiempo de carga de la página aprovechando la capacidad de HTTP/2 para canalizar las solicitudes.
+
+Todo lo que tiene que hacer es ejecutar su servidor Puma con el indicador `--early_hints` y usar un proxy compatible con HTTP/2 delante de él (como `h2o`).
+
+Lea más sobre Early Hints en esta publicación de Eileen Uchitelle, autora de la característica.
+
+# Bootsnap
+
+Trabajar con un marco de funciones pesadas como Rails conlleva algunas concesiones, uno de ellos es el tiempo de arranque. Una aplicación monolítica grande puede tardar uno o dos minutos en iniciarse (o ejecutar una tarea).
+
+Ahora, en la parte superior de Spring, que permite que la aplicación Rails pre-arranque entre ejecuciones, obtenemos Bootsnap, una herramienta mágica de Shopify que acelera la carga de archivos Ruby y YAML, lo que da como resultado un arranque en frío de 2 a 4 veces más rápido. Está incluido en su Gemfile por defecto.
+
+Bootsnap es especialmente útil cuando desarrolla con Docker (donde configurar Spring no es tan trivial) o trata con servidores CI.
+
