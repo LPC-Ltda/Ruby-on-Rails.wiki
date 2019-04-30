@@ -8,6 +8,8 @@
 
 ### [wicked_pdf](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Wicked_pdf)
 
+### [Usando Wicked_PDF con Rails 5](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Usando-Wicked-PDF-con-Rails-5)
+
 ### [Action View Form Helpers](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Action-View-Form-Helpers)
 
 ### [Personalizando formato de tiempo Rails 5](https://github.com/LPC-Ltda/Ruby-on-Rails/wiki/Personalizando-el-Formato-de-Tiempo-en-Rails-5-Apps)
