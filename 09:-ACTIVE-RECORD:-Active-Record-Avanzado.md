@@ -4,7 +4,7 @@ Active Record es un framework de mapeo relacional de objetos simple (ORM) compar
 
 En este capítulo, envolvemos la cubierta comprensiva de Active Record de este libro para revisar callbacks, single-table inheritance (STI), y los modelos polimórficos. También revisamos un poco de información acerca de la metaprogramación y los lenguajes de dominio específico de Ruby como ellos se relacionan con Active Record.
 
-##9.1 Scopes
+## 9.1 Scopes
 
 Los scopes (o "named scopes" si usted es de la vieja escuela) le permite definir y encadenar criterios de consulta en una forma declarativa y reusable.
 ```
@@ -32,7 +32,7 @@ def self.delinquent
 end
 ```
 
-###9.1.1 Parámetros de scope
+### 9.1.1 Parámetros de scope
 
 Usted puede pasar argumentos a la invocación de un scope agregando parámetros al proc que usted usa para definir la consulta scope.
 ```
@@ -45,7 +45,7 @@ Entonces pase el argumento al scope como usted lo haría normalmente.
 BillableWeek.newer_than(Date.today)
 ```
 
-###9.1.2 Encadenando scopes
+### 9.1.2 Encadenando scopes
 
 Uno de los beneficios de los scopes es que usted puede juntarlos para crear consultas desde otras más simples:
 ```
@@ -60,7 +60,7 @@ class Timesheet < ActiveRecords::Base
   scope :underutilized, -> { submitted.where('total_hours < 40') }
 ```
 
-###9.1.3 Scopes y `has_many`
+### 9.1.3 Scopes y `has_many`
 
 Adicionalmente a estar disponible en el contexto de clase, los scopes están disponibles automáticamente sobre los atributos de asociaciones `has_many`.
 ```
@@ -72,7 +72,7 @@ Adicionalmente a estar disponible en el contexto de clase, los scopes están dis
 => 1
 ```
 
-###9.1.4 Scopes y Joins
+### 9.1.4 Scopes y Joins
 
 Usted puede usar los métodos `join` de Arel para crear scopes inter modelos. Por ejemplo, si tenemos nuestro ejemplo recurrente `Timesheet` un atributo date `submitted_at` en lugar de sólo un booleano, podemos agregar un scope a `User` que nos permite ver quien está atrasado en el envío de sus timesheets.
 ```
@@ -94,7 +94,7 @@ El método `to_sql` de Arel es útil hacer debugg de la definición del scope y 
 
 Note que como es demostrado en el ejamplo, es una buena idea usar referencias de columnas no ambiguas (incluir el nombre de la tabla) en la definición de scopes inter modelos de manera que Arel no se confunda.
 
-###9.1.5 Combinaciones de scope
+### 9.1.5 Combinaciones de scope
 
 Nuestro ejemplo de scope inter-modelo viola los principios de un buen diseño orientado al objeto: contiene la lógica para determinar si en envía o no un Timesheet, lo cual es código que pertenece en propiedad al la clase `Timesheet`. Afortunadamente, podemos usar el método merge de Arel para solucionarlo. Primero, ponemos ponemos la lógica donde pertenece -en `Timesheet`:
 ```
