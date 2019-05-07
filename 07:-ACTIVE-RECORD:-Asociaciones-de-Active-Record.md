@@ -11,7 +11,7 @@ Las asociaciones típicamente aparecen como métodos en los objetos modelo de Ac
 user.timesheets
 ```
 
-La gente se suele confundir acerca del tipo de objeto retornado por métodos de asociación porque ellos tiene una forma de enmascaramiento como los antiguos objetos Ruby planos y arrays. Por ejemplo, en las versiones previas de Rails, una colección de asociación parecería que retorna un arreglo de objetos, cuando de hecho el tipo retornado es realmente un association proxy. Rieles 4 cayeron en farsa. La inspección de cualquier asociación ahora revela que en realidad es un objeto proxy:
+La gente se suele confundir acerca del tipo de objeto retornado por métodos de asociación porque ellos tiene una forma de enmascaramiento como los antiguos objetos Ruby planos y arrays. Por ejemplo, en las versiones previas de Rails, una colección de asociación parecería que retorna un arreglo de objetos, cuando de hecho el tipo retornado es realmente un association proxy. Rails 4 terminó con eso. La inspección de cualquier asociación ahora revela que en realidad es un objeto proxy:
 ```
 >> user.timesheets
 => #<ActiveRecord::Association::CollectionProxy []>
@@ -58,7 +58,7 @@ Si levanto la consola de Rails, debería poder agregar una nueva timesheet en bl
 
 ### 7.2.1 Agregar objetos asociados a una colección
 
-Note que el objeto `Timesheet` obtuvo un `id` inmediatamente. Agregar un objeto a una colección `has_many` automaticamente guarda el el objeto, esto es, a menos que el padre del objeto (el dueño de la colección) no esté aún almacenado en la base de datos. Asegúrese de que este es el caso usando el método de Active Record `reload`, el cual vuelve a cargar los atributos de un objeto desde la base de datos:
+Note que el objeto `Timesheet` obtuvo un `id` inmediatamente. Agregar un objeto a una colección `has_many` automaticamente guarda el objeto, esto es, a menos que el padre del objeto (el dueño de la colección) no esté aún almacenado en la base de datos. Asegúrese de que este es el caso usando el método de Active Record `reload`, el cual vuelve a cargar los atributos de un objeto desde la base de datos:
 ```
 >> obie.timesheets.reload
 => #<ActiveRecord::Associations::CollectionProxy [#<Timesheet id: 1, user_id: 1 ...]>
@@ -116,7 +116,7 @@ Además del método de acceso y recarga, durante la metaprogramación del métod
 
 Siguiendo un pattern común, el método `build_<association_name>` no graba el objeto nuevo, pero el método `create_<association_name>` si lo hace. Ambos métodos toman un hash opcional de parámetros de atributo con los cuales inicializar los objetos recién instanciados. Ambos son esencialmente métodos convenientes de una-línea, que no me parecen particularmente útiles. ¡Simplemente no tiene sentido crear instancias en esa dirección!
 
-Para ilustrar, simplemente mostré al código para construir un `User` desde `Timesheet` o crear un `Client` desde `BillingCode`, ninguno de los cuales podría pasar in un código real porque sólo no hace sentido hacer esto:
+Para ilustrar, simplemente muestro al código para construir un `User` desde `Timesheet` o crear un `Client` desde `BillingCode`, ninguno de los cuales podría pasar in un código real porque sólo no hace sentido hacer esto:
 ```
 >> ts = Timesheet.First
 => #<Timesheet id: 3, user_id: 1 ...>
@@ -259,7 +259,7 @@ Requiere que el objeto asociado esté presente. (Por defecto es `true`)
 
 En Rails 5, las asociaciones `belongs_to` automáticamente agrega una validación requiriendo que el registro asociado esté presente. Esto hace sentido en una vasta mayoría de casos -usted no desea grabar un registro _huerfano_ a la base de datos. También se está volviendo cada vez más aceptable en el mundo de Rails poner restricciones de clave foránea en las relaciones, lo que significa que tratar de guardar un objeto al que le falte la asociación belongs to podría provocar una falla en el nivel de la base de datos.
 
-Si usted está modelando una asociación belong to opcional entonces recuerde setear esta opción a `false` (o setee `optional: true`.)
+Si usted está modelando una asociación `belong_to` opcional entonces recuerde setear esta opción a `false` (o setee `optional: true`.)
 
 Interesantemente, esta opción fue introducida en Rails 4 con valor por defecto `false`. También podría obtener el mismo comportamiento en versiones anteriores de Rails, pero tendrá que optar por usar validates_presence_of y hacer referencia al nombre de la asociación.
 
@@ -422,7 +422,7 @@ Los siguientes métodos de `CollectionProxy` están disponibles en las coleccion
 
 **7.4.1.1 `<<(*records)` y `create(attributes = {})
 
-Ambos métodos agregarán un solo objeto asociado o muchos, dependiendo de si se les pasa un array o no. Ambos también activan las devoluciones de llamada `:before_add` y `:after_add` (cubiertas en la sección de opciones de este capítulo para `has_many`).
+Ambos métodos agregarán un solo objeto asociado o muchos, dependiendo de si se les pasa un array o no. Ambos también activan los callbacks `:before_add` y `:after_add` (cubiertas en la sección de opciones de este capítulo para `has_many`).
 
 Finalmente, el comportamiento del valor de retorno de ambos métodos varía enormemente. El método `create` devuelve la nueva instancia creada, que es lo que cabría esperar dado su contraparte en `ActiveRecord::Base`. Por otro lado, el método `<<` devuelve el proxy de asociación, que habilita el encadenamiento y también es un comportamiento natural para array Ruby.
 
@@ -430,7 +430,7 @@ Finalmente, el comportamiento del valor de retorno de ambos métodos varía enor
 
 **7.4.1.2 `any?` y `many?`**
 
-El método `any?` se comporta como su contraparte Enumerable si usted le entrega un block, de otra forma este es lo pouesto a `empty?`. Su método compañero `many?`, el cual es una extensión Active Support de Enumerable, retorna `true` si el tamaño si la colección es más grande que uno, o si un block es entregado, si dos o más elementos coinciden con el criterio entregado.
+El método `any?` se comporta como su contraparte Enumerable si usted le entrega un block, de otra forma este es lo opuesto a `empty?`. Su método compañero `many?`, el cual es una extensión Active Support de Enumerable, retorna `true` si el tamaño si la colección es más grande que uno, o si un block es entregado, si dos o más elementos coinciden con el criterio entregado.
 
 **7.4.1.3 `average(column_name, options = {})`
 
@@ -543,7 +543,7 @@ Retorna una array de valores de atributos, cubierto en detalle en el Capítulo 9
 
 **7.4.1.22 `replace(other_array)`**
 
-Reemplaza la colección de registros actualmente dentro del proxy con `other_array`. Trabaja borrando los objetos que existen en la colección actual pero no en `other_array` e inserta (usando `concat`) objetos que no existen el la colección actual pero que existen en `other_array`.
+Reemplaza la colección de registros actualmente dentro del proxy con `other_array`. Trabaja borrando los objetos que existen en la colección actual pero no en `other_array` e inserta (usando `concat`) objetos que no existen en la colección actual pero que existen en `other_array`.
 
 **7.4.1.23 `select(select=nil, &block)`**
 
@@ -688,30 +688,27 @@ El comportamiento predeterminado al eliminar un registro que tiene muchas asocia
 
 El comportamiento por defecto cuando se elimina un registro con asociación `has_many` es dejar esos registros asociados solos. Sus campos de llave externa aún apuntarán al registro que fue borrado. La opción `:nullify` le cuenta a Active Record limpiar las llaves externas que las unen al registro padre.
 
-
-
-**7.4.2.8 `dependent: :delete_all`**
-
-Todos los objetos asociados son borrados de un sólo golpe usando un único comando SQL. Nota: Mientras esta opción es mucho más rápida que `:destroy`, no gatilla ningun callback de destroy en los objetos asociados - usted debe usar esta opción muy cuidadosamente. Esto debe ser usado sólo en asociaciones que dependan solamente del objeto padre.
-
-**7.4.1.9 `dependent: :destroy`**
+**`dependent: :destroy`**
 
 Todos los objetos asociados son destruidos junto con el objeto padre iterando sus métodos `destroy`.
 
+**`dependent: :delete_all`**
 
-**7.4.1.11 `dependent: :restrict_with_exception`**
+Todos los objetos asociados son borrados de un sólo golpe usando un único comando SQL. Nota: Mientras esta opción es mucho más rápida que `:destroy`, no gatilla ningun callback de destroy en los objetos asociados - usted debe usar esta opción muy cuidadosamente. Esto debe ser usado sólo en asociaciones que dependan solamente del objeto padre.
+
+**`dependent: :restrict_with_exception`**
 
 Si los objetos asociados están presentes cuando el registro padre es destruido, Rails levanta una excepción `ActiveRecord::DeleteRestrictionError`.
 
-**7.4.1.12 `dependent: :restrict_with_error`**
+**`dependent: :restrict_with_error`**
 
 Un error es agregado al registro padre si cualquier objeto asociado esta presente, volviendo atrás el borrado desde la base de datos.
 
-**7.4.1.13 `foreign_key: column_name`**
+**7.4.2.9 `foreign_key: column_name`**
 
 Sobre-escribe el nombre de la llave externa basada en la convención que sería usada normalmente en las instrucciones SQL que carga la asociación. Normalmente esta sería el nombre de clase del registro dueño con un `_id` agregado a él.
 
-**7.4.1.14 `inverse_of: name_of_belong_to_association`**
+**7.4.2.10 `inverse_of: name_of_belong_to_association`**
 
 Declara explícitamente el nombre de la asociación inversa en una relación bi-direccional. Considerado una optimización, el uso de esta opción le permite a Rails retornar la misma instancia de un objeto sin importar de que lado de la relación ha sido accesado.
 
@@ -731,80 +728,27 @@ has_many :timesheets, inverse_of: :user
 
 entonces `timesheet.user.equal? user` será `true`. Intente algo similar en alguna de sus aplicaciones para ver por usted mismo.
 
-**7.4.1.15 `primary_key: column:name`**
+**7.4.2.11 `primary_key: column:name`**
 
 Especifica una llave sustituta para usar en lugar de la llave primaria propia del registro, cuyo valor debe ser usado cuando se consulta para llenar la colección de asociación.
 
-**7.4.1.16 `:source` y `:source_type`**
+**7.4.1.12 `:source` y `:source_type`**
 
 Usar exclusivamente como opción adicional para apoyar el uso de asociaciones `has_many :through` con `belongs_to` polimórfico. Cubierto en detalle después en este capítulo.
 
-**7.4.1.17 `through: association_name`**
+**7.4.2.13 `through: association_name`**
 
 Crea una colección de asociación vía otra asociación. Ver la sección en este capítulo titulado "has_many :through" para más información.
 
-**7.4.1.18 `validate: false`**
+**7.4.2.14 `validate: false`**
 
 En casos donde los registros hijos en la colección de la asociación pueden ser automaticamente grabados por Active Record, esta opción (verdadero por defecto) dicta si debe asegurarse de que sean válidos. Si usted desea chequear siempre la validez de los registros asociados cuando graba el registro padre, entonces use `validates_associated :association_names.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-### 7.2.2 Métodos de colecciones de asociación
-
-Las colecciones de asociación son básicamente un envoltorio elegante de un array de Ruby que tiene los métodos normales de un array. los scopes nombrados y todos los métodos de las clases `ActiveRecord::Base` están también disponibes en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
-```
-user.timesheets.where(submited: true).order('updated_at desc')
-user.timesheets.late  # assuming a scope :late defined on the Timesheet class
-```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-###7.4.2 Scopes de `has_many`
+### 7.4.3 Scoping
 
 La asociación `has_many` provee la habilidad de personalizar la consulta usada por la base de datos para obtener la colección de asociación. Esto es logrado al pasar un bloque scope a la definición del método `has_many` usando cualquiera de los métodos de consulta Active Record estándar, como se cubrió en el Capítulo 5, "Trabajando con Active Record". En esta sección, cubriremos los métodos scope más comunmente usados con asociaciones `has_many`.
 
-**7.4.2.1 `where(*conditions)`**
+**7.4.3.1 `where(*conditions)`**
 
 Usando el método de consultas `where`, uno puede agregar condiciones extras a la consulta SQL generada por Active Record que trae los objetos en la asociación.
 
@@ -819,19 +763,19 @@ has_many :pending_comments, -> { where(approved: true) },
 class_name: 'Comment'
 ```
 
-**7.4.2.2 `extending(*extending_modules)`**
+**7.4.3.2 `extending(*extending_modules)`**
 
 Especifica uno o más módulos con métodos que extienden el proxy de colección de asociación. Esto es usado como una alternativa para definir métodos adicionales en un block pasado al método `has_many` mismo. Esto es discutido en la sección "Extensión de Asociaciones" en este capítulo.
 
-**7.4.2.3 `group(*args)`**
+**7.4.3.3 `group(*args)`**
 
 Agregar una clausula SQL GROUP BY a las consultas usadas para cargar los contenidos de la colección de asociación.
 
-**7.4.2.4 `having(*clauses)`**
+**7.4.3.4 `having(*clauses)`**
 
 Debe ser usado en conjunción con el método de consulta `group` y agrega condiciones extras a la consulta SQL resultante usada para cargar el contenido de la colección de asociaciones.
 
-**7.4.2.5 `includes(*associations)`**
+**7.4.3.5 `includes(*associations)`**
 
 Toma un arreglo de nombres de asociaciones de segundo orden (como un arreglo) que deben ser cargados ansiosamente cuando esta colección sea cargada. Con un uso juicioso del método de consulta `include` y una evaluación comparativa cuidadosa, usted puede algunas veces mejorar el desempeño de sus aplicaciones dramáticamente.
 
@@ -903,23 +847,23 @@ El mayor problema potencial con los includes profundos es traer mucha data desde
 
 >Dejemos que la gente aprenda a cargar ansiosamente arrastrándose por vidrios rotos, como nosotros lo hicimos. Esto crea carácter.
 
-**7.4.2.6 `limit(integer)`**
+**7.4.3.6 `limit(integer)`**
 
 Agrega una cláusula LIMIT al SQL generado por cargar esta asociación. Esta opción es potencialmente útil en la limitación de tamaño de las colecciones de asociaciones muy grandes. Use en conjunción con el método de consulta `order` para asegurarse que usted acaparando los registros más relevantes.
 
-**7.4.2.7 `offset(integer)`**
+**7.4.3.7 `offset(integer)`**
 
 Un entero que determina el desplazamiento desde donde las filas deben ser obtenidas cuando cargamos la colección de asociación. Asumo que esto esta aquí más por completitud, ya que es difícil imaginar un caso de uso válido.
 
-**7.4.2.8 `order(*clauses)`**
+**7.4.3.8 `order(*clauses)`**
 
 Especifica el orden en el cual los objetos asociados son retornados vía un fragmento SQL "ORDER BY", tal como `"last_name, first_name DESC"`.
 
-**7.4.2.9 `readonly`**
+**7.4.3.9 `readonly`**
 
 Setea todos los registros en una colección de asociación el modo readonly, lo cual previene que los graben.
 
-**7.4.2.10 `select(expression)`**
+**7.4.3.10 `select(expression)`**
 
 Por defecto, esto es * como en SELECT * FROM pero puede ser cambiado por usted, por ejemplo, deseamos agregar una columna calculada adicional o columnas "piggyback" adicionales que serán joinneadas con los objetos asociados en la medida que sean cargados.
 
@@ -927,11 +871,13 @@ Por defecto, esto es * como en SELECT * FROM pero puede ser cambiado por usted, 
 
 Saca los objetos duplicados desde la colección. Algunas veces es útil en conjunto con `has_many :through`.
 
-##7.5 Relaciones muchos a muchos
+## 7.5 Relaciones muchos a muchos
 
 Asociar objetos persistentes vía una tabla join puede ser uno de los aspectos engañosos del mapeo relacional de objetos para implementar correctamente un framework. Rails tiene un par de técnicas que le permiten representar relaciones muchos a muchos en su modelo. Comenzaremos con la vieja y simple `has_and_belongs_to_many` y luego cubriremos la nueva `has_many :through`.
 
-###7.5.1 `has_and_belongs_to_many`
+
+# AQUI VOY
+### 7.5.1 `has_and_belongs_to_many`
 
 Antes de seguir con esta opción, debo limpiar mi conciencia estableciendo que `has_and_belongs_to_many` está prácticamente obsoleto en la mente de muchos desarrolladores Rails, incluido el autor de este libro. Use `has_many :through` a cambio y su vida será mucho más simple. La sección es preservada en esta edición casi exactamente como aparece en la edición anterior porque contiene buenas técnicas que ilumina acerca de los matices del comportamiento de Active Record.
 
