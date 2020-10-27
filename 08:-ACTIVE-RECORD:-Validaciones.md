@@ -6,7 +6,7 @@ En este capítulo, describiremos los métodos de validación disponibles y cómo
 
 Finalmente, cubriremos cómo usar la funcionalidad de validación de Active Model por usted mismo, - clases No-Active Record.
 
-##8.1 Encontrando Errores
+## 8.1 Encontrando Errores
 
 Los problemas de validación son también conocidos como (redoble de tambores, por favor..) errores! Cada objeto de modelo de Active Record contiene una colección de errores, accesibles (sorprendentemente) como el atributo `errors`.
 
@@ -20,11 +20,11 @@ Si la colección `errors` final está vacía, el objeto es válido. En casos don
 
 Cubriremos los métodos de la clase `Errors` en más detalle después. Hace más sentido ver los métodos de validación primero.
 
-##8.2 Las validaciones declarativas simples
+## 8.2 Las validaciones declarativas simples
 
 Cuando sea posible, usted debe setear validaciones para sus modelos declarativamente usando una o más de los siguientes métodos de clase disponibles para todas las clases Active Record. A menos que se indique lo contrario, todas los métodos `validates` aceptan un número variable de atributos más opciones. Hay algunas opciones para estos métodos de validaciones que son comunes para todos ellos, y serán cubiertas al final de esta sección.
 
-###8.2.1 `validates_absence_of`
+### 8.2.1 `validates_absence_of`
 
 Nuevo en Rails 4, el método `validate_absence_of` se asegura que atributos específicos estén en blanco. Usa el método `blank?`, definido sobre `Object`, el cual retorna `true` para valores que son `nil` o el string en blanco "". Este es el opuesto de la validación comunmente usada `validates_presence_of` cubierta luego en esta sección.
 ```
@@ -35,7 +35,7 @@ end
 
 Cuando la validación `validates_absence_of` falla, un mensaje de error es almacenado en el objeto modelo leído "_attribute must be blank_".
 
-###8.2.2 `validates_acceptance_of`
+### 8.2.2 `validates_acceptance_of`
 
 Muchas aplicaciones web tienen pantallas en las cuales el usuario es invitado a aceptar términos de servicio o algún concepto similar, que usualmente involucra el chequeo de un box. No se requiere ninguna columna de base de datos real que coincide con el atributo declarado en la validación. Cuando usted llama este método, creará atributos virtuales automáticamente para cada atributo nombrado que usted especifique. Yo veo esta validación como un tipo de azúcar sintáctica ya que es específica para la programación de aplicaciones web.
 ```
@@ -57,7 +57,7 @@ end
 
 Si usted usa el ejemplo precedente en conjunto con el campo de texto conectado al atributo `account_cancellation`, el usuario tendrá que tipear la palabra _YES_ con el fin de que el objeto cancellación sea válido.
 
-###8.2.3 `validates_asociated`
+### 8.2.3 `validates_asociated`
 
 Usado para asegurarse que _todos_ los objetos asociados son válidos al grabar. Trabaja con cualquier tipo de asociación y es específica de Active Records (no para Active Model). Enfatizamos el _todos_ porque el comportamiento por defecto de las asociaciones `has_many` es asegurar la validez de los nuevos registros hijos al grabar.
 
@@ -67,7 +67,7 @@ Un `validates_associated` sobre `belongs_to` no fallará si la asociación es `n
 
 >Es posible obtener un comportamiento similar usando una combinación de las opciones `:autosave` y `:validate` sobre un `has_many`.
 
-###8.2.4 `validates_confirmation_of`
+### 8.2.4 `validates_confirmation_of`
 
 El método `validates_confirmation_of es otro caso de azucar sintáctica para aplicaciones web, ya que es común incluir ingresos duales de campos de texto para asegurarnos que el usuario ingrese correctamente datos críticos como la password o la dirección de email. Esta validación creará un atributo virtual para el valor de confirmación y compara los dos atributos para asegurarse que ellos coincidan con el propósito de que el modelo sea válido.
 
@@ -90,7 +90,7 @@ La interface de usuario usada para setear los valores del modelo `Account` neces
   = f.submit
 ```
 
-###8.2.5 `validates_each`
+### 8.2.5 `validates_each`
 
 El método `validates_each` es una forma un poco más libre que sus compañeros en la familia de validaciones en el sentido que no tiene  una función de validación predefinida. A cambio, usted le entrega un arreglo de nombres de atributos para chequear y proporciona un block Ruby para ser usado en el chequeo de la validez de cada atributo. Note que los parámetros para la instancia del modelo _(record)_, el nombre del atributo como un símbolo, y el valor a chequear son pasados como parámetro del block. La función block designa el objeto modelo como válido o no en la medida que agrega a su arreglo `errors` o no. El valor que retorna el block es ignorado.
 
@@ -103,7 +103,7 @@ class Invoice < ActiveRecord::Base
 end
 ```
 
-###8.2.6 `validates_format_of`
+### 8.2.6 `validates_format_of`
 
 Para usar `validates_format_of`, usted debe conocer como usar expresiones regulares de Ruby (http://rubular.com). Pase al método uno o más atributos para chequear y una expresión regular como la opción (requerida) `:with`. Un buen ejemplo, como se muestra en la documentación Rails, es chequear el formato de un email válido:
 ```
@@ -129,7 +129,7 @@ NUMERIC_IP = /(?>(?:1?\d?\d|2[0-4]\d|25[0-5])\.){3}(?:1?\d?\d|2[0-4]\d|25[0-5])(
 
 >Voy a tomar tu legibilidad y levantar su prueba de aislamiento. Tu expresión regular misma es una constante así que se puede probar
 
-###8.2.7 `validates_inclusion_of` y `validates_exclusion_of`
+### 8.2.7 `validates_inclusion_of` y `validates_exclusion_of`
 
 Estos métodos toman un número variable de nombres de atributos y una opción `:in`. Cuando se ejecutan, chequean que el valor del atributo está incluido (o excluido respectivamente) en el objeto enumerable pasado como la opción `:in`.
 
@@ -146,7 +146,7 @@ class Acoount < ActiveRecord::Base
 
 Note que en los ejemplos, he introducido el uso de la opción `:message`, común a todos los métodos de validación, para personalizar el mensaje de error construido y agregado a la colección `Errors` cuando la validación falla. Cubriremos el mensaje de error por defecto y cómo personalizarlo después en este capítulo.
 
-###8.2.8 `validates_length_of`
+### 8.2.8 `validates_length_of`
 
 El método `validates_length_of` toma una variedad de diferentes opciones y le permite especificar restricciones de largo para un atributo dado de su modelo.
 ```
@@ -155,7 +155,7 @@ class Account < ActiveRecord::Base
 end
 ```
 
-**8.2.8.1 Opciones de restricción**
+** 8.2.8.1 Opciones de restricción**
 
 Las opciones `:minimum` y `:maximum` trabajan como se espera, pero no las use juntas. Para especificar un rango, use la opción `:within` y pase un rango Ruby, como en los siguientes ejemplos:
 ```
@@ -171,7 +171,7 @@ class Account < ActiveRecord::Base
 end
 ```
 
-**8.2.8.2 Opciones de mensaje de error**
+** 8.2.8.2 Opciones de mensaje de error**
 
 Rails le da la habilidad de generar un mensaje de error detallado para `validates_length_of` vía las opciones `:too_long`, `:too_short` y `wrong_length`. Use %{count} en su mensaje de error personalizado como un placeholder para el número correspondiente a la restricción.
 ```
@@ -180,7 +180,7 @@ class Account < ActiveRecord::Base
 end
 ```
 
-###8.2.9 `validates_numericality_of`
+### 8.2.9 `validates_numericality_of`
 
 El método torpemente llamado `validates_numericality_of` es usado para asegurarnos que un atributo puede tener sólo un valor numérico.
 
@@ -212,7 +212,7 @@ Interesante, Ruby tiene el concepto de infinito empaquetado. Si usted no ha vist
 
 `Infinity` es considerado un numero para `validates_numericality_of`. Las bases de datos (como PostgreSQL) que soportan el estándar IEEE 754 pueden permitir que valores especiales de float como `Infinity` puedan ser almacenados. Los otros valores especiales son el infinito positivo (-INF), infinito negativo (-INF), y no-número (NaN). IEEE 754 también distingue entre el cero positivo (+0) y el cero negativo (-0). `NaN` es usado para representar resultados de operaciones indefinidos.
 
-###8.2.10 `validates_presence_of`
+### 8.2.10 `validates_presence_of`
 
 Uno de los métodos de validación más comunes, `validates_presence_of` es usado para denotar atributos obligatorios. Este método chequea si un atributo está en blanco usando el método `blank?`, definido sobre `Object`, el cual retorna `true` para valores que son `nil` o strings en blanco ("").
 ```
@@ -247,7 +247,7 @@ end
 
 Sin una validación, si su aplicación viola una restricción de llave externa, usted puede obtener una excepción de Active Record.
 
-###8.2.11 `validates_uniqueness_of`
+### 8.2.11 `validates_uniqueness_of`
 
 El método `validates_uniqueness_of`, también exclusivo de Active Record, se asegura que el valor de un atributo es único para todos los modelos del mismo tipo. Esta validación no trabaja al agregar una restricción de unicidad al nivel de la base de datos. Trabaja construyendo y ejecutando una consulta por registros coincidentes en la base de datos. Si cualquier registro es retornado cuando este método hace la consulta, la evaluación falla.
 ```
@@ -317,7 +317,7 @@ end
 
 Cuando el modelo es grabado, Active Record consultará por el título contra todos los artículos en la base de datos que son publicados. Si no se retornan resultados, el modelo es válido.
 
-###8.2.12 `validates_with`
+### 8.2.12 `validates_with`
 
 Todos los métodos de validación que hemos discutido hasta el momento son esencialmente locales a la clase en la cual son usados. Si usted desea desarrollar una suite de clases de validación personalizadas y reusables, entonces usted necesita una forma de aplicarlos a sus modelos, y eso es lo que el método `validates_with` le permite hacer.
 
@@ -350,7 +350,7 @@ class Account < ActiveRecord::Base
 end
 ```
 
-###8.2.13 `RecordInvalid`
+### 8.2.13 `RecordInvalid`
 
 Donde quiera que usted realice una operación bang (como `save!`) y la validación falla, usted debe estar preparado para rescatar `ActiveRecord::RecordInvalid`. Las fallas de la validación pueden causar que `RecordInvalid` sea levantado y su mensaje contendrá una descripción de la falla.
 
@@ -364,21 +364,21 @@ password confirmation can't be blank, Password is too short (nimimum
 is 5 characters), Email can't be blank, Email address format is bad
 ```
 
-##8.3 Opciones de validación comunes
+## 8.3 Opciones de validación comunes
 
 Las siguientes opciones aplican a todos los métodos de validación.
 
-###8.3.1 `:allow_blank` y `:allow_nil`
+### 8.3.1 `:allow_blank` y `:allow_nil`
 
 En algunos casos, usted sólo necesita gatillar una validación si el valor está presente -en otras palabras, el atributo es opcional. Hay dos opciones que proveen esta funcionalidad.
 
 La opción `:allow_blank` salta la validación si el valor es blank de acuerdo al método `blank?`. Similarmente, la opción `:allow_nil` salta la validación si el valor del atributo es `nil`; sólo chequea `nil`, los strings vacíos no estan considerados nil -son considerados blank.
 
-###8.3.2 `:if` y `:unless`
+### 8.3.2 `:if` y `:unless`
 
 Las opciones `:if` y `:unless` son cubiertas en la siguiente sección, "Validaciones condicionales".
 
-###8.3.3 `:message`
+### 8.3.3 `:message`
 
 Como hemos discutido anteriormente en el capítulo, la forma en que el proceso de validación registra fallas es agregando ítems a la colección `Errors` del objeto modelo que está siendo chequeado. Parte del ítem error es un mensaje específico que describe la falla de validación. Todos los métodos de validación aceptan la opción `:message` para que usted pueda sobre-escribir el formato del mensaje de error por defecto.
 ```
@@ -417,7 +417,7 @@ El mensaje por defecto sólo usa la variable `count` para interpolaciones, donde
 validates_uniqueness_of :username, message: "%{value} is already registered"
 ```
 
-###8.3.4 `:on`
+### 8.3.4 `:on`
 
 Por defecto, las validaciones corren al grabar (create y update). Si usted necesita, puede limitar una validación dada a sólo una de esas operaciones pasando una opción `:on` con `:create` o `:update`.
 
@@ -428,7 +428,7 @@ class Account < ActiveRecord::Base
 end
 ```
 
-###8.3.5 `:strict`
+### 8.3.5 `:strict`
 
 Nueva en Rails 4 es la opción de validación `:strict`. Seteando `:strict` en `true` causa que una excepción -`ActiveModel::StrictValidationFailed`- sea levantada cuando el modelo no es válido.
 ```
@@ -439,7 +439,7 @@ end
 
 Para sobre-escribir el tipo de excepción levantada sobre el error, pase la excepción personalizada a la opción `:strict`.
 
-##8.4 Validación condicional
+## 8.4 Validación condicional
 
 Ya que todos los métodos de validación son implementados vía el API de Callbacks de Active Model, ellos aceptan también las opciones `:if` y `:unless` para determinar en tiempo de ejecución (y no durante la definición de clase) si la validación necesita ser ejecutada o no. Los siguientes tres tipos de argumentos pueden ser entregados como opciones `:if` y `:unless`:
 
@@ -452,7 +452,7 @@ Ya que todos los métodos de validación son implementados vía el API de Callba
 validates_presence_of :approver, if: -> { approved? && !legacy? }
 ```
 
-###8.4.1 Uso y consideraciones
+### 8.4.1 Uso y consideraciones
 
 Cuando tiene sentido usar validaciones condicionales? La respuesta es cuando un objeto pueda ser válidamente registrado en más de un estado. Un ejemplo muy común involucra el modelo `User` (o `Person`), usado para el login y autenticación.
 ```
@@ -481,7 +481,7 @@ end
 
 El primer caso es si el atributo `encrypted_password` es blank, porque eso significa que estamos tratando con una nueva instancia de `User` a la que aún no se le ha dado una password. El otro caso es cuando el atributo password no es blank; quizá esto pasa durante la actualización y el usuario intenta volver a setear su propia password.
 
-###8.4.2 Contextos de validación
+### 8.4.2 Contextos de validación
 
 Otra forma de generar validaciones condicionales esta soportadas por los _contextos de validación_. Declare una validación y pase el nombre de un contexto de validación específico de la aplicación como valor de la opción `:on`. Esta validación puede ahora ser sólo chequeada cuando es explícitamente invocada usando `record.valid?(context_name).
 
@@ -506,7 +506,7 @@ class ReportsController < ApplicationController
 end
 ```
 
-##8.5 Validaciones abreviadas
+## 8.5 Validaciones abreviadas
 
 Introducido en Rails 3, el método `validates` identifica un atributo y acepta opciones que corresponden a las que hemos cubierto en el capítulo. Usando `validates` puede apretar el código de su modelo simpáticamente.
 ```
@@ -568,11 +568,11 @@ validates :username, presence: { message: 'How do you expect to login?' }
 validates :quantity, uniqueness: { message: "You're SOL on that login choice, buddy!" }
 ```
 
-##8.6 Técnicas de validación personalizada
+## 8.6 Técnicas de validación personalizada
 
 Cuando las macros de validación declarativas no son suficientes para su aplicación, Rails le da algunas técnicas personalizadas.
 
-###8.6.1 Agregar macros de validación personalizada a su aplicación
+### 8.6.1 Agregar macros de validación personalizada a su aplicación
 
 Rails tiene la habilidad de agregar macros de validación personalizada (disponible para todas sus clases de modelos) extendiendo `ActiveModel::EachValidator`.
 
@@ -619,7 +619,7 @@ class Report < ActiveRecord::Base
 end
 ```
 
-###8.6.2 Crear una clase de validador personalizada
+### 8.6.2 Crear una clase de validador personalizada
 
 Esta técnica involucra la herencia desde `ActiveModel::Validator` y la implementación de un método `validate` que toma el registro a validar.
 
@@ -654,7 +654,7 @@ class Report < ActiveRecord::Base
 end
 ```
 
-###8.6.3 Agregar un método `validate` en su modelo
+### 8.6.3 Agregar un método `validate` en su modelo
 
 Un método de instancia `validate` puede ser una forma de chequear el estado de su objeto holísticamente y poner el código para hacerlo dentro de la clase modelo misma. (Esta es una técnica antigua que no puedo endosar completamente, agrega complejidad a su clase de modelo innecesariamente, dado lo fácil que es crear una clase de validador personalizado).
 
@@ -676,13 +676,13 @@ errors[:base] << "The total doesn't add up!"
 
 Recuerde, la forma de marcar un objeto como no válido es agregar a su objeto `Errors`. El valor retornado de un método de validación personalizado no es usado.
 
-##8.7 Saltandose las validaciones
+## 8.7 Saltandose las validaciones
 
 Los métodos `update_attribute` y `update_column` no invocan validaciones, aunque su método acompañante `update` si lo hace. Quienquiera que haya escrito los dosumentos de las API piensa  que este comportamiento es "especialmente útil para banderas booleanas sobre registros existentes".
 
 Yo no sé si esto es verdad o no, pero sí sé que es fuente de discordia en la comunidad. Desafortunadamente, no tengo mucho más que agregar más que un simple consejo de sentido común. Sea muy cuidadoso al usar los métodos `update_attribute` o `update_column`. Pueden llevar sus modelos fácilmente a estados no válidos.
 
-##8.8 Trabajando con el hash de errores
+## 8.8 Trabajando con el hash de errores
 
 Algunos métodos son provistos para permitirle agregar errores de validación a la colección manualmente y alterar el estado del hash `Errors`.
 
@@ -698,7 +698,7 @@ Agrega un mensaje de error relacionado con un atributo en particular. El mensaje
 
 Como usted puede imaginar, el método `clear` limpia la colección `Errors`.
 
-###8.8.1  Chequeando por errores
+### 8.8.1  Chequeando por errores
 
 También es posible chequear el objeto `Errors` por fallas de validación en atributos específicos con sólo usar la notación de paréntesis cuadrados. Un arreglo es siempre retornado, pero estará vacío si no hay errores de validación para el atributo especificado.
 ```
@@ -714,7 +714,7 @@ Alternativamente, uno puede accesar los mensajes de error completos para un atri
 => ["Email can't be blank"]
 ```
 
-##8.9 Probando validaciones con Shoulda
+## 8.9 Probando validaciones con Shoulda
 
 A pesar de que las validaciones son código declarativo, si usted está haciendo TDD, entonces usted deberá especificarlas antes de escribirlas. Afortunadamente, la librería Shoulda Matchers de Thoughtbot contiene un conjunto de matchers diseñados para probar fácilemente validaciones.
 ```
