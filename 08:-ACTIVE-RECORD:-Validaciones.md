@@ -26,7 +26,7 @@ Cuando sea posible, usted debe setear validaciones para sus modelos declarativam
 
 ### 8.2.1 `validates_absence_of`
 
-Nuevo en Rails 4, el método `validate_absence_of` se asegura que atributos específicos estén en blanco. Usa el método `blank?`, definido sobre `Object`, el cual retorna `true` para valores que son `nil` o el string en blanco "". Este es el opuesto de la validación comunmente usada `validates_presence_of` cubierta luego en esta sección.
+El método `validate_absence_of` se asegura que atributos específicos estén en blanco. Usa el método `blank?`, definido sobre `Object`, el cual retorna `true` para valores que son `nil` o el string en blanco "". Este es el opuesto de la validación comunmente usada `validates_presence_of` cubierta luego en esta sección.
 ```
 class Account < ActiveRecord::Base
   validates_absence_of :something_unwanted
