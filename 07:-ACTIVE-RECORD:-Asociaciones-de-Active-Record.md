@@ -992,7 +992,7 @@ La documentación de Rails aconseja a los lectores que "es fuertemente recomenda
 
 En realidad, `habtm` no será removida de Rails por un par de razones sensibles. Primera que nada, un abundante legado de aplicaciones Rails lo necesitan. Segundo, `habtm` provee una forma de hacer join de clases sin una llave primaria definida en la tabla join, lo cual es ocasionalmente útil. Pero la mayor parte del tiempo usted deseará modelar relaciones muchos a muchos con `has_many :through`.
 
-###7.5.2 `has_many :through`
+### 7.5.2 `has_many :through`
 
 Un tipo muy conocido en Rails, Josh Susser, es considerado el experto en asociaciones Active Record -incluso su blog se llama `has_many :through`. Su descripción de la asociación `:through` escrita cuando la característica fue originalmente introducida en Rails 1.1 es muy concisa y bien escrita como yo no puedo esperar hacerlo mejor aquí está:
 
@@ -1098,22 +1098,23 @@ class Timesheet < ActiveRecord::Base
 
 Ahora vamos a la consola Rails y seteemos alguna data de ejemplo para que podamos usar la colección `billable_weeks` (sobre `User`).
 ```
->> quentin = User.first
-=> #<User id: 1, login: "quentin" ...>
+>> admin = User.first
+>> obie = User.second
+>> client = Client.first
 
->>quentin.timesheets.to_a
-=> []
+>> obie.timesheets
+=> #<ActiveRecord::Associations::CollectionProxy []>
 
->> ts1 = quentin.timesheets.create
+>> ts1 = obie.timesheets.create(approver: admin)
 => #<Timesheet id: 1 ...>
 
->> ts2 = quentin.timesheets.create
+>> ts2 = obie.timesheets.create(approver: admin)
 => #<Timesheet id: 2 ...>
 
->> ts1.billable_weeks.create(start_date: 1.week.ago)
+>> ts1.billable_weeks.create(start_date: 1.week.ago, client: client)
 => #<BillableWeek id: 1, timesheet_id: 1 ...>
 
->> ts2.billable_weeks.create(start_date: 2.week.ago)
+>> ts2.billable_weeks.create(start_date: 2.week.ago, client: client)
 => #<BillableWeek id: 2, timesheet_id: 2 ...>
 
 >> quentin.billable_weeks.to_a
