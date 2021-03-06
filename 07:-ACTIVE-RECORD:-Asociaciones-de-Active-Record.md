@@ -327,7 +327,7 @@ it 'cannot be associated with  nonauthorized user' do
 end
 ```
 
-Sin embargo, tengo mis sospechas sobre la validez de es spec y, como casi esperaba, realmente no funciona de la forma en que quiero que funcione:
+Sin embargo, tengo mis sospechas sobre la validez de ese spec y, como casi esperaba, realmente no funciona de la forma en que quiero que funcione:
 ```
 1) Timesheet#approver cannot be associated with a nonauthorized user
         Failure/Error: expect(timesheet.approver).to_not be
@@ -389,20 +389,15 @@ ActiveRecord::ReadOnlyRecord: ActiveRecord::ReadOnlyRecord
 
 ## 7.4 La asociaciones `has_many`
 
-Tal como suena, la asociación `has_many` le permite definir una relación en la cual un modelo tiene muchos otros modelos que le pertenecen. La sola legibilidad de constructos de código cómo `has_many` es la mayor razón para que la gente se enamore de Rails.
-
-El método de clase `has_many` es frecuentemente usado sin opciones adicionales. Si Rails puede adivinar el tipo de clase en la relación a partir del nombre de la asociación, no se necesita configuración adicional. Este pedazo de código le parecerá familiar:
 ```
 class User < ActiveRecord::Base
   has_many :timesheets
   has_many :expense_reports
 ```
 
-Los nombres de la asociación pueden ser singularizados y coincidirán con los nombres de los modelos en la aplicación, así todo funcionará como se espera.
-
 ### 7.4.1 Métodos
 
-Fundamentalmente, los proxies de asociación `has_many` son envoltorios de lujo alrededor de un arreglo de Ruby y tienen todos los métodos de un array normal. Los scopes con nombre y todos los métodos de clase de `ActiveRecord::Base` y las relaciones de Arel también están disponibles en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
+Fundamentalmente, los proxies de asociación `has_many` son envoltorios de lujo alrededor de un **array** de Ruby y tienen todos los métodos de un array normal. Los scopes con nombre y todos los métodos de clase de `ActiveRecord::Base` y las relaciones de Arel también están disponibles en las colecciones de asociación, incluyendo `find`, `order`, `where`, etc.
 ```
 user.timesheets.where(submitted: true).order('updated_at desc')
 user.timesheets.late # assuming a scope :late defined on the Timesheet class
