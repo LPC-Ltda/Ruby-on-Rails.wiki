@@ -1,17 +1,13 @@
 >Cada vez que usted puede cosificar algo, puede crear algo que encarna un concepto, le da poder para trabajar con más fuerza con ello. Esto es exáctamente lo que va a pasar con `has:many :through`  -Josh Susser
 
-Las asociaciones de Active Record le permiten expresar declarativamente relaciones entre clases modelo. El poder y legibilidad del API Asociaciones es una parte importante de lo que hace especial trabajar con Rails.
-
-Este capítulo cubre los diferentes tipos distintos tipos de asociatividad de Active Record disponibles mientras ilumina casos de uso y personalizaciones disponibles para cada una de ellas. También miraremos las clases que nos dan acceso a las relaciones mismas.
-
 ## 7.1 La jerarquía de asociaciones
 
-Las asociaciones típicamente aparecen como métodos en los objetos modelo de Active Record. Por ejemplo, el método `timesheets` puede representar las timsheets asociadas con un `user` dado.
+Las asociaciones típicamente aparecen como métodos en los objetos modelo de Active Record. 
 ```
 user.timesheets
 ```
 
-La gente se suele confundir acerca del tipo de objeto retornado por métodos de asociación porque ellos tiene una forma de enmascaramiento como los antiguos objetos Ruby planos y arrays. Por ejemplo, en las versiones previas de Rails, una colección de asociación parecería que retorna un arreglo de objetos, cuando de hecho el tipo retornado es realmente un association proxy. Rails 4 terminó con eso. La inspección de cualquier asociación ahora revela que en realidad es un objeto proxy:
+Antiguamente la asociación retornaba un array, desde rails 4 retorna lo que realmente son: un objeto proxy:
 ```
 >> user.timesheets
 => #<ActiveRecord::Association::CollectionProxy []>
@@ -19,11 +15,9 @@ La gente se suele confundir acerca del tipo de objeto retornado por métodos de 
 
 El `CollectionProxy` actúa como intermediario entre los objetos que posee la asociación y los reales objetos asociados. Afortunadamente, no es la forma Ruby de preocuparse de la clase real de un objeto. A qué mensajes responde un objeto es mucho más significativo.
 
-Pero antes de profundizar en los detalles de los proxies de asociación, hablemos de las relaciones que Active Record le permite modelar, comenzando con el tipo más común.
-
 ## 7.2 Relaciones uno-a-muchos
 
-Un ejemplo de relación uno-a-muchos en nuestro código ejemplo es la asociación entre entre las clases `User`, `Timesheet` y `ExpenseReport`:
+Ejemplo
 ```
 Class User < ActiveRecord::Base
   has_many :timesheets
@@ -31,7 +25,7 @@ Class User < ActiveRecord::Base
 end
 ```
 
-Timesheets y expense reports deben ser linkeados en dirección opuesta también, así es posible referenciar el user al cual pertenecen los timesheets y los expense reports.
+Timesheets y expense reports deben ser linkeados en dirección opuesta también
 ```
 class Timesheet < ActiveRecord::Base
   belongs_to :user
@@ -41,8 +35,6 @@ class ExpenseReport < ActiveRecord::Base
   belongs_to :user
 end
 ```
-
-Cuando la declaración de relación es ejecutada, Rails usa algo de magia de metaprogramación para agregar código a sus modelos. En particular, objetos proxy collection son creados que le permiten manipular la relación fácilmente. 
 
 > No cree asociaciones que tengan el mismo nombre como métodos instancia de `ActiveRecord::Base`. Ya que la asociación agrega un método con el nombre de su modelo, esto sobrescribirá el método heredado y romperá cosas. Por ejemplo, `attributes` y `connection` son malas opciones para nombres de asociación.
 
@@ -75,8 +67,6 @@ Pudimos haber usado el método `create` sobre el proxy de asociación, y habría
 Aunque a primera vista `<<` y `create` hacen la misma cosa, hay importantes diferencias en el cómo son implementadas que son cubiertas en la siguiente sección.
 
 ## 7.3 La asociación `belong_to`
-
-El método de clase `belong_to` expresa una relación desde un objeto Active Record a un objeto de asociación único para lo cual tiene un atributo llave externa. El truco para recordar si una clase "belong_to" a otra, es considerar cual tiene una columna llave externa en su tabla de base de datos.
 
 Asignar un objeto a una asociación "belong_to" seteará su atributo llave externa al id del objeto propietario pero no grabará el objeto a la base de datos automáticamente, como en el siguiente ejemplo:
 ```
@@ -116,7 +106,7 @@ Además del método de acceso y recarga, durante la metaprogramación del métod
 
 Siguiendo un pattern común, el método `build_<association_name>` no graba el objeto nuevo, pero el método `create_<association_name>` si lo hace. Ambos métodos toman un hash opcional de parámetros de atributo con los cuales inicializar los objetos recién instanciados. Ambos son esencialmente métodos convenientes de una-línea, que no me parecen particularmente útiles. ¡Simplemente no tiene sentido crear instancias en esa dirección!
 
-Para ilustrar, simplemente muestro al código para construir un `User` desde `Timesheet` o crear un `Client` desde `BillingCode`, ninguno de los cuales podría pasar in un código real porque sólo no hace sentido hacer esto:
+Para ilustrar, simplemente muestro al código para construir un `User` desde `Timesheet` o crear un `Client` desde `BillingCode`, ninguno de los cuales podría pasar en un código real porque sólo no hace sentido hacer esto:
 ```
 >> ts = Timesheet.First
 => #<Timesheet id: 3, user_id: 1 ...>
@@ -139,7 +129,7 @@ Las siguientes opciones pueden ser pasadas en un hash al método `belong_to` par
 
 **7.3.2.1 `autosave: true`**
 
-Si se guarda automáticamente el registro propietario cada vez que se guarda este registro. El valor predeterminado es `false`, porque este comportamiento generalmente no es necesario. Con la excepción de las columnas de caché de contador, cambiar un elemento secundario generalmente no significa cambios en el objeto principal.
+Se guardará automáticamente el registro propietario cada vez que se guarda este registro. El valor predeterminado es `false`, porque este comportamiento generalmente no es necesario. Con la excepción de las columnas de caché de contador, cambiar un elemento secundario generalmente no significa cambios en el objeto principal.
 
 Si es `true`, siempre guarda el objeto asociado o lo destruye si está marcado para destrucción cuando grabamos el objeto padre. Si es `false`, nunca graba o destruye el objeto asociado.
 
